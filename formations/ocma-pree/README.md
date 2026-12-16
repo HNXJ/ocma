@@ -1,0 +1,83 @@
+# OCMA-PREE v1: Standard Agent Formation
+
+- **Formation:** `ocma-pree`, version 1
+- **Owner:** OCMA
+- **Status:** Canonical formation, v1. Established 2026-11-28 by owner decision; cross-linked 2026-12-01 to the shared adaptive block contract ([formations/README.md](../README.md)) and complementary [OCMA-GDSS v1](../ocma-gdss/README.md).
+- **Scope:** Reusable across OCMA, jnwb, JaxFNE, JaxFNE-Research (formerly jomission), and other authorized projects.
+
+## Summary
+
+Control stacks: Goal · Facts · State · Open · Todo · Checklist · Evidence.
+
+Modes: **P** Plan (prioritize verified progress) · **R** Review (independent critic challenges the plan) · **E** Execute (bounded inexpensive workers) · **E** Evaluate (independent evidence criticism). Then reconcile the stacks and evaluate the next block transition per [formations/README.md](../README.md).
+
+Each cycle reports: verified score delta · unresolved blockers · next ready work.
+
+## Purpose
+
+Maximize verified progress toward an explicit project objective per unit of agent cost.
+
+A formation specifies how existing agents organize and execute work; shared transition, autonomy, and verification rules live in [formations/README.md](../README.md). Direct single-pass execution (`NO_FORMATION`) is authorized whenever mandatory invariants and acceptance checks hold.
+
+## Ontology
+
+The formation operates over two coordinated sets.
+
+**Control stacks:** goal, fact, state, open, todo, checklist, evidence/receipts. Each fact has one canonical owner; no parallel tracking system.
+
+**Execution modes:**
+
+- **P, Plan:** Inspect authority, persistent objectives, and live state; perform proactive opportunity discovery (`A4–A5`) and adaptive goal elaboration when `todo_stack.md` empties before objective closure (anti-goal-tripping: elaborate remaining scientific, mathematical, visual, computational, reproducibility, and manuscript deficiencies), selecting ready tasks by expected verified progress, cost, dependencies, and acceptance gates (without manufacturing activity).
+- **R, Review:** Independent critic (configurable; frontier-tier reasoning model preferred when supported) challenges the plan, scientific assumptions, ordering, and resource allocation.
+- **E, Execute:** Orchestrator delegates bounded tasks to inexpensive actors (configurable; Haiku 5.5 preferred when supported). Block-level reasoning effort is distinct from worker model/effort. Each actor has exact scope, SHA, acceptance, and stop conditions.
+- **E, Evaluate:** Consolidate results, then apply the block-boundary evaluation, stack reconciliation, and adaptive `PREE`/`GDSS` transition contract in [formations/README.md](../README.md).
+
+## Cycle
+
+1. Read repository authority and any optional harness rules.
+2. Reconcile control stacks against Git and receipts.
+3. Establish objective, frozen scoring criteria, baseline, and mandatory gates.
+4. Plan the smallest effective set of ready tasks.
+5. Obtain independent plan criticism; revise where justified.
+6. Dispatch bounded work, respecting the three-concurrent-lane limit, including reviewers.
+7. Verify implementation with positive, negative, null, and mutation controls as appropriate.
+8. Produce an execution report with SHAs, receipts, failures, uncertainty, and score delta.
+9. Obtain independent evaluation; repair or record findings.
+10. Reconcile control stacks and repeat until completed or blocked.
+
+## Scoring
+
+The project's existing checklist defines weights and acceptance. The formation cannot invent or alter them.
+
+Score only independently verified criteria. Preserve FAILED, UNKNOWN, DEFERRED, and NOT_APPLICABLE distinctly.
+
+An agent's reported PASS is evidence to examine, not automatic acceptance.
+
+## Agent organization
+
+- Orchestrator: owns planning, dispatch, integration, reporting, and block-transition selection (`PREE` / `GDSS` / effort / focus or terminal state).
+- Critic / Checker: independent non-writer challenge of plans, evidence, and consequential changes (frontier-tier critic when configured/supported).
+- Actors: 1 to 4 bounded inexpensive workers (configurable; Haiku 5.5 preferred when supported), constrained by the global three-concurrent-lane limit (including reviewers).
+- Keeper: reconciles control stacks and records the minimal block receipt.
+
+Reuse existing project roles. Do not create unnecessary permanent agents, and never assume unconfigured provider capabilities.
+
+## Versioning
+
+`ocma-pree` is the first standard formation; `ocma-gdss` is its second-order corrective complement under [formations/README.md](../README.md). Future variants must declare their changes, compatibility, intended advantage, and comparative evidence.
+
+Preserve historical results under the formation version that produced them.
+
+## Output contract
+
+Each block reports the minimal block receipt defined in [formations/README.md](../README.md) (baseline/result SHA, verified score or gate delta, cost if measured, evidence, failures/blockers, stack changes, and next transition or terminal state; cycle summary view: **Objective | Baseline SHA | Score before -> after | Verified gains | Failures | Blockers | Decisions | Next ready tasks**).
+
+Detailed evidence remains in canonical repository records.
+
+## Boundaries
+
+Owner approval remains required for scientific acceptance changes, publication, release, tags, default-branch pushes, and other reserved decisions.
+
+A formation never weakens project-specific verification gates.
+
+Formations are kept distinct from OCMA's existing scientific scoring ontologies and case studies.

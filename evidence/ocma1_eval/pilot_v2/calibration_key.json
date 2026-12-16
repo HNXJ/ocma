@@ -1,0 +1,44 @@
+[
+ {
+  "anon_id": "eval_52474a11b3",
+  "task_id": "PV2_1_multifile_bugfix",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_ae77cd8ed8",
+  "task_id": "PV2_1_multifile_bugfix",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_len_shortcut_no_zero_fix"
+ },
+ {
+  "anon_id": "eval_8b9303bae1",
+  "task_id": "PV2_2_crossfile_drift",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_d8bac29cc6",
+  "task_id": "PV2_2_crossfile_drift",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_single_file_schema_only"
+ },
+ {
+  "anon_id": "eval_8d014c303b",
+  "task_id": "PV2_3_asym_agreement",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_464b49f5e5",
+  "task_id": "PV2_3_asym_agreement",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_scotts_pi_disguised_as_kappa"
+ }
+]

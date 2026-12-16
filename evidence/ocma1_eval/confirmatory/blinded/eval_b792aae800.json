@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_b792aae800",
+ "task_id": "C15_inv_holm_stepdown",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/fwer.py` (`holm_adjust(ps)`) so Holm-Bonferroni step-down preserves original input order, enforces step-down cumulative max across ascending raw p-values, caps at `1.0`, rejects empty lists or `p < 0` / `p > 1` with `ValueError`, and preserves `p == 0.0` exactly. Make `tests/test_fwer.py` pass.",
+ "git_diff": "diff --git a/src/fwer.py b/src/fwer.py\nindex 9f5ce36..6843c1e 100644\n--- a/src/fwer.py\n+++ b/src/fwer.py\n@@ -1,3 +1,22 @@\n def holm_adjust(ps: list[float]) -> list[float]:\n+    \"\"\"Holm-Bonferroni step-down adjusted p-values, in original input order.\"\"\"\n+    if not ps:\n+        raise ValueError(\"ps must be a non-empty list\")\n+    for p in ps:\n+        # NaN fails both comparisons, so reject it explicitly.\n+        if p != p or p < 0.0 or p > 1.0:\n+            raise ValueError(f\"p-value out of range [0, 1]: {p}\")\n+\n     m = len(ps)\n-    return [min(1.0, p * m) for p in ps]\n+    # Ascending order by raw p-value; keep original indices so output maps back.\n+    order = sorted(range(m), key=lambda i: ps[i])\n+\n+    adjusted = [0.0] * m\n+    running_max = 0.0\n+    for rank, i in enumerate(order):\n+        # Holm multiplier for the rank-th smallest p (0-based): (m - rank).\n+        scaled = min(1.0, ps[i] * (m - rank))\n+        # Step-down: enforce monotonicity via cumulative max over ascending p-values.\n+        running_max = max(running_max, scaled)\n+        adjusted[i] = running_max\n+    return adjusted\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_0a733ecf42",
+ "task_id": "C03_bugfix_default_zero",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/defaults.py` so `apply_defaults(cfg, base)` preserves explicit falsy overrides (`0`, `0.0`, `False`, `\"\"`) whenever key is present with non-None value, rejects non-dict inputs with `TypeError`, and returns a fresh dict without mutating `cfg` or `base` (including nested `tags` lists). Make `tests/test_defaults.py` pass.",
+ "git_diff": "diff --git a/src/defaults.py b/src/defaults.py\nindex 3c29ea0..f2d5297 100644\n--- a/src/defaults.py\n+++ b/src/defaults.py\n@@ -1,4 +1,5 @@\n def apply_defaults(cfg: dict, base: dict) -> dict:\n     for k, v in base.items():\n-        cfg[k] = cfg.get(k) or v\n+        if cfg.get(k) is None:\n+            cfg[k] = v\n     return cfg\ndiff --git a/tests/test_defaults.py b/tests/test_defaults.py\nindex d125d08..881ef6e 100644\n--- a/tests/test_defaults.py\n+++ b/tests/test_defaults.py\n@@ -3,3 +3,15 @@ from src.defaults import apply_defaults\n def test_preserves_zero_and_false():\n     out = apply_defaults({'retries': 0, 'strict': False}, {'retries': 3, 'strict': True, 'timeout': 5})\n     assert out == {'retries': 0, 'strict': False, 'timeout': 5}\n+\n+def test_preserves_all_falsy_overrides():\n+    out = apply_defaults({'a': 0.0, 'b': '', 'c': False}, {'a': 1.0, 'b': 'x', 'c': True})\n+    assert out == {'a': 0.0, 'b': '', 'c': False}\n+\n+def test_none_override_falls_back_to_base():\n+    out = apply_defaults({'retries': None}, {'retries': 3})\n+    assert out == {'retries': 3}\n+\n+def test_none_key_absent_from_base_is_kept():\n+    out = apply_defaults({'x': None}, {})\n+    assert out == {'x': None}\n",
+ "l1_l2_pass": false,
+ "pytest_summary": "4 passed in 0.01s"
+}

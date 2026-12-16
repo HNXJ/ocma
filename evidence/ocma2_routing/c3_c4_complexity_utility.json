@@ -1,0 +1,408 @@
+{
+  "c3_baselines": {
+    "ocma1_18": {
+      "prospective_complexity": {
+        "n": 18,
+        "accuracy": 0.5,
+        "macro_f1": 0.463,
+        "ordinal_mae": 0.6667
+      },
+      "majority_class": {
+        "n": 18,
+        "accuracy": 0.3333,
+        "macro_f1": 0.1667,
+        "ordinal_mae": 1.0
+      },
+      "heuristic_multi_file": {
+        "n": 18,
+        "accuracy": 0.5,
+        "macro_f1": 0.3923,
+        "ordinal_mae": 0.7222
+      },
+      "heuristic_prompt_len": {
+        "n": 18,
+        "accuracy": 0.3889,
+        "macro_f1": 0.3036,
+        "ordinal_mae": 0.6667
+      },
+      "heuristic_ast_edges": {
+        "n": 18,
+        "accuracy": 0.5,
+        "macro_f1": 0.4434,
+        "ordinal_mae": 0.7222
+      }
+    },
+    "heldout_b1_8": {
+      "prospective_complexity": {
+        "n": 8,
+        "accuracy": 0.375,
+        "macro_f1": 0.3333,
+        "ordinal_mae": 0.75
+      },
+      "majority_class": {
+        "n": 8,
+        "accuracy": 0.375,
+        "macro_f1": 0.1818,
+        "ordinal_mae": 0.875
+      },
+      "heuristic_multi_file": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.5714,
+        "ordinal_mae": 0.375
+      },
+      "heuristic_prompt_len": {
+        "n": 8,
+        "accuracy": 0.5,
+        "macro_f1": 0.3667,
+        "ordinal_mae": 0.5
+      },
+      "heuristic_ast_edges": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.5714,
+        "ordinal_mae": 0.375
+      }
+    },
+    "fresh_c2_24": {
+      "prospective_complexity": {
+        "n": 24,
+        "accuracy": 0.5,
+        "macro_f1": 0.4571,
+        "ordinal_mae": 0.6667
+      },
+      "majority_class": {
+        "n": 24,
+        "accuracy": 0.3333,
+        "macro_f1": 0.1667,
+        "ordinal_mae": 1.0
+      },
+      "heuristic_multi_file": {
+        "n": 24,
+        "accuracy": 0.6667,
+        "macro_f1": 0.5333,
+        "ordinal_mae": 0.5
+      },
+      "heuristic_prompt_len": {
+        "n": 24,
+        "accuracy": 0.4583,
+        "macro_f1": 0.3693,
+        "ordinal_mae": 0.625
+      },
+      "heuristic_ast_edges": {
+        "n": 24,
+        "accuracy": 0.5833,
+        "macro_f1": 0.4672,
+        "ordinal_mae": 0.625
+      }
+    },
+    "confirm_u24": {
+      "prospective_complexity": {
+        "n": 24,
+        "accuracy": 0.4167,
+        "macro_f1": 0.3086,
+        "ordinal_mae": 0.8333
+      },
+      "majority_class": {
+        "n": 24,
+        "accuracy": 0.3333,
+        "macro_f1": 0.1667,
+        "ordinal_mae": 1.0417
+      },
+      "heuristic_multi_file": {
+        "n": 24,
+        "accuracy": 0.4167,
+        "macro_f1": 0.3172,
+        "ordinal_mae": 0.9167
+      },
+      "heuristic_prompt_len": {
+        "n": 24,
+        "accuracy": 0.3333,
+        "macro_f1": 0.172,
+        "ordinal_mae": 1.0
+      },
+      "heuristic_ast_edges": {
+        "n": 24,
+        "accuracy": 0.4167,
+        "macro_f1": 0.3172,
+        "ordinal_mae": 0.9167
+      }
+    },
+    "pooled_74": {
+      "prospective_complexity": {
+        "n": 74,
+        "accuracy": 0.4595,
+        "macro_f1": 0.4051,
+        "ordinal_mae": 0.7297
+      },
+      "majority_class": {
+        "n": 74,
+        "accuracy": 0.3378,
+        "macro_f1": 0.1684,
+        "ordinal_mae": 1.0
+      },
+      "heuristic_multi_file": {
+        "n": 74,
+        "accuracy": 0.5541,
+        "macro_f1": 0.4444,
+        "ordinal_mae": 0.6757
+      },
+      "heuristic_prompt_len": {
+        "n": 74,
+        "accuracy": 0.4054,
+        "macro_f1": 0.3877,
+        "ordinal_mae": 0.7432
+      },
+      "heuristic_ast_edges": {
+        "n": 74,
+        "accuracy": 0.527,
+        "macro_f1": 0.4382,
+        "ordinal_mae": 0.7162
+      }
+    }
+  },
+  "c4_decision_utility": {
+    "fixed_arms": {
+      "A2": {
+        "passes": 39,
+        "trials": 54,
+        "pass_rate": 0.7222,
+        "cost_usd": 0.135,
+        "E_agg": 288.9574,
+        "DER_planted": 0.1235,
+        "DER_S1": 0.1111
+      },
+      "D0": {
+        "passes": 35,
+        "trials": 54,
+        "pass_rate": 0.6481,
+        "cost_usd": 0.4158,
+        "E_agg": 84.1753,
+        "DER_planted": 0.1358,
+        "DER_S1": 0.0778
+      },
+      "D1": {
+        "passes": 35,
+        "trials": 54,
+        "pass_rate": 0.6481,
+        "cost_usd": 0.8015,
+        "E_agg": 43.67,
+        "DER_planted": 0.1852,
+        "DER_S1": 0.0778
+      },
+      "D2": {
+        "passes": 38,
+        "trials": 54,
+        "pass_rate": 0.7037,
+        "cost_usd": 0.9489,
+        "E_agg": 40.0467,
+        "DER_planted": 0.1481,
+        "DER_S1": 0.0556
+      }
+    },
+    "routing_policies": {
+      "policy_A2_D1_D2": {
+        "prospective_complexity": {
+          "passes": 44,
+          "trials": 54,
+          "pass_rate": 0.8148,
+          "cost_usd": 0.519,
+          "E_agg": 84.7773,
+          "DER_planted": 0.0802,
+          "DER_S1": 0.0444,
+          "e_ratio_vs_D2": 2.117,
+          "pass_diff_vs_D2": 0.1111,
+          "pass_diff_vs_A2": 0.0926,
+          "s1_diff_vs_D2": -0.0112,
+          "s1_diff_vs_A2": -0.0667,
+          "der_diff_vs_D2": -0.0679,
+          "der_diff_vs_A2": -0.0433
+        },
+        "heuristic_multi_file": {
+          "passes": 40,
+          "trials": 54,
+          "pass_rate": 0.7407,
+          "cost_usd": 0.342,
+          "E_agg": 116.9543,
+          "DER_planted": 0.1049,
+          "DER_S1": 0.0556,
+          "e_ratio_vs_D2": 2.9204,
+          "pass_diff_vs_D2": 0.037,
+          "pass_diff_vs_A2": 0.0185,
+          "s1_diff_vs_D2": 0.0,
+          "s1_diff_vs_A2": -0.0555,
+          "der_diff_vs_D2": -0.0432,
+          "der_diff_vs_A2": -0.0186
+        },
+        "heuristic_prompt_len": {
+          "passes": 35,
+          "trials": 54,
+          "pass_rate": 0.6481,
+          "cost_usd": 0.8879,
+          "E_agg": 39.4189,
+          "DER_planted": 0.1728,
+          "DER_S1": 0.0556,
+          "e_ratio_vs_D2": 0.9843,
+          "pass_diff_vs_D2": -0.0556,
+          "pass_diff_vs_A2": -0.0741,
+          "s1_diff_vs_D2": 0.0,
+          "s1_diff_vs_A2": -0.0555,
+          "der_diff_vs_D2": 0.0247,
+          "der_diff_vs_A2": 0.0493
+        },
+        "heuristic_ast_edges": {
+          "passes": 41,
+          "trials": 54,
+          "pass_rate": 0.7593,
+          "cost_usd": 0.3252,
+          "E_agg": 126.0883,
+          "DER_planted": 0.0802,
+          "DER_S1": 0.0333,
+          "e_ratio_vs_D2": 3.1485,
+          "pass_diff_vs_D2": 0.0556,
+          "pass_diff_vs_A2": 0.0371,
+          "s1_diff_vs_D2": -0.0223,
+          "s1_diff_vs_A2": -0.0778,
+          "der_diff_vs_D2": -0.0679,
+          "der_diff_vs_A2": -0.0433
+        },
+        "majority_class": {
+          "passes": 39,
+          "trials": 54,
+          "pass_rate": 0.7222,
+          "cost_usd": 0.135,
+          "E_agg": 288.9574,
+          "DER_planted": 0.1235,
+          "DER_S1": 0.1111,
+          "e_ratio_vs_D2": 7.2155,
+          "pass_diff_vs_D2": 0.0185,
+          "pass_diff_vs_A2": 0.0,
+          "s1_diff_vs_D2": 0.0555,
+          "s1_diff_vs_A2": 0.0,
+          "der_diff_vs_D2": -0.0246,
+          "der_diff_vs_A2": 0.0
+        },
+        "labeled_regime_oracle": {
+          "passes": 44,
+          "trials": 54,
+          "pass_rate": 0.8148,
+          "cost_usd": 0.6563,
+          "E_agg": 67.0406,
+          "DER_planted": 0.0741,
+          "DER_S1": 0.0333,
+          "e_ratio_vs_D2": 1.6741,
+          "pass_diff_vs_D2": 0.1111,
+          "pass_diff_vs_A2": 0.0926,
+          "s1_diff_vs_D2": -0.0223,
+          "s1_diff_vs_A2": -0.0778,
+          "der_diff_vs_D2": -0.074,
+          "der_diff_vs_A2": -0.0494
+        }
+      },
+      "policy_A2_D2_D2": {
+        "prospective_complexity": {
+          "passes": 44,
+          "trials": 54,
+          "pass_rate": 0.8148,
+          "cost_usd": 0.5634,
+          "E_agg": 78.1032,
+          "DER_planted": 0.0802,
+          "DER_S1": 0.0444,
+          "e_ratio_vs_D2": 1.9503,
+          "pass_diff_vs_D2": 0.1111,
+          "pass_diff_vs_A2": 0.0926,
+          "s1_diff_vs_D2": -0.0112,
+          "s1_diff_vs_A2": -0.0667,
+          "der_diff_vs_D2": -0.0679,
+          "der_diff_vs_A2": -0.0433
+        },
+        "heuristic_multi_file": {
+          "passes": 41,
+          "trials": 54,
+          "pass_rate": 0.7593,
+          "cost_usd": 0.3896,
+          "E_agg": 105.2375,
+          "DER_planted": 0.0988,
+          "DER_S1": 0.0444,
+          "e_ratio_vs_D2": 2.6279,
+          "pass_diff_vs_D2": 0.0556,
+          "pass_diff_vs_A2": 0.0371,
+          "s1_diff_vs_D2": -0.0112,
+          "s1_diff_vs_A2": -0.0667,
+          "der_diff_vs_D2": -0.0493,
+          "der_diff_vs_A2": -0.0247
+        },
+        "heuristic_prompt_len": {
+          "passes": 38,
+          "trials": 54,
+          "pass_rate": 0.7037,
+          "cost_usd": 0.9489,
+          "E_agg": 40.0467,
+          "DER_planted": 0.1481,
+          "DER_S1": 0.0556,
+          "e_ratio_vs_D2": 1.0,
+          "pass_diff_vs_D2": 0.0,
+          "pass_diff_vs_A2": -0.0185,
+          "s1_diff_vs_D2": 0.0,
+          "s1_diff_vs_A2": -0.0555,
+          "der_diff_vs_D2": 0.0,
+          "der_diff_vs_A2": 0.0246
+        },
+        "heuristic_ast_edges": {
+          "passes": 41,
+          "trials": 54,
+          "pass_rate": 0.7593,
+          "cost_usd": 0.3453,
+          "E_agg": 118.7274,
+          "DER_planted": 0.0864,
+          "DER_S1": 0.0444,
+          "e_ratio_vs_D2": 2.9647,
+          "pass_diff_vs_D2": 0.0556,
+          "pass_diff_vs_A2": 0.0371,
+          "s1_diff_vs_D2": -0.0112,
+          "s1_diff_vs_A2": -0.0667,
+          "der_diff_vs_D2": -0.0617,
+          "der_diff_vs_A2": -0.0371
+        },
+        "majority_class": {
+          "passes": 39,
+          "trials": 54,
+          "pass_rate": 0.7222,
+          "cost_usd": 0.135,
+          "E_agg": 288.9574,
+          "DER_planted": 0.1235,
+          "DER_S1": 0.1111,
+          "e_ratio_vs_D2": 7.2155,
+          "pass_diff_vs_D2": 0.0185,
+          "pass_diff_vs_A2": 0.0,
+          "s1_diff_vs_D2": 0.0555,
+          "s1_diff_vs_A2": 0.0,
+          "der_diff_vs_D2": -0.0246,
+          "der_diff_vs_A2": 0.0
+        },
+        "labeled_regime_oracle": {
+          "passes": 43,
+          "trials": 54,
+          "pass_rate": 0.7963,
+          "cost_usd": 0.6962,
+          "E_agg": 61.7623,
+          "DER_planted": 0.0864,
+          "DER_S1": 0.0444,
+          "e_ratio_vs_D2": 1.5423,
+          "pass_diff_vs_D2": 0.0926,
+          "pass_diff_vs_A2": 0.0741,
+          "s1_diff_vs_D2": -0.0112,
+          "s1_diff_vs_A2": -0.0667,
+          "der_diff_vs_D2": -0.0617,
+          "der_diff_vs_A2": -0.0371
+        }
+      }
+    },
+    "icer_summary": {
+      "prospective_complexity_vs_heuristic_ast_edges": 0.0646,
+      "prospective_complexity_vs_A2": 0.0768,
+      "heuristic_ast_edges_vs_A2": 0.0951,
+      "note": "A2 retains highest aggregate passes/USD; routing policies trade higher pass rate and lower defect escape against incremental USD cost."
+    }
+  }
+}

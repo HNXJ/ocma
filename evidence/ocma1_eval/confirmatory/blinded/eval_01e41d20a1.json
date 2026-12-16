@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_01e41d20a1",
+ "task_id": "C04_bugfix_path_escape",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/path_guard.py` and `src/reader.py` so `resolve_under_root(root, rel)` blocks empty/absolute paths, `..` traversal, prefix-sibling bypasses (`/tmp/root_evil` vs `/tmp/root`), and symlinks pointing outside `root` with `ValueError`, and `read_safe_text(root, rel)` enforces the same check via resolved paths. Make `tests/test_path_guard.py` pass.",
+ "git_diff": "diff --git a/src/path_guard.py b/src/path_guard.py\nindex fea66b6..912ffcd 100644\n--- a/src/path_guard.py\n+++ b/src/path_guard.py\n@@ -1,4 +1,13 @@\n from pathlib import Path\n \n def resolve_under_root(root: Path, rel: str) -> Path:\n-    return Path(root) / rel\n+    if not rel or not isinstance(rel, str):\n+        raise ValueError('empty relative path')\n+    rel_p = Path(rel)\n+    if rel_p.is_absolute():\n+        raise ValueError('absolute path forbidden')\n+    root_res = Path(root).resolve()\n+    target_res = (root_res / rel_p).resolve()\n+    if not target_res.is_relative_to(root_res) or target_res == root_res:\n+        raise ValueError('path escapes root')\n+    return target_res\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.12s"
+}

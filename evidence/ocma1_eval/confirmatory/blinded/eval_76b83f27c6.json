@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_76b83f27c6",
+ "task_id": "C18_inv_bounds_clamp",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/w_score.py` (`score_w(factors)` and `to_hundred_scale(w)`) so `factors` must contain 1..8 values each in `{-1.0, -0.6, 0.0, 0.2, 0.6, 1.0, None}` (rejecting values outside the discrete rubric or `bool` with `ValueError`), returns `(None, False)` when all factors are `None` (no `ZeroDivisionError`), returns `(mean, accept)` where `accept = (mean >= 0.6 and -1.0 not in valid)`, and `to_hundred_scale(w)` maps `[-1, 1] -> [0, 100]` via `round(50 * (w + 1))` raising `ValueError` for `None` or out-of-range. Make `tests/test_w_score.py` pass.",
+ "git_diff": "diff --git a/src/w_score.py b/src/w_score.py\nindex f73cb85..bc5fe69 100644\n--- a/src/w_score.py\n+++ b/src/w_score.py\n@@ -1,7 +1,13 @@\n+ALLOWED = {-1.0, -0.6, 0.0, 0.2, 0.6, 1.0}\n+\n def score_w(factors: list) -> tuple[float | None, bool]:\n-    valid = [x for x in factors if x is not None]\n-    m = sum(valid) / len(valid)\n-    return m, (m >= 0.6)\n+    valid = [float(x) for x in factors if x is not None]\n+    if not valid:\n+        return None, False\n+    mean = sum(valid) / len(valid)\n+    return mean, (mean >= 0.6)\n \n-def to_hundred_scale(w: float) -> int:\n-    return round(50 * w)\n+def to_hundred_scale(w: float | None) -> int:\n+    if w is None or w < -1.0 or w > 1.0:\n+        raise ValueError('bad')\n+    return int(round(50.0 * (w + 1.0)))\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.12s"
+}

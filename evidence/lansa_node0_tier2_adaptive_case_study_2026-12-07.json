@@ -1,0 +1,121 @@
+{
+  "schema": "ocma.natural_case_study.lansa_node0_tier2.v1",
+  "case_type": "NATURAL_ADAPTIVE_INVESTIGATION_CASE_ONLY",
+  "comparative_validation": false,
+  "local_only_lansa_rule": true,
+  "excluded_from_paper_ocma1": true,
+  "date": "2026-12-07",
+  "source_repos": {
+    "jomission": "jomission@dev@f446e33556caa5b8314a2cb1e107bf089fa1215a",
+    "jaxfne_tier2_isolated": "jaxfne@_temp_cl1_adex2comp@c572d5b757e073af628f590f73fae6a4616697fc",
+    "jaxfne_phase_a_isolated": "jaxfne@_temp_adex2comp_phase_a@db690e40ed9d711db8f0458b5a89bb02d0b42cba"
+  },
+  "stages": [
+    {
+      "stage": "Route A (Forward-LFP Operator)",
+      "outcome": "QUALIFIED_DIAGNOSTIC",
+      "runs_or_configs": 24,
+      "preserved_negative": "Baseline passive projection yields Stage2:Ref r_ab = -0.6661",
+      "receipt": "results/lansa_nulls/forward_lfp_route_a/evidence_packet_data.json"
+    },
+    {
+      "stage": "Node 0 (Forward-LFP Replay + O38S)",
+      "outcome": "MIXED_OR_UNRESOLVED",
+      "runs_or_configs": 38,
+      "preserved_negative": "Stage2:Ref r_ab = -0.6661, r_gm = +0.3768; burst excision does not lift r_ab; all anatomical brackets fail ref_mode",
+      "receipt": "results/lansa_nulls/node0_replay/summary.json"
+    },
+    {
+      "stage": "Node 0b (Source-Resolved Spectral Decomp)",
+      "outcome": "MECHANISTIC_CONVERGENCE_NO_RECOVERY",
+      "runs_or_configs": 0,
+      "preserved_negative": "Uniform L23E morphology raises r_ab by +0.7223 (still ~+0.056 < 0.60); kernel-norm equalization -0.0028",
+      "receipt": "results/lansa_nulls/node0b_source_decomp/summary.json"
+    },
+    {
+      "stage": "Node 0c (5-Factor Passive Factorial)",
+      "outcome": "SENSITIVE_NO_ADMISSIBLE_RECOVERY",
+      "runs_or_configs": 468,
+      "preserved_negative": "4/468 pass r_ab >= 0.60 (pia only, max 0.6850); 0/468 pass joint recovery with A2 gamma ordering; unipolar max 0.1673, gt200 max 0.3584",
+      "receipt": "results/lansa_nulls/node0c_factorial/summary.json"
+    },
+    {
+      "stage": "CL1 Tier 1 (Closed-Loop 2x2 Point-AdEx)",
+      "outcome": "CL1_TIER1_NONZERO_INTERACTION_NO_RECOVERY",
+      "runs_or_configs": 20,
+      "preserved_negative": "0 recovery cells; gamma interaction did not replicate; realized driving-force shifts P_D/P_S (I = -0.2267 Disc, -0.1651 Conf at gt200)",
+      "receipt": "results/lansa_nulls/cl1_closed_loop_2x2/summary.json"
+    },
+    {
+      "stage": "CL1 Tier 2 Qual (Q1-Q8 + Cov(g,V))",
+      "outcome": "QUALIFIED_SINGLE_CELL",
+      "runs_or_configs": 0,
+      "preserved_negative": "Q1=0.0 mV, Q4<=7.56e-11 pA, Q5 cov err<=5.30e-16, Q8=0.0 mV",
+      "receipt": "results/lansa_nulls/cl1_tier2_qual/qual_summary.json"
+    },
+    {
+      "stage": "CL1 Tier 2 Phase A (Runtime + NetQual)",
+      "outcome": "PHASE_A_QUALIFIED",
+      "runs_or_configs": 8,
+      "preserved_negative": "g_c=20.0 nS selected; k=8 1 s VmHWM <= 3.36 GB; isopotential parity S 1.85% / M 3.90% / D 0.72%",
+      "receipt": "results/lansa_nulls/cl1_tier2_netqual/netqual_summary.json"
+    },
+    {
+      "stage": "CL1 Tier 2 Phase B (64-Run 2x2 Factorial)",
+      "outcome": "CL1_T2_NULL_OR_UNREPLICATED",
+      "runs_or_configs": 64,
+      "preserved_negative": "0 recovery cells (gt200 r_ab <= -0.0457, r_gm <= +0.5079); 0/4 primary interactions Holm-replicated; burst_duty = 0.0 (6 SD floor); secondary targeting main effect r_ab +0.5516 Disc / +0.5525 Conf",
+      "receipt": "results/lansa_nulls/cl1_tier2_2comp/summary.json"
+    },
+    {
+      "stage": "Follow-up 1 (Zero-Sim Dyn vs Expr Decomp)",
+      "outcome": "SECONDARY_BOUNDED_COUNTERFACTUAL",
+      "runs_or_configs": 0,
+      "preserved_negative": "Physically inseparable (|Delta_path|/|Delta_tot| = 0.933-0.937 in D0 for r_gm; |Z_sd(10 Hz)| shifts 2.25x-2.27x; driving-force mismatch -346 to -347 pA)",
+      "receipt": "results/lansa_nulls/cl1_tier2_decomp/decomp_summary.json"
+    },
+    {
+      "stage": "Follow-up 2 (JaxFNE c572d5b7 vs db690e40 Parity)",
+      "outcome": "NO_RERUN_NEEDED",
+      "runs_or_configs": 0,
+      "preserved_negative": "0.0 bitwise parity in Tier 2 regime (ext_delay_steps=20); 64/64 runs immune to ext_delay_steps=0 bug",
+      "receipt": "results/lansa_nulls/cl1_tier2_parity/parity_summary.json"
+    }
+  ],
+  "verification_costs": {
+    "cl1_tier2_wave_runs": 64,
+    "cl1_tier2_wave_vmhwm_mb_range": [3237.14, 3439.28],
+    "cl1_tier2_lansa_pytest_passed": 52,
+    "cl1_tier2_herrera_pytest_passed": 2,
+    "m3_trace_rows": 355,
+    "checklist_rows": 157,
+    "checklist_mean_score": 84.96,
+    "jaxfne_phase_a_pytest_passed": 129,
+    "token_api_cost_usd": "unknown"
+  },
+  "owner_interventions": [
+    "Auth N0 at 4aed7e60: authorized Node 0 forward-LFP + O38S replay",
+    "Node 0 acceptance + Auth N0b: authorized zero-sim source-resolved spectral decomp",
+    "Auth N0c: authorized 468-cell passive factorial",
+    "Auth CL1: closed passive forward-model search and authorized Tier 1 closed-loop 2x2",
+    "Auth CL1-T2 Option 1 (at 53bd88a): authorized minimal AdEx2Comp runtime + Phase A NetQual + Phase B 64-run Tier 2 wave",
+    "Tier 2 closure acceptance (at f446e33): authorized bounded zero-sim decomp, JaxFNE Phase B parity, and OCMA transfer"
+  ],
+  "remaining_holds": [
+    "Auth C (GEOM-R2 12 s)",
+    "PVE-KIN-2 execution",
+    "EPH-2",
+    "D8",
+    "Omission firewall",
+    "JaxFNE v0.5.13 release-cycle stop & G-0 manuscript freeze"
+  ],
+  "closure_and_adoption_addendum": {
+    "closed_at_jomission_sha": "b0d02d3109762641eeba7dbd24de4aa8ab96ba0b",
+    "closed_at_ocma_sha": "dc16d603738f404aa0f6b8a2816af2b4e355fa90",
+    "comparative_counterfactual_absent": true,
+    "xfer_03_status": "VERIFIED_DOWNSTREAM_CONTRIBUTION",
+    "xfer_03_receipt": "results/lansa_nulls/cl1_tier3_prep/analytical_predictions.json",
+    "xfer_02_consumer_parity_receipt": "results/lansa_nulls/cl1_tier3_prep/phase_b_consumer_parity.json",
+    "prospective_next_design_status": "PROSPECTIVE_DESIGN_AWAITING_AUTHORIZATION / DO_NOT_EXECUTE"
+  }
+}

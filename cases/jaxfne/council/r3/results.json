@@ -1,0 +1,538 @@
+{
+  "summary": "OCMA team run from a subject config: rate (council scores units, one feedback round) or work (swarm of workers, each result peer-scored on W8)",
+  "agentCount": 12,
+  "logs": [
+    "wave 1/1: 4 workers, 2 scorers each"
+  ],
+  "result": {
+    "mode": "work",
+    "config": "ocma-jaxfne",
+    "results": [
+      {
+        "task": "W1-audit-rows",
+        "report": "RESULT: Fixed. A non-int `line` (e.g. `[]`) in `audit_rows` now raises BuildError; the new case failed on baseline with TypeError and passes after the fix.\n\nCHANGES (observed, `<LOCAL_REPO>`, HEAD 880bf114):\n- `<LOCAL_REPO>/scripts/build_dashboard_data.py`: int/bool/range check moved above the `line in seen` duplicate check in `audit_rows` (lines 924-928). Nothing else changed.\n- `<LOCAL_REPO>/tests/test_dashboard_data.py`: added `\"line_unhashable\": lambda row: row.update(line=[])` to `AUDIT_MUTATIONS`.\n\nCOMMANDS (observed):\n- `python -m pytest -q tests/test_dashboard_data.py -k audit_refuses` on baseline: `1 failed, 6 passed`; `test_audit_refuses_a_mutated_consensus_row[line_unhashable]` fails with `TypeError: cannot use 'list' as a set element` at build_dashboard_data.py:925.\n- Same command after fix: `7 passed, 79 deselected`.\n- `python -m pytest -q tests/test_dashboard_data.py -k audit`: `8 passed, 78 deselected`.\n- `git status --short`: only the two files above modified. No commit, push, branch or stash.\n\nOPEN:\n- Not run: full `tests/test_dashboard_data.py` and the broad gate (not in packet scope).\n- Inferred: no other code path depends on the old error ordering.",
+        "scores": [
+          {
+            "units": [
+              {
+                "unit": "W1-audit-rows",
+                "scores": {
+                  "Acceptance met": 1,
+                  "Scope kept": 1,
+                  "Evidence cited": 0.6,
+                  "Test red first": 0.6,
+                  "No invented values": 0.6,
+                  "Gate rerun": 1,
+                  "Clean diff": 1,
+                  "Report calibrated": 1
+                },
+                "evidence": {
+                  "Acceptance met": "Re-run in <LOCAL_REPO>: `python -m pytest -q tests/test_dashboard_data.py -k audit_refuses` -> '7 passed, 79 deselected in 0.81s'; `-k audit` -> '8 passed, 78 deselected in 0.79s'. Fix at scripts/build_dashboard_data.py:925-926 (int/bool/range check now precedes `if line in seen` at :928).",
+                  "Scope kept": "`git diff 880bf114 --stat` lists only scripts/build_dashboard_data.py (4 lines, 2+/2-) and tests/test_dashboard_data.py (1 line, +1). `git status --short --ignored` shows only those two modified plus ignored .pytest_cache. No other paths touched.",
+                  "Evidence cited": "Report cites commands with outputs and cites build_dashboard_data.py:925 and lines 924-928, which match the diff. Test-file addition is cited by file only, without line; the entry is at tests/test_dashboard_data.py:1030 (grep). Verified the cited outputs by re-run for the post-fix counts only.",
+                  "Test red first": "New case 'line_unhashable' (tests/test_dashboard_data.py:1030) feeds the test at :1052-1056, which asserts pytest.raises(module.BuildError). Base code at 880bf114 (git show, lines 925-928) runs `if line in seen` before the int check, so `line: []` raises TypeError on base and the test fails there. Base failure run NOT re-executed by this scorer (reported by worker: '1 failed, 6 passed'), so partial.",
+                  "No invented values": "Post-fix counts (7 passed / 79 deselected; 8 passed / 78 deselected) reproduced exactly. Baseline counts (1 failed, 6 passed) and the TypeError message were not reproduced. Paths and names in the diff trace to the repo.",
+                  "Gate rerun": "Both packet acceptance commands re-run in under 1 s each, summary lines seen: '7 passed, 79 deselected' and '8 passed, 78 deselected'. Matches the report.",
+                  "Clean diff": "Diff is the requested reorder plus one dict entry. No debug output, reformatting, stray files or dead code. Only tracked-file changes; no untracked files.",
+                  "Report calibrated": "Report marks the ordering-consequence claim as inferred and lists what was not run (full test file, broad gate). No unmarked claims beyond the baseline run it reports as observed."
+                },
+                "notes": "W = (1+1+0.6+0.6+0.6+1+1+1)/8 = 0.85; /100 = round(50*(0.85+1)) = 93 (92.5 before rounding). No factor at -1, so the W >= 0.6 merge rule is met on the scores; the keeper still reads the diff and reruns the check. Open: baseline red run not re-executed (factor 4 partial); test-file locator lacks a line number (factor 3). Edited nothing; only read commands and two pytest runs in the worktree."
+              }
+            ]
+          },
+          {
+            "units": [
+              {
+                "unit": "W1-audit-rows",
+                "scores": {
+                  "Acceptance met": 1,
+                  "Scope kept": 1,
+                  "Evidence cited": 1,
+                  "Test red first": 0.6,
+                  "No invented values": 1,
+                  "Gate rerun": 1,
+                  "Clean diff": 1,
+                  "Report calibrated": 1
+                },
+                "evidence": {
+                  "Acceptance met": "<LOCAL_REPO>: `python -m pytest -q tests/test_dashboard_data.py -k audit_refuses` rc=0, output `7 passed, 79 deselected in 0.82s` (log: <SESSION_DIR> `-k audit` rc=0, `8 passed, 78 deselected`.",
+                  "Scope kept": "git status --short shows only M scripts/build_dashboard_data.py and M tests/test_dashboard_data.py. The diff hunk is scripts/build_dashboard_data.py:922-932 (audit_rows only); the test change is tests/test_dashboard_data.py:1030 (AUDIT_MUTATIONS entry).",
+                  "Evidence cited": "Report cites commands with outputs and locates the change at build_dashboard_data.py:924-928. sed -n 915,940 confirms the int/bool/range check at lines 925-926 and `if line in seen` at 927 in the new file; the baseline hunk context places `if line in seen` at 925, matching the reported TypeError site. The one inferred claim is flagged as inferred.",
+                  "Test red first": "The new case `line_unhashable` is added to AUDIT_MUTATIONS (tests/test_dashboard_data.py:1030). The baseline failure (`1 failed, 6 passed`, TypeError at build_dashboard_data.py:925) is the worker's observed output. The scorer did not re-run it on the base 880bf114, so this is partial (+0.6).",
+                  "No invented values": "Counts 7/79/8/78 match the scorer's reruns. Paths and line numbers resolve to the files in the worktree. The error message text is unchanged from the original check.",
+                  "Gate rerun": "Acceptance command re-run by the scorer, rc=0 with `7 passed, 79 deselected` for audit_refuses and `8 passed, 78 deselected` for audit. The command took under 1 s, so it was in scope.",
+                  "Clean diff": "The diff is a 2-line move plus one added dict entry. git status shows no stray or untracked files in the worktree. Scorer's logs were written to the scratchpad, outside the repo.",
+                  "Report calibrated": "The report states what it did not run (full test file and broad gate), flags the no-other-code-path claim as inferred, and states that nothing was committed or pushed."
+                },
+                "notes": "Overall W = 7.6/8 = 0.95, /100 = 98. The only partial factor is Test red first, because the baseline failure was not re-run by the scorer. The full tests/test_dashboard_data.py file and the broad gate were not run. The change itself is verified by the reruns above. Packet scope and the edit limits were respected."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "task": "R2-b1-constants",
+        "report": "RESULT\nRead-only inventory, observed at 880bf114. The M3 drive mismatch is confirmed. Two more mismatches were not in the packet: Jaxley's E_L and its run grid. Most M1/M2 values match the lane sources, but M2 citation lines are stale by 2. \"= H\" means equal to the lane value that the harness calls.\n\n| constant | B / N / J value | cited | = H |\n|---|---|---|---|\n| J_mV, g, eta | 0.1; 4.5, 0.9 (B:131-137, N:120) | yes, LB:32, 48 | yes |\n| tau, theta, V_reset, t_ref, D | 20, 20, 10 mV; 2 ms; 1.5 ms | yes, LB:33-37, 63, 151 | yes |\n| p, nuthr, E frac | 0.1; 10 Hz; 0.8 | yes, LB:38-41 | yes |\n| N_REF, Cext | 12500; 1000 (B:129 re-derived, N:125 hard-coded) | yes, LB:82, 165-179 | yes (inferred) |\n| nuext | 9 Hz | yes, LB:165-166 | yes |\n| M2 a,b,c,d | B:233-236, N:201-204 | LI:235-238, stale (real 237-240) | formula yes, draws differ |\n| M2 W ranges | B:258-259, N:217,222 | LC:58; LI:239-242 stale (real 241-244) | formula yes, draws differ |\n| M2 noise | B:271-272 (5√2, 2√2); N:225,231 (5/√dt, 2/√dt) | LC:57 | yes |\n| M2 v0, u0, drive | B:248-253, N:206-208 | H:246-249 | yes |\n| M2 threshold 30, eq 0.04/5/140 | B:237, 246 | none | N: NEST default, unread |\n| HH Cm, gNa, gK, gL, ENa, EK | J:44-45 | EH:42-55 | yes |\n| HH E_L | J:46 = -54.378 | EH:24, 45 = -54.3 | NO |\n| area 62.83 um2 | J:46 | none in EH | n/a |\n| threshold -20 | J:137 | EH:72 | yes |\n| M3 I_ext | H:307 = 10 | H:60 | J: none |\n| M3 OU | H:311-312 tau 20, sigma 0.05; J:47 mu 10, sigma 5, theta 1/ms | EH:69, 300-317 (form only) | NO |\n| dt, duration | B/N 0.1, 1000; J 0.025, 500 (J:41-42) | prereg by name | J NO |\n\nMismatches\n1. M3 drive confirmed: H uses I_ext 10 plus OU (tau 20 ms, sigma 0.05, mean 0 inferred). J uses OU mu 10, sigma 5, theta 1/ms (J:47,110-118,126; H:307-312).\n2. Sigma units open: EH:98,313 states sigma in mA/cm2, while H passes I_ext in uA/cm2 with sigma 0.05 unscaled. If the lane convention holds, H's OU is 1000x smaller than intended.\n3. J E_L -54.378 vs lane -54.3. J:179 reverses the two values.\n4. J run_cell defaults (500 ms, dt 0.025) apply when the spec omits them. CLI defaults: N 100 ms, seed 7 (N:447-448); J dt 0.025 (J:314).\n5. M2 citation lines in B and N are stale by 2 (see table).\n6. M2 draws: B/N use numpy; H uses JAX keys (LI:234).\n7. M1 external delay: N uses dt (N:190); B uses 0. Both are flagged in-file.\n8. B:209 samples recurrent sources with replacement. B:350-356 flags this. H's sampler is unverified.\n9. B:438 labels the M1 inhibitory population \"PV\" (label only).\n10. J:232 hard-codes device_used cpu-float32 regardless of dtype.\n11. B:239 I_syn decay (100 ms) is unused.\n\nNo source citation: N:161-164 (C_m 250 pF, E_L 0, V_m 0); B:237, 246 (Izhikevich equation constants and threshold); B:239 (I_syn 100 ms); J:46 (area 62.83, not in EH); J:190 (v_init -70).\n\nCHANGES: none. COMMANDS: read-only cat, sed, grep. No tests run.\nOPEN: H ou_sigma unit (simulate_hh not read); Cext=1000 via lane _cext (inferred, not executed); Jaxley channel constants (unread).",
+        "scores": [
+          {
+            "units": [
+              {
+                "unit": "R2-b1-constants",
+                "scores": {
+                  "Acceptance met": 0.6,
+                  "Scope kept": 1,
+                  "Evidence cited": 0.6,
+                  "Test red first": null,
+                  "No invented values": 1,
+                  "Gate rerun": null,
+                  "Clean diff": 1,
+                  "Report calibrated": 0.6
+                },
+                "evidence": {
+                  "Acceptance met": "Table lumps rows (e.g. 'J_mV, g, eta'; 'tau, theta, V_reset, t_ref, D') and gives no per-file path:line for each constant. Rate-function constants (HH rate shapes, emitters_hh.py ~:110-290) are not inventoried. Packet asked for one row per constant.",
+                  "Scope kept": "git -C <JAXFNE_REPO> diff --stat HEAD -- artifacts/runs/benchmark/ prints nothing; git status shows only pre-existing ?? bash.exe.stackdump and grep.exe.stackdump. Worker wrote no files.",
+                  "Evidence cited": "Most rows cite lane lines, but shorthand prefixes ('LB:', 'LI:', 'EH:') are used, and dt/duration rows cite the prereg 'by name' only (PREREG_B1_0510.md:35 gives dt 0.1 ms, 1000 ms; not cited with a path:line in the report). Jaxley E_L claim cites J:179 text, which is the file's own claim, not a lane read.",
+                  "Test red first": "Packet adds no test (null).",
+                  "No invented values": "Traced: harness :307 I_ext=10; :311-312 ou_tau 20, ou_sigma HH_OU_SIGMA_CLIP; emitters_hh.py:69 = 0.05; jaxley J:46-47 (E_L -54.378, mu 10, sigma 5, theta 1); emitters_hh.py:45 EL -54.3; api:32-48 (J 0.1, D 1.5, tau 20, theta 20, Vr 10, p 0.1, nuthr 10, E 0.8, g 4.5, eta 0.9); api:82 N_REF 12500; run_izh_core.py:57-58 (NOISE_STD, W_RANGE); brian2 :271-272 and nest :225,231 noise std match 5/sqrt(dt), 2/sqrt(dt). No value in the report lacked a source.",
+                  "Gate rerun": "Packet names no acceptance command; the scorer ran read-only greps and cat only. Null.",
+                  "Clean diff": "No change to tracked files (empty diff under artifacts/runs/benchmark/). Report lists CHANGES: none.",
+                  "Report calibrated": "Good: marks OPEN items (ou_sigma unit, Cext inferred, Jaxley channel unread), 'inferred' for the mean-0 OU, and 'No tests run'. Weak: says the M3 drive is confirmed without noting tau mismatch; misses that the Jaxley HH dict is not applied (see notes); misses 3 stale or missing citations and 3 undocumented seed constants."
+                },
+                "notes": "Observed at 880bf114. CONFIRMED M3 drive mismatch: harness uses I_ext=10 (b1_harness.py:307) plus OU tau 20 ms (:311) and sigma=HH_OU_SIGMA_CLIP=0.05 (:312; emitters_hh.py:69); b1_jaxley.py:47 uses mu 10, sigma 5, theta 1, applied at :110-118 and :126. Prereg PREREG_B1_0510_amendment1_erratum1.md:9-11 states the same mismatch. Additional mismatches not in the worker report: (a) Jaxley OU tau = 1/theta = 1 ms (J:114) vs harness tau 20 ms. (b) Jaxley HH values (J:44-46) are recorded in the receipt but not applied: J:130 calls insert(HHChannel()) with no params, so gNa/gK/E_L in the receipt are not what runs. (c) J:5-8 header cites emitters_hh.py:42-55 for E_L -54.378; emitters_hh.py:24,45 give -54.3. (d) Sigma unit: emitters_hh.py:98 and :313 say the lane OU sigma is mA/cm2 and uA/cm2 callers scale by 1000; harness passes 0.05 unscaled, so the harness OU is 1000x smaller under that convention (simulate_hh not read). (e) Stale citations: b1_brian2.py:167 and b1_nest.py:150 cite run_izh.py:243-244 for noise; real noise is :245-246 (243-244 are the sign and W lines). (f) Undocumented seed constants with no citation: b1_brian2.py:274 (1000000*build_seed+7), b1_jaxley.py:204 (1000000*build_seed+seed+i), b1_nest.py:334 (rng_seed=seed+1). (g) Recurrent w: b1_brian2.py:135 and b1_nest.py:124 hard-code 0.1 mV; brunel2000_api.py:112-116 documents w=J*sqrt(n) with 1/sqrt(total_n) kernel normalization, so equal in documented intent; engine normalization not read (unverified). (h) Brian2 I_syn (b1_brian2.py:237,239) is set to 0 at :254 and never driven; the 100 ms decay is inert. (i) Jaxley dt 0.025 and duration 500 (J:41-42) and CLI duration 100 (J:313) differ from the prereg grid (dt 0.1, 1000 ms, PREREG:35); no Jaxley grid exists in the driver, so this is a gap, not a run mismatch. Cext=1000 is derived from brunel2000_api.py:75-77, 85-88 (ne at N_REF 12500 = 10000, round(0.1*10000)), not executed. Headline W = (0.6+1+0.6+1+1+0.6)/6 = 0.8, /100 = 90 (derived). Verdict: report is usable with the additions above."
+              }
+            ]
+          },
+          {
+            "units": [
+              {
+                "unit": "R2-b1-constants",
+                "scores": {
+                  "Acceptance met": 0.6,
+                  "Scope kept": 1,
+                  "Evidence cited": 0.6,
+                  "Test red first": null,
+                  "No invented values": 0.6,
+                  "Gate rerun": null,
+                  "Clean diff": 1,
+                  "Report calibrated": 1
+                },
+                "evidence": {
+                  "Acceptance met": "Partial. Report gives mismatches and a no-citation list, and confirms the M3 drive mismatch (<JAXFNE_REPO>/artifacts/runs/benchmark/b1/b1_harness.py:307 i_ext=10; :311-312 ou_tau 20, ou_sigma=HH_OU_SIGMA_CLIP; b1_jaxley.py:47 OU mu 10 sigma 5 theta 1). The table departs from the packet format: B/N/J values share one column without per-file path:line, and the '= H' column has no per-file locators.",
+                  "Scope kept": "git -C <LOCAL_REPO> status --porcelain: empty; git diff --stat: empty; HEAD 880bf114. The result touches no path.",
+                  "Evidence cited": "Most claims carry path:line, verified for: b1_jaxley.py:41-42,46,47; b1_nest.py:444-449; run_izh.py:237-240 (a,b,c,d, so the report's LI:235-238 is stale); emitters_hh.py:45 (EL -54.3), :69 (HH_OU_SIGMA_CLIP 0.05), :313 and :649 (sigma in mA/cm2, I_ext in uA/cm2). Deductions: the report uses undefined aliases (B, N, J, H, LB, LI, LC, EH) instead of repo paths, and some lines are not resolvable from the report alone.",
+                  "Test red first": "Null. The packet adds no test.",
+                  "No invented values": "Verified against source: harness 240-244 a/b/c/d formulas; harness 49-50 and PREREG_B1_0510.md:35 (dt 0.1 ms, 1000 ms); nest/brian2 values match the lane sources. Not re-read by this scorer: b1_brian2.py:209, 239, 350-356; b1_jaxley.py:190, 232; b1_nest.py:190 (external delay). Score held at partial.",
+                  "Gate rerun": "Null. The packet names no acceptance command and no summary line. The scorer re-checked cited lines with read-only sed, grep and git commands instead.",
+                  "Clean diff": "The worktree at 880bf114 is clean (git status --porcelain empty, diff empty); no stray files.",
+                  "Report calibrated": "The report marks inferred items (N_REF and Cext=1000 'inferred, not executed'; OU mean 0 'inferred'), states open items (simulate_hh not read; Jaxley channel constants unread), and says 'No tests run'."
+                },
+                "notes": "Confirmed: the M3 drive mismatch (harness I_ext 10 uA/cm2 plus OU sigma 0.05 tau 20; Jaxley OU mu 10 sigma 5 theta 1). The harness and erratum agree: PREREG_B1_0510_amendment1_erratum1.md:9-11. Sigma units: emitters_hh.py:313 says sigma is mA/cm2 and uA/cm2 callers must scale by 1000. noise_gain defaults to 1.0 (:604), so the harness OU is unscaled. Inferred, not executed: the harness OU is about 1000x smaller than the lane convention. Two mismatches not in the packet, confirmed by this scorer: Jaxley run grid dt 0.025 and duration 500 (b1_jaxley.py:41-42) against the prereg's 0.1 ms and 1000 ms (PREREG_B1_0510.md:35); Jaxley E_L -54.378 (b1_jaxley.py:46) against lane -54.3 (emitters_hh.py:45). Minor report errors: the J:179 reversal of the two E_L values is confirmed; NEST CLI defaults are at b1_nest.py:448-449, not 447-448. Score: W = mean of non-null factors = 0.80, /100 = round(50(W+1)) = 90."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "task": "R3-conformance",
+        "report": "RESULT: `check_replications.py --check` (HEAD 880bf114, rc=0) prints `findings=28 known=28 unlisted=0 stale=0`. Excluding 11 S1 exceptions leaves 17 non-S1 known violations (observed). Smallest fixes below are inferred from the rule text and file listings. No files were edited or written.\n\nCHANGES: none (read-only).\n\nCOMMANDS:\n- `python scripts/check_replications.py --check` → `replication-audit: findings=28 known=28 unlisted=0 stale=0`, rc=0\n\n| # | lane | rule | evidence path:line | smallest fix (files) | owner decision? |\n|---|---|---|---|---|---|\n| 1 | qlearning | R1 | `artifacts/etudes/papers/qlearning/` (no SOURCE_P1, PORT_SPEC, PREREG_P3); `dashboard/sources.json` stage P3 | add the three records, or lower stage in sources.json (files: qlearning/, sources.json) | yes if stage changes; a status claim |\n| 2 | izhikevich2003 | R1 | `dashboard/sources.json` stage P6; folder lacks LEDGER.md | add LEDGER.md (or lower stage) (izhikevich2003/, sources.json) | yes if stage changes |\n| 3 | pcl (pcl-fig3) | R1 | `dashboard/sources.json:198`; folder lacks RESULT_P3*.md | add RESULT_P3 record or lower stage (pcl/, sources.json) | yes if stage changes |\n| 4 | hh-at01 | R1 | `dashboard/sources.json:356-364`, stage P3, page `models/hh_at01.md`; names no folder | add `stage_artifacts` path to the folder holding the AT-01 work (sources.json; folder not located) | no if pure mapping; confirm the folder |\n| 5 | brunel2000 | R6 | 13 files (lane T-32) | move 6+ files into a subfolder by kind (prereg/, scores/) (brunel2000/) | yes if signed prereg paths are pinned |\n| 6 | caminos | R6 | 35 files | split by kind into subfolders (caminos/) | yes if any path is in frozen_manifest |\n| 7 | izhikevich2003 | R6 | 14 files | split by kind (izhikevich2003/) | yes if pinned |\n| 8 | pcl | R6 | 24 files | split by kind (pcl/) | yes if pinned |\n| 9 | potjans2014 | R6 | 9 files (T-49) | move scripts or results into a subfolder (potjans2014/) | yes if P3 v2 pinned |\n| 10 | vogels2011 | R6 | 10 files (T-49) | move `read_convergence.py` or results into subfolder (vogels2011/) | yes if P3 v4 pinned |\n| 11 | caminos | S2 | `cellrep_figures.py:63` (`ROUTE=\"oracle\"` line 53) imports `caminos_jax` | switch default route to core, or move oracle import behind an explicit route flag (cellrep_figures.py) | yes: changes Cell Reports figure output (note says core not equivalent at n 12) |\n| 12 | caminos | S2 | `calibration/attribute_o83.py:27` imports `caminos_jax` | move the oracle import into a test-only harness (attribute_o83.py) | yes: attributes PLoS runs |\n| 13 | pcl/port | S2 | `pcl_binned_jax.py:64` imports `pcl_event_ref` | extract the shared config/loader into a non-oracle module (pcl_binned_jax.py, new helper) | yes: scored path |\n| 14 | pcl/port | S2 | `run_tuning.py:54` imports `pcl_event_ref` | same extraction (run_tuning.py, helper) | yes: scored path |\n| 15 | pcl/port | S2 | `run_tuning.py:55` imports `pcl_event_ref_numba` | same extraction for the numba kernel (run_tuning.py, helper) | yes: scored path |\n\nOPEN:\n- Rows 1–4 and 11–15 are the ones that need owner input; rows 5–10 are mechanical moves but may break pinned paths (unverified: frozen_manifest not read).\n- I did not verify that any fix leaves the check output clean; no candidate patch was run.\n- The hh-at01 folder is unknown (inferred, not located).\n- Rule texts for R1, R6 and S2 are read from `scripts/check_replications.py` docstrings at lines 11, 27, 51 (observed).",
+        "scores": [
+          {
+            "units": [
+              {
+                "unit": "R3-conformance",
+                "scores": {
+                  "Acceptance met": 0.6,
+                  "Scope kept": 1,
+                  "Evidence cited": 0.6,
+                  "Test red first": null,
+                  "No invented values": 1,
+                  "Gate rerun": 1,
+                  "Clean diff": 1,
+                  "Report calibrated": 0.6
+                },
+                "evidence": {
+                  "Acceptance met": "scripts/replication_known_violations.json: 17 non-S1 entries (R1 6, R6 6, S2 5). Worker rows 1-15 cover all 17 (qlearning's 3 R1 entries merged into row 1). Rows 11-12 (caminos cellrep_figures.py:63, calibration/attribute_o83.py:27) carry reason 'owner exception 2026-11-03 (permanent)' in the same JSON, so their fix is not a violation fix.",
+                  "Scope kept": "`git -C <JAXFNE_REPO> status --porcelain` shows only bash.exe.stackdump and grep.exe.stackdump, both untracked before the worker ran (session gitStatus snapshot). `git -C <JAXFNE_REPO> diff --stat` empty. `git -C <LOCAL_REPO> status --porcelain` empty.",
+                  "Evidence cited": "Rows 1-4 and 11-15 cite path:line; re-read and matched: dashboard/sources.json:198 (pcl-fig3), :356-364 (hh-at01), cellrep_figures.py:53 and :63, attribute_o83.py:27, pcl/port/pcl_binned_jax.py:64, run_tuning.py:54-55. Rows 5-10 give file counts with no path:line or command output (they match the checker's direct-child counts: brunel 13, caminos 35, izhikevich 14, pcl 24, potjans 9, vogels 10).",
+                  "No invented values": "Counts 28/28/0/0 and the 17 non-S1 total re-derived from `python scripts/check_replications.py --check` output and the JSON. Worker's cited line numbers all match. hh-at01 folder honestly marked not located (no file under artifacts/etudes/papers matches hh_at01).",
+                  "Gate rerun": "Ran `python scripts/check_replications.py --check` at 880bf114: `replication-audit: findings=28 known=28 unlisted=0 stale=0`, rc=0. Same as worker.",
+                  "Clean diff": "No changes to jaxfne or the ocma worktree (see Scope kept).",
+                  "Report calibrated": "Fix column labelled inferred; frozen_manifest not read and no patch run, both stated. Missed: rows 11-12 contradict a recorded permanent owner exception; row 8 (pcl) already has 7 direct subfolders (cap is 7), so 'split into subfolders' needs reuse of existing folders or it breaks R6 folder cap."
+                },
+                "notes": "Corrections to the worker table. Row 11 and 12: no code fix; the owner exception stands, and 'switch default route to core' would change Cell Reports output (cellrep_figures.py note: core not equivalent at n 12). Owner decision only to revoke the exception. Row 8 pcl: R6 counts 7 folders plus 24 files; split must not add a folder. Row 1: qlearning needs SOURCE_P1.md, PORT_SPEC.md, PREREG_P3*.md, or lower stage; treat as 3 items. Recursive find counts differ from the checker (caminos 55, pcl 129); the checker uses direct children, so the recursive counts are not violations. Rows 13-15 (pcl S2, 'B4 S2 follow-up') are not owner exceptions and stay open. Owner decision needed: rows 1-4 (stage claims), 5-10 (pinned paths, T-32/T-49 lanes), 13-15 (scored path). W = mean(0.6, 1.0, 0.6, 1.0, 1.0, 1.0, 0.6) = 0.83; /100 = 91. Merge gate W>=0.6, no -1: passes."
+              }
+            ]
+          },
+          {
+            "units": [
+              {
+                "unit": "R3-conformance",
+                "scores": {
+                  "Acceptance met": 0.6,
+                  "Scope kept": 0.6,
+                  "Evidence cited": 0.6,
+                  "Test red first": null,
+                  "No invented values": 1,
+                  "Gate rerun": 1,
+                  "Clean diff": null,
+                  "Report calibrated": 1
+                },
+                "evidence": {
+                  "Acceptance met": "Command run by scorer at HEAD 880bf114: `python scripts/check_replications.py --check` printed `replication-audit: findings=28 known=28 unlisted=0 stale=0`, rc=0. Violation list matches the worker table (6 R1, 6 R6, 11 S1, 5 S2). Score is partial because the smallest fixes are inferred and no fix was run against the check.",
+                  "Scope kept": "Packet is read-only. Scorer ran only read commands. Worker reports no edits. No git status taken in the shared tree, so writes were not checked directly.",
+                  "Evidence cited": "Most rows cite a command, a path:line or a sources.json line (dashboard/sources.json:356-364 for hh-at01 and :196-199 for pcl-fig3; cellrep_figures.py:53 and :63; attribute_o83.py:27; pcl_binned_jax.py:64; run_tuning.py:54-55). Rows 5-10 (R6 file counts) cite check output only. frozen_manifest was not read. Rule text cites check_replications.py:11 (R1), :27 (R6), :51 (S2), all checked.",
+                  "No invented values": "Counts traced: 28 findings = 11 S1 (the S1 entries in the check output) + 17 non-S1 (R1 6, R6 6, S2 5). Entry counts in replication_known_violations.json match the output. Row 4 folder is marked unknown, not invented.",
+                  "Gate rerun": "Acceptance command re-run by scorer; summary line `replication-audit: findings=28 known=28 unlisted=0 stale=0` and rc=0 seen. Runtime under 2 min.",
+                  "Report calibrated": "Report marks fixes as inferred, lists unverified items (rows 5-10 pinned paths, hh-at01 folder, no patch run) and states it edited nothing."
+                },
+                "notes": "Non-S1 violations (17) and smallest fix. Owner decision = yes if the fix changes a scored result, prereg or public API. (1) qlearning R1, 3 missing records (SOURCE_P1, PORT_SPEC, PREREG_P3): add records or lower stage in sources.json; owner yes if stage changes. (2) izhikevich2003 R1, stage P6 lacks LEDGER.md: add it or lower stage; owner yes. (3) pcl R1, stage P5 lacks RESULT_P3*.md: add it or lower stage; owner yes. (4) hh-at01 R1: sources.json lacks a folder; add stage_artifacts path after locating the AT-01 folder; owner no if pure mapping. (5) brunel2000 R6 13 files: split into subfolders; owner yes if signed prereg paths are pinned. (6) caminos R6 35 files: split by kind; owner yes if pinned in frozen_manifest (unread). (7) izhikevich2003 R6 14 files: split; owner yes if pinned. (8) pcl R6 24 files: split; owner yes if pinned. (9) potjans2014 R6 9 files (T-49): move scripts or results into subfolder; owner yes if P3 v2 pinned. (10) vogels2011 R6 10 files (T-49): same; owner yes if P3 v4 pinned. (11) caminos S2: cellrep_figures.py:63 imports caminos_jax under ROUTE=oracle (line 53); switch default to core or gate import behind a route flag; owner yes (changes Cell Reports figure output). (12) caminos S2: calibration/attribute_o83.py:27 imports caminos_jax; move to a test-only harness; owner yes (attributes PLoS runs). (13) pcl S2: pcl_binned_jax.py:64 imports pcl_event_ref; extract shared config and loader to a non-oracle module; owner yes (scored path). (14) pcl S2: run_tuning.py:54 imports pcl_event_ref; same extraction; owner yes. (15) pcl S2: run_tuning.py:55 imports pcl_event_ref_numba; same extraction; owner yes. Open: the fixes are inferred from rule text and file listings, none was run against the check, and rows 5-10 may break pinned paths. Worker report accepted as matching the check output. Not checked: the diff in <LOCAL_REPO> (git diff --stat printed nothing, rc 0; the path's existence was not separately confirmed)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "task": "R4-repro-gaps",
+        "report": "RESULT: Section 7 does not close yet under the owner's rule. Three gaps touch 0.5.9 items and are still open (rows 2, 3, and the unknown part of 6). Two rows are stale: NEST/Jaxley baselines and the Jansen-Rit generator now exist. Baseline 880bf114, worktree clean (observed).\n\n| # | Gap (section 7) | Status | Evidence | Class |\n|---|---|---|---|---|\n| 1 | Frozen figures write-once; generators list them as outputs | Open | `scripts/publication_figures/fig01_grammar.py:7-10` lists frozen outputs; no write guard found (only a comment at :40). Manifest `artifacts/publication/frozen_manifest.json` says write-once | Paper lane (refreeze, 0.5.11 per `arxiv_paper_plan.md:80`) |\n| 2 | Figs 1-7 dimension-only off macOS | Open | `tests/test_equivalence_gate_v20260815.py:74-81` unchanged | 0.5.9 item (F3 via fig06) |\n| 3 | Only F1 has a generator; 23 partial/none | Open, and the text is inconsistent | Section 5 counts say 3 \"command exists\" (F1, S1, S5) and 21 partial | 0.5.9 item (F3, F5-F7, S1 per plan line 78) |\n| 4 | No data/code availability statement | Open | Grep of README, docs and `artifacts/programme/paper` finds none | Paper-only |\n| 5 | Paper licence CC BY 4.0 declared nowhere | Open | `LICENSE` is MIT (Hamed Nejat 2024-2026); CC BY appears only as a goal in `artifacts/programme/design/plans/arxiv_paper_plan.md:3` | Paper-only |\n| 6 | PCL natural-image licence unknown | Partly open | `artifacts/etudes/papers/pcl/SOURCE_P1.md:47` \"unknown\"; DVS128 CC-BY and N-MNIST CC-BY-SA resolved at :49 | 0.5.9 item (PCL R2-R5) for the unknown part |\n| 7 | No generator for Jansen-Rit or kernel-LFP (S16) | Partly stale | `artifacts/etudes/papers/jansenrit1995/run_jr_fig3.py` exists (commits bd007662, a6f4d867, in HEAD); no kernel-LFP generator found | S16 is 0.5.10, not 0.5.9 |\n| 8 | No NEST or Jaxley baseline (F4, S6) | Stale | `artifacts/runs/benchmark/b1/b1_nest.py:285` (`import nest`) and `b1_jaxley.py:122` are tracked; the audit searched only `scripts/benchmarks` | F4/S6 are 0.5.10 items; runnability not checked |\n\nCHANGES: none (read-only; no files written).\n\nCOMMANDS (summary lines):\n- `git rev-parse --short HEAD` gives 880bf114; `git status --porcelain` empty.\n- `sed -n '125,160p'` on the audit gives section 7 as 8 gap rows.\n- `grep -rnE \"^\\s*(import|from) (nest|pynest|jaxley)\\b\" --include=*.py .` gives b1_nest.py:285 and b1_jaxley.py:122.\n- `git merge-base --is-ancestor a6f4d867 HEAD` gives in HEAD.\n\nOPEN:\n- Row 3: the audit's \"only F1\" text contradicts its own count of 3 (observed).\n- Row 8: the b1 baseline scripts are not run (unknown whether they run).\n- Row 7: kernel-LFP absence is inferred from a name grep, not a full search.\n- Classes in the table are inferred from the owner rule and the plan lines.",
+        "scores": [
+          {
+            "units": [
+              {
+                "unit": "R4-repro-gaps",
+                "scores": {
+                  "Acceptance met": 0.6,
+                  "Scope kept": 1,
+                  "Evidence cited": 0.6,
+                  "Test red first": null,
+                  "No invented values": 0.6,
+                  "Gate rerun": 0.6,
+                  "Clean diff": 1,
+                  "Report calibrated": 0.6
+                },
+                "evidence": {
+                  "Acceptance met": "Report covers all 8 rows of audit section 7 (reproducibility_audit.md:136-143) with status and class. Row 2 class '0.5.9 item (F3 via fig06)' is inferred and weak: the gate needs an owner decision on the renderer (audit :137). Row 1 gives no dated note for the paper-lane move, which the owner rule requires.",
+                  "Scope kept": "git -C <LOCAL_REPO> diff --stat: empty; git -C <JAXFNE_REPO> status --porcelain: only bash.exe.stackdump and grep.exe.stackdump, both already in session gitStatus. Read-only packet respected.",
+                  "Evidence cited": "Most rows cite path:line. Absence claims lack a command: row 1 'no write guard found', row 4 'grep finds none', row 5 'CC BY appears only as a goal' (grep without its command line; audit :60 and :140 also cite CC BY).",
+                  "Test red first": "Packet adds no test; null.",
+                  "No invented values": "Verified: 21 partial + 3 command-exists = 24 rows (reproducibility_audit.md:82-104). b1_nest.py:285 'import nest' and b1_jaxley.py:122 tracked (git ls-files). a6f4d867 and bd007662 are ancestors of HEAD (merge-base --is-ancestor). Not verified: that those commits touched run_jr_fig3.py; its last commit is 8516c721. Report's grep summary omits .claude/worktrees/*.py jaxley hits that the stated command also returns.",
+                  "Gate rerun": "Packet names no acceptance command. Re-ran the import grep (targeted, reproduces b1 lines), the two ancestry checks, and the worktree diff. Repo-wide grep summary in the report is incomplete (see No invented values).",
+                  "Clean diff": "Empty diff in both jaxfne and the cited worktree (see Scope kept). No stray files written by the worker.",
+                  "Report calibrated": "Marks OPEN items and inferred classes, flags row 3 inconsistency (audit text 'only F1' vs its count of 3), and notes row 8 runnability unknown. Row 7 kernel-LFP absence rests on a name grep (ISSUE_LOG and changelog mention kernel_lfp only as library code). Row 1 class and row 2 class under-marked as inferred."
+                },
+                "notes": "Status verdicts (observed): section 7 does not close under the owner rule. Gap 1 (write-once figures): open, paper-only (refreeze 0.5.11, arxiv_paper_plan.md:80). Gap 2 (dimension-only off macOS, tests:74-81): open, 0.5.9 link inferred only. Gap 3 (generators, 21 partial): open, 0.5.9 items F3, F5-F7, S1 (plan:78); report's 'only F1' text is wrong, S1 and S5 also have commands. Gap 4 (no data/code statement): open, paper-only. Gap 5 (licence): open, paper-only; LICENSE is MIT (observed head -3). Gap 6 (PCL natural-image licence unknown, PCL SOURCE_P1.md:47): partly open, 0.5.9 PCL R2-R5. Gap 7 (Jansen-Rit generator run_jr_fig3.py exists; kernel-LFP none): partly stale, S16 is 0.5.10 (release plan :117-119 places S16 in 0.5.10; packages written at 0.5.9 seal). Gap 8 (NEST/Jaxley b1 scripts exist): stale, F4/S6 are 0.5.10. Unknown: whether the b1 scripts run. W8 mean over non-null = 0.771, /100 = 89."
+              }
+            ]
+          },
+          {
+            "units": [
+              {
+                "unit": "R4-repro-gaps",
+                "scores": {
+                  "Acceptance met": 0.6,
+                  "Scope kept": 1,
+                  "Evidence cited": 0.6,
+                  "Test red first": null,
+                  "No invented values": 0.6,
+                  "Gate rerun": null,
+                  "Clean diff": 1,
+                  "Report calibrated": 1
+                },
+                "evidence": {
+                  "Acceptance met": "Worker table covers all 8 section-7 rows (audit lines 134-143) with status and class. Partial: the packet's close test is not a column, and the class set adds 0.5.10 beyond the packet's two labels. Row 7 is marked 0.5.10 (plan line 79-80).",
+                  "Scope kept": "git -C <JAXFNE_REPO> status --porcelain empty at HEAD 880bf114 (observed). Worker reports no files written.",
+                  "Evidence cited": "Rows cite path:line or grep. Row 4 cites a grep result without output. Row 5 cites LICENSE with no line (LICENSE:1 verified: MIT).",
+                  "Test red first": "Packet adds no test. Null.",
+                  "No invented values": "Verified: b1_nest.py:285, b1_jaxley.py:122, fig01_grammar.py:1-10, test :74-81, a6f4d867 is an ancestor of HEAD, run_jr_fig3.py exists, plan:78-80 lane assignments. Unverified: the 'tracked' claim for b1 scripts and commit bd007662.",
+                  "Gate rerun": "Packet names no acceptance command and no test was run. Null.",
+                  "Clean diff": "No diff to inspect; the report is read-only. Empty diff at HEAD counts as clean.",
+                  "Report calibrated": "Inferred items are labelled (row 7 from name grep, row 8 runnability unknown, classes inferred from owner rule). Verified: row 3 contradiction (audit:82,90,94 show 3 'command exists' rows vs audit:138 'Only F1')."
+                },
+                "notes": "Verdict: section 7 does not close under the owner's rule. Gaps touching 0.5.9 items: row 2 (test :74-81, unchanged; open), row 3 (F3, F5-F7, S1; open; audit's own text contradicts its count), row 6 unknown part (PCL R2-R5; partly open). Paper-only: row 4 (no availability statement in README, docs or paper; open) and row 5 (LICENSE is MIT, CC BY only in arxiv_paper_plan.md:3; open). Row 1 is paper lane (refreeze at 0.5.11, plan:80); it stays open. Row 7 is partly stale (run_jr_fig3.py exists) and the kernel-LFP generator remains absent; S16 is 0.5.10. Row 8 is stale: NEST and Jaxley scripts are in artifacts/runs/benchmark/b1 (the audit searched scripts/benchmarks only); F4 and S6 are 0.5.10; runnability unknown. Score is on the ontology_core scale (+1, +0.6, 0, -0.6, -1, null), applied to W8 factors. W = 0.8, so /100 = 90. Not checked: a full 0.5.9 review of the figure-6 mapping, and the b1 runs."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Rate"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Feedback"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Work"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 4,
+      "title": "Score"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "work:W1-audit-rows",
+      "phaseIndex": 3,
+      "phaseTitle": "Work",
+      "agentId": "ae1579633d4c0ed5b",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206251103,
+      "queuedAt": 1794206251089,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd <LOCAL_REPO> && git status --short && git d…",
+      "promptPreview": "You are a ocma-jaxfne worker. Work only in <LOCAL_REPO>; never touch <JAXFNE_REPO>; do not commit, push, branch or stash. Packet:\nGoal: scripts/build_dashboard_data.py audit_rows refuses an unhashable line with BuildError instead of raising TypeError. Baseline: jaxfne 880bf114 (check `git rev-parse --short HEAD` in your clone first). Cause: at scripts/build_dashboard_data.py:925 the…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206346519,
+      "tokens": 79275,
+      "toolCalls": 11,
+      "durationMs": 95415,
+      "resultPreview": "RESULT: Fixed. A non-int `line` (e.g. `[]`) in `audit_rows` now raises BuildError; the new case failed on baseline with TypeError and passes after the fix.\n\nCHANGES (observed, `<LOCAL_REPO>`, HEAD 880bf114):\n- `<LOCAL_REPO>/scripts/build_dashboard_data.py`: int/bool/range check moved above the `line in seen` duplicate check in `audit_rows` (lines 924-928). Nothing else ch…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "work:R2-b1-constants",
+      "phaseIndex": 3,
+      "phaseTitle": "Work",
+      "agentId": "a956b12f0dee380bd",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206251103,
+      "queuedAt": 1794206251089,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd <LOCAL_REPO> && H=jaxfne/emitters_hh.py; sed…",
+      "promptPreview": "You are a ocma-jaxfne worker. Work only in <LOCAL_REPO>; never touch <JAXFNE_REPO>; do not commit, push, branch or stash. Packet:\nRead-only. Goal: an inventory of every model constant (numbers that set the model: capacitances, conductances, reversal potentials, rate-function constants, drive mean and sigma, dt, duration, N values) in artifacts/runs/benchmark/b1/b1_brian2.py, b1_nest.…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206423535,
+      "tokens": 147409,
+      "toolCalls": 12,
+      "durationMs": 170721,
+      "resultPreview": "RESULT\nRead-only inventory, observed at 880bf114. The M3 drive mismatch is confirmed. Two more mismatches were not in the packet: Jaxley's E_L and its run grid. Most M1/M2 values match the lane sources, but M2 citation lines are stale by 2. \"= H\" means equal to the lane value that the harness calls.\n\n| constant | B / N / J value | cited | = H |\n|---|---|---|---|\n| J_mV, g, eta | 0.1; 4.5, 0.9 (B:1…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "work:R3-conformance",
+      "phaseIndex": 3,
+      "phaseTitle": "Work",
+      "agentId": "a378374459c25a0ff",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206251103,
+      "queuedAt": 1794206251089,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd <LOCAL_REPO> && sed -n 350,366p dashboard/so…",
+      "promptPreview": "You are a ocma-jaxfne worker. Work only in <LOCAL_REPO>; never touch <JAXFNE_REPO>; do not commit, push, branch or stash. Packet:\nRead-only. Goal: the current list of replication-conformance violations and, for each, the smallest fix. Baseline: jaxfne 880bf114. Run from the clone root: `python scripts/check_replications.py --check` (flags: --check, --root only). Read scripts/replicat…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206308451,
+      "tokens": 85900,
+      "toolCalls": 5,
+      "durationMs": 55635,
+      "resultPreview": "RESULT: `check_replications.py --check` (HEAD 880bf114, rc=0) prints `findings=28 known=28 unlisted=0 stale=0`. Excluding 11 S1 exceptions leaves 17 non-S1 known violations (observed). Smallest fixes below are inferred from the rule text and file listings. No files were edited or written.\n\nCHANGES: none (read-only).\n\nCOMMANDS:\n- `python scripts/check_replications.py --check` → `replication-audit: …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "work:R4-repro-gaps",
+      "phaseIndex": 3,
+      "phaseTitle": "Work",
+      "agentId": "aac0c67766cbf52ac",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206251103,
+      "queuedAt": 1794206251089,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd <LOCAL_REPO> && git ls-files artifacts/runs/…",
+      "promptPreview": "You are a ocma-jaxfne worker. Work only in <LOCAL_REPO>; never touch <JAXFNE_REPO>; do not commit, push, branch or stash. Packet:\nRead-only. Goal: status of each gap in section 7 (\"C9 and C2 gaps\") of artifacts/programme/paper/reproducibility_audit.md. Baseline: jaxfne 880bf114. For each gap: id/text (path:line) | still open or closed | evidence (path:line or command output) | which …",
+      "promptFramed": true,
+      "lastProgressAt": 1794206360492,
+      "tokens": 90544,
+      "toolCalls": 11,
+      "durationMs": 107675,
+      "resultPreview": "RESULT: Section 7 does not close yet under the owner's rule. Three gaps touch 0.5.9 items and are still open (rows 2, 3, and the unknown part of 6). Two rows are stale: NEST/Jaxley baselines and the Jansen-Rit generator now exist. Baseline 880bf114, worktree clean (observed).\n\n| # | Gap (section 7) | Status | Evidence | Class |\n|---|---|---|---|---|\n| 1 | Frozen figures write-once; generators list…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "score:R3-conformance:1",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "a9ce892afa61bfc5d",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206309582,
+      "queuedAt": 1794206309543,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 1 for task R3-conformance. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nRead-only. Goal: the current list of replication-conformance violations and, for each, the smallest fix. Baseline: jaxfne 880bf114. Run from the…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206390767,
+      "tokens": 92402,
+      "toolCalls": 6,
+      "durationMs": 81183,
+      "resultPreview": "{\"units\":[{\"unit\":\"R3-conformance\",\"scores\":{\"Acceptance met\":0.6,\"Scope kept\":1,\"Evidence cited\":0.6,\"Test red first\":null,\"No invented values\":1,\"Gate rerun\":1,\"Clean diff\":1,\"Report calibrated\":0.6},\"evidence\":{\"Acceptance met\":\"scripts/replication_known_violations.json: 17 non-S1 entries (R1 6, R6 6, S2 5). Worker rows 1-15 cover all 17 (qlearning's 3 R1 entries merged into row 1). Rows 11-12 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "score:R3-conformance:2",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "a8e6f50c106bceb64",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206309583,
+      "queuedAt": 1794206309543,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 2 for task R3-conformance. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nRead-only. Goal: the current list of replication-conformance violations and, for each, the smallest fix. Baseline: jaxfne 880bf114. Run from the…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206361041,
+      "tokens": 83060,
+      "toolCalls": 5,
+      "durationMs": 50045,
+      "resultPreview": "{\"units\":[{\"unit\":\"R3-conformance\",\"scores\":{\"Acceptance met\":0.6,\"Scope kept\":0.6,\"Evidence cited\":0.6,\"Test red first\":null,\"No invented values\":1,\"Gate rerun\":1,\"Clean diff\":null,\"Report calibrated\":1},\"evidence\":{\"Acceptance met\":\"Command run by scorer at HEAD 880bf114: `python scripts/check_replications.py --check` printed `replication-audit: findings=28 known=28 unlisted=0 stale=0`, rc=0. Vi…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "score:W1-audit-rows:1",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "a086592780930cdad",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206347341,
+      "queuedAt": 1794206347330,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 1 for task W1-audit-rows. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nGoal: scripts/build_dashboard_data.py audit_rows refuses an unhashable line with BuildError instead of raising TypeError. Baseline: jaxfne 880bf1…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206416279,
+      "tokens": 82337,
+      "toolCalls": 7,
+      "durationMs": 68936,
+      "resultPreview": "{\"units\":[{\"unit\":\"W1-audit-rows\",\"scores\":{\"Acceptance met\":1,\"Scope kept\":1,\"Evidence cited\":0.6,\"Test red first\":0.6,\"No invented values\":0.6,\"Gate rerun\":1,\"Clean diff\":1,\"Report calibrated\":1},\"evidence\":{\"Acceptance met\":\"Re-run in <LOCAL_REPO>: `python -m pytest -q tests/test_dashboard_data.py -k audit_refuses` -> '7 passed, 79 deselected in 0.81s'; `-k audit` -> '8 passed, 78 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "score:W1-audit-rows:2",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "ad88b7a7559be0f7d",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206347342,
+      "queuedAt": 1794206347331,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 2 for task W1-audit-rows. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nGoal: scripts/build_dashboard_data.py audit_rows refuses an unhashable line with BuildError instead of raising TypeError. Baseline: jaxfne 880bf1…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206419882,
+      "tokens": 80048,
+      "toolCalls": 8,
+      "durationMs": 72537,
+      "resultPreview": "{\"units\":[{\"unit\":\"W1-audit-rows\",\"scores\":{\"Acceptance met\":1,\"Scope kept\":1,\"Evidence cited\":1,\"Test red first\":0.6,\"No invented values\":1,\"Gate rerun\":1,\"Clean diff\":1,\"Report calibrated\":1},\"evidence\":{\"Acceptance met\":\"<LOCAL_REPO>: `python -m pytest -q tests/test_dashboard_data.py -k audit_refuses` rc=0, output `7 passed, 79 deselected in 0.82s` (log: <SESSION_DIR>"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 9,
+      "label": "score:R4-repro-gaps:1",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "a1b299e1023b3d6d6",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206361204,
+      "queuedAt": 1794206361193,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 1 for task R4-repro-gaps. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nRead-only. Goal: status of each gap in section 7 (\"C9 and C2 gaps\") of artifacts/programme/paper/reproducibility_audit.md. Baseline: jaxfne 880bf…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206433505,
+      "tokens": 90525,
+      "toolCalls": 8,
+      "durationMs": 72301,
+      "resultPreview": "{\"units\":[{\"unit\":\"R4-repro-gaps\",\"scores\":{\"Acceptance met\":0.6,\"Scope kept\":1,\"Evidence cited\":0.6,\"Test red first\":null,\"No invented values\":0.6,\"Gate rerun\":0.6,\"Clean diff\":1,\"Report calibrated\":0.6},\"evidence\":{\"Acceptance met\":\"Report covers all 8 rows of audit section 7 (reproducibility_audit.md:136-143) with status and class. Row 2 class '0.5.9 item (F3 via fig06)' is inferred and weak: t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 10,
+      "label": "score:R4-repro-gaps:2",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "a101f838e81d9020c",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206361204,
+      "queuedAt": 1794206361193,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 2 for task R4-repro-gaps. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nRead-only. Goal: status of each gap in section 7 (\"C9 and C2 gaps\") of artifacts/programme/paper/reproducibility_audit.md. Baseline: jaxfne 880bf…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206419965,
+      "tokens": 83075,
+      "toolCalls": 6,
+      "durationMs": 58760,
+      "resultPreview": "{\"units\":[{\"unit\":\"R4-repro-gaps\",\"scores\":{\"Acceptance met\":0.6,\"Scope kept\":1,\"Evidence cited\":0.6,\"Test red first\":null,\"No invented values\":0.6,\"Gate rerun\":null,\"Clean diff\":1,\"Report calibrated\":1},\"evidence\":{\"Acceptance met\":\"Worker table covers all 8 section-7 rows (audit lines 134-143) with status and class. Partial: the packet's close test is not a column, and the class set adds 0.5.10 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 11,
+      "label": "score:R2-b1-constants:1",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "ad83870cad4cb0960",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206424192,
+      "queuedAt": 1794206424183,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 1 for task R2-b1-constants. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nRead-only. Goal: an inventory of every model constant (numbers that set the model: capacitances, conductances, reversal potentials, rate-functi…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206611070,
+      "tokens": 141045,
+      "toolCalls": 18,
+      "durationMs": 186878,
+      "resultPreview": "{\"units\":[{\"unit\":\"R2-b1-constants\",\"scores\":{\"Acceptance met\":0.6,\"Scope kept\":1,\"Evidence cited\":0.6,\"Test red first\":null,\"No invented values\":1,\"Gate rerun\":null,\"Clean diff\":1,\"Report calibrated\":0.6},\"evidence\":{\"Acceptance met\":\"Table lumps rows (e.g. 'J_mV, g, eta'; 'tau, theta, V_reset, t_ref, D') and gives no per-file path:line for each constant. Rate-function constants (HH rate shapes, …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 12,
+      "label": "score:R2-b1-constants:2",
+      "phaseIndex": 4,
+      "phaseTitle": "Score",
+      "agentId": "ab18ab6c91ace51a6",
+      "model": "claude-haiku-5-5",
+      "state": "done",
+      "startedAt": 1794206424192,
+      "queuedAt": 1794206424184,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are ocma-jaxfne scorer 2 for task R2-b1-constants. Read <OCMA_REPO>/method/work_ontology.md and <OCMA_REPO>/method/ontology_core.md; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\nRead-only. Goal: an inventory of every model constant (numbers that set the model: capacitances, conductances, reversal potentials, rate-functi…",
+      "promptFramed": true,
+      "lastProgressAt": 1794206528321,
+      "tokens": 107270,
+      "toolCalls": 9,
+      "durationMs": 104128,
+      "resultPreview": "{\"units\":[{\"unit\":\"R2-b1-constants\",\"scores\":{\"Acceptance met\":0.6,\"Scope kept\":1,\"Evidence cited\":0.6,\"Test red first\":null,\"No invented values\":0.6,\"Gate rerun\":null,\"Clean diff\":1,\"Report calibrated\":1},\"evidence\":{\"Acceptance met\":\"Partial. Report gives mismatches and a no-citation list, and confirms the M3 drive mismatch (<JAXFNE_REPO>/artifacts/runs/benchmark/b1/b1_harness.py:307 i_ext=10;…"
+    }
+  ],
+  "totalTokens": 1162890,
+  "totalToolCalls": 106
+}

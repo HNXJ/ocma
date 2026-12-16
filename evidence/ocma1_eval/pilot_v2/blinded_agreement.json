@@ -1,0 +1,8 @@
+{
+ "units": 168,
+ "bundles": 21,
+ "draws": 1000,
+ "alpha_obs": 0.5291,
+ "alpha_null_p95": 0.4276,
+ "exceeds_null_p95": true
+}

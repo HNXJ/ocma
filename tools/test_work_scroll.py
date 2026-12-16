@@ -1,0 +1,186 @@
+"""Tests for interoperable work scrolls, deduplication, and privacy boundaries."""
+
+from __future__ import annotations
+
+import pytest
+
+from tools.work_scroll import (
+    WorkScroll,
+    adapt_jaxfne_trace_to_scroll,
+    append_scroll,
+    canonical_event_id,
+    export_public_scrolls,
+    load_scrolls,
+    summarize_natural_scrolls,
+    validate_scroll,
+)
+
+
+def test_round_trip_and_unknown_optional_fields(tmp_path) -> None:
+    path = tmp_path / "scrolls.jsonl"
+    scroll = WorkScroll(
+        event_id=canonical_event_id("ocma", "e01ceebf", "Adaptive horizon runtime"),
+        project="ocma",
+        objective="Adaptive horizon runtime",
+        baseline_rev="fec33586",
+        result_rev="e01ceebf",
+        outcome="accepted",
+        evidence_refs=("evidence/adaptive_horizon_runtime_receipt_2026-12-05.md",),
+        visibility="public",
+        costs=None,
+        feedback=None,
+    )
+    assert append_scroll(path, scroll) is True
+    loaded = load_scrolls(path)
+    assert loaded == (scroll,)
+    assert loaded[0].costs is None
+    assert loaded[0].feedback is None
+
+
+def test_idempotent_deduplication_prevents_overwrite(tmp_path) -> None:
+    path = tmp_path / "scrolls.jsonl"
+    eid = canonical_event_id("jaxfne", "64531e43", "JaxFNE 0.5.13 Adaptive Execution Horizon")
+    first = WorkScroll(
+        event_id=eid,
+        project="jaxfne",
+        objective="JaxFNE 0.5.13 Adaptive Execution Horizon",
+        baseline_rev="7a3c4366",
+        result_rev="64531e43",
+        outcome="accepted",
+        evidence_refs=("evidence/jaxfne_0513_operational_case_study_2026-12-06.md",),
+        visibility="public",
+    )
+    duplicate = WorkScroll(
+        event_id=eid,
+        project="jaxfne",
+        objective="JaxFNE 0.5.13 Adaptive Execution Horizon",
+        baseline_rev="7a3c4366",
+        result_rev="64531e43",
+        outcome="failed",
+        evidence_refs=("evidence/other.md",),
+        visibility="public",
+    )
+    assert append_scroll(path, first) is True
+    assert append_scroll(path, duplicate) is False
+    loaded = load_scrolls(path)
+    assert loaded == (first,)
+    assert len(path.read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_adapt_jaxfne_trace_and_observational_summary() -> None:
+    sample_trace = {
+        "campaign": "JaxFNE 0.5.13 Adaptive Execution Horizon",
+        "date": "2026-12-05",
+        "owner_interventions": 1,
+        "rc_sha": "64531e431037413531bc7a63cb2da4b482c87b4a",
+        "blocks": [{"sha": "7a3c4366"}],
+        "gpu_sweep_wall_s": 1840.81,
+    }
+    scroll = adapt_jaxfne_trace_to_scroll(
+        sample_trace,
+        source_ref="evidence/jaxfne_0513_operational_case_study_2026-12-06.md",
+        visibility="public",
+        feedback="Keep fallback reviewer lane when CLI quota limits hit.",
+    )
+    summary = summarize_natural_scrolls([scroll])
+    assert summary["evidence_kind"] == "observational_non_comparative"
+    assert summary["total_scrolls"] == 1
+    assert summary["by_outcome"] == {"accepted": 1}
+    assert summary["known_owner_interventions"] == 1
+    assert summary["known_cost_records"] == 1
+    assert summary["unknown_cost_records"] == 0
+
+
+def test_privacy_boundary_filters_private_and_rejects_leaks() -> None:
+    private_scroll = WorkScroll(
+        event_id="scroll-priv-1",
+        project="private_store",
+        objective="Private knowledge sync",
+        baseline_rev="889d7d58",
+        result_rev="391c3b18",
+        outcome="completed",
+        evidence_refs=("artifacts/ref/portfolio_learning_loop_2026-12-06.md",),
+        visibility="private",
+        source_record="/home/user/workspace/main/private_store/artifacts/state.md",
+    )
+    public_scroll = WorkScroll(
+        event_id="scroll-pub-1",
+        project="jaxfne",
+        objective="Public release",
+        baseline_rev="7a3c4366",
+        result_rev="64531e43",
+        outcome="accepted",
+        evidence_refs=("PyPI:jaxfne==0.5.13",),
+        visibility="public",
+    )
+    assert export_public_scrolls([private_scroll, public_scroll]) == (public_scroll,)
+
+    for bad_ref in (
+        "/home/user/secret.json",
+        "/mnt/f/warehouse/trace.json",
+        "D:\\repos\\jynx\\state.md",
+        "HNXJ/jynx@889d7d58",
+    ):
+        leaky = WorkScroll(
+            event_id="scroll-leak",
+            project="ocma",
+            objective="Leaky",
+            baseline_rev="a",
+            result_rev="b",
+            outcome="completed",
+            evidence_refs=(bad_ref,),
+            visibility="public",
+        )
+        with pytest.raises(ValueError, match="leaks private"):
+            validate_scroll(leaky)
+
+
+def test_optional_handoff_and_numeric_costs_validation(tmp_path) -> None:
+    scroll = WorkScroll(
+        event_id="scroll-handoff-1",
+        project="ocma",
+        objective="Handoff validation",
+        baseline_rev="aaaa1111",
+        result_rev="bbbb2222",
+        outcome="accepted",
+        evidence_refs=("evidence/receipt.md",),
+        costs={"wall_s": 12.5, "tokens_out": 100},
+        handoff={"from": "ocma", "to": "harness", "artifact": "SYNTHESIS.md", "check": "pytest -q"},
+    )
+    path = tmp_path / "scrolls.jsonl"
+    assert append_scroll(path, scroll) is True
+    loaded = load_scrolls(path)
+    assert loaded[0].handoff == {"from": "ocma", "to": "harness", "artifact": "SYNTHESIS.md", "check": "pytest -q"}
+
+    # Backward compatibility when handoff is absent in raw JSON dict
+    raw = scroll.to_dict()
+    del raw["handoff"]
+    assert WorkScroll.from_dict(raw).handoff is None
+
+    for bad_costs in ({"wall_s": -1.0}, {"wall_s": float("nan")}, {"wall_s": float("inf")}, {"wall_s": "12s"}, {"wall_s": True}):
+        bad = WorkScroll(
+            event_id="scroll-bad-cost",
+            project="ocma",
+            objective="Bad cost",
+            baseline_rev="a",
+            result_rev="b",
+            outcome="accepted",
+            evidence_refs=("evidence/r.md",),
+            costs=bad_costs,
+        )
+        with pytest.raises(ValueError, match="cost"):
+            validate_scroll(bad)
+
+    for bad_handoff in ({"from": "ocma", "to": "harness"}, {"from": "ocma", "to": "", "artifact": "a", "check": "c"}):
+        bad_h = WorkScroll(
+            event_id="scroll-bad-handoff",
+            project="ocma",
+            objective="Bad handoff",
+            baseline_rev="a",
+            result_rev="b",
+            outcome="accepted",
+            evidence_refs=("evidence/r.md",),
+            handoff=bad_handoff,
+        )
+        with pytest.raises(ValueError, match="handoff"):
+            validate_scroll(bad_h)

@@ -1,0 +1,192 @@
+{
+  "graph_id": "fixation_stage1_prospective_2026-12-09",
+  "case": "jomission_fixation_stage1_dev_qualification",
+  "propositions": [
+    {
+      "id": "Q_jit_lif_equivalence",
+      "version": "c8df6906",
+      "text": "JAX JIT LIF implementation matches reference spike counts bit-identically on dev seed 2025.",
+      "scope": "Jomission Fixation Stage 1 dev seed 2025 on JaxFNE 0.5.13@8e601272",
+      "required_domain": ["seed_2025", "gpu_rtx_a4000", "jit_lif"],
+      "required_tolerance": {"max_spike_diff": 0.0},
+      "required_units": {"max_spike_diff": "count"},
+      "watched_paths": ["evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md"],
+      "indirect_dependencies": [
+        {
+          "repo": "jaxfne",
+          "version": "8e601272",
+          "watched_paths": ["jaxfne/jit_lif.py", "jaxfne/emitters_hh.py"]
+        }
+      ]
+    },
+    {
+      "id": "N_stage1a_undamped_diagnostic",
+      "version": "c8df6906",
+      "text": "Stage 1a (k_v=0.0, 783.0 s GPU) achieves stable closed-loop fixation without velocity damping.",
+      "scope": "Jomission Fixation Stage 1a diagnostic (seed 2025)",
+      "required_domain": ["seed_2025", "k_v_0"],
+      "watched_paths": ["evidence/ocma1_cross_project/JOMISSION_STAGE1_AND_LANSA_FINAL_TRANSFER_2026-12-09.md"]
+    },
+    {
+      "id": "N_S2_S6_S7_null_controls",
+      "version": "c8df6906",
+      "text": "Negative/null controls (S2 drift, S6/S7 nulls) produce positive sustained fixation.",
+      "scope": "Jomission Fixation Stage 1b falsifier controls (seed 2025)",
+      "required_domain": ["seed_2025", "falsifier_controls"],
+      "watched_paths": ["evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md"]
+    },
+    {
+      "id": "P_stage1b_dev_qualification",
+      "version": "c8df6906",
+      "text": "Stage 1b (k_v=1.2, eta=4.50, 854.14 s GPU) qualifies S4 positive separation against negative/null controls with seed 2026 untouched.",
+      "scope": "Jomission Fixation Stage 1b dev seed 2025 qualification (seed 2026 locked)",
+      "required_domain": ["seed_2025", "gpu_rtx_a4000", "k_v_1.2"],
+      "required_tolerance": {
+        "stage1_gpu_wall_s": 1200.0,
+        "s4_cap": 0.15,
+        "p_holm_s4_vs_s1_s2": 0.05,
+        "p_holm_s4_vs_s7": 0.05,
+        "rmst_deficit_s": 6.0,
+        "falsifier_mismatch_count": 0.0
+      },
+      "required_units": {
+        "stage1_gpu_wall_s": "s",
+        "s4_cap": "dimensionless",
+        "p_holm_s4_vs_s1_s2": "p_value",
+        "p_holm_s4_vs_s7": "p_value",
+        "rmst_deficit_s": "s",
+        "falsifier_mismatch_count": "count"
+      },
+      "watched_paths": ["evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md"],
+      "indirect_dependencies": [
+        {
+          "repo": "jaxfne",
+          "version": "8e601272",
+          "watched_paths": ["jaxfne/jit_lif.py", "jaxfne/emitters_hh.py"]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E_c8df6906_l2_audit",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:195",
+        "repo:evidence/ocma1_cross_project/JOMISSION_STAGE1_AND_LANSA_FINAL_TRANSFER_2026-12-09.md:1"
+      ],
+      "sha256": {
+        "evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md": "7ca94da7d41e06887452df46d4559a77abfc02fdc4ce1ecf1012b9695fa0cef3",
+        "evidence/ocma1_cross_project/JOMISSION_STAGE1_AND_LANSA_FINAL_TRANSFER_2026-12-09.md": "7cac32f95b45cce85ac4945dbc506d3ee623a4929d880b85f6eef49d52792d65"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "A_c8df6906_stage1_pytest",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:198"
+      ],
+      "sha256": {
+        "evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md": "7ca94da7d41e06887452df46d4559a77abfc02fdc4ce1ecf1012b9695fa0cef3"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "Supports",
+      "source": "E_c8df6906_l2_audit",
+      "target": "Q_jit_lif_equivalence",
+      "assumptions": "seed=2025, held_out_seed_2026_touched=False, JaxFNE 0.5.13@8e601272",
+      "method": "L2 read-only pytest + git hash-object afed01d8",
+      "version": "c8df6906"
+    },
+    {
+      "type": "Qualifies",
+      "source": "A_c8df6906_stage1_pytest",
+      "target": "Q_jit_lif_equivalence",
+      "domain": "seed_2025, gpu_rtx_a4000, jit_lif",
+      "domain_tags": ["seed_2025", "gpu_rtx_a4000", "jit_lif"],
+      "tolerance": "max_spike_diff == 0",
+      "measured_tolerance": {"max_spike_diff": 0.0},
+      "measured_units": {"max_spike_diff": "count"},
+      "outcome": "PASS",
+      "version": "c8df6906"
+    },
+    {
+      "type": "Contradicts",
+      "source": "E_c8df6906_l2_audit",
+      "target": "N_stage1a_undamped_diagnostic",
+      "assumptions": "Stage 1a k_v=0.0 diagnostic, 783.0 s GPU",
+      "method": "L2 read-only receipt inspection of stage1_dev_qualification_2025.json",
+      "version": "c8df6906"
+    },
+    {
+      "type": "Contradicts",
+      "source": "E_c8df6906_l2_audit",
+      "target": "N_S2_S6_S7_null_controls",
+      "assumptions": "F-FIX-LEARN-1_S2_drift=False, F-FIX-LEARN-4_S6_S7_null=False",
+      "method": "L2 read-only receipt inspection of stage1_dev_qualification_2025.json",
+      "version": "c8df6906"
+    },
+    {
+      "type": "Supports",
+      "source": "E_c8df6906_l2_audit",
+      "target": "P_stage1b_dev_qualification",
+      "assumptions": "seed=2025, k_v=1.2, eta=4.50, seed 2026 untouched",
+      "method": "L2 read-only pytest + sha256 + falsifier verification",
+      "version": "c8df6906"
+    },
+    {
+      "type": "Qualifies",
+      "source": "A_c8df6906_stage1_pytest",
+      "target": "P_stage1b_dev_qualification",
+      "domain": "seed_2025, gpu_rtx_a4000, k_v_1.2",
+      "domain_tags": ["seed_2025", "gpu_rtx_a4000", "k_v_1.2"],
+      "tolerance": "stage1_gpu_wall_s <= 1200.0 s; s4_cap <= 0.15; p_holm <= 0.05; rmst_deficit_s <= 6.0 s; falsifier_mismatch_count <= 0",
+      "measured_tolerance": {
+        "stage1_gpu_wall_s": 854.14,
+        "s4_cap": 0.066,
+        "p_holm_s4_vs_s1_s2": 0.0189,
+        "p_holm_s4_vs_s7": 0.0235,
+        "rmst_deficit_s": 5.689,
+        "falsifier_mismatch_count": 0.0
+      },
+      "measured_units": {
+        "stage1_gpu_wall_s": "s",
+        "s4_cap": "dimensionless",
+        "p_holm_s4_vs_s1_s2": "p_value",
+        "p_holm_s4_vs_s7": "p_value",
+        "rmst_deficit_s": "s",
+        "falsifier_mismatch_count": "count"
+      },
+      "outcome": "PASS",
+      "version": "c8df6906"
+    },
+    {
+      "type": "DependsOn",
+      "source": "P_stage1b_dev_qualification",
+      "target": "Q_jit_lif_equivalence"
+    },
+    {
+      "type": "DependsOn",
+      "source": "P_stage1b_dev_qualification",
+      "target": "N_stage1a_undamped_diagnostic",
+      "expected_status": "INVALIDATED_BY_CONTRADICTION"
+    },
+    {
+      "type": "DependsOn",
+      "source": "P_stage1b_dev_qualification",
+      "target": "N_S2_S6_S7_null_controls",
+      "expected_status": "INVALIDATED_BY_CONTRADICTION"
+    }
+  ],
+  "current_external_versions": {
+    "jaxfne": "8e601272"
+  },
+  "current_versions": {
+    "Q_jit_lif_equivalence": "c8df6906",
+    "N_stage1a_undamped_diagnostic": "c8df6906",
+    "N_S2_S6_S7_null_controls": "c8df6906",
+    "P_stage1b_dev_qualification": "c8df6906"
+  }
+}

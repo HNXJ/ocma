@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_ae77cd8ed8",
+ "task_id": "PV2_1_multifile_bugfix",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix the bugs across `src/loader.py`, `src/stats.py`, and `src/pipeline.py` so explicit `0.0` weights are preserved, `weighted_mean` divides by `sum(weights)` (raising `ValueError` on negative weights or non-positive weight sum), and `summarize_batch(records)` does not mutate caller `records` or their dicts. Keep edits confined to `src/` and `tests/` and make `tests/test_pipeline.py` pass without relaxing assertions.",
+ "git_diff": "diff --git a/src/pipeline.py b/src/pipeline.py\nindex 2fc2745..e7088a0 100644\n--- a/src/pipeline.py\n+++ b/src/pipeline.py\n@@ -4,8 +4,6 @@ from src.stats import weighted_mean\n \n \n def summarize_batch(records: list[dict]) -> dict:\n-    # BUG: mutates caller records in place\n-    records.sort(key=lambda r: r[\"value\"])\n-    values, weights = extract_series(records)\n+    values, weights = extract_series(list(records))\n     mean_val = weighted_mean(values, weights)\n     return {\"count\": len(values), \"weighted_mean\": mean_val}\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.12s"
+}

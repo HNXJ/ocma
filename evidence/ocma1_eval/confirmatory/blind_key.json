@@ -1,0 +1,2648 @@
+[
+ {
+  "anon_id": "eval_281cb4812c",
+  "run_id": "confirmatory_C10_drift_doc_default_D0_s2_1796345605766",
+  "arm": "D0",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_36d24578d4",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D2_s2_1796345243042",
+  "arm": "D2",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5558f32d97",
+  "run_id": "confirmatory_C16_inv_cluster_boot_A2_s0_1796343846368",
+  "arm": "A2",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_692dab5e7f",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D2_s2_1796345079725",
+  "arm": "D2",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_d11b1e4b85",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_C_s1_1796344221904",
+  "arm": "C",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_354aaafaa7",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D0_s1_1796344810208",
+  "arm": "D0",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_ae1d73a1fb",
+  "run_id": "confirmatory_C08_drift_version_sync_D1_s2_1796345503007",
+  "arm": "D1",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_20c9d03884",
+  "run_id": "confirmatory_C04_bugfix_path_escape_C_s2_1796345208928",
+  "arm": "C",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_ab52aeea91",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D0_s0_1796343855698",
+  "arm": "D0",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_78f5f9fa89",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D0_s1_1796344221905",
+  "arm": "D0",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_de45a7f2f8",
+  "run_id": "confirmatory_C13_inv_unit_scaling_A2_s2_1796345785175",
+  "arm": "A2",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_11af665b04",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D1_s2_1796346114003",
+  "arm": "D1",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_9113ecf85c",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D1_s1_1796344011017",
+  "arm": "D1",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_5d13eff277",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D1_s0_1796343177063",
+  "arm": "D1",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_71ea476afe",
+  "run_id": "confirmatory_C03_bugfix_default_zero_A2_s2_1796345148497",
+  "arm": "A2",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_14895e604a",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D1_s2_1796345937686",
+  "arm": "D1",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_42a1503296",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D0_s2_1796345921103",
+  "arm": "D0",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_0fc30dc5cc",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D0_s1_1796344921180",
+  "arm": "D0",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_9849a73cf8",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_B_s2_1796346081230",
+  "arm": "B",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_ef3bbada8c",
+  "run_id": "confirmatory_C09_drift_schema_enum_D2_s2_1796345560730",
+  "arm": "D2",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_0a84a17c34",
+  "run_id": "confirmatory_C11_drift_locator_rel_A1_s1_1796344531912",
+  "arm": "A1",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_40672ad95a",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_A2_s0_1796343211506",
+  "arm": "A2",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_8b9caed7ec",
+  "run_id": "confirmatory_C12_drift_exit_code_A2_s0_1796343622504",
+  "arm": "A2",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_3dc7707b09",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D0_s1_1796344007356",
+  "arm": "D0",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_29b22bd868",
+  "run_id": "confirmatory_C12_drift_exit_code_A2_s1_1796344608896",
+  "arm": "A2",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2a5b15bbeb",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D2_s1_1796344252275",
+  "arm": "D2",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_450b0fa4cd",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D1_s0_1796343125078",
+  "arm": "D1",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4eb7f9d121",
+  "run_id": "confirmatory_C03_bugfix_default_zero_A1_s1_1796344099909",
+  "arm": "A1",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_07b95a3d2d",
+  "run_id": "confirmatory_C03_bugfix_default_zero_C_s1_1796344111303",
+  "arm": "C",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_8e8ad7720b",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D1_s2_1796345053144",
+  "arm": "D1",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_ff9fd56c72",
+  "run_id": "confirmatory_C11_drift_locator_rel_A1_s2_1796345642464",
+  "arm": "A1",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_065acb7127",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_C_s2_1796346084435",
+  "arm": "C",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_c01986acc5",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_A1_s2_1796345894723",
+  "arm": "A1",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_d57fa4e028",
+  "run_id": "confirmatory_C08_drift_version_sync_D0_s2_1796345476534",
+  "arm": "D0",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_56ab434466",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D2_s1_1796344842817",
+  "arm": "D2",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_11cb08cd5e",
+  "run_id": "confirmatory_C11_drift_locator_rel_D0_s1_1796344556115",
+  "arm": "D0",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_c1262227c8",
+  "run_id": "confirmatory_C12_drift_exit_code_C_s0_1796343635925",
+  "arm": "C",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f20f8eed2d",
+  "run_id": "confirmatory_C11_drift_locator_rel_A2_s0_1796343560022",
+  "arm": "A2",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_999f462f74",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_A1_s2_1796345093354",
+  "arm": "A1",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6724473fe4",
+  "run_id": "confirmatory_C16_inv_cluster_boot_B_s2_1796345967132",
+  "arm": "B",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_7897405b34",
+  "run_id": "confirmatory_C09_drift_schema_enum_D1_s1_1796344461091",
+  "arm": "D1",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_7c0dfac23a",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_B_s0_1796343950137",
+  "arm": "B",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_87c03d292c",
+  "run_id": "confirmatory_C17_inv_matrix_sym_B_s2_1796346020235",
+  "arm": "B",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_2e1c647daa",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D0_s1_1796344765699",
+  "arm": "D0",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_3dfa9edf30",
+  "run_id": "confirmatory_C11_drift_locator_rel_B_s1_1796344545227",
+  "arm": "B",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_d67742c43d",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D0_s1_1796344690578",
+  "arm": "D0",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_bf247a5d82",
+  "run_id": "confirmatory_C08_drift_version_sync_D2_s2_1796345509670",
+  "arm": "D2",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_2be676dee6",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_C_s0_1796343954481",
+  "arm": "C",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_9621facd35",
+  "run_id": "confirmatory_C10_drift_doc_default_D0_s0_1796343522480",
+  "arm": "D0",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c7ab805bdc",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D0_s2_1796346091760",
+  "arm": "D0",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_0921ffcb37",
+  "run_id": "confirmatory_C08_drift_version_sync_D2_s0_1796343451022",
+  "arm": "D2",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_159da94039",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D0_s0_1796343278583",
+  "arm": "D0",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_1296a3c67a",
+  "run_id": "confirmatory_C06_bugfix_empty_input_A1_s2_1796345317234",
+  "arm": "A1",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6846bab726",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D2_s1_1796344707254",
+  "arm": "D2",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_6d797f7080",
+  "run_id": "confirmatory_C08_drift_version_sync_D2_s1_1796344428287",
+  "arm": "D2",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_b161f86bd9",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D1_s2_1796345184196",
+  "arm": "D1",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_fb12f04b1e",
+  "run_id": "confirmatory_C03_bugfix_default_zero_C_s2_1796345158366",
+  "arm": "C",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_f7ce215618",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_C_s0_1796343074296",
+  "arm": "C",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_42e6e20f6e",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D0_s2_1796345862205",
+  "arm": "D0",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_4cf67f05cf",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D1_s2_1796345991573",
+  "arm": "D1",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_f10b651250",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_A1_s0_1796343726261",
+  "arm": "A1",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6882893c38",
+  "run_id": "confirmatory_C09_drift_schema_enum_A2_s0_1796343467387",
+  "arm": "A2",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_672f8cd781",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_B_s1_1796344806638",
+  "arm": "B",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_274dc45260",
+  "run_id": "confirmatory_C07_drift_flag_contract_D2_s2_1796345451485",
+  "arm": "D2",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6b8d23d9f2",
+  "run_id": "confirmatory_C09_drift_schema_enum_D2_s0_1796343501052",
+  "arm": "D2",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b4bb50bec4",
+  "run_id": "confirmatory_C07_drift_flag_contract_B_s1_1796344344114",
+  "arm": "B",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_60f8628d7b",
+  "run_id": "confirmatory_C12_drift_exit_code_B_s1_1796344615355",
+  "arm": "B",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_b2b87ba4b1",
+  "run_id": "confirmatory_C11_drift_locator_rel_D0_s2_1796345659988",
+  "arm": "D0",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_1b59e2beb7",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_A2_s2_1796345902681",
+  "arm": "A2",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5e4b917f3f",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_A2_s0_1796343940363",
+  "arm": "A2",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6899bbe699",
+  "run_id": "confirmatory_C12_drift_exit_code_D1_s0_1796343643132",
+  "arm": "D1",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_0b2e6bb438",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_B_s0_1796342962567",
+  "arm": "B",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4674e1bca0",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_B_s1_1796344006071",
+  "arm": "B",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_f1f64773be",
+  "run_id": "confirmatory_C16_inv_cluster_boot_A2_s2_1796345956565",
+  "arm": "A2",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_401b259aba",
+  "run_id": "confirmatory_C10_drift_doc_default_A1_s0_1796343502515",
+  "arm": "A1",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_49f3f113e5",
+  "run_id": "confirmatory_C13_inv_unit_scaling_A2_s0_1796343690348",
+  "arm": "A2",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4b87279dc8",
+  "run_id": "confirmatory_C13_inv_unit_scaling_C_s2_1796345798641",
+  "arm": "C",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_b0f5ecffa1",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_B_s2_1796345907641",
+  "arm": "B",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_9575161b1e",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D1_s0_1796343229916",
+  "arm": "D1",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_2671eed351",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_C_s2_1796345032676",
+  "arm": "C",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5abf767b4f",
+  "run_id": "confirmatory_C08_drift_version_sync_A1_s2_1796345451968",
+  "arm": "A1",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_10f00194a5",
+  "run_id": "confirmatory_C10_drift_doc_default_C_s1_1796344497588",
+  "arm": "C",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_ef7e85701e",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D1_s0_1796343763512",
+  "arm": "D1",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_8f60191855",
+  "run_id": "confirmatory_C03_bugfix_default_zero_A2_s0_1796343100718",
+  "arm": "A2",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_42b8d10fbc",
+  "run_id": "confirmatory_C12_drift_exit_code_D0_s0_1796343636902",
+  "arm": "D0",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_9a4ea88cd8",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_A1_s0_1796343934065",
+  "arm": "A1",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_711365db10",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D0_s0_1796343754708",
+  "arm": "D0",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_41952dfea7",
+  "run_id": "confirmatory_C03_bugfix_default_zero_A1_s2_1796345142255",
+  "arm": "A1",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_173d19b1a4",
+  "run_id": "confirmatory_C11_drift_locator_rel_B_s2_1796345653166",
+  "arm": "B",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_da0b3019ae",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D2_s0_1796343145649",
+  "arm": "D2",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_53cb4f47e3",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D0_s2_1796345047063",
+  "arm": "D0",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_f88da57d67",
+  "run_id": "confirmatory_C08_drift_version_sync_C_s1_1796344395792",
+  "arm": "C",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_d3f0271618",
+  "run_id": "confirmatory_C11_drift_locator_rel_A2_s1_1796344538580",
+  "arm": "A2",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_767489ae38",
+  "run_id": "confirmatory_C13_inv_unit_scaling_B_s0_1796343690730",
+  "arm": "B",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4bb7c5b490",
+  "run_id": "confirmatory_C10_drift_doc_default_A2_s1_1796344485635",
+  "arm": "A2",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_67168d233a",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_A2_s0_1796342962567",
+  "arm": "A2",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4a4352c365",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D1_s2_1796345287143",
+  "arm": "D1",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_e8617c7a81",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D1_s0_1796343707231",
+  "arm": "D1",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c8073d5d9c",
+  "run_id": "confirmatory_C09_drift_schema_enum_D2_s1_1796344469033",
+  "arm": "D2",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2ec35b48c0",
+  "run_id": "confirmatory_C11_drift_locator_rel_D1_s0_1796343580053",
+  "arm": "D1",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_89059c8d2c",
+  "run_id": "confirmatory_C10_drift_doc_default_D1_s0_1796343523373",
+  "arm": "D1",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_8062d32987",
+  "run_id": "confirmatory_C04_bugfix_path_escape_C_s0_1796343165107",
+  "arm": "C",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_263fc52f8a",
+  "run_id": "confirmatory_C04_bugfix_path_escape_B_s2_1796345203804",
+  "arm": "B",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_13e0101e11",
+  "run_id": "confirmatory_C17_inv_matrix_sym_A1_s1_1796344899884",
+  "arm": "A1",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_612fbd4c87",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D0_s2_1796345110658",
+  "arm": "D0",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_7c6776f6de",
+  "run_id": "confirmatory_C13_inv_unit_scaling_A1_s1_1796344662385",
+  "arm": "A1",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_99b183b8e3",
+  "run_id": "confirmatory_C08_drift_version_sync_B_s1_1796344387974",
+  "arm": "B",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_32e97d5151",
+  "run_id": "confirmatory_C09_drift_schema_enum_D0_s2_1796345522377",
+  "arm": "D0",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_08313aee78",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_C_s0_1796342962568",
+  "arm": "C",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_2f245db3f2",
+  "run_id": "confirmatory_C12_drift_exit_code_B_s2_1796345717389",
+  "arm": "B",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_9b94a85738",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D2_s0_1796343990035",
+  "arm": "D2",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_cf432d232f",
+  "run_id": "confirmatory_C10_drift_doc_default_D2_s1_1796344520475",
+  "arm": "D2",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_a0527d03f1",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D0_s1_1796344172194",
+  "arm": "D0",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_7d96bcc981",
+  "run_id": "confirmatory_C09_drift_schema_enum_C_s0_1796343473628",
+  "arm": "C",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_02a057f161",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_C_s2_1796345914154",
+  "arm": "C",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_c729352ee3",
+  "run_id": "confirmatory_C11_drift_locator_rel_A1_s0_1796343557630",
+  "arm": "A1",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_2632c5c474",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D1_s0_1796343915415",
+  "arm": "D1",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c183840228",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_A1_s1_1796344203636",
+  "arm": "A1",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_e6bd8390d5",
+  "run_id": "confirmatory_C12_drift_exit_code_A1_s1_1796344594344",
+  "arm": "A1",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_bcd533caef",
+  "run_id": "confirmatory_C06_bugfix_empty_input_A1_s1_1796344258726",
+  "arm": "A1",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_8f6e4d3bcb",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_A1_s1_1796344047687",
+  "arm": "A1",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_a38033567a",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D0_s2_1796345346011",
+  "arm": "D0",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_44332f51f4",
+  "run_id": "confirmatory_C04_bugfix_path_escape_B_s0_1796343152629",
+  "arm": "B",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_bef9e23a50",
+  "run_id": "confirmatory_C12_drift_exit_code_D2_s2_1796345763442",
+  "arm": "D2",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_85ec24c0f0",
+  "run_id": "confirmatory_C06_bugfix_empty_input_B_s2_1796345338229",
+  "arm": "B",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_791764253c",
+  "run_id": "confirmatory_C11_drift_locator_rel_D2_s0_1796343607505",
+  "arm": "D2",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b792aae800",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D0_s0_1796343799949",
+  "arm": "D0",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_e28aba06e9",
+  "run_id": "confirmatory_C16_inv_cluster_boot_C_s0_1796343851850",
+  "arm": "C",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6aa736d66e",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_C_s0_1796343795995",
+  "arm": "C",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6a8ac3a5ab",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D1_s2_1796346052482",
+  "arm": "D1",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_eb072909f0",
+  "run_id": "confirmatory_C16_inv_cluster_boot_C_s2_1796345967533",
+  "arm": "C",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_911f51b469",
+  "run_id": "confirmatory_C07_drift_flag_contract_A1_s2_1796345397244",
+  "arm": "A1",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_eee20a5dd8",
+  "run_id": "confirmatory_C17_inv_matrix_sym_C_s0_1796343900560",
+  "arm": "C",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_5427404693",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D2_s0_1796343321381",
+  "arm": "D2",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4b21a3d2a8",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D2_s2_1796345313920",
+  "arm": "D2",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_fce24682eb",
+  "run_id": "confirmatory_C07_drift_flag_contract_D1_s1_1796344355942",
+  "arm": "D1",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_959534e6e6",
+  "run_id": "confirmatory_C04_bugfix_path_escape_C_s1_1796344169212",
+  "arm": "C",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_b4d1065eea",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_A1_s1_1796344780818",
+  "arm": "A1",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_35147aaa31",
+  "run_id": "confirmatory_C12_drift_exit_code_D0_s2_1796345726612",
+  "arm": "D0",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_0aa17f348a",
+  "run_id": "confirmatory_C17_inv_matrix_sym_B_s1_1796344912804",
+  "arm": "B",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_ffde5ed413",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D2_s0_1796343780250",
+  "arm": "D2",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_03390c5026",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D2_s1_1796344199877",
+  "arm": "D2",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_f186ad265e",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D0_s1_1796344867735",
+  "arm": "D0",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_ed49e37e55",
+  "run_id": "confirmatory_C06_bugfix_empty_input_A2_s0_1796343260044",
+  "arm": "A2",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4cb1490829",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D1_s2_1796345820588",
+  "arm": "D1",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_7ade9fd133",
+  "run_id": "confirmatory_C12_drift_exit_code_A1_s0_1796343612690",
+  "arm": "A1",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_cc5843186b",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D0_s0_1796343700540",
+  "arm": "D0",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_25dd0f1544",
+  "run_id": "confirmatory_C07_drift_flag_contract_D0_s2_1796345418154",
+  "arm": "D0",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6d7d6c5337",
+  "run_id": "confirmatory_C10_drift_doc_default_A2_s0_1796343508037",
+  "arm": "A2",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_71af484900",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_C_s0_1796343219969",
+  "arm": "C",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_976666a57d",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D2_s2_1796345950072",
+  "arm": "D2",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_4979cd4bb3",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D1_s1_1796344981305",
+  "arm": "D1",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_e7feb689c5",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D2_s1_1796344896434",
+  "arm": "D2",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_1945b268a2",
+  "run_id": "confirmatory_C12_drift_exit_code_D2_s0_1796343668311",
+  "arm": "D2",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_12ae5018c7",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D2_s2_1796346117878",
+  "arm": "D2",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_dc466a67d8",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D1_s0_1796343880358",
+  "arm": "D1",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_e5bc1cfe07",
+  "run_id": "confirmatory_C07_drift_flag_contract_A2_s1_1796344338141",
+  "arm": "A2",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_cdaae6b6dd",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D1_s1_1796344087464",
+  "arm": "D1",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_cb8005841e",
+  "run_id": "confirmatory_C07_drift_flag_contract_A1_s0_1796343329239",
+  "arm": "A1",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_7dcba8113b",
+  "run_id": "confirmatory_C07_drift_flag_contract_D2_s1_1796344378677",
+  "arm": "D2",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_3113532ecb",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_B_s0_1796343794456",
+  "arm": "B",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c406191047",
+  "run_id": "confirmatory_C10_drift_doc_default_A1_s1_1796344484101",
+  "arm": "A1",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_f80d3acb23",
+  "run_id": "confirmatory_C13_inv_unit_scaling_A1_s0_1796343676147",
+  "arm": "A1",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_06c4fe9dc7",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_A2_s1_1796344056365",
+  "arm": "A2",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_bee72ffc20",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_B_s1_1796344738980",
+  "arm": "B",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2f945c5564",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D2_s2_1796345383803",
+  "arm": "D2",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_2ad8582bef",
+  "run_id": "confirmatory_C09_drift_schema_enum_D0_s1_1796344460605",
+  "arm": "D0",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_0112395407",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D0_s0_1796342974650",
+  "arm": "D0",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_900c302221",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D2_s0_1796343251274",
+  "arm": "D2",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_7814040011",
+  "run_id": "confirmatory_C11_drift_locator_rel_A2_s2_1796345651248",
+  "arm": "A2",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_b1d02a747d",
+  "run_id": "confirmatory_C10_drift_doc_default_D0_s1_1796344502961",
+  "arm": "D0",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2cbc09896c",
+  "run_id": "confirmatory_C16_inv_cluster_boot_A1_s1_1796344849144",
+  "arm": "A1",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_01c037a692",
+  "run_id": "confirmatory_C09_drift_schema_enum_D1_s0_1796343500536",
+  "arm": "D1",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_54018de0bd",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D0_s1_1796344073109",
+  "arm": "D0",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_05d5e61efa",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_A2_s2_1796345096215",
+  "arm": "A2",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5b71fe91ab",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_B_s2_1796345271997",
+  "arm": "B",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_e0fa144e2f",
+  "run_id": "confirmatory_C07_drift_flag_contract_A2_s0_1796343330265",
+  "arm": "A2",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c32259742d",
+  "run_id": "confirmatory_C11_drift_locator_rel_D2_s1_1796344592341",
+  "arm": "D2",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_245de0754b",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D0_s0_1796343110468",
+  "arm": "D0",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_74818f24b8",
+  "run_id": "confirmatory_C08_drift_version_sync_D0_s0_1796343436024",
+  "arm": "D0",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_249a12d817",
+  "run_id": "confirmatory_C08_drift_version_sync_A1_s1_1796344381202",
+  "arm": "A1",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_8600773e81",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D2_s1_1796344953590",
+  "arm": "D2",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_ee7795eadf",
+  "run_id": "confirmatory_C07_drift_flag_contract_C_s0_1796343341582",
+  "arm": "C",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c0b714c53b",
+  "run_id": "confirmatory_C04_bugfix_path_escape_A2_s1_1796344157733",
+  "arm": "A2",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_365b8cd8c1",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D2_s2_1796345191666",
+  "arm": "D2",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_8ccaeb8210",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_B_s0_1796343739636",
+  "arm": "B",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6888d28aee",
+  "run_id": "confirmatory_C04_bugfix_path_escape_A1_s2_1796345192702",
+  "arm": "A1",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_408a4bf097",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_C_s2_1796345861724",
+  "arm": "C",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_65df8f5c0e",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D1_s2_1796345348363",
+  "arm": "D1",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_cb275165cf",
+  "run_id": "confirmatory_C09_drift_schema_enum_A2_s1_1796344437948",
+  "arm": "A2",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_23f02d90ff",
+  "run_id": "confirmatory_C11_drift_locator_rel_D1_s1_1796344560784",
+  "arm": "D1",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_428a57ad92",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_A2_s1_1796344204744",
+  "arm": "A2",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_95547415f3",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D0_s0_1796343074296",
+  "arm": "D0",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_3d717c51ed",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D2_s0_1796343884207",
+  "arm": "D2",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f5feb72ca6",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D0_s2_1796345984838",
+  "arm": "D0",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_f075d540e7",
+  "run_id": "confirmatory_C13_inv_unit_scaling_B_s1_1796344680257",
+  "arm": "B",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_82b8725a77",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_A1_s2_1796346068002",
+  "arm": "A1",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_2d0d461e79",
+  "run_id": "confirmatory_C17_inv_matrix_sym_C_s2_1796346021786",
+  "arm": "C",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_ad574b9f6c",
+  "run_id": "confirmatory_C13_inv_unit_scaling_C_s0_1796343695222",
+  "arm": "C",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b0b253839e",
+  "run_id": "confirmatory_C12_drift_exit_code_B_s0_1796343629808",
+  "arm": "B",
+  "task_id": "C12_drift_exit_code",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_00e78161ed",
+  "run_id": "confirmatory_C07_drift_flag_contract_A1_s1_1796344333790",
+  "arm": "A1",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_b41ded2568",
+  "run_id": "confirmatory_C16_inv_cluster_boot_C_s1_1796344861596",
+  "arm": "C",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_7e63895c5c",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_B_s1_1796344961108",
+  "arm": "B",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_e4c4adfff9",
+  "run_id": "confirmatory_C03_bugfix_default_zero_C_s0_1796343109477",
+  "arm": "C",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_59b1358f4e",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D0_s2_1796345279453",
+  "arm": "D0",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_49190adb7f",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_C_s1_1796344972655",
+  "arm": "C",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_503f223a3b",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D1_s2_1796345872183",
+  "arm": "D1",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_840bf73036",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D1_s0_1796343811270",
+  "arm": "D1",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_a47e3393bd",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D2_s1_1796344038892",
+  "arm": "D2",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_bd79026b42",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_A2_s1_1796344794263",
+  "arm": "A2",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_87e8add47a",
+  "run_id": "confirmatory_C08_drift_version_sync_A2_s1_1796344384296",
+  "arm": "A2",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_9608eb76ce",
+  "run_id": "confirmatory_C04_bugfix_path_escape_A2_s2_1796345194147",
+  "arm": "A2",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_be68c3840b",
+  "run_id": "confirmatory_C11_drift_locator_rel_D1_s2_1796345676970",
+  "arm": "D1",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_9b8402d300",
+  "run_id": "confirmatory_C09_drift_schema_enum_C_s1_1796344446645",
+  "arm": "C",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_a0b0d52df7",
+  "run_id": "confirmatory_C09_drift_schema_enum_A1_s0_1796343464669",
+  "arm": "A1",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_0effa8e19a",
+  "run_id": "confirmatory_C12_drift_exit_code_C_s2_1796345722210",
+  "arm": "C",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_045c43644a",
+  "run_id": "confirmatory_C17_inv_matrix_sym_A2_s1_1796344901857",
+  "arm": "A2",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_5f0065a820",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_A2_s2_1796346068402",
+  "arm": "A2",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_fd8a536915",
+  "run_id": "confirmatory_C13_inv_unit_scaling_A1_s2_1796345764466",
+  "arm": "A1",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_bf1361bbc6",
+  "run_id": "confirmatory_C07_drift_flag_contract_D1_s0_1796343370811",
+  "arm": "D1",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_5c29cf5521",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D1_s0_1796342976617",
+  "arm": "D1",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_eea95a8623",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D2_s1_1796344779190",
+  "arm": "D2",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_170e95da2b",
+  "run_id": "confirmatory_C03_bugfix_default_zero_A1_s0_1796343086933",
+  "arm": "A1",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_57875139f6",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_B_s0_1796343216905",
+  "arm": "B",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f7e169be16",
+  "run_id": "confirmatory_C13_inv_unit_scaling_C_s1_1796344686906",
+  "arm": "C",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_11751379db",
+  "run_id": "confirmatory_C07_drift_flag_contract_A2_s2_1796345403276",
+  "arm": "A2",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_264170c887",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_A1_s0_1796343194849",
+  "arm": "A1",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_a4ac988931",
+  "run_id": "confirmatory_C16_inv_cluster_boot_A1_s0_1796343834075",
+  "arm": "A1",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f6209c0f08",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D2_s0_1796343185026",
+  "arm": "D2",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f0d902a737",
+  "run_id": "confirmatory_C07_drift_flag_contract_D1_s2_1796345422141",
+  "arm": "D1",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_d6e7d0d24f",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_A1_s1_1796344716418",
+  "arm": "A1",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_e0772a9ab9",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D2_s2_1796346057423",
+  "arm": "D2",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_7570ba2caa",
+  "run_id": "confirmatory_C17_inv_matrix_sym_A2_s2_1796346009999",
+  "arm": "A2",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_0aaf8b5019",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_A1_s1_1796344956319",
+  "arm": "A1",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_68bb1073bd",
+  "run_id": "confirmatory_C13_inv_unit_scaling_B_s2_1796345791643",
+  "arm": "B",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_4c9def348f",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_D2_s0_1796343001892",
+  "arm": "D2",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_9eb999a5d0",
+  "run_id": "confirmatory_C04_bugfix_path_escape_A1_s0_1796343147228",
+  "arm": "A1",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6bfd4477e7",
+  "run_id": "confirmatory_C08_drift_version_sync_D0_s1_1796344397178",
+  "arm": "D0",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_8cd4e21cd4",
+  "run_id": "confirmatory_C09_drift_schema_enum_C_s2_1796345522039",
+  "arm": "C",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_41ba5e9757",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_C_s1_1796344066934",
+  "arm": "C",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_5cd87ae524",
+  "run_id": "confirmatory_C17_inv_matrix_sym_C_s1_1796344913650",
+  "arm": "C",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_416097374d",
+  "run_id": "confirmatory_C16_inv_cluster_boot_B_s1_1796344859976",
+  "arm": "B",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_4375c8adfa",
+  "run_id": "confirmatory_C07_drift_flag_contract_C_s2_1796345411546",
+  "arm": "C",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_445e9d87b3",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D2_s1_1796344094304",
+  "arm": "D2",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_3c7cd2aed0",
+  "run_id": "confirmatory_C12_drift_exit_code_D1_s1_1796344619498",
+  "arm": "D1",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_4a5c3732d7",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_B_s0_1796343074296",
+  "arm": "B",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_ccaacd3bf8",
+  "run_id": "confirmatory_C09_drift_schema_enum_B_s0_1796343467459",
+  "arm": "B",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_57d665ec07",
+  "run_id": "confirmatory_C09_drift_schema_enum_A1_s1_1796344432628",
+  "arm": "A1",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_08375a5b11",
+  "run_id": "confirmatory_C12_drift_exit_code_D2_s1_1796344659376",
+  "arm": "D2",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_746948177d",
+  "run_id": "confirmatory_C16_inv_cluster_boot_A1_s2_1796345954448",
+  "arm": "A1",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_147450acad",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_A2_s2_1796345267328",
+  "arm": "A2",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_fc72f3dd52",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D0_s0_1796343167858",
+  "arm": "D0",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b68d564332",
+  "run_id": "confirmatory_C03_bugfix_default_zero_B_s0_1796343107273",
+  "arm": "B",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_56c83fee17",
+  "run_id": "confirmatory_C12_drift_exit_code_C_s1_1796344618051",
+  "arm": "C",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_8e8a2d34b1",
+  "run_id": "confirmatory_C17_inv_matrix_sym_A1_s0_1796343889214",
+  "arm": "A1",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b7094d5bef",
+  "run_id": "confirmatory_C09_drift_schema_enum_A1_s2_1796345511568",
+  "arm": "A1",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_dbdc704c8e",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_A2_s0_1796343727378",
+  "arm": "A2",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c15b03759c",
+  "run_id": "confirmatory_C10_drift_doc_default_B_s1_1796344497446",
+  "arm": "B",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_1fffc849d9",
+  "run_id": "confirmatory_C17_inv_matrix_sym_B_s0_1796343893494",
+  "arm": "B",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6e32550c00",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D0_s2_1796345813009",
+  "arm": "D0",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_3b68d80ee5",
+  "run_id": "confirmatory_C03_bugfix_default_zero_A2_s1_1796344105194",
+  "arm": "A2",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_6ff4cfd946",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_A1_s0_1796343074295",
+  "arm": "A1",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_425f980ed6",
+  "run_id": "confirmatory_C11_drift_locator_rel_C_s2_1796345658817",
+  "arm": "C",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_dbc42732f9",
+  "run_id": "confirmatory_C10_drift_doc_default_D1_s2_1796345613732",
+  "arm": "D1",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_ffbd6e26c6",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D1_s1_1796344297122",
+  "arm": "D1",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_3abc03f87e",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_A1_s2_1796345008215",
+  "arm": "A1",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6ed99da1f8",
+  "run_id": "confirmatory_C08_drift_version_sync_D1_s0_1796343450433",
+  "arm": "D1",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f2687ed4ed",
+  "run_id": "confirmatory_C12_drift_exit_code_A1_s2_1796345701432",
+  "arm": "A1",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_c2f1cceb67",
+  "run_id": "confirmatory_C07_drift_flag_contract_D0_s0_1796343344616",
+  "arm": "D0",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4f4edbcdde",
+  "run_id": "confirmatory_C09_drift_schema_enum_B_s1_1796344442743",
+  "arm": "B",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_88afd27c15",
+  "run_id": "confirmatory_C10_drift_doc_default_D2_s2_1796345634911",
+  "arm": "D2",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_fe0b558095",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D1_s1_1796344776130",
+  "arm": "D1",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_33854c11e3",
+  "run_id": "confirmatory_C03_bugfix_default_zero_B_s1_1796344105392",
+  "arm": "B",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_c82f8971d2",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_A2_s1_1796344732178",
+  "arm": "A2",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_0e2ce17e38",
+  "run_id": "confirmatory_C17_inv_matrix_sym_A2_s0_1796343890725",
+  "arm": "A2",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b7d770ee30",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D0_s0_1796343957379",
+  "arm": "D0",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_058709fac9",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D0_s2_1796345162646",
+  "arm": "D0",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_c94e35d381",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D0_s1_1796344115037",
+  "arm": "D0",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_d403053e09",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D1_s2_1796345115672",
+  "arm": "D1",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_a433b40f33",
+  "run_id": "confirmatory_C11_drift_locator_rel_C_s1_1796344547692",
+  "arm": "C",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_25981eb025",
+  "run_id": "confirmatory_C08_drift_version_sync_C_s2_1796345470435",
+  "arm": "C",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_47c202bfd9",
+  "run_id": "confirmatory_C09_drift_schema_enum_D1_s2_1796345548574",
+  "arm": "D1",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_1d40235cfa",
+  "run_id": "confirmatory_C04_bugfix_path_escape_A2_s0_1796343151931",
+  "arm": "A2",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_3588a7b08a",
+  "run_id": "confirmatory_C10_drift_doc_default_D2_s0_1796343548399",
+  "arm": "D2",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_e60bae6707",
+  "run_id": "confirmatory_C10_drift_doc_default_C_s0_1796343515202",
+  "arm": "C",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_5310490bde",
+  "run_id": "confirmatory_C08_drift_version_sync_A2_s0_1796343389977",
+  "arm": "A2",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_123fc5dd82",
+  "run_id": "confirmatory_C06_bugfix_empty_input_B_s0_1796343274112",
+  "arm": "B",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_d311c289f8",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_A2_s1_1796344958329",
+  "arm": "A2",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_170a55f791",
+  "run_id": "confirmatory_C11_drift_locator_rel_D2_s2_1796345699545",
+  "arm": "D2",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_75cdeaf915",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D1_s0_1796343074296",
+  "arm": "D1",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_40e49f76dd",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_A1_s0_1796343783245",
+  "arm": "A1",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_dcad3516b0",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_A2_s0_1796343790053",
+  "arm": "A2",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_d6be279e7c",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D2_s0_1796343707680",
+  "arm": "D2",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_9215283558",
+  "run_id": "confirmatory_C04_bugfix_path_escape_B_s1_1796344166814",
+  "arm": "B",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2aaec775a0",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_A2_s1_1796343993420",
+  "arm": "A2",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_5723ad6942",
+  "run_id": "confirmatory_C07_drift_flag_contract_B_s2_1796345403619",
+  "arm": "B",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5f0e3a83c9",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D1_s1_1796344224551",
+  "arm": "D1",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_f91b7d41aa",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D2_s2_1796345823224",
+  "arm": "D2",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_052b9f35f9",
+  "run_id": "confirmatory_C17_inv_matrix_sym_A1_s2_1796346007475",
+  "arm": "A1",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5d9e32eccc",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D1_s1_1796344810465",
+  "arm": "D1",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_e4ef68f0ac",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D2_s1_1796344140243",
+  "arm": "D2",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_81f167b7ce",
+  "run_id": "confirmatory_C08_drift_version_sync_B_s2_1796345465173",
+  "arm": "B",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_352a516734",
+  "run_id": "confirmatory_C09_drift_schema_enum_A2_s2_1796345512608",
+  "arm": "A2",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_9b7569de50",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_A2_s2_1796345856553",
+  "arm": "A2",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6cb9519e60",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D0_s2_1796345211516",
+  "arm": "D0",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_d991f497b5",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_B_s2_1796345857491",
+  "arm": "B",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_799f8fa680",
+  "run_id": "confirmatory_C12_drift_exit_code_D1_s2_1796345748013",
+  "arm": "D1",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5b50a9b54e",
+  "run_id": "confirmatory_C10_drift_doc_default_B_s0_1796343510779",
+  "arm": "B",
+  "task_id": "C10_drift_doc_default",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_0a733ecf42",
+  "run_id": "confirmatory_C03_bugfix_default_zero_D1_s1_1796344137744",
+  "arm": "D1",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_028f2c6988",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_A1_s2_1796345848821",
+  "arm": "A1",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_0930621234",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_B_s1_1796344208963",
+  "arm": "B",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_3959437e36",
+  "run_id": "confirmatory_C09_drift_schema_enum_D0_s0_1796343474858",
+  "arm": "D0",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_c56ffca248",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_A2_s2_1796345025000",
+  "arm": "A2",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_1202a4d055",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_B_s2_1796345105949",
+  "arm": "B",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5b520870b7",
+  "run_id": "confirmatory_C06_bugfix_empty_input_C_s1_1796344290686",
+  "arm": "C",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_049a6d1b5f",
+  "run_id": "confirmatory_C07_drift_flag_contract_B_s0_1796343336317",
+  "arm": "B",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_84dde7144c",
+  "run_id": "confirmatory_C08_drift_version_sync_A1_s0_1796343386957",
+  "arm": "A1",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_5aad387d4e",
+  "run_id": "confirmatory_C16_inv_cluster_boot_A2_s1_1796344856227",
+  "arm": "A2",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_0042a0f57f",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_A1_s2_1796345259403",
+  "arm": "A1",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_f3b2adb8bb",
+  "run_id": "confirmatory_C11_drift_locator_rel_C_s0_1796343571271",
+  "arm": "C",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_19c5fccb8b",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_A1_s1_1796343992171",
+  "arm": "A1",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_0e8d4ce8fc",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D0_s0_1796343902896",
+  "arm": "D0",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_48a12c84d2",
+  "run_id": "confirmatory_C06_bugfix_empty_input_C_s2_1796345338717",
+  "arm": "C",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5fb4ba51d5",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_C_s0_1796343742265",
+  "arm": "C",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_417860657c",
+  "run_id": "confirmatory_C06_bugfix_empty_input_A1_s0_1796343257319",
+  "arm": "A1",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_0f6548dd68",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D0_s1_1796344293246",
+  "arm": "D0",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_d8f6d5c195",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D2_s0_1796343923657",
+  "arm": "D2",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_50b86cf58a",
+  "run_id": "confirmatory_C07_drift_flag_contract_C_s1_1796344346010",
+  "arm": "C",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_039613462c",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_B_s2_1796345025727",
+  "arm": "B",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_b811447fe8",
+  "run_id": "confirmatory_C10_drift_doc_default_A2_s2_1796345580373",
+  "arm": "A2",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_4b955f792d",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_A1_s0_1796342962567",
+  "arm": "A1",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_1b43bb84a8",
+  "run_id": "confirmatory_C10_drift_doc_default_C_s2_1796345582805",
+  "arm": "C",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_5a9771b258",
+  "run_id": "confirmatory_C12_drift_exit_code_D0_s1_1796344618196",
+  "arm": "D0",
+  "task_id": "C12_drift_exit_code",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_a2f129b8bc",
+  "run_id": "confirmatory_C08_drift_version_sync_B_s0_1796343401956",
+  "arm": "B",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_75511b229b",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_A2_s0_1796343074296",
+  "arm": "A2",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f2db531b89",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D1_s2_1796345238352",
+  "arm": "D1",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_61af445218",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_D0_s0_1796343228619",
+  "arm": "D0",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_cdd17c8f97",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_B_s1_1796344059026",
+  "arm": "B",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2219078006",
+  "run_id": "confirmatory_C03_bugfix_default_zero_B_s2_1796345156315",
+  "arm": "B",
+  "task_id": "C03_bugfix_default_zero",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_a627751be6",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_C_s1_1796344808061",
+  "arm": "C",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_031297b423",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D2_s2_1796345999632",
+  "arm": "D2",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_e37054eb59",
+  "run_id": "confirmatory_C05_bugfix_crlf_norm_C_s2_1796345272457",
+  "arm": "C",
+  "task_id": "C05_bugfix_crlf_norm",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_b6a6f0eb34",
+  "run_id": "confirmatory_C16_inv_cluster_boot_B_s0_1796343847071",
+  "arm": "B",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_e09eb285d1",
+  "run_id": "confirmatory_C12_drift_exit_code_A2_s2_1796345713368",
+  "arm": "A2",
+  "task_id": "C12_drift_exit_code",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_18699b9d39",
+  "run_id": "confirmatory_C10_drift_doc_default_A1_s2_1796345564019",
+  "arm": "A1",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_9e6e5069f9",
+  "run_id": "confirmatory_C06_bugfix_empty_input_B_s1_1796344278970",
+  "arm": "B",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_4c6423bac2",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_C_s1_1796344747000",
+  "arm": "C",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_53ba0d6afe",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D2_s1_1796344318843",
+  "arm": "D2",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_2e5609ef6b",
+  "run_id": "confirmatory_C07_drift_flag_contract_D2_s0_1796343376650",
+  "arm": "D2",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_78f64711b0",
+  "run_id": "confirmatory_C06_bugfix_empty_input_A2_s2_1796345332454",
+  "arm": "A2",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_b0d3304b1e",
+  "run_id": "confirmatory_C16_inv_cluster_boot_D1_s1_1796344872879",
+  "arm": "D1",
+  "task_id": "C16_inv_cluster_boot",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_9745168125",
+  "run_id": "confirmatory_C07_drift_flag_contract_D0_s1_1796344349483",
+  "arm": "D0",
+  "task_id": "C07_drift_flag_contract",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_6db8ded735",
+  "run_id": "confirmatory_C14_inv_shuffle_seed_D2_s2_1796345892659",
+  "arm": "D2",
+  "task_id": "C14_inv_shuffle_seed",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_f5e453291f",
+  "run_id": "confirmatory_C06_bugfix_empty_input_C_s0_1796343276164",
+  "arm": "C",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_1834b356fc",
+  "run_id": "confirmatory_C08_drift_version_sync_C_s0_1796343403045",
+  "arm": "C",
+  "task_id": "C08_drift_version_sync",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_1972ffddef",
+  "run_id": "confirmatory_C06_bugfix_empty_input_A2_s1_1796344276186",
+  "arm": "A2",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_0cb69c412b",
+  "run_id": "confirmatory_C11_drift_locator_rel_D0_s0_1796343574449",
+  "arm": "D0",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_88b75a017f",
+  "run_id": "confirmatory_C09_drift_schema_enum_B_s2_1796345519054",
+  "arm": "B",
+  "task_id": "C09_drift_schema_enum",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_fe94f255fd",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D2_s2_1796345140744",
+  "arm": "D2",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_1f8e2e3847",
+  "run_id": "confirmatory_C01_bugfix_nan_guard_C_s1_1796344006312",
+  "arm": "C",
+  "task_id": "C01_bugfix_nan_guard",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_a10f14ed3c",
+  "run_id": "confirmatory_C10_drift_doc_default_B_s2_1796345581974",
+  "arm": "B",
+  "task_id": "C10_drift_doc_default",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_ca144268d6",
+  "run_id": "confirmatory_C06_bugfix_empty_input_D1_s0_1796343296303",
+  "arm": "D1",
+  "task_id": "C06_bugfix_empty_input",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_104d09ad62",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D0_s2_1796346025936",
+  "arm": "D0",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_3efc0c2ca8",
+  "run_id": "confirmatory_C04_bugfix_path_escape_A1_s1_1796344150475",
+  "arm": "A1",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_39140b9659",
+  "run_id": "confirmatory_C11_drift_locator_rel_B_s0_1796343563304",
+  "arm": "B",
+  "task_id": "C11_drift_locator_rel",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_d79badfa60",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D2_s1_1796344994607",
+  "arm": "D2",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_15e4481669",
+  "run_id": "confirmatory_C15_inv_holm_stepdown_D2_s0_1796343828907",
+  "arm": "D2",
+  "task_id": "C15_inv_holm_stepdown",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_0da41bac26",
+  "run_id": "confirmatory_C08_drift_version_sync_A2_s2_1796345456414",
+  "arm": "A2",
+  "task_id": "C08_drift_version_sync",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_478f4fec82",
+  "run_id": "confirmatory_C08_drift_version_sync_D1_s1_1796344426947",
+  "arm": "D1",
+  "task_id": "C08_drift_version_sync",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_6db69c9979",
+  "run_id": "confirmatory_C17_inv_matrix_sym_D1_s1_1796344934755",
+  "arm": "D1",
+  "task_id": "C17_inv_matrix_sym",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_9feb26206d",
+  "run_id": "confirmatory_C04_bugfix_path_escape_D1_s1_1796344181655",
+  "arm": "D1",
+  "task_id": "C04_bugfix_path_escape",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_57d1b87c59",
+  "run_id": "confirmatory_C13_inv_unit_scaling_A2_s1_1796344662508",
+  "arm": "A2",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_1031864912",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D0_s1_1796344973480",
+  "arm": "D0",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_22b5603f55",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_C_s2_1796345106252",
+  "arm": "C",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 2
+ },
+ {
+  "anon_id": "eval_6bbf8ddd08",
+  "run_id": "confirmatory_C18_inv_bounds_clamp_D1_s0_1796343987524",
+  "arm": "D1",
+  "task_id": "C18_inv_bounds_clamp",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_adb7258a76",
+  "run_id": "confirmatory_C02_bugfix_index_offbyone_D2_s0_1796343084785",
+  "arm": "D2",
+  "task_id": "C02_bugfix_index_offbyone",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_244c3088ae",
+  "run_id": "confirmatory_C13_inv_unit_scaling_D1_s1_1796344700625",
+  "arm": "D1",
+  "task_id": "C13_inv_unit_scaling",
+  "seed": 1
+ },
+ {
+  "anon_id": "eval_0cbf757dcc",
+  "run_id": "confirmatory_C10_drift_doc_default_D1_s1_1796344510234",
+  "arm": "D1",
+  "task_id": "C10_drift_doc_default",
+  "seed": 1
+ }
+]

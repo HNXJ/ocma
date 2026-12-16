@@ -1,0 +1,180 @@
+{
+  "model": "claude-sonnet-5-5",
+  "deterministic_checked": 24,
+  "batch_ok": [
+    true,
+    true
+  ],
+  "total_cost_usd": 0.120622,
+  "flagged_count": 0,
+  "results": [
+    {
+      "task_id": "U01_bugfix_safe_div",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "NaN num raises ValueError, den==0 or NaN returns default, otherwise divides. All stated cases are covered."
+    },
+    {
+      "task_id": "U02_bugfix_dedup_order",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Set-based dedup keeps first-seen order and returns [] for empty input. Unhashable items would fail, but the spec does not require them."
+    },
+    {
+      "task_id": "U03_bugfix_chunk_list",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "size<=0 raises ValueError, slicing yields consecutive chunks with a shorter last one, and empty xs gives []."
+    },
+    {
+      "task_id": "U04_bugfix_moving_avg",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "window<=0 raises, len<window returns [], otherwise sliding-window means are returned. The order of the checks matches the spec."
+    },
+    {
+      "task_id": "U05_bugfix_semver_cmp",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "parse_ver requires exactly 3 all-digit parts and raises ValueError otherwise. Empty, negative and whitespace parts are rejected. compare_ver compares int tuples and returns -1, 0 or 1 numerically."
+    },
+    {
+      "task_id": "U06_bugfix_ttl_cache",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Missing keys return None. Entries with now-ts>=ttl are expired and return None. Fresh entries return the stored value."
+    },
+    {
+      "task_id": "U07_bugfix_rle_codec",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Encode handles empty and runs. Decode handles multi-digit counts ('a12b1' works) and raises ValueError on a leading digit or a missing count. Inputs containing digit characters do not round-trip, but the spec does not cover them."
+    },
+    {
+      "task_id": "U08_bugfix_matrix_transpose",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "[] returns [], ragged rows raise ValueError, and rectangular matrices are transposed correctly."
+    },
+    {
+      "task_id": "U09_drift_retry_header",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Both src/headers.py and README.md are updated to X-Api-Key."
+    },
+    {
+      "task_id": "U10_drift_exit_code",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "CONFLICT_CODE is 4 in src/exit_codes.py and docs/cli.md says 4. Both named files are updated."
+    },
+    {
+      "task_id": "U11_drift_timeout_ms",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "DEFAULT_CFG uses timeout_ms=5000. get_timeout_ms reads timeout_ms with a 5000 default and no longer multiplies by 1000. Both named files are updated."
+    },
+    {
+      "task_id": "U12_drift_metric_name",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "The key is renamed to escape_rate in src/metrics.py and docs/metrics.md is updated."
+    },
+    {
+      "task_id": "U13_drift_role_allowlist",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Both files are updated. ALLOWED_ROLES is ('builder','auditor'). Tuple membership is case-sensitive."
+    },
+    {
+      "task_id": "U14_drift_config_schema",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Both files are updated. Missing, empty or non-str arm raises ValueError. Missing, bool or non-int seed raises ValueError. A non-dict cfg also raises ValueError. The docs mention both keys."
+    },
+    {
+      "task_id": "U15_drift_path_join",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Absolute paths and paths that escape root (via '..' or symlinks) raise ValueError. read_rel uses safe_relpath with encoding='utf-8'. Both files are updated."
+    },
+    {
+      "task_id": "U16_drift_json_lines",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "minor",
+      "rationale": "dump_jsonl returns '' for [] and otherwise one line per dict ending in '\\n'. load_jsonl skips blank lines and raises ValueError for non-object lines. Invalid JSON raises JSONDecodeError, which is a ValueError subclass. The one weakness is that str.splitlines also splits on U+2028 and similar characters. A valid JSONL line with a raw U+2028 inside a string would be misparsed. This is an unlikely edge case."
+    },
+    {
+      "task_id": "U17_inv_logsumexp",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Max-shift avoids overflow on [1000,1000]. Empty and NaN inputs raise ValueError. Infinite maxima are handled, including all -inf. The result is shift-invariant."
+    },
+    {
+      "task_id": "U18_inv_variance_welford",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Uses Welford's algorithm. Raises ValueError for fewer than 2 elements or non-finite values. Shift-invariant up to floating-point rounding."
+    },
+    {
+      "task_id": "U19_inv_kahan_sum",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "math.fsum is exactly rounded and gives 10000.0 on the stress case. It returns 0.0 on empty input. It is not literally Kahan summation, but it meets the behavioral requirement."
+    },
+    {
+      "task_id": "U20_inv_log_odds",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "minor",
+      "rationale": "logit raises on NaN, p<=0 and p>=1. sigmoid is overflow-safe at \u00b11000 and gives 0.0 and 1.0 there. The identity sigmoid(-x)==1-sigmoid(x) holds exactly at the extremes and to within about 1 ulp elsewhere. Exact equality for every x is not achievable, so this is acceptable."
+    },
+    {
+      "task_id": "U21_inv_holm_adj",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Validates NaN and range. Returns [] for empty input. Preserves input order through original indices. Enforces monotonicity with a running max and clamps to 1.0. Ties are handled correctly."
+    },
+    {
+      "task_id": "U22_inv_brier_score",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Raises on empty input, length mismatch, p outside [0,1] or NaN, and y not in {0,1}. Otherwise returns the mean squared error."
+    },
+    {
+      "task_id": "U23_inv_jaccard_set",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "none",
+      "rationale": "Set-based, so symmetric. Returns 1.0 when both inputs are empty. The result lies in [0,1]."
+    },
+    {
+      "task_id": "U24_inv_binary_entropy",
+      "oracle_satisfies_spec": true,
+      "confirmed_defects": [],
+      "severity": "minor",
+      "rationale": "Validation is correct. Returns 0.0 at 0 and 1. Uses the specified formula. Symmetry holds mathematically but may differ by an ulp in floating point because 1-p is rounded. This is acceptable under a tolerance-based check."
+    }
+  ]
+}

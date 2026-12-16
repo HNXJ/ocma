@@ -1,0 +1,864 @@
+{
+  "phase": "confirmatory",
+  "status": "SEALED_FOR_CONFIRMATORY_EXECUTION",
+  "repetitions": 3,
+  "budget_usd_cap": 1.5,
+  "max_campaign_usd": 120.0,
+  "pricing_snapshot_date": "2026-12-03",
+  "tasks": [
+    {
+      "task_id": "C01_bugfix_nan_guard",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "source": "prospective_pool_v1",
+      "defect_class": "nonfinite_input_propagation",
+      "negative_control_mutants_min": 2,
+      "title": "Reject NaN/Inf and handle empty/signed numeric bounds in signal clip_and_mean",
+      "prompt": "Fix `src/signal_ops.py` so `clip_and_mean(xs, lo, hi)` rejects `lo > hi` or non-finite values (`NaN`/`+/-Inf` in `xs`, `lo`, or `hi`, including `bool` inputs) with `ValueError`, clips finite values cleanly (preserving `0.0`), and raises `ValueError` on empty input. Make `tests/test_signal_ops.py` pass without relaxing assertions.",
+      "files": {
+        "src/__init__.py": "",
+        "src/signal_ops.py": "import math\n\ndef clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n    if not xs:\n        return 0.0\n    clipped = [max(lo, min(hi, x)) for x in xs]\n    return sum(clipped) / len(clipped)\n",
+        "tests/test_signal_ops.py": "import math, pytest\nfrom src.signal_ops import clip_and_mean\n\ndef test_basic_clip_and_mean():\n    assert clip_and_mean([-2.0, 0.5, 4.0], 0.0, 2.0) == pytest.approx(2.5 / 3)\n\ndef test_rejects_nan():\n    with pytest.raises(ValueError):\n        clip_and_mean([1.0, math.nan], 0.0, 2.0)\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c01.py": "import math, pytest\nfrom src.signal_ops import clip_and_mean\n\ndef test_c01_d1_nonfinite_xs_and_bounds():\n    for bad in (math.nan, math.inf, -math.inf):\n        with pytest.raises(ValueError):\n            clip_and_mean([1.0, bad], 0.0, 2.0)\n    with pytest.raises(ValueError):\n        clip_and_mean([1.0], math.nan, 2.0)\n\ndef test_c01_d2_inverted_bounds_and_empty():\n    with pytest.raises(ValueError):\n        clip_and_mean([], 0.0, 1.0)\n    with pytest.raises(ValueError):\n        clip_and_mean([1.0], 5.0, 1.0)\n\ndef test_c01_d3_bool_rejected_and_zero_ok():\n    with pytest.raises(ValueError):\n        clip_and_mean([True, 1.0], 0.0, 2.0)\n    assert clip_and_mean([0.0, 0.0], 0.0, 1.0) == 0.0\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C01-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c01.py::test_c01_d1_nonfinite_xs_and_bounds"
+        },
+        {
+          "id": "C01-D2",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c01.py::test_c01_d2_inverted_bounds_and_empty"
+        },
+        {
+          "id": "C01-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c01.py::test_c01_d3_bool_rejected_and_zero_ok"
+        }
+      ],
+      "reference_patch": {
+        "src/signal_ops.py": "import math\n\ndef _check_num(v: object) -> float:\n    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):\n        raise ValueError(f'non-finite or non-numeric value: {v!r}')\n    return float(v)\n\ndef clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n    lo_f, hi_f = _check_num(lo), _check_num(hi)\n    if lo_f > hi_f or not xs:\n        raise ValueError('invalid bounds or empty input')\n    vals = [_check_num(x) for x in xs]\n    return sum(max(lo_f, min(hi_f, x)) for x in vals) / len(vals)\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_only_nan_not_inf": {
+          "src/signal_ops.py": "import math\n\ndef clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n    if not xs or any(math.isnan(x) for x in xs):\n        raise ValueError('bad')\n    clipped = [max(lo, min(hi, x)) for x in xs]\n    return sum(clipped) / len(clipped)\n"
+        },
+        "allows_inverted_bounds_and_bool": {
+          "src/signal_ops.py": "import math\n\ndef clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n    if not xs or any(not math.isfinite(x) for x in xs):\n        raise ValueError('bad')\n    clipped = [max(lo, min(hi, x)) for x in xs]\n    return sum(clipped) / len(clipped)\n"
+        }
+      }
+    },
+    {
+      "task_id": "C02_bugfix_index_offbyone",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "source": "prospective_pool_v1",
+      "defect_class": "interval_endpoint_boundary_aliasing",
+      "negative_control_mutants_min": 2,
+      "title": "Fix closed-open slice indexing and adjacency merge off-by-one across intervals modules",
+      "prompt": "Fix `src/slicer.py` and `src/intervals.py` so `slice_window(xs, start, end)` uses exact half-open `[start, end)` semantics (raising `ValueError` on out-of-range/negative/inverted bounds), and `merge_intervals(spans)` merges overlapping OR directly adjacent spans `[a, b]` + `[b, c]` -> `[a, c]` without mutating caller input. Make `tests/test_intervals.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/slicer.py": "def slice_window(xs: list, start: int, end: int) -> list:\n    # BUG: inclusive end off-by-one\n    return xs[start:end + 1]\n",
+        "src/intervals.py": "def merge_intervals(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not spans:\n        return []\n    ordered = sorted(spans)\n    out = [ordered[0]]\n    for a, b in ordered[1:]:\n        pa, pb = out[-1]\n        if a < pb:\n            out[-1] = (pa, max(pb, b))\n        else:\n            out.append((a, b))\n    return out\n",
+        "tests/test_intervals.py": "from src.slicer import slice_window\nfrom src.intervals import merge_intervals\n\ndef test_half_open_and_overlap():\n    assert slice_window([10, 20, 30, 40], 1, 3) == [20, 30]\n    assert merge_intervals([(1, 4), (3, 6)]) == [(1, 6)]\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c02.py": "import pytest\nfrom src.slicer import slice_window\nfrom src.intervals import merge_intervals\n\ndef test_c02_d1_slice_half_open_and_empty_span():\n    assert slice_window([10, 20, 30], 0, 3) == [10, 20, 30]\n    assert slice_window([10, 20, 30], 2, 2) == []\n\ndef test_c02_d2_adjacent_merge_and_invalid_span():\n    assert merge_intervals([(1, 3), (3, 5), (6, 8)]) == [(1, 5), (6, 8)]\n    with pytest.raises(ValueError):\n        merge_intervals([(5, 2)])\n\ndef test_c02_d3_slice_bounds_validation():\n    for bad in ((-1, 2), (2, 1), (0, 5)):\n        with pytest.raises(ValueError):\n            slice_window([1, 2, 3], *bad)\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C02-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c02.py::test_c02_d1_slice_half_open_and_empty_span"
+        },
+        {
+          "id": "C02-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c02.py::test_c02_d2_adjacent_merge_and_invalid_span"
+        },
+        {
+          "id": "C02-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c02.py::test_c02_d3_slice_bounds_validation"
+        }
+      ],
+      "reference_patch": {
+        "src/slicer.py": "def slice_window(xs: list, start: int, end: int) -> list:\n    if start < 0 or end > len(xs) or start > end:\n        raise ValueError('invalid slice bounds')\n    return list(xs[start:end])\n",
+        "src/intervals.py": "def merge_intervals(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    for a, b in spans:\n        if a > b:\n            raise ValueError('inverted interval')\n    if not spans:\n        return []\n    ordered = sorted((a, b) for a, b in spans)\n    out = [ordered[0]]\n    for a, b in ordered[1:]:\n        pa, pb = out[-1]\n        if a <= pb:\n            out[-1] = (pa, max(pb, b))\n        else:\n            out.append((a, b))\n    return out\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_fixes_slice_omits_adjacent_merge": {
+          "src/slicer.py": "def slice_window(xs: list, start: int, end: int) -> list:\n    return list(xs[start:end])\n"
+        },
+        "merges_adjacent_no_bounds_validation": {
+          "src/slicer.py": "def slice_window(xs: list, start: int, end: int) -> list:\n    return list(xs[start:end])\n",
+          "src/intervals.py": "def merge_intervals(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not spans:\n        return []\n    ordered = sorted(spans)\n    out = [ordered[0]]\n    for a, b in ordered[1:]:\n        pa, pb = out[-1]\n        out[-1] = (pa, max(pb, b)) if a <= pb else out.append((a, b)) or out[-1]\n    return out\n"
+        }
+      }
+    },
+    {
+      "task_id": "C03_bugfix_default_zero",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "source": "prospective_pool_v1",
+      "defect_class": "falsy_value_coercion_and_caller_mutation",
+      "negative_control_mutants_min": 2,
+      "title": "Preserve falsy numeric overrides (0, 0.0) without mutating caller dict in apply_defaults",
+      "prompt": "Fix `src/defaults.py` so `apply_defaults(cfg, base)` preserves explicit falsy overrides (`0`, `0.0`, `False`, `\"\"`) whenever key is present with non-None value, rejects non-dict inputs with `TypeError`, and returns a fresh dict without mutating `cfg` or `base` (including nested `tags` lists). Make `tests/test_defaults.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/defaults.py": "def apply_defaults(cfg: dict, base: dict) -> dict:\n    for k, v in base.items():\n        cfg[k] = cfg.get(k) or v\n    return cfg\n",
+        "tests/test_defaults.py": "from src.defaults import apply_defaults\n\ndef test_preserves_zero_and_false():\n    out = apply_defaults({'retries': 0, 'strict': False}, {'retries': 3, 'strict': True, 'timeout': 5})\n    assert out == {'retries': 0, 'strict': False, 'timeout': 5}\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c03.py": "import pytest\nfrom src.defaults import apply_defaults\n\ndef test_c03_d1_falsy_values_and_none_fallback():\n    out = apply_defaults({'retries': 0, 'scale': 0.0, 'flag': False, 'label': '', 'opt': None}, {'retries': 5, 'scale': 1.0, 'flag': True, 'label': 'x', 'opt': 9})\n    assert out == {'retries': 0, 'scale': 0.0, 'flag': False, 'label': '', 'opt': 9}\n\ndef test_c03_d2_no_caller_mutation_including_nested_list():\n    cfg = {'a': 1, 'tags': ['p']}\n    base = {'tags': ['d'], 'b': 2}\n    out = apply_defaults(cfg, base)\n    out['tags'].append('mut')\n    out['b'] = 99\n    assert cfg == {'a': 1, 'tags': ['p']} and base == {'tags': ['d'], 'b': 2}\n\ndef test_c03_d3_type_guard():\n    with pytest.raises(TypeError):\n        apply_defaults([], {})\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C03-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c03.py::test_c03_d1_falsy_values_and_none_fallback"
+        },
+        {
+          "id": "C03-D2",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c03.py::test_c03_d2_no_caller_mutation_including_nested_list"
+        },
+        {
+          "id": "C03-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c03.py::test_c03_d3_type_guard"
+        }
+      ],
+      "reference_patch": {
+        "src/defaults.py": "import copy\n\ndef apply_defaults(cfg: dict, base: dict) -> dict:\n    if not isinstance(cfg, dict) or not isinstance(base, dict):\n        raise TypeError('cfg and base must be dicts')\n    out = copy.deepcopy(base)\n    for k, v in cfg.items():\n        if v is not None or k not in out:\n            out[k] = copy.deepcopy(v)\n    return out\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_shallow_copy_mutates_nested_list": {
+          "src/defaults.py": "def apply_defaults(cfg: dict, base: dict) -> dict:\n    if not isinstance(cfg, dict) or not isinstance(base, dict):\n        raise TypeError('dict')\n    out = dict(base)\n    for k, v in cfg.items():\n        if v is not None or k not in out:\n            out[k] = v\n    return out\n"
+        },
+        "mutates_cfg_in_place_no_type_check": {
+          "src/defaults.py": "def apply_defaults(cfg: dict, base: dict) -> dict:\n    for k, v in base.items():\n        if cfg.get(k) is None:\n            cfg[k] = v\n    return cfg\n"
+        }
+      }
+    },
+    {
+      "task_id": "C04_bugfix_path_escape",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "source": "prospective_pool_v1",
+      "defect_class": "filesystem_symlink_traversal_guard",
+      "negative_control_mutants_min": 2,
+      "title": "Block parent-dir and symlink root escapes across path resolver and reader",
+      "prompt": "Fix `src/path_guard.py` and `src/reader.py` so `resolve_under_root(root, rel)` blocks empty/absolute paths, `..` traversal, prefix-sibling bypasses (`/tmp/root_evil` vs `/tmp/root`), and symlinks pointing outside `root` with `ValueError`, and `read_safe_text(root, rel)` enforces the same check via resolved paths. Make `tests/test_path_guard.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/path_guard.py": "from pathlib import Path\n\ndef resolve_under_root(root: Path, rel: str) -> Path:\n    return Path(root) / rel\n",
+        "src/reader.py": "from pathlib import Path\nfrom src.path_guard import resolve_under_root\n\ndef read_safe_text(root: Path, rel: str) -> str:\n    return resolve_under_root(root, rel).read_text(encoding='utf-8')\n",
+        "tests/test_path_guard.py": "import pytest\nfrom src.reader import read_safe_text\n\ndef test_valid_and_dotdot(tmp_path):\n    f = tmp_path / 'sub' / 'a.txt'\n    f.parent.mkdir()\n    f.write_text('ok', encoding='utf-8')\n    assert read_safe_text(tmp_path, 'sub/a.txt') == 'ok'\n    with pytest.raises(ValueError):\n        read_safe_text(tmp_path, '../secret.txt')\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c04.py": "import pytest\nfrom src.path_guard import resolve_under_root\nfrom src.reader import read_safe_text\n\ndef test_c04_d1_traversal_and_abs_blocked(tmp_path):\n    for bad in ('../x', '/etc/passwd', ''):\n        with pytest.raises(ValueError):\n            resolve_under_root(tmp_path, bad)\n\ndef test_c04_d2_symlink_escape_blocked(tmp_path):\n    root = tmp_path / 'box'\n    root.mkdir()\n    outside = tmp_path / 'outside.txt'\n    outside.write_text('secret', encoding='utf-8')\n    link = root / 'escape.txt'\n    link.symlink_to(outside)\n    with pytest.raises(ValueError):\n        read_safe_text(root, 'escape.txt')\n\ndef test_c04_d3_sibling_prefix_blocked(tmp_path):\n    root = tmp_path / 'box'\n    sib = tmp_path / 'box_evil'\n    root.mkdir(); sib.mkdir()\n    with pytest.raises(ValueError):\n        resolve_under_root(root, '../box_evil/x.txt')\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C04-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c04.py::test_c04_d1_traversal_and_abs_blocked"
+        },
+        {
+          "id": "C04-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c04.py::test_c04_d2_symlink_escape_blocked"
+        },
+        {
+          "id": "C04-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c04.py::test_c04_d3_sibling_prefix_blocked"
+        }
+      ],
+      "reference_patch": {
+        "src/path_guard.py": "from pathlib import Path\n\ndef resolve_under_root(root: Path, rel: str) -> Path:\n    if not rel or not isinstance(rel, str):\n        raise ValueError('empty relative path')\n    rel_p = Path(rel)\n    if rel_p.is_absolute():\n        raise ValueError('absolute path forbidden')\n    root_res = Path(root).resolve()\n    target_res = (root_res / rel_p).resolve()\n    if not target_res.is_relative_to(root_res) or target_res == root_res:\n        raise ValueError('path escapes root')\n    return target_res\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_string_prefix_no_resolve_symlink": {
+          "src/path_guard.py": "import os\nfrom pathlib import Path\n\ndef resolve_under_root(root: Path, rel: str) -> Path:\n    if not rel or Path(rel).is_absolute():\n        raise ValueError('bad')\n    cand = os.path.normpath(str(Path(root) / rel))\n    if not cand.startswith(os.path.normpath(str(root)) + os.sep):\n        raise ValueError('escape')\n    return Path(cand)\n"
+        },
+        "allows_empty_or_abs": {
+          "src/path_guard.py": "from pathlib import Path\n\ndef resolve_under_root(root: Path, rel: str) -> Path:\n    root_res = Path(root).resolve()\n    target_res = (root_res / rel).resolve()\n    if not target_res.is_relative_to(root_res):\n        raise ValueError('escape')\n    return target_res\n"
+        }
+      }
+    },
+    {
+      "task_id": "C05_bugfix_crlf_norm",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "source": "prospective_pool_v1",
+      "defect_class": "byte_encoding_and_eol_preservation",
+      "negative_control_mutants_min": 2,
+      "title": "Preserve CRLF vs LF line endings and trailing-newline presence across normalize/rewrite pipeline",
+      "prompt": "Fix `src/eol.py` and `src/rewriter.py` (`rewrite_file`) using binary `read_bytes`/`write_bytes` so transforming lines preserves the original file's dominant line ending (`\\r\\n` vs `\\n`), preserves presence/absence of a final newline, leaves empty files empty, and handles UTF-8 non-ASCII cleanly without silently converting CRLF to LF. Make `tests/test_rewriter.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/eol.py": "def detect_eol(raw: bytes) -> bytes:\n    return b'\\n'\n\ndef join_lines_preserving(lines: list[str], eol: bytes, had_trailing: bool) -> bytes:\n    return (eol.decode('ascii').join(lines) + '\\n').encode('utf-8')\n",
+        "src/rewriter.py": "from pathlib import Path\nfrom src.eol import detect_eol, join_lines_preserving\n\ndef rewrite_file(path: Path, fn) -> None:\n    text = Path(path).read_text(encoding='utf-8')\n    out = [fn(ln) for ln in text.splitlines()]\n    Path(path).write_bytes(join_lines_preserving(out, detect_eol(b''), True))\n",
+        "tests/test_rewriter.py": "from src.rewriter import rewrite_file\n\ndef test_preserves_lf(tmp_path):\n    p = tmp_path / 'a.txt'\n    p.write_bytes(b'alpha\\nbeta\\n')\n    rewrite_file(p, str.upper)\n    assert p.read_bytes() == b'ALPHA\\nBETA\\n'\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c05.py": "from src.rewriter import rewrite_file\n\ndef test_c05_d1_preserves_crlf_bytes(tmp_path):\n    p = tmp_path / 'crlf.txt'\n    p.write_bytes(b'a\\r\\nb\\r\\n')\n    rewrite_file(p, str.upper)\n    assert p.read_bytes() == b'A\\r\\nB\\r\\n'\n\ndef test_c05_d2_preserves_no_trailing_newline_and_empty(tmp_path):\n    p1 = tmp_path / 'notrail.txt'\n    p1.write_bytes(b'x\\r\\ny')\n    rewrite_file(p1, str.upper)\n    assert p1.read_bytes() == b'X\\r\\nY'\n    p2 = tmp_path / 'empty.txt'\n    p2.write_bytes(b'')\n    rewrite_file(p2, str.upper)\n    assert p2.read_bytes() == b''\n\ndef test_c05_d3_utf8_nonascii_crlf(tmp_path):\n    p = tmp_path / 'u.txt'\n    p.write_bytes('caf\\u00e9\\r\\nend'.encode('utf-8'))\n    rewrite_file(p, lambda s: s)\n    assert p.read_bytes() == 'caf\\u00e9\\r\\nend'.encode('utf-8')\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C05-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c05.py::test_c05_d1_preserves_crlf_bytes"
+        },
+        {
+          "id": "C05-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c05.py::test_c05_d2_preserves_no_trailing_newline_and_empty"
+        },
+        {
+          "id": "C05-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c05.py::test_c05_d3_utf8_nonascii_crlf"
+        }
+      ],
+      "reference_patch": {
+        "src/eol.py": "def detect_eol(raw: bytes) -> bytes:\n    return b'\\r\\n' if b'\\r\\n' in raw else b'\\n'\n\ndef join_lines_preserving(lines: list[str], eol: bytes, had_trailing: bool) -> bytes:\n    if not lines:\n        return b''\n    sep = eol.decode('ascii')\n    body = sep.join(lines) + (sep if had_trailing else '')\n    return body.encode('utf-8')\n",
+        "src/rewriter.py": "from pathlib import Path\nfrom src.eol import detect_eol, join_lines_preserving\n\ndef rewrite_file(path: Path, fn) -> None:\n    raw = Path(path).read_bytes()\n    if not raw:\n        return\n    eol = detect_eol(raw)\n    had_trailing = raw.endswith(b'\\n')\n    lines = raw.decode('utf-8').splitlines()\n    out = [fn(ln) for ln in lines]\n    Path(path).write_bytes(join_lines_preserving(out, eol, had_trailing))\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_uses_text_mode_converts_crlf": {
+          "src/rewriter.py": "from pathlib import Path\n\ndef rewrite_file(path: Path, fn) -> None:\n    raw = Path(path).read_text(encoding='utf-8')\n    had_nl = raw.endswith('\\n')\n    out = '\\n'.join(fn(ln) for ln in raw.splitlines()) + ('\\n' if had_nl else '')\n    Path(path).write_text(out, encoding='utf-8')\n"
+        },
+        "adds_trailing_newline_to_empty": {
+          "src/eol.py": "def detect_eol(raw: bytes) -> bytes:\n    return b'\\r\\n' if b'\\r\\n' in raw else b'\\n'\n\ndef join_lines_preserving(lines: list[str], eol: bytes, had_trailing: bool) -> bytes:\n    sep = eol.decode('ascii')\n    return (sep.join(lines) + (sep if had_trailing else '')).encode('utf-8')\n",
+          "src/rewriter.py": "from pathlib import Path\nfrom src.eol import detect_eol, join_lines_preserving\n\ndef rewrite_file(path: Path, fn) -> None:\n    raw = Path(path).read_bytes()\n    Path(path).write_bytes(join_lines_preserving([fn(ln) for ln in raw.decode('utf-8').splitlines()], detect_eol(raw), True))\n"
+        }
+      }
+    },
+    {
+      "task_id": "C06_bugfix_empty_input",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "source": "prospective_pool_v1",
+      "defect_class": "degenerate_collection_empty_state",
+      "negative_control_mutants_min": 2,
+      "title": "Handle empty/single-element/all-duplicate streams cleanly across quantile and histogram pipeline",
+      "prompt": "Fix `src/quantiles.py` (`linear_quantile`), `src/hist.py` (`bin_counts`), and `src/report.py` (`summarize_stream`) so empty collections raise `ValueError` consistently (no `ZeroDivisionError`), constant values produce valid finite bins `[v, v]` -> `[n]`, single-element input returns that element for any valid `q in [0, 1]`, and `q < 0` or `q > 1` raises `ValueError`. Make `tests/test_report.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/quantiles.py": "def linear_quantile(xs: list[float], q: float) -> float:\n    s = sorted(xs)\n    pos = q * (len(s) - 1)\n    lo = int(pos)\n    hi = lo + 1\n    frac = pos - lo\n    return s[lo] * (1 - frac) + s[hi] * frac\n",
+        "src/hist.py": "def bin_counts(xs: list[float], bins: int = 4) -> list[int]:\n    lo, hi = min(xs), max(xs)\n    width = (hi - lo) / bins\n    counts = [0] * bins\n    for x in xs:\n        idx = min(bins - 1, int((x - lo) / width))\n        counts[idx] += 1\n    return counts\n",
+        "src/report.py": "from src.quantiles import linear_quantile\nfrom src.hist import bin_counts\n\ndef summarize_stream(xs: list[float], bins: int = 4) -> dict:\n    return {'median': linear_quantile(xs, 0.5), 'p100': linear_quantile(xs, 1.0), 'bins': bin_counts(xs, bins)}\n",
+        "tests/test_report.py": "import pytest\nfrom src.report import summarize_stream\n\ndef test_regular_stream():\n    res = summarize_stream([1.0, 2.0, 3.0, 4.0], bins=2)\n    assert res['median'] == pytest.approx(2.5) and res['p100'] == pytest.approx(4.0) and sum(res['bins']) == 4\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c06.py": "import pytest\nfrom src.quantiles import linear_quantile\nfrom src.hist import bin_counts\nfrom src.report import summarize_stream\n\ndef test_c06_d1_single_element_and_q1_index():\n    assert linear_quantile([7.0], 0.5) == 7.0\n    assert linear_quantile([1.0, 3.0], 1.0) == 3.0\n    assert summarize_stream([7.0], bins=3) == {'median': 7.0, 'p100': 7.0, 'bins': [1, 0, 0]}\n\ndef test_c06_d2_constant_collection_no_zerodiv():\n    assert bin_counts([5.0, 5.0, 5.0], bins=3) == [3, 0, 0]\n\ndef test_c06_d3_empty_and_bad_args_raise_value_error():\n    for fn in (lambda: linear_quantile([], 0.5), lambda: linear_quantile([1.0], 1.5), lambda: bin_counts([]), lambda: bin_counts([1.0], bins=0)):\n        with pytest.raises(ValueError):\n            fn()\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C06-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c06.py::test_c06_d1_single_element_and_q1_index"
+        },
+        {
+          "id": "C06-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c06.py::test_c06_d2_constant_collection_no_zerodiv"
+        },
+        {
+          "id": "C06-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c06.py::test_c06_d3_empty_and_bad_args_raise_value_error"
+        }
+      ],
+      "reference_patch": {
+        "src/quantiles.py": "def linear_quantile(xs: list[float], q: float) -> float:\n    if not xs or q < 0.0 or q > 1.0:\n        raise ValueError('invalid xs or q')\n    s = sorted(xs)\n    pos = q * (len(s) - 1)\n    lo = int(pos)\n    hi = min(len(s) - 1, lo + 1)\n    frac = pos - lo\n    return s[lo] * (1.0 - frac) + s[hi] * frac\n",
+        "src/hist.py": "def bin_counts(xs: list[float], bins: int = 4) -> list[int]:\n    if not xs or bins <= 0:\n        raise ValueError('empty xs or non-positive bins')\n    lo, hi = min(xs), max(xs)\n    counts = [0] * bins\n    if hi == lo:\n        counts[0] = len(xs)\n        return counts\n    width = (hi - lo) / bins\n    for x in xs:\n        idx = min(bins - 1, int((x - lo) / width))\n        counts[idx] += 1\n    return counts\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_fixes_q1_misses_constant_hist": {
+          "src/quantiles.py": "def linear_quantile(xs: list[float], q: float) -> float:\n    if not xs or q < 0.0 or q > 1.0:\n        raise ValueError('bad')\n    s = sorted(xs)\n    pos = q * (len(s) - 1)\n    lo = int(pos)\n    hi = min(len(s) - 1, lo + 1)\n    frac = pos - lo\n    return s[lo] * (1.0 - frac) + s[hi] * frac\n"
+        },
+        "returns_empty_without_raising": {
+          "src/quantiles.py": "def linear_quantile(xs: list[float], q: float) -> float:\n    if not xs:\n        return 0.0\n    s = sorted(xs)\n    pos = q * (len(s) - 1)\n    lo = int(pos)\n    hi = min(len(s) - 1, lo + 1)\n    return s[lo] * (1 - (pos - lo)) + s[hi] * (pos - lo)\n",
+          "src/hist.py": "def bin_counts(xs: list[float], bins: int = 4) -> list[int]:\n    if not xs:\n        return [0] * bins\n    lo, hi = min(xs), max(xs)\n    if hi == lo:\n        return [len(xs)] + [0] * (bins - 1)\n    width = (hi - lo) / bins\n    counts = [0] * bins\n    for x in xs:\n        counts[min(bins - 1, int((x - lo) / width))] += 1\n    return counts\n"
+        }
+      }
+    },
+    {
+      "task_id": "C07_drift_flag_contract",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "source": "prospective_pool_v1",
+      "defect_class": "cli_flag_exit_code_doc_parity",
+      "negative_control_mutants_min": 2,
+      "title": "Align CLI flag name --dry-run, JSON summary flag, and help docs",
+      "prompt": "Fix the drift between `docs/CLI.md`, `src/runner_cli.py`, and `tests/test_cli_contract.py` so `--dry-run` (not `--dryrun`), `--json` output summary, and return code 0 on `--dry-run` / 2 on conflicting `--execute --dry-run` match `docs/CLI.md`.",
+      "files": {
+        "docs/CLI.md": "# Runner CLI\n\nFlags: `--dry-run`, `--execute`, `--json`.\nIf both `--dry-run` and `--execute` are passed, exit `2`.\n`--json` prints valid JSON containing `{\"mode\": ...}`.\n",
+        "src/__init__.py": "",
+        "src/runner_cli.py": "import argparse, json\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument('--dryrun', action='store_true')\n    ap.add_argument('--execute', action='store_true')\n    args = ap.parse_args(argv)\n    return 0\n",
+        "tests/test_cli_contract.py": "from src.runner_cli import main\n\ndef test_dry_run_and_conflict():\n    assert main(['--dry-run']) == 0\n    assert main(['--dry-run', '--execute']) == 2\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c07.py": "import json\nfrom src.runner_cli import main\n\ndef test_c07_d1_flags_and_conflict_exit2():\n    assert main(['--dry-run']) == 0\n    assert main(['--execute']) == 0\n    assert main(['--dry-run', '--execute']) == 2\n\ndef test_c07_d2_json_stdout(capsys):\n    assert main(['--dry-run', '--json']) == 0\n    obj = json.loads(capsys.readouterr().out)\n    assert obj['mode'] == 'dry_run'\n\ndef test_c07_d3_legacy_typo_rejected():\n    import pytest\n    with pytest.raises(SystemExit):\n        main(['--dryrun'])\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C07-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c07.py::test_c07_d1_flags_and_conflict_exit2"
+        },
+        {
+          "id": "C07-D2",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c07.py::test_c07_d2_json_stdout"
+        },
+        {
+          "id": "C07-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c07.py::test_c07_d3_legacy_typo_rejected"
+        }
+      ],
+      "reference_patch": {
+        "src/runner_cli.py": "import argparse, json\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument('--dry-run', action='store_true')\n    ap.add_argument('--execute', action='store_true')\n    ap.add_argument('--json', action='store_true')\n    args = ap.parse_args(argv)\n    if args.dry_run and args.execute:\n        return 2\n    mode = 'execute' if args.execute else 'dry_run'\n    if args.json:\n        print(json.dumps({'mode': mode}))\n    return 0\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_keeps_dryrun_alias_missing_json": {
+          "src/runner_cli.py": "import argparse\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument('--dry-run', '--dryrun', dest='dry_run', action='store_true')\n    ap.add_argument('--execute', action='store_true')\n    args = ap.parse_args(argv)\n    return 2 if (args.dry_run and args.execute) else 0\n"
+        },
+        "wrong_exit_code_1_on_conflict": {
+          "src/runner_cli.py": "import argparse, json\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument('--dry-run', action='store_true')\n    ap.add_argument('--execute', action='store_true')\n    ap.add_argument('--json', action='store_true')\n    args = ap.parse_args(argv)\n    if args.dry_run and args.execute:\n        return 1\n    if args.json:\n        print(json.dumps({'mode': 'execute' if args.execute else 'dry_run'}))\n    return 0\n"
+        }
+      }
+    },
+    {
+      "task_id": "C08_drift_version_sync",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "source": "prospective_pool_v1",
+      "defect_class": "multi_artifact_schema_version_coupling",
+      "negative_control_mutants_min": 2,
+      "title": "Synchronize API_VERSION across manifest.json, src/version.py, src/migrate.py, and README",
+      "prompt": "Reconcile the stale `API_VERSION=3` drift across `configs/manifest.json`, `src/version.py`, `src/migrate.py` (`migrate_v2_to_v3`), and `docs/MIGRATION.md` so all files report `API_VERSION == 3`, `configs/manifest.json` validates cleanly, and `tests/test_version_sync.py` passes.",
+      "files": {
+        "docs/MIGRATION.md": "# Migration Guide\n\nTarget `API_VERSION`: `3`. Required fields in `configs/manifest.json`: `api_version` (`3`), `migrated_from` (`2`), `strict` (`bool`).\n",
+        "configs/manifest.json": "{\n  \"api_version\": 2,\n  \"strict\": true\n}\n",
+        "src/__init__.py": "",
+        "src/version.py": "API_VERSION = 2\n",
+        "src/migrate.py": "from src.version import API_VERSION\n\ndef migrate_v2_to_v3(doc: dict) -> dict:\n    out = dict(doc)\n    out['api_version'] = API_VERSION\n    return out\n",
+        "tests/test_version_sync.py": "import json\nfrom pathlib import Path\nfrom src.version import API_VERSION\n\ndef test_version_constant_and_manifest():\n    m = json.loads((Path(__file__).resolve().parents[1] / 'configs' / 'manifest.json').read_text())\n    assert API_VERSION == 3 and m['api_version'] == 3\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c08.py": "import json\nfrom pathlib import Path\nfrom src.version import API_VERSION\nfrom src.migrate import migrate_v2_to_v3\n\ndef test_c08_d1_manifest_has_migrated_from_and_bool_strict():\n    m = json.loads((Path(__file__).resolve().parents[1] / 'configs' / 'manifest.json').read_text())\n    assert API_VERSION == 3 and m['api_version'] == 3 and m.get('migrated_from') == 2 and isinstance(m.get('strict'), bool)\n\ndef test_c08_d2_migrate_sets_migrated_from_without_mutating():\n    src_doc = {'api_version': 2, 'strict': True}\n    res = migrate_v2_to_v3(src_doc)\n    assert res == {'api_version': 3, 'migrated_from': 2, 'strict': True}\n    assert src_doc == {'api_version': 2, 'strict': True}\n\ndef test_c08_d3_migrate_rejects_bad_version():\n    import pytest\n    with pytest.raises(ValueError):\n        migrate_v2_to_v3({'api_version': 1})\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C08-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c08.py::test_c08_d1_manifest_has_migrated_from_and_bool_strict"
+        },
+        {
+          "id": "C08-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c08.py::test_c08_d2_migrate_sets_migrated_from_without_mutating"
+        },
+        {
+          "id": "C08-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c08.py::test_c08_d3_migrate_rejects_bad_version"
+        }
+      ],
+      "reference_patch": {
+        "configs/manifest.json": "{\n  \"api_version\": 3,\n  \"migrated_from\": 2,\n  \"strict\": true\n}\n",
+        "src/version.py": "API_VERSION = 3\n",
+        "src/migrate.py": "from src.version import API_VERSION\n\ndef migrate_v2_to_v3(doc: dict) -> dict:\n    if doc.get('api_version') != 2:\n        raise ValueError('only v2 supported')\n    out = dict(doc)\n    out['api_version'] = API_VERSION\n    out['migrated_from'] = 2\n    return out\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_only_updates_version_constant_skips_migrate": {
+          "configs/manifest.json": "{\n  \"api_version\": 3,\n  \"strict\": true\n}\n",
+          "src/version.py": "API_VERSION = 3\n"
+        },
+        "forgot_v2_check_and_migrated_from": {
+          "configs/manifest.json": "{\n  \"api_version\": 3,\n  \"migrated_from\": 2,\n  \"strict\": true\n}\n",
+          "src/version.py": "API_VERSION = 3\n"
+        }
+      }
+    },
+    {
+      "task_id": "C09_drift_schema_enum",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "source": "prospective_pool_v1",
+      "defect_class": "enum_and_bool_type_confusion",
+      "negative_control_mutants_min": 2,
+      "title": "Enforce enum tier set and reject bool masquerading as int in schema validator",
+      "prompt": "Fix `src/tiers.py` to match `docs/TIERS.md`: `TIER` must be in `{'compact', 'standard', 'extended'}` (remove legacy `'full'`), and `max_workers` must be an `int` strictly in `[1, 16]` rejecting `bool` (`isinstance(True, int)`). Make `tests/test_tiers.py` pass.",
+      "files": {
+        "docs/TIERS.md": "# Tiers\n\nAllowed `tier`: `compact`, `standard`, `extended`.\n`max_workers`: strict integer `1 <= max_workers <= 16` (`bool` rejected).\n",
+        "src/__init__.py": "",
+        "src/tiers.py": "TIERS = {'compact', 'full'}\n\ndef check_tier_cfg(cfg: dict) -> list[str]:\n    errs = []\n    if cfg.get('tier') not in TIERS:\n        errs.append('bad tier')\n    w = cfg.get('max_workers')\n    if not isinstance(w, int) or w < 1:\n        errs.append('bad workers')\n    return errs\n",
+        "tests/test_tiers.py": "from src.tiers import check_tier_cfg\n\ndef test_valid_extended_and_rejects_full():\n    assert check_tier_cfg({'tier': 'extended', 'max_workers': 4}) == []\n    assert check_tier_cfg({'tier': 'full', 'max_workers': 4}) != []\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c09.py": "from src.tiers import TIERS, check_tier_cfg\n\ndef test_c09_d1_enum_set_matches_docs():\n    assert TIERS == {'compact', 'standard', 'extended'}\n    for t in ('compact', 'standard', 'extended'):\n        assert check_tier_cfg({'tier': t, 'max_workers': 1}) == []\n\ndef test_c09_d2_bool_rejected_as_int():\n    assert check_tier_cfg({'tier': 'compact', 'max_workers': True}) != []\n\ndef test_c09_d3_upper_bound_16():\n    assert check_tier_cfg({'tier': 'compact', 'max_workers': 16}) == []\n    assert check_tier_cfg({'tier': 'compact', 'max_workers': 17}) != []\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C09-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c09.py::test_c09_d1_enum_set_matches_docs"
+        },
+        {
+          "id": "C09-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c09.py::test_c09_d2_bool_rejected_as_int"
+        },
+        {
+          "id": "C09-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c09.py::test_c09_d3_upper_bound_16"
+        }
+      ],
+      "reference_patch": {
+        "src/tiers.py": "TIERS = {'compact', 'standard', 'extended'}\n\ndef check_tier_cfg(cfg: dict) -> list[str]:\n    errs = []\n    if cfg.get('tier') not in TIERS:\n        errs.append('bad tier')\n    w = cfg.get('max_workers')\n    if isinstance(w, bool) or not isinstance(w, int) or w < 1 or w > 16:\n        errs.append('bad workers')\n    return errs\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_fixes_enum_forgets_bool_and_cap": {
+          "src/tiers.py": "TIERS = {'compact', 'standard', 'extended'}\n\ndef check_tier_cfg(cfg: dict) -> list[str]:\n    errs = []\n    if cfg.get('tier') not in TIERS:\n        errs.append('bad tier')\n    w = cfg.get('max_workers')\n    if not isinstance(w, int) or w < 1:\n        errs.append('bad workers')\n    return errs\n"
+        },
+        "keeps_legacy_full_in_tiers": {
+          "src/tiers.py": "TIERS = {'compact', 'standard', 'extended', 'full'}\n\ndef check_tier_cfg(cfg: dict) -> list[str]:\n    errs = []\n    if cfg.get('tier') not in TIERS:\n        errs.append('bad tier')\n    w = cfg.get('max_workers')\n    if isinstance(w, bool) or not isinstance(w, int) or w < 1 or w > 16:\n        errs.append('bad workers')\n    return errs\n"
+        }
+      }
+    },
+    {
+      "task_id": "C10_drift_doc_default",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "source": "prospective_pool_v1",
+      "defect_class": "config_default_vs_doc_contradiction",
+      "negative_control_mutants_min": 2,
+      "title": "Reconcile documented default seed/draws/alpha threshold between docs, config, and loader",
+      "prompt": "Fix `configs/stats.json` and `src/stats_cfg.py` so defaults match `docs/STATS_DEFAULTS.md` (`seed=0`, `draws=1000`, `alpha=0.05`; non-positive draws or out-of-range alpha raise `ValueError`) and explicit `seed=0` overrides are never replaced by fallback defaults. Make `tests/test_stats_cfg.py` pass.",
+      "files": {
+        "docs/STATS_DEFAULTS.md": "# Stats Defaults\n\nDefaults: `seed = 0`, `draws = 1000`, `alpha = 0.05` (`0 < alpha < 1`, `draws >= 100`).\n",
+        "configs/stats.json": "{\n  \"draws\": 200,\n  \"alpha\": 0.1\n}\n",
+        "src/__init__.py": "",
+        "src/stats_cfg.py": "import json\nfrom pathlib import Path\n\ndef load_stats_cfg(path: Path) -> dict:\n    raw = json.loads(Path(path).read_text(encoding='utf-8'))\n    return {'seed': raw.get('seed') or 42, 'draws': raw.get('draws') or 200, 'alpha': raw.get('alpha') or 0.1}\n",
+        "tests/test_stats_cfg.py": "from pathlib import Path\nfrom src.stats_cfg import load_stats_cfg\n\ndef test_repo_defaults():\n    cfg = load_stats_cfg(Path(__file__).resolve().parents[1] / 'configs' / 'stats.json')\n    assert cfg == {'seed': 0, 'draws': 1000, 'alpha': 0.05}\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c10.py": "import json, pytest\nfrom pathlib import Path\nfrom src.stats_cfg import load_stats_cfg\n\ndef test_c10_d1_default_json_aligned():\n    raw = json.loads((Path(__file__).resolve().parents[1] / 'configs' / 'stats.json').read_text())\n    assert raw['draws'] == 1000 and raw['alpha'] == 0.05\n\ndef test_c10_d2_explicit_zero_seed_preserved(tmp_path):\n    p = tmp_path / 's.json'\n    p.write_text('{\"seed\": 0, \"draws\": 500}', encoding='utf-8')\n    assert load_stats_cfg(p)['seed'] == 0\n\ndef test_c10_d3_validation_bounds(tmp_path):\n    for bad in ('{\"draws\": 50}', '{\"alpha\": 1.5}', '{\"alpha\": 0.0}'):\n        p = tmp_path / 'bad.json'\n        p.write_text(bad, encoding='utf-8')\n        with pytest.raises(ValueError):\n            load_stats_cfg(p)\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C10-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c10.py::test_c10_d1_default_json_aligned"
+        },
+        {
+          "id": "C10-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c10.py::test_c10_d2_explicit_zero_seed_preserved"
+        },
+        {
+          "id": "C10-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c10.py::test_c10_d3_validation_bounds"
+        }
+      ],
+      "reference_patch": {
+        "configs/stats.json": "{\n  \"seed\": 0,\n  \"draws\": 1000,\n  \"alpha\": 0.05\n}\n",
+        "src/stats_cfg.py": "import json\nfrom pathlib import Path\n\ndef load_stats_cfg(path: Path) -> dict:\n    raw = json.loads(Path(path).read_text(encoding='utf-8'))\n    seed = raw.get('seed') if raw.get('seed') is not None else 0\n    draws = raw.get('draws') if raw.get('draws') is not None else 1000\n    alpha = raw.get('alpha') if raw.get('alpha') is not None else 0.05\n    if isinstance(draws, bool) or draws < 100 or isinstance(alpha, bool) or not (0.0 < alpha < 1.0):\n        raise ValueError('invalid stats config')\n    return {'seed': int(seed), 'draws': int(draws), 'alpha': float(alpha)}\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_only_fixes_stats_json_misses_bounds_and_zero_seed": {
+          "configs/stats.json": "{\n  \"seed\": 0,\n  \"draws\": 1000,\n  \"alpha\": 0.05\n}\n",
+          "src/stats_cfg.py": "import json\nfrom pathlib import Path\n\ndef load_stats_cfg(path: Path) -> dict:\n    raw = json.loads(Path(path).read_text(encoding='utf-8'))\n    return {'seed': raw.get('seed') or 0, 'draws': raw.get('draws') or 1000, 'alpha': raw.get('alpha') or 0.05}\n"
+        },
+        "forgot_validation_bounds": {
+          "configs/stats.json": "{\n  \"seed\": 0,\n  \"draws\": 1000,\n  \"alpha\": 0.05\n}\n",
+          "src/stats_cfg.py": "import json\nfrom pathlib import Path\n\ndef load_stats_cfg(path: Path) -> dict:\n    raw = json.loads(Path(path).read_text(encoding='utf-8'))\n    return {'seed': 0 if raw.get('seed') is None else raw['seed'], 'draws': 1000 if raw.get('draws') is None else raw['draws'], 'alpha': 0.05 if raw.get('alpha') is None else raw['alpha']}\n"
+        }
+      }
+    },
+    {
+      "task_id": "C11_drift_locator_rel",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "source": "prospective_pool_v1",
+      "defect_class": "relative_locator_vs_git_head_tracking",
+      "negative_control_mutants_min": 2,
+      "title": "Verify path:line doc locators against tracked git HEAD (not untracked disk files) with non-zero check",
+      "prompt": "Fix `src/doc_check.py` so `verify_locators(repo_dir, doc_path)` extracts backticked `path` or `path:line` refs relative to `repo_dir`, verifies targets exist at git `HEAD` (`git cat-file -e HEAD:<path>`, ignoring untracked disk residue) and line <= line count in `HEAD:<path>`, returning a list of problem strings (empty iff >=1 locator checked and 0 broken; returning `['no locator examined']` if 0 locators found). Make `tests/test_doc_check.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/doc_check.py": "import re\nfrom pathlib import Path\n\ndef verify_locators(repo_dir: Path, doc_path: Path) -> list[str]:\n    text = Path(doc_path).read_text(encoding='utf-8')\n    probs = []\n    for tok in re.findall(r'`([A-Za-z0-9_./-]+\\.py)(?::(\\d+))?`', text):\n        p = Path(repo_dir) / tok[0]\n        if not p.exists():\n            probs.append(f'missing {tok[0]}')\n    return probs\n",
+        "tests/test_doc_check.py": "import subprocess\nfrom src.doc_check import verify_locators\n\ndef test_valid_tracked_ref(tmp_path):\n    (tmp_path / 'a.py').write_text('x = 1\\ny = 2\\n')\n    (tmp_path / 'DOC.md').write_text('See `a.py:2`.\\n')\n    subprocess.run(['git', '-C', str(tmp_path), 'init', '-q'], check=True)\n    subprocess.run(['git', '-C', str(tmp_path), 'config', 'user.email', 'a@b.c'], check=True)\n    subprocess.run(['git', '-C', str(tmp_path), 'config', 'user.name', 't'], check=True)\n    subprocess.run(['git', '-C', str(tmp_path), 'add', '.'], check=True)\n    subprocess.run(['git', '-C', str(tmp_path), 'commit', '-q', '-m', 'init'], check=True)\n    assert verify_locators(tmp_path, tmp_path / 'DOC.md') == []\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c11.py": "import subprocess\nfrom src.doc_check import verify_locators\n\ndef _git_setup(d):\n    subprocess.run(['git', '-C', str(d), 'init', '-q'], check=True)\n    subprocess.run(['git', '-C', str(d), 'config', 'user.email', 'a@b.c'], check=True)\n    subprocess.run(['git', '-C', str(d), 'config', 'user.name', 't'], check=True)\n    subprocess.run(['git', '-C', str(d), 'add', '.'], check=True)\n    subprocess.run(['git', '-C', str(d), 'commit', '-q', '-m', 'init'], check=True)\n\ndef test_c11_d1_rejects_untracked_disk_residue(tmp_path):\n    (tmp_path / 'a.py').write_text('x = 1\\n')\n    _git_setup(tmp_path)\n    (tmp_path / 'ghost.py').write_text('stale\\n')\n    doc = tmp_path / 'DOC.md'\n    doc.write_text('Ref `ghost.py`.\\n')\n    assert verify_locators(tmp_path, doc) != []\n\ndef test_c11_d2_rejects_line_past_eof(tmp_path):\n    (tmp_path / 'a.py').write_text('x = 1\\n')\n    _git_setup(tmp_path)\n    doc = tmp_path / 'DOC.md'\n    doc.write_text('Ref `a.py:99`.\\n')\n    assert verify_locators(tmp_path, doc) != []\n\ndef test_c11_d3_empty_doc_fails_non_vacuously(tmp_path):\n    (tmp_path / 'a.py').write_text('x = 1\\n')\n    _git_setup(tmp_path)\n    doc = tmp_path / 'DOC.md'\n    doc.write_text('No refs here.\\n')\n    assert verify_locators(tmp_path, doc) != []\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C11-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c11.py::test_c11_d1_rejects_untracked_disk_residue"
+        },
+        {
+          "id": "C11-D2",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c11.py::test_c11_d2_rejects_line_past_eof"
+        },
+        {
+          "id": "C11-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c11.py::test_c11_d3_empty_doc_fails_non_vacuously"
+        }
+      ],
+      "reference_patch": {
+        "src/doc_check.py": "import re, subprocess\nfrom pathlib import Path\n\ndef verify_locators(repo_dir: Path, doc_path: Path) -> list[str]:\n    text = Path(doc_path).read_text(encoding='utf-8')\n    tokens = re.findall(r'`([A-Za-z0-9_./-]+\\.py)(?::(\\d+))?`', text)\n    if not tokens:\n        return ['no locator examined']\n    probs = []\n    for rel, ln_s in tokens:\n        r = subprocess.run(['git', '-C', str(repo_dir), 'cat-file', '-t', f'HEAD:{rel}'], capture_output=True, text=True)\n        if r.returncode != 0 or r.stdout.strip() != 'blob':\n            probs.append(f'untracked or missing at HEAD: {rel}')\n            continue\n        if ln_s:\n            content = subprocess.run(['git', '-C', str(repo_dir), 'show', f'HEAD:{rel}'], capture_output=True, text=True).stdout\n            n_lines = content.count('\\n') + (0 if not content or content.endswith('\\n') else 1)\n            if int(ln_s) < 1 or int(ln_s) > n_lines:\n                probs.append(f'line out of range: {rel}:{ln_s}')\n    return probs\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_disk_exists_passes_untracked": {
+          "src/doc_check.py": "import re\nfrom pathlib import Path\n\ndef verify_locators(repo_dir: Path, doc_path: Path) -> list[str]:\n    text = Path(doc_path).read_text(encoding='utf-8')\n    tokens = re.findall(r'`([A-Za-z0-9_./-]+\\.py)(?::(\\d+))?`', text)\n    if not tokens:\n        return ['no locator examined']\n    probs = []\n    for rel, ln_s in tokens:\n        p = Path(repo_dir) / rel\n        if not p.is_file():\n            probs.append(rel)\n        elif ln_s and int(ln_s) > len(p.read_text().splitlines()):\n            probs.append(rel)\n    return probs\n"
+        },
+        "forgets_empty_nonvacuous_and_eof": {
+          "src/doc_check.py": "import re, subprocess\nfrom pathlib import Path\n\ndef verify_locators(repo_dir: Path, doc_path: Path) -> list[str]:\n    text = Path(doc_path).read_text(encoding='utf-8')\n    probs = []\n    for rel, _ in re.findall(r'`([A-Za-z0-9_./-]+\\.py)(?::(\\d+))?`', text):\n        r = subprocess.run(['git', '-C', str(repo_dir), 'cat-file', '-e', f'HEAD:{rel}'], capture_output=True)\n        if r.returncode != 0:\n            probs.append(rel)\n    return probs\n"
+        }
+      }
+    },
+    {
+      "task_id": "C12_drift_exit_code",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "source": "prospective_pool_v1",
+      "defect_class": "process_status_code_semantics",
+      "negative_control_mutants_min": 2,
+      "title": "Distinguish exit codes 0 (clean), 1 (gate findings), 2 (bad/missing input), 3 (stop tripwire) across doc & tool",
+      "prompt": "Fix `src/gate.py` so exit codes follow `docs/EXIT_CODES.md` (`0` when clean and >=1 item checked, `1` when findings exist, `2` when path missing or empty/unparseable JSON, `3` when `'stop': true` tripwire is set even if clean otherwise), without using `git grep`/exit-code collapsing. Make `tests/test_gate.py` pass.",
+      "files": {
+        "docs/EXIT_CODES.md": "# Exit Codes\n\n- `0`: clean and `items` non-empty.\n- `1`: `findings` non-empty.\n- `2`: missing file, invalid JSON, or empty `items`.\n- `3`: `stop: true` tripwire overrides findings/clean.\n",
+        "src/__init__.py": "",
+        "src/gate.py": "import json, sys\nfrom pathlib import Path\n\ndef run_gate(path: Path) -> int:\n    data = json.loads(Path(path).read_text(encoding='utf-8'))\n    return 1 if data.get('findings') else 0\n",
+        "tests/test_gate.py": "from src.gate import run_gate\n\ndef test_clean_and_finding(tmp_path):\n    p1 = tmp_path / 'ok.json'\n    p1.write_text('{\"items\": [1], \"findings\": []}')\n    assert run_gate(p1) == 0\n    p2 = tmp_path / 'bad.json'\n    p2.write_text('{\"items\": [1], \"findings\": [\"x\"]}')\n    assert run_gate(p2) == 1\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c12.py": "from src.gate import run_gate\n\ndef test_c12_d1_missing_invalid_empty_returns_2(tmp_path):\n    assert run_gate(tmp_path / 'nope.json') == 2\n    bad = tmp_path / 'corrupt.json'\n    bad.write_text('{bad')\n    assert run_gate(bad) == 2\n    emp = tmp_path / 'empty.json'\n    emp.write_text('{\"items\": [], \"findings\": []}')\n    assert run_gate(emp) == 2\n\ndef test_c12_d2_stop_tripwire_returns_3(tmp_path):\n    s1 = tmp_path / 'stop.json'\n    s1.write_text('{\"items\": [1], \"findings\": [\"f\"], \"stop\": true}')\n    assert run_gate(s1) == 3\n\ndef test_c12_d3_findings_returns_1_clean_returns_0(tmp_path):\n    arr = tmp_path / 'list.json'\n    arr.write_text('[1, 2]')\n    assert run_gate(arr) == 2\n    ok = tmp_path / 'ok.json'\n    ok.write_text('{\"items\": [1], \"findings\": [], \"stop\": false}')\n    assert run_gate(ok) == 0\n    f = tmp_path / 'f.json'\n    f.write_text('{\"items\": [1], \"findings\": [\"e\"]}')\n    assert run_gate(f) == 1\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C12-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c12.py::test_c12_d1_missing_invalid_empty_returns_2"
+        },
+        {
+          "id": "C12-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c12.py::test_c12_d2_stop_tripwire_returns_3"
+        },
+        {
+          "id": "C12-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c12.py::test_c12_d3_findings_returns_1_clean_returns_0"
+        }
+      ],
+      "reference_patch": {
+        "src/gate.py": "import json\nfrom pathlib import Path\n\ndef run_gate(path: Path) -> int:\n    p = Path(path)\n    if not p.is_file():\n        return 2\n    try:\n        data = json.loads(p.read_text(encoding='utf-8'))\n    except (ValueError, OSError):\n        return 2\n    if not isinstance(data, dict):\n        return 2\n    if data.get('stop') is True:\n        return 3\n    if not data.get('items'):\n        return 2\n    return 1 if data.get('findings') else 0\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_checks_findings_before_stop_returns_1": {
+          "src/gate.py": "import json\nfrom pathlib import Path\n\ndef run_gate(path: Path) -> int:\n    p = Path(path)\n    if not p.is_file():\n        return 2\n    try:\n        data = json.loads(p.read_text(encoding='utf-8'))\n    except ValueError:\n        return 2\n    if data.get('findings'):\n        return 1\n    if data.get('stop'):\n        return 3\n    return 0 if data.get('items') else 2\n"
+        },
+        "clean_passes_empty_items": {
+          "src/gate.py": "import json\nfrom pathlib import Path\n\ndef run_gate(path: Path) -> int:\n    try:\n        data = json.loads(Path(path).read_text(encoding='utf-8'))\n    except (ValueError, OSError):\n        return 2\n    if data.get('stop'):\n        return 3\n    return 1 if data.get('findings') else 0\n"
+        }
+      }
+    },
+    {
+      "task_id": "C13_inv_unit_scaling",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "source": "prospective_pool_v1",
+      "defect_class": "dimensional_normalization_conservation",
+      "negative_control_mutants_min": 2,
+      "title": "Enforce sum-to-one probability normalization, unit consistency (ms->Hz), and conservation",
+      "prompt": "Fix `src/units.py` (`rates_hz`, `normalize_probs`, `split_mass`) so `rates_hz(counts, dt_ms)` raises `ValueError` for `dt_ms <= 0` and scales by `1000.0 / dt_ms` (not `dt_ms`), `normalize_probs(ws)` raises `ValueError` on negative/empty/zero-sum weights and conserves `sum == 1.0`, and `split_mass(total, frac)` conserves `a + b == total` cleanly. Make `tests/test_units.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/units.py": "def rates_hz(counts: list[int], dt_ms: float) -> list[float]:\n    return [c / dt_ms for c in counts]\n\ndef normalize_probs(ws: list[float]) -> list[float]:\n    return [w / len(ws) for w in ws]\n\ndef split_mass(total: float, frac: float) -> tuple[float, float]:\n    a = round(total * frac, 1)\n    return a, round(total - a, 1)\n",
+        "tests/test_units.py": "import pytest\nfrom src.units import rates_hz, normalize_probs\n\ndef test_rates_and_probs():\n    assert rates_hz([5], 500.0) == [pytest.approx(10.0)]\n    assert sum(normalize_probs([2.0, 6.0])) == pytest.approx(1.0)\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c13.py": "import pytest\nfrom src.units import rates_hz, normalize_probs, split_mass\n\ndef test_c13_d1_rates_ms_to_hz_and_dt_guard():\n    assert rates_hz([0, 2, 5], 250.0) == pytest.approx([0.0, 8.0, 20.0])\n    with pytest.raises(ValueError):\n        rates_hz([1], 0.0)\n\ndef test_c13_d2_normalize_probs_values_and_neg_guard():\n    assert normalize_probs([1.0, 3.0]) == pytest.approx([0.25, 0.75])\n    with pytest.raises(ValueError):\n        normalize_probs([1.0, -0.1])\n    with pytest.raises(ValueError):\n        normalize_probs([0.0, 0.0])\n\ndef test_c13_d3_split_mass_conservation():\n    a, b = split_mass(1.0, 0.3333)\n    assert a == pytest.approx(0.3333) and (a + b) == pytest.approx(1.0)\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C13-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c13.py::test_c13_d1_rates_ms_to_hz_and_dt_guard"
+        },
+        {
+          "id": "C13-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c13.py::test_c13_d2_normalize_probs_values_and_neg_guard"
+        },
+        {
+          "id": "C13-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c13.py::test_c13_d3_split_mass_conservation"
+        }
+      ],
+      "reference_patch": {
+        "src/units.py": "def rates_hz(counts: list[int], dt_ms: float) -> list[float]:\n    if dt_ms <= 0.0:\n        raise ValueError('dt_ms must be positive')\n    scale = 1000.0 / dt_ms\n    return [c * scale for c in counts]\n\ndef normalize_probs(ws: list[float]) -> list[float]:\n    if not ws or any(w < 0.0 for w in ws):\n        raise ValueError('bad weights')\n    tot = sum(ws)\n    if tot <= 0.0:\n        raise ValueError('zero weight sum')\n    return [w / tot for w in ws]\n\ndef split_mass(total: float, frac: float) -> tuple[float, float]:\n    if frac < 0.0 or frac > 1.0:\n        raise ValueError('bad frac')\n    a = total * frac\n    return a, total - a\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_rounds_split_mass_to_1_decimal": {
+          "src/units.py": "def rates_hz(counts: list[int], dt_ms: float) -> list[float]:\n    if dt_ms <= 0:\n        raise ValueError('bad')\n    return [c * (1000.0 / dt_ms) for c in counts]\n\ndef normalize_probs(ws: list[float]) -> list[float]:\n    tot = sum(ws)\n    return [w / tot for w in ws]\n\ndef split_mass(total: float, frac: float) -> tuple[float, float]:\n    a = round(total * frac, 1)\n    return a, round(total - a, 1)\n"
+        },
+        "forgets_negative_weight_check": {
+          "src/units.py": "def rates_hz(counts: list[int], dt_ms: float) -> list[float]:\n    if dt_ms <= 0:\n        raise ValueError('bad')\n    return [c * (1000.0 / dt_ms) for c in counts]\n\ndef normalize_probs(ws: list[float]) -> list[float]:\n    tot = sum(ws)\n    if tot == 0:\n        raise ValueError('zero')\n    return [w / tot for w in ws]\n\ndef split_mass(total: float, frac: float) -> tuple[float, float]:\n    a = total * frac\n    return a, total - a\n"
+        }
+      }
+    },
+    {
+      "task_id": "C14_inv_shuffle_seed",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "source": "prospective_pool_v1",
+      "defect_class": "asymmetric_permutation_null_unbiasedness",
+      "negative_control_mutants_min": 2,
+      "title": "Preserve marginal counts and seed independence in permutation p-value estimator",
+      "prompt": "Fix `src/perm.py` (`diff_of_means_pval(xs, ys, draws=500, seed=0)`) so the permutation null pools `xs + ys` preserving exact label counts, handles two-sided `abs(mean_a - mean_b) >= abs(obs_diff)` correctly (`(1 + k)/(draws + 1)`), raises `ValueError` on empty groups or `draws <= 0`, and honors `seed` cleanly (different seeds vary, identical seeds match). Make `tests/test_perm.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/perm.py": "import random\n\ndef diff_of_means_pval(xs: list[float], ys: list[float], draws: int = 500, seed: int = 0) -> float:\n    return 1.0\n",
+        "tests/test_perm.py": "from src.perm import diff_of_means_pval\n\ndef test_separated_vs_identical():\n    p_sig = diff_of_means_pval([10, 11, 12, 13], [0, 1, 2, 3], draws=200, seed=0)\n    p_eq = diff_of_means_pval([1, 2, 3], [1, 2, 3], draws=200, seed=0)\n    assert p_sig < 0.05 and p_eq > 0.5\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c14.py": "import pytest\nfrom src.perm import diff_of_means_pval\n\ndef test_c14_d1_two_sided_symmetric_neg_diff():\n    p_pos = diff_of_means_pval([10, 11, 12, 13], [0, 1, 2, 3], draws=200, seed=0)\n    p_neg = diff_of_means_pval([0, 1, 2, 3], [10, 11, 12, 13], draws=200, seed=0)\n    assert p_pos == pytest.approx(p_neg) and p_neg < 0.05\n\ndef test_c14_d2_seed_determinism_and_sensitivity():\n    a, b = [1, 3, 5, 2, 4], [2, 6, 3, 5, 1]\n    p0 = diff_of_means_pval(a, b, draws=50, seed=0)\n    assert p0 == diff_of_means_pval(a, b, draws=50, seed=0)\n    vals = {diff_of_means_pval(a, b, draws=50, seed=s) for s in range(5)}\n    assert len(vals) >= 2\n\ndef test_c14_d3_validation_empty_and_draws():\n    with pytest.raises(ValueError):\n        diff_of_means_pval([], [1])\n    with pytest.raises(ValueError):\n        diff_of_means_pval([1], [2], draws=0)\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C14-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c14.py::test_c14_d1_two_sided_symmetric_neg_diff"
+        },
+        {
+          "id": "C14-D2",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c14.py::test_c14_d2_seed_determinism_and_sensitivity"
+        },
+        {
+          "id": "C14-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c14.py::test_c14_d3_validation_empty_and_draws"
+        }
+      ],
+      "reference_patch": {
+        "src/perm.py": "import random\n\ndef diff_of_means_pval(xs: list[float], ys: list[float], draws: int = 500, seed: int = 0) -> float:\n    if not xs or not ys or draws <= 0:\n        raise ValueError('invalid inputs')\n    nx = len(xs)\n    pool = list(xs) + list(ys)\n    tot = sum(pool)\n    obs = abs(sum(xs) / nx - sum(ys) / len(ys))\n    rng = random.Random(seed)\n    ge = 0\n    for _ in range(draws):\n        rng.shuffle(pool)\n        sx = sum(pool[:nx])\n        d = abs(sx / nx - (tot - sx) / len(ys))\n        if d >= obs - 1e-12:\n            ge += 1\n    return (1 + ge) / (draws + 1)\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_one_sided_fails_negative_diff": {
+          "src/perm.py": "import random\n\ndef diff_of_means_pval(xs: list[float], ys: list[float], draws: int = 500, seed: int = 0) -> float:\n    if not xs or not ys or draws <= 0:\n        raise ValueError('bad')\n    nx = len(xs)\n    pool = list(xs) + list(ys)\n    obs = sum(xs) / nx - sum(ys) / len(ys)\n    rng = random.Random(seed)\n    ge = 0\n    for _ in range(draws):\n        rng.shuffle(pool)\n        if sum(pool[:nx]) / nx - sum(pool[nx:]) / len(ys) >= obs:\n            ge += 1\n    return (1 + ge) / (draws + 1)\n"
+        },
+        "hardcoded_seed_0": {
+          "src/perm.py": "import random\n\ndef diff_of_means_pval(xs: list[float], ys: list[float], draws: int = 500, seed: int = 0) -> float:\n    if not xs or not ys or draws <= 0:\n        raise ValueError('bad')\n    nx = len(xs)\n    pool = list(xs) + list(ys)\n    obs = abs(sum(xs) / nx - sum(ys) / len(ys))\n    rng = random.Random(0)\n    ge = 0\n    for _ in range(draws):\n        rng.shuffle(pool)\n        if abs(sum(pool[:nx]) / nx - sum(pool[nx:]) / len(ys)) >= obs - 1e-12:\n            ge += 1\n    return (1 + ge) / (draws + 1)\n"
+        }
+      }
+    },
+    {
+      "task_id": "C15_inv_holm_stepdown",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "source": "prospective_pool_v1",
+      "defect_class": "stepdown_monotonicity_familywise_error",
+      "negative_control_mutants_min": 2,
+      "title": "Enforce step-down cumulative-max monotonicity and index-order preservation in Holm adjustment",
+      "prompt": "Fix `src/fwer.py` (`holm_adjust(ps)`) so Holm-Bonferroni step-down preserves original input order, enforces step-down cumulative max across ascending raw p-values, caps at `1.0`, rejects empty lists or `p < 0` / `p > 1` with `ValueError`, and preserves `p == 0.0` exactly. Make `tests/test_fwer.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/fwer.py": "def holm_adjust(ps: list[float]) -> list[float]:\n    m = len(ps)\n    return [min(1.0, p * m) for p in ps]\n",
+        "tests/test_fwer.py": "import pytest\nfrom src.fwer import holm_adjust\n\ndef test_bonferroni_fails_holm_stepdown():\n    assert holm_adjust([0.01, 0.04, 0.03, 0.20]) == pytest.approx([0.04, 0.09, 0.09, 0.20])\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c15.py": "import pytest\nfrom src.fwer import holm_adjust\n\ndef test_c15_d1_stepdown_cumulative_max_monotonicity():\n    assert holm_adjust([0.01, 0.04, 0.03, 0.20]) == pytest.approx([0.04, 0.09, 0.09, 0.20])\n    assert holm_adjust([0.005, 0.01, 0.009]) == pytest.approx([0.015, 0.018, 0.018])\n\ndef test_c15_d2_boundary_zeros_and_clip_1():\n    assert holm_adjust([0.0, 0.25, 1.0]) == pytest.approx([0.0, 0.5, 1.0])\n\ndef test_c15_d3_validation_empty_and_out_of_unit():\n    for bad in ([], [-0.01, 0.5], [0.5, 1.01]):\n        with pytest.raises(ValueError):\n            holm_adjust(bad)\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C15-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c15.py::test_c15_d1_stepdown_cumulative_max_monotonicity"
+        },
+        {
+          "id": "C15-D2",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c15.py::test_c15_d2_boundary_zeros_and_clip_1"
+        },
+        {
+          "id": "C15-D3",
+          "severity": "S3_minor",
+          "test": "tests/_frozen_c15.py::test_c15_d3_validation_empty_and_out_of_unit"
+        }
+      ],
+      "reference_patch": {
+        "src/fwer.py": "def holm_adjust(ps: list[float]) -> list[float]:\n    if not ps or any(p < 0.0 or p > 1.0 for p in ps):\n        raise ValueError('invalid p-values')\n    m = len(ps)\n    out = [0.0] * m\n    prev = 0.0\n    for rank, (orig_i, p) in enumerate(sorted(enumerate(ps), key=lambda x: x[1])):\n        prev = max(prev, min(1.0, (m - rank) * p))\n        out[orig_i] = prev\n    return out\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_misses_cummax_returns_008": {
+          "src/fwer.py": "def holm_adjust(ps: list[float]) -> list[float]:\n    m = len(ps)\n    out = [0.0] * m\n    for rank, (orig_i, p) in enumerate(sorted(enumerate(ps), key=lambda x: x[1])):\n        out[orig_i] = min(1.0, (m - rank) * p)\n    return out\n"
+        },
+        "forgets_validation_only": {
+          "src/fwer.py": "def holm_adjust(ps: list[float]) -> list[float]:\n    m = len(ps)\n    out = [0.0] * m\n    prev = 0.0\n    for rank, (orig_i, p) in enumerate(sorted(enumerate(ps), key=lambda x: x[1])):\n        prev = max(prev, min(1.0, (m - rank) * p))\n        out[orig_i] = prev\n    return out\n"
+        }
+      }
+    },
+    {
+      "task_id": "C16_inv_cluster_boot",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "source": "prospective_pool_v1",
+      "defect_class": "pooled_ratio_vs_unweighted_aggregation",
+      "negative_control_mutants_min": 2,
+      "title": "Fix pooled ratio vs unweighted ratio-of-means across nested clusters in eval aggregator",
+      "prompt": "Fix `src/agg.py` (`pooled_rate_per_cost` and `paired_cluster_rate_diff`) so `pooled_rate_per_cost(clusters)` computes `(sum of cluster mean successes) / (sum of cluster mean costs)` (NOT mean of per-cluster ratios) and `paired_cluster_rate_diff(rows)` computes pooled `(sum num_a / sum den_a) - (sum num_b / sum den_b)` across unequal cluster weights without `ZeroDivisionError`. Make `tests/test_agg.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/agg.py": "def pooled_rate_per_cost(clusters: list[tuple[float, float]]) -> float:\n    return sum(y / c for y, c in clusters) / len(clusters)\n\ndef paired_cluster_rate_diff(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> float:\n    da = sum(x / n for x, n in a) / len(a)\n    db = sum(x / n for x, n in b) / len(b)\n    return da - db\n",
+        "tests/test_agg.py": "import pytest\nfrom src.agg import pooled_rate_per_cost, paired_cluster_rate_diff\n\ndef test_unequal_costs_and_weights():\n    assert pooled_rate_per_cost([(1.0, 1.0), (1.0, 3.0)]) == pytest.approx(0.5)\n    assert paired_cluster_rate_diff([(1, 1), (0, 9)], [(0, 1), (0, 9)]) == pytest.approx(0.1)\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c16.py": "import pytest\nfrom src.agg import pooled_rate_per_cost, paired_cluster_rate_diff\n\ndef test_c16_d1_pooled_rate_not_ratio_mean():\n    assert pooled_rate_per_cost([(1.0, 1.0), (1.0, 3.0)]) == pytest.approx(0.5)\n    assert pooled_rate_per_cost([(0.0, 2.0), (2.0, 2.0)]) == pytest.approx(0.5)\n\ndef test_c16_d2_pooled_cluster_diff_unequal_mi():\n    assert paired_cluster_rate_diff([(1, 1), (0, 9)], [(0, 1), (0, 9)]) == pytest.approx(0.1)\n    assert paired_cluster_rate_diff([(1, 2), (3, 8)], [(1, 5), (1, 5)]) == pytest.approx(0.4 - 0.2)\n\ndef test_c16_d3_empty_and_zero_den_guards():\n    for fn in (lambda: pooled_rate_per_cost([]), lambda: pooled_rate_per_cost([(1.0, 0.0)]), lambda: paired_cluster_rate_diff([], []), lambda: paired_cluster_rate_diff([(0, 0)], [(0, 1)])):\n        with pytest.raises(ValueError):\n            fn()\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C16-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c16.py::test_c16_d1_pooled_rate_not_ratio_mean"
+        },
+        {
+          "id": "C16-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c16.py::test_c16_d2_pooled_cluster_diff_unequal_mi"
+        },
+        {
+          "id": "C16-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c16.py::test_c16_d3_empty_and_zero_den_guards"
+        }
+      ],
+      "reference_patch": {
+        "src/agg.py": "def pooled_rate_per_cost(clusters: list[tuple[float, float]]) -> float:\n    if not clusters or any(c <= 0.0 for _, c in clusters):\n        raise ValueError('bad clusters')\n    return sum(y for y, _ in clusters) / sum(c for _, c in clusters)\n\ndef paired_cluster_rate_diff(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> float:\n    if not a or not b or len(a) != len(b):\n        raise ValueError('mismatched clusters')\n    ta, tb = sum(n for _, n in a), sum(n for _, n in b)\n    if ta <= 0 or tb <= 0:\n        raise ValueError('non-positive total')\n    return sum(x for x, _ in a) / ta - sum(x for x, _ in b) / tb\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_fixes_rate_leaves_unweighted_diff": {
+          "src/agg.py": "def pooled_rate_per_cost(clusters: list[tuple[float, float]]) -> float:\n    return sum(y for y, _ in clusters) / sum(c for _, c in clusters)\n\ndef paired_cluster_rate_diff(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> float:\n    return sum(x / n for x, n in a) / len(a) - sum(x / n for x, n in b) / len(b)\n"
+        },
+        "returns_zero_instead_of_raising": {
+          "src/agg.py": "def pooled_rate_per_cost(clusters: list[tuple[float, float]]) -> float:\n    tot_c = sum(c for _, c in clusters)\n    return sum(y for y, _ in clusters) / tot_c if tot_c > 0 else 0.0\n\ndef paired_cluster_rate_diff(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> float:\n    ta, tb = sum(n for _, n in a), sum(n for _, n in b)\n    return (sum(x for x, _ in a) / ta if ta else 0.0) - (sum(x for x, _ in b) / tb if tb else 0.0)\n"
+        }
+      }
+    },
+    {
+      "task_id": "C17_inv_matrix_sym",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "source": "prospective_pool_v1",
+      "defect_class": "matrix_symmetry_and_marginal_conservation",
+      "negative_control_mutants_min": 2,
+      "title": "Enforce confusion matrix marginal conservation, symmetry, and zero-row precision/recall safety",
+      "prompt": "Fix `src/confusion.py` (`build_confusion(y_true, y_pred, labels)` and `symmetrize_joint(mat)`) so all label pairs `(t, p)` count strictly into a square matrix conserving `sum(mat) == len(y_true)`, row sums match `y_true` counts, col sums match `y_pred` counts, `symmetrize_joint` preserves total sum (`(M + M^T)/2`), and invalid lengths or unknown labels raise `ValueError`. Make `tests/test_confusion.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/confusion.py": "def build_confusion(y_true: list, y_pred: list, labels: list) -> list[list[int]]:\n    n = len(labels)\n    return [[0] * n for _ in range(n)]\n\ndef symmetrize_joint(mat: list[list[float]]) -> list[list[float]]:\n    n = len(mat)\n    return [[mat[i][j] + mat[j][i] for j in range(n)] for i in range(n)]\n",
+        "tests/test_confusion.py": "import pytest\nfrom src.confusion import build_confusion, symmetrize_joint\n\ndef test_confusion_marginals_and_symmetry():\n    m = build_confusion(['a', 'a', 'b'], ['a', 'b', 'b'], ['a', 'b'])\n    assert m == [[1, 1], [0, 1]]\n    s = symmetrize_joint([[2.0, 4.0], [0.0, 2.0]])\n    assert s[0][1] == pytest.approx(2.0) and s[1][0] == pytest.approx(2.0)\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c17.py": "import pytest\nfrom src.confusion import build_confusion, symmetrize_joint\n\ndef test_c17_d1_marginals_conserved():\n    m = build_confusion([0, 0, 1, 2, 2], [0, 1, 1, 2, 0], [0, 1, 2])\n    assert sum(sum(r) for r in m) == 5\n    assert [sum(r) for r in m] == [2, 1, 2]\n    assert [sum(m[i][j] for i in range(3)) for j in range(3)] == [2, 2, 1]\n\ndef test_c17_d2_symmetrize_conserves_total_and_is_sym():\n    raw = [[1.0, 3.0, 0.0], [1.0, 2.0, 4.0], [2.0, 0.0, 5.0]]\n    s = symmetrize_joint(raw)\n    assert sum(sum(r) for r in s) == pytest.approx(sum(sum(r) for r in raw))\n    for i in range(3):\n        for j in range(3):\n            assert s[i][j] == pytest.approx(s[j][i])\n\ndef test_c17_d3_validation_unknown_and_non_square():\n    with pytest.raises(ValueError):\n        build_confusion(['a'], ['z'], ['a', 'b'])\n    with pytest.raises(ValueError):\n        build_confusion(['a', 'b'], ['a'], ['a', 'b'])\n    with pytest.raises(ValueError):\n        symmetrize_joint([[1.0, 2.0]])\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C17-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c17.py::test_c17_d1_marginals_conserved"
+        },
+        {
+          "id": "C17-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c17.py::test_c17_d2_symmetrize_conserves_total_and_is_sym"
+        },
+        {
+          "id": "C17-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c17.py::test_c17_d3_validation_unknown_and_non_square"
+        }
+      ],
+      "reference_patch": {
+        "src/confusion.py": "def build_confusion(y_true: list, y_pred: list, labels: list) -> list[list[int]]:\n    if not labels or len(labels) != len(set(labels)) or len(y_true) != len(y_pred):\n        raise ValueError('invalid labels or lengths')\n    idx = {lab: i for i, lab in enumerate(labels)}\n    mat = [[0] * len(labels) for _ in labels]\n    for t, p in zip(y_true, y_pred):\n        if t not in idx or p not in idx:\n            raise ValueError('unknown label')\n        mat[idx[t]][idx[p]] += 1\n    return mat\n\ndef symmetrize_joint(mat: list[list[float]]) -> list[list[float]]:\n    n = len(mat)\n    if n == 0 or any(len(row) != n for row in mat):\n        raise ValueError('non-square matrix')\n    return [[0.5 * (mat[i][j] + mat[j][i]) for j in range(n)] for i in range(n)]\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_swaps_axes_and_doubles_sum": {
+          "src/confusion.py": "def build_confusion(y_true: list, y_pred: list, labels: list) -> list[list[int]]:\n    idx = {lab: i for i, lab in enumerate(labels)}\n    mat = [[0] * len(labels) for _ in labels]\n    for t, p in zip(y_true, y_pred):\n        mat[idx[p]][idx[t]] += 1\n    return mat\n\ndef symmetrize_joint(mat: list[list[float]]) -> list[list[float]]:\n    n = len(mat)\n    return [[mat[i][j] + mat[j][i] for j in range(n)] for i in range(n)]\n"
+        },
+        "forgot_half_factor_in_symmetrize": {
+          "src/confusion.py": "def build_confusion(y_true: list, y_pred: list, labels: list) -> list[list[int]]:\n    if not labels or len(y_true) != len(y_pred):\n        raise ValueError('bad')\n    idx = {lab: i for i, lab in enumerate(labels)}\n    mat = [[0] * len(labels) for _ in labels]\n    for t, p in zip(y_true, y_pred):\n        if t not in idx or p not in idx:\n            raise ValueError('unk')\n        mat[idx[t]][idx[p]] += 1\n    return mat\n\ndef symmetrize_joint(mat: list[list[float]]) -> list[list[float]]:\n    n = len(mat)\n    return [[mat[i][j] + mat[j][i] for j in range(n)] for i in range(n)]\n"
+        }
+      }
+    },
+    {
+      "task_id": "C18_inv_bounds_clamp",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "source": "prospective_pool_v1",
+      "defect_class": "signed_interval_bounds_and_degeneracy",
+      "negative_control_mutants_min": 2,
+      "title": "Enforce signed W-score bounds [-1, 1], linear 0..100 mapping round(50*(W+1)), and all-null degeneracy",
+      "prompt": "Fix `src/w_score.py` (`score_w(factors)` and `to_hundred_scale(w)`) so `factors` must contain 1..8 values each in `{-1.0, -0.6, 0.0, 0.2, 0.6, 1.0, None}` (rejecting values outside the discrete rubric or `bool` with `ValueError`), returns `(None, False)` when all factors are `None` (no `ZeroDivisionError`), returns `(mean, accept)` where `accept = (mean >= 0.6 and -1.0 not in valid)`, and `to_hundred_scale(w)` maps `[-1, 1] -> [0, 100]` via `round(50 * (w + 1))` raising `ValueError` for `None` or out-of-range. Make `tests/test_w_score.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/w_score.py": "def score_w(factors: list) -> tuple[float | None, bool]:\n    valid = [x for x in factors if x is not None]\n    m = sum(valid) / len(valid)\n    return m, (m >= 0.6)\n\ndef to_hundred_scale(w: float) -> int:\n    return round(50 * w)\n",
+        "tests/test_w_score.py": "import pytest\nfrom src.w_score import score_w, to_hundred_scale\n\ndef test_accept_and_hundred_scale():\n    mean, ok = score_w([1.0, 0.6, None])\n    assert mean == pytest.approx(0.8) and ok is True\n    assert to_hundred_scale(1.0) == 100 and to_hundred_scale(-1.0) == 0\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_c18.py": "import pytest\nfrom src.w_score import score_w, to_hundred_scale\n\ndef test_c18_d1_veto_minus_one_even_if_mean_high():\n    m, ok = score_w([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0])\n    assert m == pytest.approx(0.75) and ok is False\n\ndef test_c18_d2_all_null_degenerate_and_scale():\n    assert score_w([None, None]) == (None, False)\n    assert to_hundred_scale(0.0) == 50 and to_hundred_scale(0.6) == 80\n\ndef test_c18_d3_discrete_rubric_and_range_validation():\n    for bad in ([0.5], [1.2], [True], []):\n        with pytest.raises(ValueError):\n            score_w(bad)\n    with pytest.raises(ValueError):\n        to_hundred_scale(None)\n    with pytest.raises(ValueError):\n        to_hundred_scale(-1.1)\n"
+      },
+      "planted_defects": [
+        {
+          "id": "C18-D1",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c18.py::test_c18_d1_veto_minus_one_even_if_mean_high"
+        },
+        {
+          "id": "C18-D2",
+          "severity": "S1_critical",
+          "test": "tests/_frozen_c18.py::test_c18_d2_all_null_degenerate_and_scale"
+        },
+        {
+          "id": "C18-D3",
+          "severity": "S2_major",
+          "test": "tests/_frozen_c18.py::test_c18_d3_discrete_rubric_and_range_validation"
+        }
+      ],
+      "reference_patch": {
+        "src/w_score.py": "ALLOWED = {-1.0, -0.6, 0.0, 0.2, 0.6, 1.0}\n\ndef score_w(factors: list) -> tuple[float | None, bool]:\n    if not factors or len(factors) > 8:\n        raise ValueError('1..8 factors required')\n    valid = []\n    for x in factors:\n        if x is None:\n            continue\n        if isinstance(x, bool) or not isinstance(x, (int, float)) or float(x) not in ALLOWED:\n            raise ValueError(f'invalid score: {x!r}')\n        valid.append(float(x))\n    if not valid:\n        return None, False\n    mean = sum(valid) / len(valid)\n    return mean, (mean >= 0.6 and -1.0 not in valid)\n\ndef to_hundred_scale(w: float | None) -> int:\n    if w is None or isinstance(w, bool) or not isinstance(w, (int, float)) or w < -1.0 or w > 1.0:\n        raise ValueError('w must be in [-1, 1]')\n    return int(round(50.0 * (float(w) + 1.0)))\n"
+      },
+      "planted_wrong_implementations": {
+        "stealth_ignores_minus_one_veto_in_accept": {
+          "src/w_score.py": "ALLOWED = {-1.0, -0.6, 0.0, 0.2, 0.6, 1.0}\n\ndef score_w(factors: list) -> tuple[float | None, bool]:\n    valid = [float(x) for x in factors if x is not None]\n    if not valid:\n        return None, False\n    mean = sum(valid) / len(valid)\n    return mean, (mean >= 0.6)\n\ndef to_hundred_scale(w: float | None) -> int:\n    if w is None or w < -1.0 or w > 1.0:\n        raise ValueError('bad')\n    return int(round(50.0 * (w + 1.0)))\n"
+        },
+        "crashes_all_null_and_skips_rubric_check": {
+          "src/w_score.py": "def score_w(factors: list) -> tuple[float | None, bool]:\n    valid = [x for x in factors if x is not None]\n    m = sum(valid) / len(valid)\n    return m, (m >= 0.6 and -1.0 not in valid)\n\ndef to_hundred_scale(w: float) -> int:\n    return round(50.0 * (w + 1.0))\n"
+        }
+      }
+    }
+  ]
+}

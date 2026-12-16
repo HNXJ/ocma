@@ -1,0 +1,42 @@
+A. point estimates, full council vs receipt agreement.json
+   files round1 ['rA.json', 'rB.json', 'rC.json'] feedback ['rA.rev.json', 'rB.rev.json', 'rC.rev.json']
+   round1: papers 88 (receipt 88), uncited set null 46 (receipt 46), per rater [17, 13, 16]
+   feedback: papers 88 (receipt 88), uncited set null 16 (receipt 16), per rater [8, 6, 2]
+   round1   H1 alpha 0.843775851312 receipt 0.843775851312 |diff| 0.00e+00
+   round1   H2 alpha 0.880320529085 receipt 0.880320529085 |diff| 0.00e+00
+   round1   H3 alpha 0.814577928198 receipt 0.814577928198 |diff| 0.00e+00
+   feedback H1 alpha 0.939112694719 receipt 0.939112694719 |diff| 0.00e+00
+   feedback H2 alpha 0.970606749719 receipt 0.970606749719 |diff| 0.00e+00
+   feedback H3 alpha 0.940581109542 receipt 0.940581109542 |diff| 0.00e+00
+B. shuffle null (agreement.main RNG sequence, seed 0, 1000 draws)
+   round1   H1 k    0 p 0.000999 null max 0.337638 p95 0.282664 (receipt 0.282664, |diff| 0.00e+00) valid 1000
+   round1   H2 k    0 p 0.000999 null max 0.172133 p95 0.106324 (receipt 0.106324, |diff| 0.00e+00) valid 1000
+   round1   H3 k    0 p 0.000999 null max 0.336566 p95 0.284420 (receipt 0.284420, |diff| 0.00e+00) valid 1000
+   feedback H1 k    0 p 0.000999 null max 0.358047 p95 0.300328 (receipt 0.300328, |diff| 0.00e+00) valid 1000
+   feedback H2 k    0 p 0.000999 null max 0.208697 p95 0.114150 (receipt 0.114150, |diff| 0.00e+00) valid 1000
+   feedback H3 k    0 p 0.000999 null max 0.467254 p95 0.428415 (receipt 0.428415, |diff| 0.00e+00) valid 1000
+C. bootstrap over papers, 2000 resamples, default_rng(0), percentile 95% CI
+   round1   H1 alpha 0.8438 CI [0.7758, 0.8893] undefined resamples 0
+   round1   H2 alpha 0.8803 CI [0.8333, 0.9179] undefined resamples 0
+   round1   H3 alpha 0.8146 CI [0.7710, 0.8503] undefined resamples 0
+   feedback H1 alpha 0.9391 CI [0.9123, 0.9587] undefined resamples 0
+   feedback H2 alpha 0.9706 CI [0.9514, 0.9837] undefined resamples 0
+   feedback H3 alpha 0.9406 CI [0.9267, 0.9524] undefined resamples 0
+   citation tree for round 2: git 880bf114f1d8ee4fd6faaf01abea257149dd5833, 2781 tree paths
+D. round 2 (25 rows): point vs RESULT.md (3 dec), r2/new and glm/family_arm.json (1e-9)
+   ABC uncited set null per rater [5, 1, 1]
+   ABC H1 alpha 0.896447719823 RESULT.md 0.896 |3dec diff| 0.0e+00 ref json 0.896447719823 |diff| 0.00e+00
+   ABC H2 alpha 0.886998934665 RESULT.md 0.887 |3dec diff| 0.0e+00 ref json 0.886998934665 |diff| 0.00e+00
+   ABC H3 alpha 0.725940630582 RESULT.md 0.726 |3dec diff| 0.0e+00 ref json 0.725940630582 |diff| 0.00e+00
+   ABG uncited set null per rater [5, 1, 1]
+   ABG H1 alpha 0.832161780003 RESULT.md 0.832 |3dec diff| 0.0e+00 ref json 0.832161780003 |diff| 0.00e+00
+   ABG H2 alpha 0.889500568893 RESULT.md 0.890 |3dec diff| 0.0e+00 ref json 0.889500568893 |diff| 0.00e+00
+   ABG H3 alpha 0.776812052575 RESULT.md 0.777 |3dec diff| 0.0e+00 ref json 0.776812052575 |diff| 0.00e+00
+   bootstrap round 2 (25 rows, 2000 resamples, default_rng(0))
+   H1 ABC 0.8964 CI [0.7942, 0.9395] undefined 0 | ABG 0.8322 CI [0.6516, 0.9186] undefined 0 | delta -0.0643 CI [-0.1977, +0.0265] (paired, n 2000)
+   H2 ABC 0.8870 CI [0.7833, 0.9605] undefined 0 | ABG 0.8895 CI [0.7984, 0.9492] undefined 0 | delta +0.0025 CI [-0.0336, +0.0682] (paired, n 2000)
+   H3 ABC 0.7259 CI [0.6249, 0.7979] undefined 0 | ABG 0.7768 CI [0.6932, 0.8411] undefined 0 | delta +0.0509 CI [-0.0076, +0.1226] (paired, n 2000)
+E. Bonferroni threshold 0.05/3 = 0.016667
+   round1 H1 p 0.000999 below threshold: True  above p95: True
+   round1 H2 p 0.000999 below threshold: True  above p95: True
+   round1 H3 p 0.000999 below threshold: True  above p95: True

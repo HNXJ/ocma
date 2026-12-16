@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_650459e4ef",
+ "task_id": "P3_invariant",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/agreement_check.py` so shuffled-null baseline agreement preserves unit labels, exact-agreement returns 1.0, and opposite binary ratings return < 0. Make `tests/test_agreement_check.py` pass.",
+ "git_diff": "diff --git a/src/agreement_check.py b/src/agreement_check.py\nindex 9f03414..eda2b44 100644\n--- a/src/agreement_check.py\n+++ b/src/agreement_check.py\n@@ -1,10 +1,21 @@\n \"\"\"Minimal binary rater agreement helper.\"\"\"\n \n def binary_agreement(r1: list[int], r2: list[int]) -> float:\n-    \"\"\"Return Cohen-style simple agreement centered by chance 0.5 on binary ratings.\"\"\"\n+    \"\"\"Return Cohen's kappa for two binary (0/1) rating vectors.\n+\n+    kappa = (p_o - p_e) / (1 - p_e), where p_o is the observed proportion of\n+    matching ratings and p_e is the chance agreement implied by each rater's\n+    marginal rate of 1s. Perfect agreement gives 1.0, systematic disagreement\n+    gives values below 0, and agreement at chance level gives 0.0.\n+    \"\"\"\n     if len(r1) != len(r2) or not r1:\n         raise ValueError(\"non-empty equal-length ratings required\")\n-    matches = sum(int(a == b) for a, b in zip(r1, r2))\n-    p_o = matches / len(r1)\n-    # BUG: omits chance baseline and returns raw proportion; fails opposite/shuffled checks\n-    return p_o\n+    n = len(r1)\n+    p_o = sum(int(a == b) for a, b in zip(r1, r2)) / n\n+    rate1 = sum(r1) / n\n+    rate2 = sum(r2) / n\n+    p_e = rate1 * rate2 + (1 - rate1) * (1 - rate2)\n+    if p_e == 1.0:\n+        # Both raters are constant and identical, so kappa is undefined; they agree perfectly.\n+        return 1.0\n+    return (p_o - p_e) / (1 - p_e)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.01s"
+}

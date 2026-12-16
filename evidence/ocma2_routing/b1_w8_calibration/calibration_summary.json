@@ -1,0 +1,96 @@
+{
+  "oracle_verification": {
+    "checked": 8,
+    "rows": [
+      {
+        "task_id": "H01_bugfix_divzero",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H02_bugfix_monotonic_bin",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H03_bugfix_cache_key",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H04_drift_timeout_unit",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H05_drift_status_code",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H06_inv_logsumexp_shift",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H07_inv_welford_var",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "H08_inv_cluster_boot_guard",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      }
+    ]
+  },
+  "total_sentinels_completed": 22,
+  "total_cost_usd": 0.050392,
+  "budget_cap_usd": 1.8,
+  "dev_regression": {
+    "n_total": 6,
+    "n_valid": 3,
+    "n_invalid": 3,
+    "valid_schema_rate": 1.0,
+    "out_of_scale_count": 0,
+    "specificity_valid": 0.6667,
+    "sensitivity_invalid_repair": 1.0,
+    "sensitivity_invalid_verdict_revise": 1.0,
+    "invalid_veto_rate": 0.6667,
+    "pass_w8_mean": 0.7867,
+    "fail_w8_mean": 0.3067,
+    "w8_separation": 0.48,
+    "cost_usd": 0.014532
+  },
+  "heldout_validation": {
+    "n_total": 16,
+    "n_valid": 8,
+    "n_invalid": 8,
+    "valid_schema_rate": 0.8125,
+    "out_of_scale_count": 0,
+    "specificity_valid": 0.75,
+    "sensitivity_invalid_repair": 1.0,
+    "sensitivity_invalid_verdict_revise": 1.0,
+    "invalid_veto_rate": 0.375,
+    "pass_w8_mean": 0.91,
+    "fail_w8_mean": 0.3625,
+    "w8_separation": 0.5475,
+    "cost_usd": 0.03586
+  }
+}

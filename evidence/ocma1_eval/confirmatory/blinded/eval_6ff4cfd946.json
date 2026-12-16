@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_6ff4cfd946",
+ "task_id": "C02_bugfix_index_offbyone",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/slicer.py` and `src/intervals.py` so `slice_window(xs, start, end)` uses exact half-open `[start, end)` semantics (raising `ValueError` on out-of-range/negative/inverted bounds), and `merge_intervals(spans)` merges overlapping OR directly adjacent spans `[a, b]` + `[b, c]` -> `[a, c]` without mutating caller input. Make `tests/test_intervals.py` pass.",
+ "git_diff": "diff --git a/src/intervals.py b/src/intervals.py\nindex 794822a..de7ff60 100644\n--- a/src/intervals.py\n+++ b/src/intervals.py\n@@ -1,11 +1,11 @@\n def merge_intervals(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:\n     if not spans:\n         return []\n-    ordered = sorted(spans)\n+    ordered = sorted((a, b) for a, b in spans)\n     out = [ordered[0]]\n     for a, b in ordered[1:]:\n         pa, pb = out[-1]\n-        if a < pb:\n+        if a <= pb:\n             out[-1] = (pa, max(pb, b))\n         else:\n             out.append((a, b))\ndiff --git a/src/slicer.py b/src/slicer.py\nindex e63eb42..d75b2aa 100644\n--- a/src/slicer.py\n+++ b/src/slicer.py\n@@ -1,3 +1,5 @@\n def slice_window(xs: list, start: int, end: int) -> list:\n-    # BUG: inclusive end off-by-one\n-    return xs[start:end + 1]\n+    \"\"\"Return xs[start:end] with strict half-open [start, end) semantics.\"\"\"\n+    if start < 0 or end < 0 or start > end or end > len(xs):\n+        raise ValueError(f\"invalid window [{start}, {end}) for length {len(xs)}\")\n+    return xs[start:end]\n",
+ "l1_l2_pass": false,
+ "pytest_summary": "1 passed in 0.01s"
+}

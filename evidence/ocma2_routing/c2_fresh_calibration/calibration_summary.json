@@ -1,0 +1,201 @@
+{
+  "oracle_verification": {
+    "checked": 24,
+    "rows": [
+      {
+        "task_id": "V01_bugfix_clamp_nan",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V02_bugfix_slug_strip",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V03_bugfix_parse_bool",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V04_bugfix_rate_window",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V05_bugfix_merge_intervals",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V06_bugfix_topo_cycle",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V07_bugfix_lru_evict",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V08_bugfix_retry_backoff",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V09_drift_env_prefix",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V10_drift_json_key",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V11_drift_tier_names",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V12_drift_version_banner",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V13_drift_role_map",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V14_drift_strict_flag",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V15_drift_manifest_hash",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V16_drift_default_none",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V17_inv_softmax_shift",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V18_inv_gini_coeff",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V19_inv_cosine_sim",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V20_inv_ecdf_quantile",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V21_inv_kl_div",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V22_inv_kruskal_alpha",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V23_inv_paired_perm",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "V24_inv_monotone_isotonic",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      }
+    ]
+  },
+  "total_sentinels_completed": 48,
+  "budget_cap_usd": 1.8,
+  "c2_fresh_heldout": {
+    "n_total": 48,
+    "n_valid": 24,
+    "n_invalid": 24,
+    "valid_schema_rate": 0.9375,
+    "out_of_scale_count": 0,
+    "specificity_valid": 0.7917,
+    "sensitivity_invalid_repair": 1.0,
+    "sensitivity_invalid_verdict_revise": 1.0,
+    "invalid_veto_rate": 0.7083,
+    "pass_w8_mean": 0.7767,
+    "fail_w8_mean": 0.275,
+    "w8_separation": 0.5017,
+    "cost_usd": 0.113352,
+    "specificity_ci95_clopper_pearson": [
+      0.5785,
+      0.9287
+    ],
+    "sensitivity_ci95_clopper_pearson": [
+      0.8575,
+      1.0
+    ],
+    "meets_c2_gate": false
+  }
+}

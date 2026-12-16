@@ -1,0 +1,40 @@
+{
+  "units": [
+    {
+      "unit": "glo_s1_responsive",
+      "scores": {
+        "Dataset identified": 1.0,
+        "Public operation": 1.0,
+        "Signal class": 1.0,
+        "Units and axes": 0.0,
+        "Claim class": 0.0,
+        "Controls declared": 0.0,
+        "Explicit randomness": null,
+        "Invariant breach": 0.0,
+        "Receipt committed": 1.0,
+        "Rerunnable": 0.0,
+        "Independent recomputation": 0.0,
+        "Quantitative match": 0.0,
+        "Preregistered": 0.0,
+        "Scored": 0.0,
+        "Replicated": 0.0,
+        "No target fitting": null,
+        "Named target": 1.0,
+        "Schema-valid": 0.0,
+        "Build accepts": 0.0,
+        "Figures complete": 0.0,
+        "Publishable": 0.0,
+        "Cheap run": 0.0,
+        "Frozen functions": 0.0,
+        "Limitations stated": 0.0
+      },
+      "evidence": {
+        "Dataset identified": "artifacts/showcases/openscope_glo.json:11 DANDI 000253 id; artifacts/showcases/openscope_glo.json:16 asset sha256",
+        "Public operation": "jnwb/__init__.py:285 __all__ list",
+        "Signal class": "artifacts/showcases/openscope_glo.json:73 unit_spike_times; spikes only, no LFP pooled",
+        "Receipt committed": "artifacts/showcases/openscope_glo.json:16 sha256 recorded in the tracked receipt",
+        "Named target": "artifacts/showcases/openscope_glo.json:7 relation_to_published names the published panel set"
+      }
+    }
+  ]
+}

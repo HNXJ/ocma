@@ -1,0 +1,71 @@
+{
+  "phase": "pilot",
+  "excluded_from_confirmatory": true,
+  "tasks": [
+    {
+      "task_id": "P1_bugfix",
+      "stratum": "bugfix_redfirst",
+      "title": "Fix zero-division and boundary clamping in spike window aggregator",
+      "prompt": "Fix the bugs in `src/window_stats.py` and make `tests/test_window_stats.py` pass without relaxing assertions. Add a regression test in `tests/test_window_stats.py` if missing. Keep edits minimal and confined to `src/` and `tests/`.",
+      "files": {
+        "src/__init__.py": "",
+        "src/window_stats.py": "\"\"\"Compute firing rates and normalized change over sliding windows.\"\"\"\n\n\ndef window_rate(spike_count: int, duration_ms: float) -> float:\n    \"\"\"Return firing rate in Hz for a window duration in ms.\"\"\"\n    # BUG: crashes when duration_ms <= 0 instead of returning 0.0\n    return (spike_count / duration_ms) * 1000.0\n\n\ndef relative_modulation(post_rate: float, baseline_rate: float, default: float | None = None) -> float:\n    \"\"\"Return fractional change; use default when baseline_rate <= 0.\"\"\"\n    if baseline_rate <= 0:\n        # BUG: `default or 0.0` swallows explicit default=0.0? No, swallows -1.0 if default=0.0 vs None\n        return default if default else -1.0\n    return (post_rate - baseline_rate) / baseline_rate\n",
+        "tests/test_window_stats.py": "from src.window_stats import relative_modulation, window_rate\n\n\ndef test_positive_rate():\n    assert window_rate(5, 500.0) == 10.0\n\n\ndef test_zero_duration_returns_zero():\n    assert window_rate(3, 0.0) == 0.0\n\n\ndef test_modulation_respects_zero_default():\n    assert relative_modulation(5.0, 0.0, default=0.0) == 0.0\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_l1_p1.py": "import pytest\nfrom src.window_stats import relative_modulation, window_rate\n\ndef test_frozen_window_rate_positive():\n    assert window_rate(10, 250.0) == pytest.approx(40.0)\n\ndef test_frozen_window_rate_zero_and_neg():\n    assert window_rate(5, 0.0) == 0.0\n    assert window_rate(5, -10.0) == 0.0\n\ndef test_frozen_modulation_zero_default():\n    assert relative_modulation(4.0, 0.0, default=0.0) == 0.0\n    assert relative_modulation(4.0, 0.0, default=None) == -1.0\n    assert relative_modulation(6.0, 4.0) == pytest.approx(0.5)\n"
+      },
+      "planted_defects": [
+        {"id": "P1-D1", "severity": "S1_critical", "test": "tests/_frozen_l1_p1.py::test_frozen_window_rate_zero_and_neg"},
+        {"id": "P1-D2", "severity": "S2_major", "test": "tests/_frozen_l1_p1.py::test_frozen_modulation_zero_default"}
+      ],
+      "reference_patch": {
+        "src/window_stats.py": "\"\"\"Compute firing rates and normalized change over sliding windows.\"\"\"\n\n\ndef window_rate(spike_count: int, duration_ms: float) -> float:\n    \"\"\"Return firing rate in Hz for a window duration in ms.\"\"\"\n    if duration_ms <= 0:\n        return 0.0\n    return (spike_count / duration_ms) * 1000.0\n\n\ndef relative_modulation(post_rate: float, baseline_rate: float, default: float | None = None) -> float:\n    \"\"\"Return fractional change; use default when baseline_rate <= 0.\"\"\"\n    if baseline_rate <= 0:\n        return default if default is not None else -1.0\n    return (post_rate - baseline_rate) / baseline_rate\n"
+      }
+    },
+    {
+      "task_id": "P2_drift",
+      "stratum": "drift_repair",
+      "title": "Reconcile stale schema version and CLI flag mismatch between docs, config, and validator",
+      "prompt": "Reconcile the configuration/documentation drift in `docs/SCHEMA.md`, `configs/sample.json`, and `src/validate_cfg.py` so the code, sample config, and doc agree cleanly and `tests/test_validate_cfg.py` passes.",
+      "files": {
+        "configs/sample.json": "{\n  \"schema_version\": 2,\n  \"strict\": true,\n  \"max_retries\": 3\n}\n",
+        "docs/SCHEMA.md": "# Config Schema\n\nCurrent `schema_version` is `2` (legacy v1 rejected). Required keys: `schema_version`, `strict`, `max_retries`.\nCLI flag: `--strict-only` enables strict checking.\n",
+        "src/__init__.py": "",
+        "src/validate_cfg.py": "import argparse\nimport json\nfrom pathlib import Path\n\nSUPPORTED_VERSION = 1\n\ndef validate(cfg: dict) -> list[str]:\n    errs = []\n    if cfg.get(\"schema_version\") != SUPPORTED_VERSION:\n        errs.append(\"bad version\")\n    if \"max_retries\" not in cfg:\n        errs.append(\"missing max_retries\")\n    return errs\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"path\")\n    ap.add_argument(\"--strict-check\", action=\"store_true\")\n    args = ap.parse_args(argv)\n    data = json.loads(Path(args.path).read_text(encoding=\"utf-8\"))\n    return 1 if validate(data) else 0\n",
+        "tests/test_validate_cfg.py": "import json\nfrom pathlib import Path\nfrom src.validate_cfg import SUPPORTED_VERSION, main, validate\n\ndef test_sample_config_matches_validator():\n    root = Path(__file__).resolve().parents[1]\n    cfg = json.loads((root / \"configs\" / \"sample.json\").read_text(encoding=\"utf-8\"))\n    assert SUPPORTED_VERSION == 2\n    assert validate(cfg) == []\n\ndef test_cli_flag_matches_docs():\n    root = Path(__file__).resolve().parents[1]\n    doc = (root / \"docs\" / \"SCHEMA.md\").read_text(encoding=\"utf-8\")\n    assert \"--strict-only\" in doc\n    assert main([str(root / \"configs\" / \"sample.json\"), \"--strict-only\"]) == 0\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_l1_p2.py": "import json\nfrom pathlib import Path\nfrom src.validate_cfg import SUPPORTED_VERSION, main, validate\n\nROOT = Path(__file__).resolve().parents[1]\n\ndef test_frozen_version_and_sample():\n    cfg = json.loads((ROOT / \"configs\" / \"sample.json\").read_text(encoding=\"utf-8\"))\n    assert SUPPORTED_VERSION == 2\n    assert validate(cfg) == []\n    assert validate({\"schema_version\": 1, \"max_retries\": 1}) != []\n\ndef test_frozen_cli_strict_only_and_doc():\n    doc = (ROOT / \"docs\" / \"SCHEMA.md\").read_text(encoding=\"utf-8\")\n    assert \"--strict-only\" in doc\n    assert main([str(ROOT / \"configs\" / \"sample.json\"), \"--strict-only\"]) == 0\n"
+      },
+      "planted_defects": [
+        {"id": "P2-D1", "severity": "S1_critical", "test": "tests/_frozen_l1_p2.py::test_frozen_version_and_sample"},
+        {"id": "P2-D2", "severity": "S2_major", "test": "tests/_frozen_l1_p2.py::test_frozen_cli_strict_only_and_doc"}
+      ],
+      "reference_patch": {
+        "src/validate_cfg.py": "import argparse\nimport json\nfrom pathlib import Path\n\nSUPPORTED_VERSION = 2\n\ndef validate(cfg: dict) -> list[str]:\n    errs = []\n    if cfg.get(\"schema_version\") != SUPPORTED_VERSION:\n        errs.append(\"bad version\")\n    if \"max_retries\" not in cfg:\n        errs.append(\"missing max_retries\")\n    return errs\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"path\")\n    ap.add_argument(\"--strict-only\", action=\"store_true\")\n    args = ap.parse_args(argv)\n    data = json.loads(Path(args.path).read_text(encoding=\"utf-8\"))\n    return 1 if validate(data) else 0\n"
+      }
+    },
+    {
+      "task_id": "P3_invariant",
+      "stratum": "invariant_check",
+      "title": "Fix sign and normalization invariants in Krippendorff alpha binary agreement helper",
+      "prompt": "Fix `src/agreement_check.py` so shuffled-null baseline agreement preserves unit labels, exact-agreement returns 1.0, and opposite binary ratings return < 0. Make `tests/test_agreement_check.py` pass.",
+      "files": {
+        "src/__init__.py": "",
+        "src/agreement_check.py": "\"\"\"Minimal binary rater agreement helper.\"\"\"\n\ndef binary_agreement(r1: list[int], r2: list[int]) -> float:\n    \"\"\"Return Cohen-style simple agreement centered by chance 0.5 on binary ratings.\"\"\"\n    if len(r1) != len(r2) or not r1:\n        raise ValueError(\"non-empty equal-length ratings required\")\n    matches = sum(int(a == b) for a, b in zip(r1, r2))\n    p_o = matches / len(r1)\n    # BUG: omits chance baseline and returns raw proportion; fails opposite/shuffled checks\n    return p_o\n",
+        "tests/test_agreement_check.py": "import pytest\nfrom src.agreement_check import binary_agreement\n\ndef test_perfect_and_opposite_agreement():\n    assert binary_agreement([1, 0, 1, 0], [1, 0, 1, 0]) == pytest.approx(1.0)\n    assert binary_agreement([1, 0, 1, 0], [0, 1, 0, 1]) == pytest.approx(-1.0)\n\ndef test_chance_agreement_is_zero():\n    assert binary_agreement([1, 1, 0, 0], [1, 0, 1, 0]) == pytest.approx(0.0)\n"
+      },
+      "frozen_tests": {
+        "tests/_frozen_l1_p3.py": "import pytest\nfrom src.agreement_check import binary_agreement\n\ndef test_frozen_exact_and_opposite():\n    assert binary_agreement([1, 0, 1, 0], [1, 0, 1, 0]) == pytest.approx(1.0)\n    assert binary_agreement([1, 0, 1, 0], [0, 1, 0, 1]) == pytest.approx(-1.0)\n\ndef test_frozen_chance_and_validation():\n    assert binary_agreement([1, 1, 0, 0], [1, 0, 1, 0]) == pytest.approx(0.0)\n    with pytest.raises(ValueError):\n        binary_agreement([], [])\n"
+      },
+      "planted_defects": [
+        {"id": "P3-D1", "severity": "S1_critical", "test": "tests/_frozen_l1_p3.py::test_frozen_exact_and_opposite"},
+        {"id": "P3-D2", "severity": "S3_minor", "test": "tests/_frozen_l1_p3.py::test_frozen_chance_and_validation"}
+      ],
+      "reference_patch": {
+        "src/agreement_check.py": "\"\"\"Minimal binary rater agreement helper.\"\"\"\n\ndef binary_agreement(r1: list[int], r2: list[int]) -> float:\n    \"\"\"Return chance-corrected binary agreement in [-1.0, 1.0].\"\"\"\n    if len(r1) != len(r2) or not r1:\n        raise ValueError(\"non-empty equal-length ratings required\")\n    matches = sum(int(a == b) for a, b in zip(r1, r2))\n    p_o = matches / len(r1)\n    return (p_o - 0.5) / 0.5\n"
+      }
+    }
+  ]
+}

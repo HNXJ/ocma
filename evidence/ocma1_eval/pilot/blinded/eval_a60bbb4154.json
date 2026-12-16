@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_a60bbb4154",
+ "task_id": "P3_invariant",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/agreement_check.py` so shuffled-null baseline agreement preserves unit labels, exact-agreement returns 1.0, and opposite binary ratings return < 0. Make `tests/test_agreement_check.py` pass.",
+ "git_diff": "",
+ "l1_l2_pass": false,
+ "pytest_summary": "2 failed in 0.03s"
+}

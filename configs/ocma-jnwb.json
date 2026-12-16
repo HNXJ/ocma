@@ -1,0 +1,60 @@
+{
+  "id": "ocma-jnwb",
+  "subject": "jnwb",
+  "subject_repo": "https://github.com/HNXJ/jnwb.git",
+  "subject_branch": "dev",
+  "keeper": "jnwb maintainer session (integrates, verifies, pushes to jnwb)",
+  "executor": "jnwb-critic on the host with the raw neurophysiology corpus",
+  "case": "cases/jnwb",
+  "ontology": {
+    "core": "method/ontology_core.md",
+    "glossary": "cases/jnwb/glossary.md",
+    "version": "N24-draft",
+    "frozen": false
+  },
+  "schema": "jnwb:artifacts/process/ocma.schema.json",
+  "prompt": "cases/jnwb/prompt.md",
+  "validator": "cases/jnwb/tools/validate.py",
+  "round": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "agents_min": 8,
+    "agents_max": 16
+  },
+  "agreement": {
+    "metric": "krippendorff_alpha",
+    "shuffles": 1000,
+    "feedback_spread": 0.4,
+    "feedback_rounds": 1
+  },
+  "modes": {
+    "rate": {
+      "unit": "one dashboard card or card candidate",
+      "inventory": "cases/jnwb/inventory.md",
+      "raters": "every agent of the round scores every unit, independently"
+    },
+    "work": {
+      "tasks": "jnwb artifacts/todo_stack.md, items with Blocked by: none, one task per agent",
+      "lane": "each writer in its own `_temp_` clone of jnwb at the round's baseline commit",
+      "peer_scorers": 3,
+      "rubric": "method/work_ontology.md (W8, approved by project owner 2026-11-09)",
+      "council": "all agents of the round; outputs are proposals to the keeper for the todo stack, open stack and checklist"
+    }
+  },
+  "runner": {
+    "keys": ["Dataset identified", "Public operation", "Signal class", "Units and axes", "Claim class",
+             "Controls declared", "Explicit randomness", "Invariant breach",
+             "Receipt committed", "Rerunnable", "Independent recomputation", "Quantitative match", "Preregistered",
+             "Scored", "Replicated", "No target fitting",
+             "Named target", "Schema-valid", "Build accepts", "Figures complete", "Publishable", "Cheap run",
+             "Frozen functions", "Limitations stated"],
+    "groups": {"H1": [1, 8], "H2": [9, 16], "H3": [17, 24]},
+    "paper_ok": ["Dataset identified", "Named target", "Publishable", "Cheap run"],
+    "raters_per_unit": 3,
+    "units_per_packet": 4,
+    "rated_tree": ["jnwb/", "tests/", "artifacts/", "scripts/", "docs/", "examples/"],
+    "excluded": ["artifacts/etudes/meta/literature/ocma/"]
+  },
+  "tooling_outside_rated_tree": true,
+  "round_record": "cases/jnwb/council/r<n>/ (baseline SHA, frozen glossary version, outputs)"
+}

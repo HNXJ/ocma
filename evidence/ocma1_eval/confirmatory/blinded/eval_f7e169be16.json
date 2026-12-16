@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_f7e169be16",
+ "task_id": "C13_inv_unit_scaling",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/units.py` (`rates_hz`, `normalize_probs`, `split_mass`) so `rates_hz(counts, dt_ms)` raises `ValueError` for `dt_ms <= 0` and scales by `1000.0 / dt_ms` (not `dt_ms`), `normalize_probs(ws)` raises `ValueError` on negative/empty/zero-sum weights and conserves `sum == 1.0`, and `split_mass(total, frac)` conserves `a + b == total` cleanly. Make `tests/test_units.py` pass.",
+ "git_diff": "diff --git a/src/units.py b/src/units.py\nindex 4a1df0b..507314b 100644\n--- a/src/units.py\n+++ b/src/units.py\n@@ -1,9 +1,20 @@\n def rates_hz(counts: list[int], dt_ms: float) -> list[float]:\n-    return [c / dt_ms for c in counts]\n+    if dt_ms <= 0:\n+        raise ValueError(f\"dt_ms must be positive, got {dt_ms}\")\n+    return [c * (1000.0 / dt_ms) for c in counts]\n \n def normalize_probs(ws: list[float]) -> list[float]:\n-    return [w / len(ws) for w in ws]\n+    if not ws:\n+        raise ValueError(\"weights must be non-empty\")\n+    if any(w < 0 for w in ws):\n+        raise ValueError(\"weights must be non-negative\")\n+    s = sum(ws)\n+    if s == 0:\n+        raise ValueError(\"weights must not sum to zero\")\n+    return [w / s for w in ws]\n \n def split_mass(total: float, frac: float) -> tuple[float, float]:\n-    a = round(total * frac, 1)\n-    return a, round(total - a, 1)\n+    if not 0 <= frac <= 1:\n+        raise ValueError(f\"frac must be in [0, 1], got {frac}\")\n+    a = total * frac\n+    return a, total - a\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

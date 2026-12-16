@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "OCMA: Ontology-Constrained Multi-Agent Research"
+message: "If you use OCMA's software, ontologies, formations, or benchmarks, please cite this repository. For the predictive processing literature scoring study (OCMA-P1), cite the article listed under references."
+type: software
+license: Apache-2.0
+authors:
+  - family-names: Nejat
+    given-names: Hamed
+repository-code: "https://github.com/HNXJ/ocma"
+references:
+  - type: article
+    title: "Ontology-constrained multi-LLM scoring of hypothesis support in the predictive processing literature"
+    authors:
+      - family-names: Nejat
+        given-names: Hamed
+      - family-names: Westerberg
+        given-names: Jacob A.
+      - family-names: Maier
+        given-names: Alexander
+      - family-names: Spencer-Smith
+        given-names: Jesse
+      - family-names: Bastos
+        given-names: André M.
+    journal: "Scientific Reports"
+    year: 2026
+    doi: "10.1038/s41598-026-77038-y"

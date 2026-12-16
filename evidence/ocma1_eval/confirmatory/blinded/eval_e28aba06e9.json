@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_e28aba06e9",
+ "task_id": "C16_inv_cluster_boot",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/agg.py` (`pooled_rate_per_cost` and `paired_cluster_rate_diff`) so `pooled_rate_per_cost(clusters)` computes `(sum of cluster mean successes) / (sum of cluster mean costs)` (NOT mean of per-cluster ratios) and `paired_cluster_rate_diff(rows)` computes pooled `(sum num_a / sum den_a) - (sum num_b / sum den_b)` across unequal cluster weights without `ZeroDivisionError`. Make `tests/test_agg.py` pass.",
+ "git_diff": "diff --git a/src/agg.py b/src/agg.py\nindex 51e3ce0..53ecd6c 100644\n--- a/src/agg.py\n+++ b/src/agg.py\n@@ -1,7 +1,23 @@\n def pooled_rate_per_cost(clusters: list[tuple[float, float]]) -> float:\n-    return sum(y / c for y, c in clusters) / len(clusters)\n+    \"\"\"Pooled ratio of total successes to total cost: sum(y) / sum(c).\n+\n+    Returns nan when the total cost is zero (including an empty list).\n+    \"\"\"\n+    s = sum(y for y, _ in clusters)\n+    c = sum(cost for _, cost in clusters)\n+    if c == 0:\n+        return float(\"nan\")\n+    return s / c\n+\n+\n+def _pooled(rows: list[tuple[float, float]]) -> float:\n+    \"\"\"Pooled rate sum(x) / sum(n), weighting each cluster by its denominator.\"\"\"\n+    total_x = sum(x for x, _ in rows)\n+    total_n = sum(n for _, n in rows)\n+    if total_n == 0:\n+        return float(\"nan\")\n+    return total_x / total_n\n+\n \n def paired_cluster_rate_diff(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> float:\n-    da = sum(x / n for x, n in a) / len(a)\n-    db = sum(x / n for x, n in b) / len(b)\n-    return da - db\n+    return _pooled(a) - _pooled(b)\n",
+ "l1_l2_pass": false,
+ "pytest_summary": "1 passed in 0.01s"
+}

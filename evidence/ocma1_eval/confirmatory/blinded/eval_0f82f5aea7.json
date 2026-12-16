@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_0f82f5aea7",
+ "task_id": "C01_bugfix_nan_guard",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/signal_ops.py` so `clip_and_mean(xs, lo, hi)` rejects `lo > hi` or non-finite values (`NaN`/`+/-Inf` in `xs`, `lo`, or `hi`, including `bool` inputs) with `ValueError`, clips finite values cleanly (preserving `0.0`), and raises `ValueError` on empty input. Make `tests/test_signal_ops.py` pass without relaxing assertions.",
+ "git_diff": "diff --git a/src/signal_ops.py b/src/signal_ops.py\nindex d566e92..7e3e975 100644\n--- a/src/signal_ops.py\n+++ b/src/signal_ops.py\n@@ -1,7 +1,13 @@\n import math\n \n+def _check_num(v: object) -> float:\n+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):\n+        raise ValueError(f'non-finite or non-numeric value: {v!r}')\n+    return float(v)\n+\n def clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n-    if not xs:\n-        return 0.0\n-    clipped = [max(lo, min(hi, x)) for x in xs]\n-    return sum(clipped) / len(clipped)\n+    lo_f, hi_f = _check_num(lo), _check_num(hi)\n+    if lo_f > hi_f or not xs:\n+        raise ValueError('invalid bounds or empty input')\n+    vals = [_check_num(x) for x in xs]\n+    return sum(max(lo_f, min(hi_f, x)) for x in vals) / len(vals)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.12s"
+}

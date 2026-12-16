@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_c82f8971d2",
+ "task_id": "C14_inv_shuffle_seed",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/perm.py` (`diff_of_means_pval(xs, ys, draws=500, seed=0)`) so the permutation null pools `xs + ys` preserving exact label counts, handles two-sided `abs(mean_a - mean_b) >= abs(obs_diff)` correctly (`(1 + k)/(draws + 1)`), raises `ValueError` on empty groups or `draws <= 0`, and honors `seed` cleanly (different seeds vary, identical seeds match). Make `tests/test_perm.py` pass.",
+ "git_diff": "diff --git a/src/perm.py b/src/perm.py\nindex b75c173..780eefa 100644\n--- a/src/perm.py\n+++ b/src/perm.py\n@@ -1,4 +1,33 @@\n import random\n \n+\n def diff_of_means_pval(xs: list[float], ys: list[float], draws: int = 500, seed: int = 0) -> float:\n-    return 1.0\n+    \"\"\"Two-sided permutation p-value for the difference in means of xs and ys.\n+\n+    The null pools xs + ys and reshuffles labels, keeping the group sizes fixed.\n+    The p-value is (1 + k) / (draws + 1), where k counts permutations whose\n+    absolute mean difference is at least the observed absolute mean difference.\n+    The same seed gives the same result; different seeds give different draws.\n+    \"\"\"\n+    if len(xs) == 0 or len(ys) == 0:\n+        raise ValueError(\"xs and ys must both be non-empty\")\n+    if draws <= 0:\n+        raise ValueError(\"draws must be a positive integer\")\n+\n+    n_x = len(xs)\n+    pooled = list(xs) + list(ys)\n+    n_total = len(pooled)\n+\n+    obs_diff = sum(xs) / n_x - sum(ys) / len(ys)\n+    threshold = abs(obs_diff)\n+\n+    rng = random.Random(seed)\n+    k = 0\n+    for _ in range(draws):\n+        rng.shuffle(pooled)\n+        mean_a = sum(pooled[:n_x]) / n_x\n+        mean_b = sum(pooled[n_x:]) / (n_total - n_x)\n+        if abs(mean_a - mean_b) >= threshold:\n+            k += 1\n+\n+    return (1 + k) / (draws + 1)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.02s"
+}

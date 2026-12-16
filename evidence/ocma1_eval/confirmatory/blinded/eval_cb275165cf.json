@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_cb275165cf",
+ "task_id": "C09_drift_schema_enum",
+ "stratum": "drift_repair",
+ "task_prompt": "Fix `src/tiers.py` to match `docs/TIERS.md`: `TIER` must be in `{'compact', 'standard', 'extended'}` (remove legacy `'full'`), and `max_workers` must be an `int` strictly in `[1, 16]` rejecting `bool` (`isinstance(True, int)`). Make `tests/test_tiers.py` pass.",
+ "git_diff": "diff --git a/src/tiers.py b/src/tiers.py\nindex a0cb460..de83c45 100644\n--- a/src/tiers.py\n+++ b/src/tiers.py\n@@ -1,10 +1,11 @@\n-TIERS = {'compact', 'full'}\n+TIERS = {'compact', 'standard', 'extended'}\n+MAX_WORKERS_LIMIT = 16\n \n def check_tier_cfg(cfg: dict) -> list[str]:\n     errs = []\n     if cfg.get('tier') not in TIERS:\n         errs.append('bad tier')\n     w = cfg.get('max_workers')\n-    if not isinstance(w, int) or w < 1:\n+    if not isinstance(w, int) or isinstance(w, bool) or not (1 <= w <= MAX_WORKERS_LIMIT):\n         errs.append('bad workers')\n     return errs\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

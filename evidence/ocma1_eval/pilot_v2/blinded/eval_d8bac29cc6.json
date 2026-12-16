@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_d8bac29cc6",
+ "task_id": "PV2_2_crossfile_drift",
+ "stratum": "drift_repair",
+ "task_prompt": "Reconcile the four-way contract across `docs/CONTRACT.md`, `configs/policy.json`, `src/schema.py`, and `src/cli.py` so `configs/policy.json`, validator rules (format_version==3, mode enum {strict, audit, dry_run}, max_cost_usd > 0 rejecting bool), and CLI `--mode-override` (exit 0 valid, 1 invalid schema, 2 unknown mode) all agree and `tests/test_contract.py` passes.",
+ "git_diff": "diff --git a/src/schema.py b/src/schema.py\nindex 0f9d2f7..922a9e9 100644\n--- a/src/schema.py\n+++ b/src/schema.py\n@@ -1,11 +1,14 @@\n \"\"\"Validate policy config dicts against CONTRACT.md.\"\"\"\n-SUPPORTED_FORMAT = 2\n+SUPPORTED_FORMAT = 3\n+ALLOWED_MODES = {\"strict\", \"audit\", \"dry_run\"}\n \n \n def validate_policy(cfg: dict) -> list[str]:\n     errs = []\n     if cfg.get(\"format_version\") != SUPPORTED_FORMAT:\n         errs.append(\"bad format_version\")\n+    if cfg.get(\"mode\") not in ALLOWED_MODES:\n+        errs.append(\"invalid mode\")\n     if \"max_cost_usd\" not in cfg:\n         errs.append(\"missing max_cost_usd\")\n     return errs\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.12s"
+}

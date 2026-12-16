@@ -1,0 +1,134 @@
+{
+ "mode": "work",
+ "rubric": "W8",
+ "tasks": [
+  {
+   "task": "jaxfne-adex-verify",
+   "fleet": "ocma-jaxfne",
+   "clone": "<LOCAL_REPO>",
+   "report": "claude-haiku-5-5\n\nRESULT: The merge HEAD matches the baseline. The Accept tests pass. The errors index and record gate match their observed values. The size gate is over budget, as the packet expected. CAMINOS has one transient failure that did not reproduce alone.\n\nChanged: none (clone status clean, 0 lines; HEAD 9e6d5cdb)\n\nRan:\n- `jaxfne` import from clone: `<LOCAL_REPO>/jaxfne/__init__.py 0.5.9` (observed)\n- Accept: `python -m pytest tests/test_adex_event_delivery.py tests/test_consumption_gate_055.py -q -p no:cacheprovider --basetemp=<PYTEST_TMP>`\n- `generate_errors_index.py --check`, `check_record_integrity.py --check`, `check_tree_size.py --check`: 3 of 3 lines match packet values\n- CAMINOS file (`-rs`), no skips listed\n\nSummary: `227 passed, 37 warnings in 71.94s (0:01:11)`\n\nUnresolved:\n\n| item | why | who decides |\n|---|---|---|\n| CAMINOS `test_delay_scorer_checks_the_declared_delay_and_reports_rounds` | Full-file run: `1 failed, 74 passed in 461.18s`, WinError 5 on `os.replace` of `manifest.json`. Alone: `1 passed` (6.27 s). Cause unknown (inferred: transient Windows file lock). | Owner of the CAMINOS tests |\n| size gate | `files=2790 total=96723694 budget=96400000 over_cap=10 violations=1`, rc 1. First parent is 96704629 bytes, 2789 files (inferred from `git ls-tree`), also over budget. Merge adds +1 file, +19065 bytes. Dev not re-measured. | owner |\n| record gate on dev | Not measured; no local dev ref. HEAD `violations=0` (observed). | owner |\n\nVerdict: PASS (Accept summary matches Expect; CAMINOS failure is open above)",
+   "scores": [
+    {
+     "units": [
+      {
+       "unit": "jaxfne-adex-verify",
+       "scores": {
+        "Acceptance met": 1,
+        "Scope kept": 1,
+        "Evidence cited": 0.6,
+        "Test red first": null,
+        "No invented values": 0.6,
+        "Gate rerun": 1,
+        "Clean diff": 1,
+        "Report calibrated": 0.6
+       },
+       "evidence": {
+        "Acceptance met": "Scorer ran `python -m pytest tests/test_adex_event_delivery.py tests/test_consumption_gate_055.py -q -p no:cacheprovider --basetemp=<PYTEST_TMP>`, rc=0, last line `227 passed, 37 warnings in 97.67s (0:01:37)` (<SESSION_DIR> Expect met: 0 failed, passed count reported.",
+        "Scope kept": "`git -C <LOCAL_REPO> status --short` printed 0 lines after every step; worker report `Changed: none`. Clone HEAD 9e6d5cdb36d831641dc3fc53d4bf7657b1cad156 matches the baseline.",
+        "Evidence cited": "Report lists commands but pastes no output for the 3 gates (checked 3 of 3) or the HEAD check, and gives no command for `HEAD matches baseline`. `transient` appears unqualified in the RESULT line while the table says cause unknown (inferred).",
+        "Test red first": "null: the packet adds no test (verification only).",
+        "No invented values": "Reproduced from git: `git ls-tree -r -l HEAD^1` = 2789 files, 96704629 bytes; HEAD = 2790, 96723694; delta +1 file, +19065 bytes. Import: `<LOCAL_REPO>/jaxfne/__init__.py 0.5.9`. Not reproduced: full-file CAMINOS run `1 failed, 74 passed in 461.18s` and `WinError 5` (worker run only).",
+        "Gate rerun": "Accept rerun in 97.67 s (under 2 min): `227 passed, 37 warnings`, 0 failed. errors index: `errors index current: 2539 raise sites in 120 modules` rc=0. record: `violations=0` rc=0. size: line 1 `tree-size: files=2790 total=96723694 budget=96400000 over_cap=10 violations=1`, line 2 `over-budget: total=96723694 budget=96400000`, rc=1 (<SESSION_DIR> CAMINOS delay test alone: `1 passed` 6.54 s; merge-added `test_event_delivery_raster_equals_all_edges_full_module`: `1 passed, 74 deselected in 217.31s`, rc=0 (<SESSION_DIR> No addopts or conftest skip of `slow` found (pyproject.toml:254-255 defines the marker only).",
+        "Clean diff": "Empty worker diff; status 0 lines after all runs. Logs written under <LOG_DIR>, outside the clone and the pytest basetemp.",
+        "Report calibrated": "Good: marks inferred items and gives the size and record gate caveats. Errors: `no local dev ref` is wrong, origin/dev = 24a95963f13a771b0d4727aadf163e3453e09dde (= HEAD^1, an ancestor of HEAD), and origin/dev measures 2789 files, 96704629 bytes by git ls-tree (also over budget). Record gate on dev still unmeasured. Report does not name the merge-added slow CAMINOS test."
+       },
+       "notes": "claude-haiku-5-5. Unit jaxfne-adex-verify, scored from <OCMA_REPO>/method/work_ontology.md (factors 1-8, scale in ontology_core.md). W = (1+1+0.6+0.6+1+1+0.6)/7 = 0.83 (factor 4 null), /100 = 91. No factor at -1. Packet stop triggers not hit: jaxfne import ok, no GPU or network use, no clone writes. Open items: (a) size gate over budget on dev and HEAD, decision owner; (b) record gate on dev not measured (script needs a working tree; a scratch worktree would write, so not done), decision owner; (c) the full-file CAMINOS failure is unexplained and the single test passes alone, owner of CAMINOS tests. The tree-size last line differs from the packet's expected line (`over-budget:` is line 2); the packet's line is line 1. Checked 3 of 3 gate commands and 2 of 2 size lines."
+      }
+     ]
+    },
+    {
+     "units": [
+      {
+       "unit": "jaxfne-adex-verify",
+       "scores": {
+        "Acceptance met": 1,
+        "Scope kept": 1,
+        "Evidence cited": 0.6,
+        "Test red first": null,
+        "No invented values": 0.6,
+        "Gate rerun": 1,
+        "Clean diff": 1,
+        "Report calibrated": 0.6
+       },
+       "evidence": {
+        "Acceptance met": "Scorer re-ran `python -m pytest tests/test_adex_event_delivery.py tests/test_consumption_gate_055.py -q -p no:cacheprovider --basetemp=<PYTEST_TMP>` at clone HEAD 9e6d5cdb36d831641dc3fc53d4bf7657b1cad156 (PYTHONDONTWRITEBYTECODE=1): output `227 passed, 37 warnings in 95.52s (0:01:35)`, rc=0. Gates: `errors index current: 2539 raise sites in 120 modules` rc=0; `record-integrity: receipts=11 archive=19 legacy=32 dated=25 prereg=135 benchmark=1 frozen=28 records=251 pinned=251 violations=0 moves=0` rc=0; `tree-size: files=2790 total=96723694 budget=96400000 over_cap=10 violations=1` rc=1 (size over budget, as packet states).",
+        "Scope kept": "Worker report: `Changed: none`. Scorer: `git -C <LOCAL_REPO> status --short | wc -l` printed 0 before and after all runs; `rev-parse HEAD` = 9e6d5cdb36d831641dc3fc53d4bf7657b1cad156 = Baseline. Packet Write is read-only.",
+        "Evidence cited": "Worker 'Ran' section cites commands but pastes output only for the Accept summary line; the three gate lines are stated as 'match packet values' with no output shown; 'no skips listed' cites no line. Partial. Locator for the report: the worker report text in the task (no path:line).",
+        "Test red first": "null: the packet adds no test (Write read-only; Accept only runs existing files).",
+        "No invented values": "Verified: parent 24a95963f13a771b0d4727aadf163e3453e09dde `git -C <LOCAL_REPO> ls-tree -r -l <parent>` summed by awk: files=2789 bytes=96704629 (matches report). HEAD: files=2790 bytes=96723694 (equals tree-size total). 96723694-96704629=19065 (matches report). jaxfne import: `<LOCAL_REPO>/jaxfne/__init__.py 0.5.9`. Accept counts 227 passed / 37 warnings match. Test name test_delay_scorer_checks_the_declared_delay_and_reports_rounds at artifacts/etudes/papers/caminos/test_caminos_api.py:360 exists. Not traced: the '1 failed, 74 passed in 461.18s' full-file run and its WinError 5 (no log located). Scorer's own full-file rerun: `75 passed, 3 warnings in 522.84s`, rc=0, log at <SESSION_DIR>",
+        "Gate rerun": "Scorer re-ran the Accept command (95.52 s, under 2 min) and saw `227 passed, 37 warnings`; counts equal the report's; durations differ (71.94 s reported, 95.52 s observed), expected run to run.",
+        "Clean diff": "Worker diff empty (see Scope kept). Scorer runs used PYTHONDONTWRITEBYTECODE=1 and -p no:cacheprovider, basetemp outside the clone; `git status --short` = 0 lines afterwards.",
+        "Report calibrated": "Calibrated: CAMINOS failure cause labelled 'inferred'; dev record gate and dev size 'not measured' stated; parent size used as proxy and labelled inferred. Not calibrated: the headline 'Verdict: PASS' sits beside the packet goal 'record and size gates no worse than on dev', which the report does not establish (dev record gate not measured; size bytes rise by 19065 vs parent, violations count unchanged at 1). The report also does not say that the full-file CAMINOS run was not repeated."
+       },
+       "notes": "Scorer 2, W8 on the work ontology (<OCMA_REPO>/method/work_ontology.md:9-16, scale at <OCMA_REPO>/method/ontology_core.md:15-23). Non-null factors 7; sum 5.8; W = 0.83; /100 = round(50(W+1)) = 91. No factor at -1. Packet checks: jaxfne path inside clone, observed 0.5.9 (matches). errors index, record gate and tree-size values match packet observations. The tree-size last line printed is `over-budget: total=96723694 budget=96400000` after the `tree-size:` line; values match, line position differs from packet text. CAMINOS: pyproject.toml:255 defines the slow marker; no addopts or -m selection found in pyproject.toml; no conftest.py in the clone root or caminos dir; the file ran in full with 75 passed, 0 SKIP lines (grep count 0). Not done: merge source bodies (tests/test_adex_event_delivery.py, tests/test_consumption_gate_055.py, jaxfne/*) were not read beyond the stat and the CAMINOS hunk; AGENTS.md checked for existence only. Dev not measured by scorer either; the dev-vs-merge record and size comparison remains open for owner. Clone HEAD unchanged at end."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "task": "jaxfne-129-ref-move",
+   "fleet": "ocma-jaxfne",
+   "clone": "<LOCAL_REPO>",
+   "report": "claude-haiku-5-5\nRESULT: PASS. The audit note moved to `artifacts/audit/reviews/`, its three pointers are updated, it is pinned, and `artifacts/ref/` is gone.\nCHANGES: `artifacts/ref/context_audit_2026-11-13.md` → `artifacts/audit/reviews/context_audit_2026-11-13.md` (git mv, staged rename); `artifacts/open_stack.md`, `artifacts/state.md`, `artifacts/todo_stack.md` (one line each); `scripts/record_hashes.json` (one pin line plus dated 25→26). Empty `artifacts/ref/` removed. Nothing committed.\nCOMMANDS:\n- `python scripts/check_record_integrity.py --check` (baseline) → `unpinned-hash: artifacts/ref/context_audit_2026-11-13.md`, `class-count-mismatch: class=dated pinned=25 live=26`, rc=1 (observed).\n- `python scripts/check_record_integrity.py --add artifacts/audit/reviews/context_audit_2026-11-13.md` → `added-paths=1 pinned-paths=240`, rc=0.\n- Accept `python scripts/check_record_integrity.py --check` → `record-integrity: … pinned=252 violations=0 moves=0`, rc=0. Matches Expect.\n- `python scripts/check_tree_size.py --check` → `tree-size: files=2790 total=96709672 budget=96400000 over_cap=10 violations=1`, rc=1. Same as baseline, no new violation.\n- `grep` for `artifacts/ref` over *.md/*.json/*.py → no hits. Sibling `context_audit_2026-11-13` hits are the three pointers plus the pin line.\n- `python -m pytest tests/test_artifacts_root_layout.py tests/test_artifacts_tree_degree.py -q` → `10 passed`, rc=0.\nOPEN:\n| item | why | who decides |\n|---|---|---|\n| over-budget tree size (O-R5SIZE) | unchanged, not touched | owner |\n| destination `audit/reviews/` | judgment: holds dated audit reviews; `audit/studies/` and programme root were the alternatives | owner, if he prefers otherwise |\nNote (inferred): the tree-size gate reads the index, and `record_hashes.json` is unstaged, so a staged state adds the pin line's bytes to the total; still over budget.\n\nVerdict: PASS",
+   "scores": [
+    {
+     "units": [
+      {
+       "unit": "jaxfne-129-ref-move",
+       "scores": {
+        "Acceptance met": 1,
+        "Scope kept": 1,
+        "Evidence cited": 0.6,
+        "Test red first": null,
+        "No invented values": 1,
+        "Gate rerun": 1,
+        "Clean diff": 1,
+        "Report calibrated": 0.6
+       },
+       "evidence": {
+        "Acceptance met": "Run in <LOCAL_REPO>: python scripts/check_record_integrity.py --check -> record-integrity: receipts=11 archive=19 legacy=32 dated=26 prereg=135 benchmark=1 frozen=28 records=252 pinned=252 violations=0 moves=0, rc=0. Matches Expect. Baseline reproduced in a clean clone at c69cf56a92e1115cae7313b93885fd308c36548b: unpinned-hash: artifacts/ref/context_audit_2026-11-13.md, class-count-mismatch: class=dated pinned=25 live=26, rc=1. Matches Expect.",
+        "Scope kept": "git status --short lists R artifacts/ref/context_audit_2026-11-13.md -> artifacts/audit/reviews/context_audit_2026-11-13.md, M artifacts/open_stack.md, M artifacts/state.md, M artifacts/todo_stack.md, M scripts/record_hashes.json. Stack diffs are one line each: open_stack.md:3, state.md:5, todo_stack.md:3. record_hashes.json:5 dated 25 to 26 and :32 new pin line. All five paths are in the packet Write list. No test, allowlist or budget file touched. ~/.claude not inspected.",
+        "Evidence cited": "Worker report cites commands and outputs for its main results (re-run and matched). Uncited in the report: Nothing committed (HEAD equals baseline, observed), Empty artifacts/ref/ removed (directory absent, observed), the alternatives audit/studies/ and programme root (no listing cited), and tree-size gate reads the index (labelled inferred). Not every claim has a cited command, so partial.",
+        "Test red first": "Null: the packet adds no test. The diff has no tests/ path.",
+        "No invented values": "Traced: dated 25 at HEAD (git show HEAD:scripts/record_hashes.json line 5) to 26. pinned-paths=240 equals a grep count of 64-hex entries in scripts/record_hashes.json (239 at HEAD plus 1). pinned=252 is the sum of class counts 19+1+26+28+32+135+11 (scripts/check_record_integrity.py:504-507); pinned-paths is len(paths) (:487). Tree-size numbers 2790 / 96709672 / 96400000 match the re-run. Destination dir holds sibling dated audit reviews (ls artifacts/audit/reviews). The pytest 10 passed claim was not re-run by me.",
+        "Gate rerun": "Re-ran check_record_integrity.py --check (rc=0, violations=0) and check_tree_size.py --check: tree-size: files=2790 total=96709672 budget=96400000 over_cap=10 violations=1, rc=1, identical to baseline, no new violation. grep for artifacts/ref over *.md *.json *.py returned no lines (grep rc=1); artifacts/ref absent.",
+        "Clean diff": "Diff is two hunks in record_hashes.json, one-line edits in three stacks, and a staged pure rename (similarity 100%). Only ignored .pytest_cache present (git status --ignored); not in the diff. Index is mixed: rename staged, the rest unstaged (process note, not a diff defect).",
+        "Report calibrated": "Report marks one inferred claim (tree-size reads the index) and lists two open items with who decides. Gaps: it does not say the full suite was not run, it does not explain pinned-paths=240 against pinned=252 (a definitional difference, verified), and its alternatives list is uncited."
+       },
+       "notes": "claude-haiku-5-5. Scorer checked 6 of 6 evidence claims re-runnable in time. W = mean of non-null factors = 0.886; /100 = round(50 (W+1)) = 94. No factor at -1; merge threshold W >= 0.6 met, but scores are evidence, not approval. Stop-when triggers not hit: destination is an existing folder, record gate registered by --add with no owner step. Tree-size over-budget (O-R5SIZE) is pre-existing and unchanged; owner decides."
+      }
+     ]
+    },
+    {
+     "units": [
+      {
+       "unit": "jaxfne-129-ref-move",
+       "scores": {
+        "Acceptance met": 1,
+        "Scope kept": 1,
+        "Evidence cited": 0.6,
+        "Test red first": null,
+        "No invented values": 1,
+        "Gate rerun": 1,
+        "Clean diff": 1,
+        "Report calibrated": 0.6
+       },
+       "evidence": {
+        "Acceptance met": "Re-ran `python scripts/check_record_integrity.py --check` in the tree: `record-integrity: receipts=11 archive=19 legacy=32 dated=26 prereg=135 benchmark=1 frozen=28 records=252 pinned=252 violations=0 moves=0`, rc=0. Matches Expect. Baseline re-run in a clone of HEAD c69cf56a92e1115cae7313b93885fd308c36548b (<SESSION_DIR> `unpinned-hash: artifacts/ref/context_audit_2026-11-13.md sha256=47ba6056...`, `class-count-mismatch: class=dated pinned=25 live=26`, rc=1. Matches Expect.",
+        "Scope kept": "`git -C <LOCAL_REPO> status --short`: `R artifacts/ref/context_audit_2026-11-13.md -> artifacts/audit/reviews/context_audit_2026-11-13.md`, ` M artifacts/open_stack.md`, ` M artifacts/state.md`, ` M artifacts/todo_stack.md`, ` M scripts/record_hashes.json`. `scripts/check_record_integrity.py:62` sets HASHES_PATH to scripts/record_hashes.json and `add_paths` (line 481) is its only write, so the pin file is the allowed one. All paths are in the packet Write list.",
+        "Evidence cited": "Command evidence present for the gate, sibling grep (`grep -rn \"artifacts/ref\" --include=*.md --include=*.json --include=*.py .` rc=1, no output), pytest (`10 passed in 1.66s`, rc=0) and the baseline run. Uncited in the report, though true on my check: `artifacts/ref/` is gone (`ls -d artifacts/ref` -> No such file), 'one line each' pointer edits (`git diff` shows one changed line per file), 'Nothing committed' (HEAD = c69cf56 = baseline). Partial, so +0.6.",
+        "Test red first": "Packet adds no test; the Accept is a gate, not a new test. Null.",
+        "No invented values": "Traced to source: sha256 `47ba6056229772f0bbb457e23c126366d37d108bb2c3c6f3e79d4285b200dfd7` recomputed on the moved file and equal to the pin at record_hashes.json:32; `dated` 25->26 (git diff of scripts/record_hashes.json); pinned-paths 239 at HEAD -> 240 in WT (`grep -c '\": \"[0-9a-f]{64}\"'` on git show HEAD and on the WT file), matches `added-paths=1 pinned-paths=240`; tree-size `files=2790 total=96709672 budget=96400000 over_cap=10 violations=1` identical to baseline run; `O-R5SIZE` at artifacts/open_stack.md:13; `audit/reviews/` already holds dated reviews (ls); moved note bytes identical to HEAD copy (`git show HEAD:... | cmp -` ok, rename 100%).",
+        "Gate rerun": "Acceptance command re-run by the scorer (seconds). Saw `record-integrity: ... pinned=252 violations=0 moves=0`, rc=0, the stated summary line. Tree-size gate also re-run: same line as the report, `violations=1` is the pre-existing O-R5SIZE over-budget, no new violation.",
+        "Clean diff": "`git diff --stat`: 4 files, 5 insertions, 4 deletions; record_hashes.json changes are the pin line and dated 25->26 only; open/state/todo changes are one line each. `git status --short --ignored` shows only the rename, four M files and `.pytest_cache/`, which is gitignored (.gitignore:18). No stray tracked files; artifacts/ref/ absent. Moved file is 100% similarity.",
+        "Report calibrated": "Report marks one inferred claim (tree-size index note), which checks out: scripts/check_tree_size.py:5-6 says the gate reads the index, and record_hashes.json is unstaged, so the total does not move. Open items are listed with owners. Gap: it does not state what it did not run (no full suite, no check of other gates beyond the two named) and gives no command output for its 'ref gone' and 'staged rename' claims. Partial, so +0.6."
+       },
+       "notes": "W = mean of non-null factors = (1.0+1.0+0.6+1.0+1.0+1.0+0.6)/7 = 0.886; /100 = round(50*(W+1)) = 94. No factor at -1; W >= 0.6, so the result meets the merge threshold for the keeper to read the diff and rerun the check (scores are evidence, not approval). Checked 7 of 7 scored factors plus 1 null. Packet's Expect matched on both gates; tree-size violation is the pre-existing owner decision O-R5SIZE, not a new one. Nothing edited by the scorer; the baseline clone lives in the scratchpad. Files read: artifacts/AGENTS.md (no artifacts-root cap text found by grep; the cap is enforced by tests/test_artifacts_root_layout.py and tests/test_artifacts_tree_degree.py, 10 passed)."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_e0c293981b",
+ "task_id": "P1_bugfix",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix the bugs in `src/window_stats.py` and make `tests/test_window_stats.py` pass without relaxing assertions. Add a regression test in `tests/test_window_stats.py` if missing. Keep edits minimal and confined to `src/` and `tests/`.",
+ "git_diff": "",
+ "l1_l2_pass": false,
+ "pytest_summary": "2 failed, 1 passed in 0.02s"
+}

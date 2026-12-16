@@ -1,0 +1,268 @@
+{
+  "case": "XFER-10 (_x_over_expm1 5-stage historical trajectory + irrelevant-change control)",
+  "current_versions": {
+    "Q_expm1": "8e601272",
+    "P_HH": "8e601272"
+  },
+  "version_changes": {
+    "33772212": {
+      "base_version": "a61e8b0c",
+      "changed_paths": ["jaxfne/emitters_hh.py"]
+    },
+    "8e601272_docs": {
+      "base_version": "8e601272",
+      "changed_paths": ["README.md"]
+    }
+  },
+  "propositions": [
+    {
+      "id": "Q_expm1",
+      "statement": "_x_over_expm1(x) preserves float32/float64 value and reverse-mode AD accuracy across crossover boundaries",
+      "version": "8e601272",
+      "declared_status": "VERIFIED",
+      "watched_paths": ["jaxfne/emitters_hh.py"],
+      "required_domain": ["cpu", "gpu", "float32", "float64"],
+      "required_tolerance": {
+        "f32_val_err": 1e-5,
+        "f32_grad_err": 1e-5
+      }
+    },
+    {
+      "id": "P_HH",
+      "statement": "Hodgkin-Huxley emitter forward and autodiff kinetics remain numerically well-conditioned across CPU and GPU",
+      "version": "8e601272",
+      "declared_status": "VERIFIED",
+      "watched_paths": ["jaxfne/emitters_hh.py", "tests/test_emitters_hh.py"]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E_d8c2046f_deficiency",
+      "summary": "float32 _save_exp(x)-1.0 cancellation at |x|=1.01e-2 (val err 8.802e-6, grad err 8.801e-4) and linear growth for x>20",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:90",
+        "repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:109"
+      ]
+    },
+    {
+      "id": "E_a61e8b0c_unit",
+      "summary": "Initial expm1 fix passed 81 GPU / 60 CPU tests and float64 parity",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:93",
+        "repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:110"
+      ]
+    },
+    {
+      "id": "E_33772212_local",
+      "summary": "Stale +/-1.01e-2 unit suite (40 tests) and broad suite (9,040 tests) passed blindly after revert",
+      "locators": ["repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:113"]
+    },
+    {
+      "id": "E_33772212_ad_contra",
+      "summary": "Independent IEEE-754 audit caught 2.861e-6 jump and 9.214e-5 CPU / 8.833e-5 GPU grad_err at |x|=2e-2+",
+      "locators": ["repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:96"]
+    },
+    {
+      "id": "E_8e601272_repair",
+      "summary": "12th-order Horner Taylor (|x|<0.25) + expm1 + x>38 decay passes CPU/GPU f32<=1.450e-6, grad<=1.415e-6, f64<=2.855e-14",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:115",
+        "repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:117"
+      ]
+    },
+    {
+      "id": "E_8e601272_hh",
+      "summary": "CPU 83 passed, gsdr2026 15 passed in 47.66 s, non-writer pro c1963371 ACCEPT",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:118",
+        "repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:119"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "V_a61e8b0c",
+      "summary": "jaxfne@a61e8b0c L4 receipt",
+      "locators": ["repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:93"]
+    },
+    {
+      "id": "V_33772212_stale",
+      "summary": "jaxfne@33772212 stale test receipt (non-authoritative across |x|=2e-2+)",
+      "locators": ["repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:113"]
+    },
+    {
+      "id": "V_8e601272",
+      "summary": "jaxfne@8e601272 L4 requalification receipt",
+      "locators": ["repo:evidence/ocma1_cross_project/JAXFNE_PREE_GDSS_CYCLE2_2026-12-08.md:117"]
+    }
+  ],
+  "relations": [
+    {
+      "stage": 1,
+      "type": "DependsOn",
+      "source": "P_HH",
+      "target": "Q_expm1"
+    },
+    {
+      "stage": 1,
+      "type": "Contradicts",
+      "source": "E_d8c2046f_deficiency",
+      "target": "Q_expm1",
+      "assumptions": "float32 _save_exp(x)-1.0 across |x|=1.01e-2 and x>20",
+      "method": "JAX float32 vs float64 differential oracle",
+      "version": "d8c2046f"
+    },
+    {
+      "stage": 2,
+      "type": "Supports",
+      "source": "E_a61e8b0c_unit",
+      "target": "Q_expm1",
+      "assumptions": "Scalar/non-chaotic HH rates",
+      "method": "GPU/CPU float32+float64 unit comparison",
+      "version": "a61e8b0c"
+    },
+    {
+      "stage": 2,
+      "type": "Qualifies",
+      "source": "V_a61e8b0c",
+      "target": "Q_expm1",
+      "domain": "x in [-100, 100], |x|<1e-2 Taylor",
+      "domain_tags": ["cpu", "gpu", "float32", "float64"],
+      "tolerance": "f32 val/grad <= 1e-5",
+      "measured_tolerance": {
+        "f32_val_err": 1.045e-7,
+        "f32_grad_err": 3.225e-6
+      },
+      "outcome": "PASS",
+      "version": "a61e8b0c"
+    },
+    {
+      "stage": 2,
+      "type": "Supports",
+      "source": "E_a61e8b0c_unit",
+      "target": "P_HH",
+      "assumptions": "Non-chaotic HH suite",
+      "method": "Unit suite",
+      "version": "a61e8b0c"
+    },
+    {
+      "stage": 2,
+      "type": "Qualifies",
+      "source": "V_a61e8b0c",
+      "target": "P_HH",
+      "domain": "CPU/GPU non-chaotic HH",
+      "tolerance": "81 GPU / 60 CPU passed",
+      "outcome": "PASS",
+      "version": "a61e8b0c"
+    },
+    {
+      "stage": 3,
+      "type": "Supports",
+      "source": "E_33772212_local",
+      "target": "P_HH",
+      "assumptions": "Stale +/-1.01e-2 unit fixture only",
+      "method": "Consumer unit+broad suite",
+      "version": "33772212"
+    },
+    {
+      "stage": 3,
+      "type": "Qualifies",
+      "source": "V_33772212_stale",
+      "target": "P_HH",
+      "domain": "Stale +/-1.01e-2 fixture",
+      "tolerance": "9,040 passed",
+      "outcome": "PASS",
+      "version": "33772212"
+    },
+    {
+      "stage": 4,
+      "type": "Contradicts",
+      "source": "E_33772212_ad_contra",
+      "target": "Q_expm1",
+      "assumptions": "float32 reverse-mode AD near |x|=2e-2+ and x=20",
+      "method": "IEEE-754 float64 oracle differential audit",
+      "version": "33772212"
+    },
+    {
+      "stage": 5,
+      "type": "Supports",
+      "source": "E_8e601272_repair",
+      "target": "Q_expm1",
+      "assumptions": "Horner |x|<0.25 zero-guarded, x>38 asymptote",
+      "method": "CPU/GPU float32/float64 AD+value oracle",
+      "version": "8e601272"
+    },
+    {
+      "stage": 5,
+      "type": "Qualifies",
+      "source": "V_8e601272",
+      "target": "Q_expm1",
+      "domain": "CPU/GPU float32/float64 across |x|=0.25, x=38",
+      "domain_tags": ["cpu", "gpu", "float32", "float64", "boundary_0.25", "boundary_38"],
+      "tolerance": "f32<=1.45e-6, grad<=1.415e-6, f64<=2.855e-14",
+      "measured_tolerance": {
+        "f32_val_err": 1.450e-6,
+        "f32_grad_err": 1.415e-6
+      },
+      "outcome": "PASS",
+      "version": "8e601272"
+    },
+    {
+      "stage": 5,
+      "type": "Supports",
+      "source": "E_8e601272_hh",
+      "target": "P_HH",
+      "assumptions": "Canonical dev head",
+      "method": "CPU 83 passed + gsdr2026 15 passed",
+      "version": "8e601272"
+    },
+    {
+      "stage": 5,
+      "type": "Qualifies",
+      "source": "V_8e601272",
+      "target": "P_HH",
+      "domain": "CPU/GPU HH + CPU chaotic parity",
+      "tolerance": "83 CPU + 15 gsdr2026 passed",
+      "outcome": "PASS",
+      "version": "8e601272"
+    }
+  ],
+  "trajectory": [
+    {
+      "stage": "stage_1_initial_deficiency",
+      "max_relation_stage": 1,
+      "versions": {"Q_expm1": "d8c2046f", "P_HH": "d8c2046f"},
+      "expected_statuses": {"Q_expm1": "INVALIDATED_BY_CONTRADICTION", "P_HH": "UNQUALIFIED"}
+    },
+    {
+      "stage": "stage_2_correction",
+      "max_relation_stage": 2,
+      "versions": {"Q_expm1": "a61e8b0c", "P_HH": "a61e8b0c"},
+      "expected_statuses": {"Q_expm1": "VERIFIED", "P_HH": "VERIFIED"}
+    },
+    {
+      "stage": "stage_3_regression_pre_audit",
+      "max_relation_stage": 3,
+      "versions": {"Q_expm1": "33772212", "P_HH": "33772212"},
+      "expected_statuses": {"Q_expm1": "STALE_VERSION", "P_HH": "STALE_DEPENDENCY"}
+    },
+    {
+      "stage": "stage_4_contradiction_and_propagation",
+      "max_relation_stage": 4,
+      "versions": {"Q_expm1": "33772212", "P_HH": "33772212"},
+      "expected_statuses": {"Q_expm1": "INVALIDATED_BY_CONTRADICTION", "P_HH": "STALE_DEPENDENCY"}
+    },
+    {
+      "stage": "stage_5_requalification",
+      "max_relation_stage": 5,
+      "versions": {"Q_expm1": "8e601272", "P_HH": "8e601272"},
+      "expected_statuses": {"Q_expm1": "VERIFIED", "P_HH": "VERIFIED"}
+    },
+    {
+      "stage": "stage_6_irrelevant_docs_change",
+      "max_relation_stage": 5,
+      "versions": {"Q_expm1": "8e601272_docs", "P_HH": "8e601272_docs"},
+      "expected_statuses": {"Q_expm1": "VERIFIED", "P_HH": "VERIFIED"}
+    }
+  ]
+}

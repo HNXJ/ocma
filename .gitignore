@@ -1,0 +1,14 @@
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+# Python
+__pycache__/
+# scratch files by convention
+_temp_*
+.claude/

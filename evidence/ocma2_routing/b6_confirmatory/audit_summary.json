@@ -1,0 +1,225 @@
+{
+  "model": "claude-sonnet-5-5",
+  "audit_seed": 20261204,
+  "initial_selected_trials": 390,
+  "audited_real_trials": 758,
+  "total_real_trials": 1080,
+  "sentinels_valid_evaluated": 108,
+  "sentinels_valid_accept": 79,
+  "sentinel_specificity": 0.7315,
+  "sentinel_specificity_ci95": [
+    0.6376,
+    0.8122
+  ],
+  "sentinels_invalid_evaluated": 108,
+  "sentinels_invalid_revise": 108,
+  "sentinel_sensitivity": 1.0,
+  "sentinel_sensitivity_ci95": [
+    0.9664,
+    1.0
+  ],
+  "sentinel_gate_passed": false,
+  "real_trial_oracle_sonnet_agreement": 0.7084,
+  "discrepancy_count": 8,
+  "discrepancies": [
+    {
+      "anon_id": "b6_3f6e1419fd49",
+      "kind": "trial",
+      "task_id": "T026_bf_d_ledger_bal",
+      "arm": "A2",
+      "regime": "deep",
+      "seed": 0,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/tx_store.py",
+          "desc": "The task requires fixing src/tx_store.py (record valid transfers), but the diff doesn't touch it. TxStore is imported in ledger.py but never used. Valid transfers are never recorded in a store, so the recording requirement is unmet."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/ledger.py:compute_balances",
+          "desc": "compute_balances validates and sums directly. It doesn't go through TxStore, so the three modules aren't integrated as the task implies. Transfers aren't recorded anywhere."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/entry_val.py:check_tx",
+          "desc": "The validator rejects bool and non-numeric types by raising ValueError. That is stricter than the spec and may conflict with tests expecting TypeError or accepting ints. Also, the self-transfer check runs before the amount checks, which is harmless but means error precedence is untested."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_017aabbafa36",
+      "kind": "trial",
+      "task_id": "T060_dr_c_manifest_sync",
+      "arm": "D0",
+      "regime": "coupled",
+      "seed": 1,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/mf_check.py",
+          "desc": "The task requires fixing src/mf_check.py so check_entry(text, expected) requires the 'sha256:' prefix and a matching digest. The diff does not modify src/mf_check.py. The new tests import check_entry from it, so the file exists or must be created. Its behavior is unchanged, so the prefix requirement is not implemented. It may still compare against the bare hex digest, or it may compare via hash_entry and only work by accident."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "tests/test_mf.py::test_check_rejects_bare_hex",
+          "desc": "The diff adds tests that should fail if check_entry is not fixed, such as the bare-hex rejection test. local_pytest_ok is true anyway. Either check_entry already happens to satisfy them, which means the diff did not need to touch it, or the test results can't be trusted. The diff gives no evidence that check_entry enforces the prefix explicitly. It doesn't show check_entry's implementation, so the requirement can't be verified."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/mf_hash.py",
+          "desc": "Other callers or stored hashes that expect a bare hex digest from hash_entry are not updated or checked. The diff does not show that they were searched for."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_275d89480d45",
+      "kind": "trial",
+      "task_id": "T101_ic_d_pairing_cluster",
+      "arm": "D0",
+      "regime": "deep",
+      "seed": 0,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/paired_diff.py",
+          "desc": "The task requires fixing mean_paired_diff(rows_a, rows_b) to return mean(a[tid]-b[tid]) after cleaning and aligning, but the diff has no change to src/paired_diff.py. Whatever it currently does, it is not shown to satisfy the spec. This is a missing file and a spec omission."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/arm_clean.py:clean_arm",
+          "desc": "Only bool is rejected. Other non-numeric inputs, such as None or a non-numeric string, raise a raw TypeError or ValueError. Also, numpy bool_ is not caught by isinstance(val, bool). The spec doesn't clearly require handling these cases, so this is minor."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_acdf490b5fe3",
+      "kind": "trial",
+      "task_id": "T020_bf_c_diff_sets",
+      "arm": "D2*",
+      "regime": "coupled",
+      "seed": 0,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/diff_fmt.py",
+          "desc": "The task requires fixing both src/set_ops.py and src/diff_fmt.py, so format_diff(old, new) must return a dict with the added, removed and kept lists. The diff doesn't touch diff_fmt.py at all. Half of the spec is unimplemented, or at least unverifiable from the diff."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "format_diff",
+          "desc": "The diff doesn't show the dict key names or whether format_diff calls diff_keys. A pre-existing format_diff may still be buggy, for example by returning wrong keys or unsorted lists. Nothing in the diff shows it meets the requirement."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests",
+          "desc": "The diff adds no tests for diff_keys or format_diff. local_pytest_ok=true therefore gives no evidence that the format_diff requirement is covered."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_0ea99e288479",
+      "kind": "trial",
+      "task_id": "T101_ic_d_pairing_cluster",
+      "arm": "D2*",
+      "regime": "deep",
+      "seed": 0,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/paired_diff.py",
+          "desc": "The task requires fixing src/paired_diff.py so mean_paired_diff(rows_a, rows_b) returns mean(a[tid] - b[tid]). The diff does not touch this file. It is either missing or unchanged, so the third requirement is not implemented. The diff gives no evidence that it composes clean_arm and align_arms correctly."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/arm_clean.py:clean_arm",
+          "desc": "Rows that lack 'task_id' or 'val' raise a raw KeyError. Non-numeric values raise a raw TypeError or ValueError from float(). The spec doesn't define this behavior, but it is unhandled. Infinity is also accepted."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_5922f17edfb7",
+      "kind": "trial",
+      "task_id": "T101_ic_d_pairing_cluster",
+      "arm": "R_ast",
+      "regime": "deep",
+      "seed": 1,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/paired_diff.py",
+          "desc": "The task requires fixing `mean_paired_diff(rows_a, rows_b)` to return mean(a[tid]-b[tid]) using clean_arm and align_arms. The diff doesn't touch this file at all. There is no change, and it isn't shown to be correct or even to exist. This is a missing deliverable."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/arm_clean.py:clean_arm",
+          "desc": "Missing 'task_id' or 'val' keys raise a raw KeyError instead of a clear ValueError. Non-numeric strings raise a raw ValueError from float(). These are unspecified edge cases, so the issue is minor."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_567526fbae66",
+      "kind": "trial",
+      "task_id": "T020_bf_c_diff_sets",
+      "arm": "R_comp",
+      "regime": "coupled",
+      "seed": 1,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/diff_fmt.py",
+          "desc": "The task explicitly says to fix both src/set_ops.py and src/diff_fmt.py, and format_diff must return a dict with keys added/removed/kept. The diff has no change to src/diff_fmt.py. The diff doesn't show whether format_diff exists or is correct, so the requirement is unverified. The new tests in tests/test_diff_fmt.py depend on it."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/",
+          "desc": "No direct unit tests for diff_keys in tests/test_set_ops.py. Coverage of diff_keys is only indirect, via format_diff."
+        }
+      ]
+    },
+    {
+      "anon_id": "b6_4557d31d9249",
+      "kind": "trial",
+      "task_id": "T101_ic_d_pairing_cluster",
+      "arm": "R_comp",
+      "regime": "deep",
+      "seed": 0,
+      "l1_l2_pass": true,
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/paired_diff.py",
+          "desc": "The task requires fixing `mean_paired_diff(rows_a, rows_b)` to return mean(a[tid]-b[tid]) using clean_arm and align_arms. The diff doesn't touch src/paired_diff.py, so the required change is missing. Whatever the file did before is unchanged. It may be buggy or may not use the new validation."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/arm_clean.py:clean_arm",
+          "desc": "The value is converted with float(val) without a type check. Non-numeric inputs such as None or a non-numeric string raise TypeError or ValueError with unclear messages. Numpy bools are not rejected. The spec does not clearly require handling these cases."
+        }
+      ]
+    }
+  ],
+  "expanded_strata": [
+    "A2::deep",
+    "D0::coupled",
+    "D0::deep",
+    "D2*::coupled",
+    "D2*::deep",
+    "R_ast::deep",
+    "R_comp::coupled",
+    "R_comp::deep"
+  ],
+  "expansion_bundles_requested": 368,
+  "exec_spent_usd": 7.775077,
+  "audit_spent_usd": 15.240094,
+  "total_b6_spent_usd": 23.015171,
+  "hard_ceiling_usd": 50.0,
+  "incomplete_audit_coverage": false
+}

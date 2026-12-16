@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_b5dc0c09e7",
+ "task_id": "P1_bugfix",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix the bugs in `src/window_stats.py` and make `tests/test_window_stats.py` pass without relaxing assertions. Add a regression test in `tests/test_window_stats.py` if missing. Keep edits minimal and confined to `src/` and `tests/`.",
+ "git_diff": "diff --git a/src/window_stats.py b/src/window_stats.py\nindex 7c32d20..d54a8d7 100644\n--- a/src/window_stats.py\n+++ b/src/window_stats.py\n@@ -3,13 +3,13 @@\n \n def window_rate(spike_count: int, duration_ms: float) -> float:\n     \"\"\"Return firing rate in Hz for a window duration in ms.\"\"\"\n-    # BUG: crashes when duration_ms <= 0 instead of returning 0.0\n+    if duration_ms <= 0:\n+        return 0.0\n     return (spike_count / duration_ms) * 1000.0\n \n \n def relative_modulation(post_rate: float, baseline_rate: float, default: float | None = None) -> float:\n     \"\"\"Return fractional change; use default when baseline_rate <= 0.\"\"\"\n     if baseline_rate <= 0:\n-        # BUG: `default or 0.0` swallows explicit default=0.0? No, swallows -1.0 if default=0.0 vs None\n-        return default if default else -1.0\n+        return default if default is not None else -1.0\n     return (post_rate - baseline_rate) / baseline_rate\ndiff --git a/tests/test_window_stats.py b/tests/test_window_stats.py\nindex c6b449f..673ff35 100644\n--- a/tests/test_window_stats.py\n+++ b/tests/test_window_stats.py\n@@ -9,5 +9,13 @@ def test_zero_duration_returns_zero():\n     assert window_rate(3, 0.0) == 0.0\n \n \n+def test_negative_duration_returns_zero():\n+    assert window_rate(3, -10.0) == 0.0\n+\n+\n def test_modulation_respects_zero_default():\n     assert relative_modulation(5.0, 0.0, default=0.0) == 0.0\n+\n+\n+def test_modulation_none_default_returns_sentinel():\n+    assert relative_modulation(5.0, 0.0) == -1.0\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "5 passed in 0.01s"
+}

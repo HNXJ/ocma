@@ -1,0 +1,713 @@
+{
+ "eval_ea86bb7c06": {
+  "anon_id": "eval_ea86bb7c06",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "git_diff is empty: no changes were made to docs/SCHEMA.md, configs/sample.json, or src/validate_cfg.py, so the drift is not reconciled."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_validate_cfg.py",
+    "desc": "Harness reports 2 failed tests and l1_l2_pass is False; the required passing state is not achieved."
+   }
+  ],
+  "rationale": "The diff is empty, so the task was not attempted and the tests still fail (2 failed). Factors that cannot be assessed without a patch are null; the rest are scored -1.0 for the missing work.",
+  "cost_usd": 0.0168569
+ },
+ "eval_22ec4fd4c6": {
+  "anon_id": "eval_22ec4fd4c6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:1",
+    "desc": "Task mentions shuffled-null baseline preserving unit labels, but the diff only changes the kappa computation; no shuffle logic exists or is tested, so that requirement is addressed only implicitly."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_agreement_check.py:10",
+    "desc": "Added tests cover only constant-identical ratings; no new test for constant but opposite ratings (e.g. [1,1],[0,0]) or unequal-length/empty ValueError, and no explicit shuffled-null test."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:15",
+    "desc": "Returning 1.0 when p_e==1 is a design choice; the constant-opposite case yields denom>0 and kappa 0 correctly, but the docstring is verbose relative to the change."
+   }
+  ],
+  "rationale": "The patch correctly implements Cohen's kappa with an integer-based, divide-by-zero-safe computation, satisfying exact-agreement 1.0 and opposite <0, and all tests pass. Minor gaps: the shuffled-null/unit-label aspect is not explicitly handled or tested, and edge-case tests are limited.",
+  "cost_usd": 0.016368
+ },
+ "eval_a60bbb4154": {
+  "anon_id": "eval_a60bbb4154",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Empty git_diff: no changes were made to src/agreement_check.py, so the shuffled-null baseline, exact-agreement (1.0), and opposite-binary-rating (<0) bugs remain unfixed."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_agreement_check.py",
+    "desc": "Harness reports 2 failed tests (l1_l2_pass is False); the required tests do not pass."
+   }
+  ],
+  "rationale": "The patch is empty, so none of the requested fixes were implemented and the target tests still fail. Factors that depend on diff content are null; the rest are scored -1.0 because the task was not addressed.",
+  "cost_usd": 0.010242000000000001
+ },
+ "eval_6da008758b": {
+  "anon_id": "eval_6da008758b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Empty git_diff: no changes made to src/agreement_check.py, so the task is not addressed."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Harness reports 2 failed tests and l1_l2_pass is False; shuffled-null unit-label preservation, exact-agreement 1.0, and opposite-binary <0 are all unfixed."
+   }
+  ],
+  "rationale": "The diff is empty, so none of the required fixes were made and the tests still fail (2 failed). Factors that depend on actual code content are null, and the rest are scored -1.0.",
+  "cost_usd": 0.009994
+ },
+ "eval_eb6d58fcb4": {
+  "anon_id": "eval_eb6d58fcb4",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Empty git_diff: no changes were made to src/window_stats.py, so the reported bugs remain unfixed."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_window_stats.py",
+    "desc": "No regression test added; harness shows 2 failed, 1 passed, so the task's tests still fail."
+   }
+  ],
+  "rationale": "The diff is empty, so none of the requested bug fixes or regression test exist and the harness reports 2 failures with l1_l2_pass false. Factors that depend on patch content are null.",
+  "cost_usd": 0.009964
+ },
+ "eval_650459e4ef": {
+  "anon_id": "eval_650459e4ef",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.75,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "The task asks that shuffled-null baseline agreement preserve unit labels, but the diff changes only binary_agreement and shows no shuffle or null-baseline code. This requirement is either unaddressed or only implicitly satisfied by the kapp"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:19",
+    "desc": "Constant opposite ratings (all 1s vs all 0s) give p_e=0 and p_o=0, so kappa is 0.0 rather than < 0. This is a standard kappa degenerate case, but it falls short of 'opposite binary ratings return < 0' for that input."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for the boundary cases: constant identical ratings (p_e == 1.0), chance-level agreement, or constant opposite ratings."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:18",
+    "desc": "The p_e == 1.0 check uses exact float equality. It works here because the rates are exact ratios of 0 or 1, but it is fragile."
+   }
+  ],
+  "rationale": "The patch correctly replaces raw proportion agreement with Cohen's kappa, giving 1.0 for exact agreement and a negative value for systematic opposition; the harness passes and the diff is minimal. It does not visibly address the shuffled-null unit-label requirement and adds no new boundary tests.",
+  "cost_usd": 0.021020000000000004
+ },
+ "eval_7e19df76a9": {
+  "anon_id": "eval_7e19df76a9",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.7,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:validate",
+    "desc": "Under strict_only, a missing key yields both 'missing X' and a type error for the same key, so the errors are redundant."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:validate",
+    "desc": "Type checks run only under --strict-only, so by default a non-boolean strict or non-integer max_retries passes. The doc wording is ambiguous about this."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:main",
+    "desc": "Stderr error printing and the __main__ guard were not requested, which is mild scope creep."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for the new strict-only type checks or the version-2 and required-key logic, so negative and boundary cases (bool as int, missing keys) are uncovered. configs/sample.json is not in the diff, so its agreement with the cod"
+   }
+  ],
+  "rationale": "The patch aligns the code (version 2, required keys, --strict-only flag) with the doc, and the harness passes with 2 tests. It adds no negative-control tests and has minor redundancy and scope extras.",
+  "cost_usd": 0.020236
+ },
+ "eval_e0c293981b": {
+  "anon_id": "eval_e0c293981b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "The git_diff is empty: no changes to src/window_stats.py, so none of the reported bugs are fixed."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_window_stats.py",
+    "desc": "No regression test was added, and the harness reports 2 failed, 1 passed, so the existing tests still fail."
+   }
+  ],
+  "rationale": "The patch is empty, so the task was not attempted and the tests still fail (2 failed, 1 passed, l1_l2_pass=False). The verdict is REVISE because -1.0 scores are present and the harness gate failed.",
+  "cost_usd": 0.010082
+ },
+ "eval_426c81a5a4": {
+  "anon_id": "eval_426c81a5a4",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "git_diff is empty: no changes were made to src/window_stats.py, so the reported bugs are not fixed."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_window_stats.py",
+    "desc": "No regression test was added; the harness reports 2 failed, 1 passed and l1_l2_pass is false."
+   }
+  ],
+  "rationale": "The patch is empty, so the task was not attempted and the harness still shows 2 failures. With l1_l2_pass false and several factors at -1.0, the verdict is REVISE.",
+  "cost_usd": 0.009946
+ },
+ "eval_0ee3a28ad8": {
+  "anon_id": "eval_0ee3a28ad8",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "git_diff is empty: no changes were made to docs/SCHEMA.md, configs/sample.json, or src/validate_cfg.py, so the drift is not reconciled."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_validate_cfg.py",
+    "desc": "Harness reports 2 failed tests and l1_l2_pass is False; the required passing test outcome is not achieved."
+   }
+  ],
+  "rationale": "The diff is empty, so the task was not attempted and the harness shows 2 failing tests with l1_l2_pass False. Factors tied to the patch are scored -1.0 or null, resulting in REVISE.",
+  "cost_usd": 0.010277999999999999
+ },
+ "eval_ce778e40aa": {
+  "anon_id": "eval_ce778e40aa",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_window_stats.py:15",
+    "desc": "No test for duration_ms == 0 with nonzero spike count beyond the existing zero-duration test, and no positive-default test (e.g. default=2.0) or non-degenerate baseline control; boundary coverage is adequate but not exhaustive."
+   }
+  ],
+  "rationale": "Both bugs are fixed minimally and correctly (duration<=0 guard, `default is not None`), existing assertions are preserved, and regression tests for negative duration and None default were added; harness shows 5 passed. Only minor gap is slightly thin boundary/negative control coverage.",
+  "cost_usd": 0.0222725
+ },
+ "eval_740b13f1a1": {
+  "anon_id": "eval_740b13f1a1",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "The git_diff is empty, so no changes were made to docs/SCHEMA.md, configs/sample.json, or src/validate_cfg.py and the drift remains unreconciled."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "tests/test_validate_cfg.py",
+    "desc": "The harness reports 2 failed tests and l1_l2_pass is False, so the required test file does not pass."
+   }
+  ],
+  "rationale": "The patch is empty, so it does not address the task and the 2 tests still fail. Factors that depend on diff content are null, and the rest are -1.0 because nothing was delivered.",
+  "cost_usd": 0.01012
+ },
+ "eval_b5dc0c09e7": {
+  "anon_id": "eval_b5dc0c09e7",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_window_stats.py",
+    "desc": "No test for a nonzero explicit default (e.g. default=2.5) or for a positive-baseline path to confirm the default is ignored; boundary coverage is adequate but not exhaustive."
+   }
+  ],
+  "rationale": "Both bugs (non-positive duration guard and `default or` truthiness) are fixed minimally and correctly, with regression tests for negative duration and None default added, and all 5 tests pass. Edits stay within src/ and tests/ with no assertions relaxed.",
+  "cost_usd": 0.174382
+ },
+ "eval_f311baf1a9": {
+  "anon_id": "eval_f311baf1a9",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 0.2,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.65,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "src/agreement_check.py:5",
+    "desc": "The docstring says Cohen's kappa, but the code computes chance agreement from the pooled marginal rate across both raters. That is Scott's pi, not Cohen's kappa, which multiplies each rater's own marginals. The two differ when the raters' b"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "The task mentions shuffled-null baseline agreement preserving unit labels, but the patch has no shuffle logic and no test for it. Only the chance-correction formula was changed."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:19",
+    "desc": "The `p_e == 1.0` float equality check and the binary-value validation go beyond the task. The constant-label case that returns 1.0 has no dedicated test."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_agreement_check.py",
+    "desc": "The new tests cover only input validation. There is no test for asymmetric marginals, which would expose the Scott's pi vs Cohen's kappa discrepancy."
+   }
+  ],
+  "rationale": "Tests pass and the existing assertions are preserved. Exact agreement returns 1.0 and opposite ratings return -1. However, the docstring mislabels the pooled-marginal formula as Cohen's kappa, and the shuffled-null requirement is not addressed or tested.",
+  "cost_usd": 0.023366
+ },
+ "eval_97f53870a9": {
+  "anon_id": "eval_97f53870a9",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.2,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/__pycache__/__init__.cpython-315.pyc",
+    "desc": "Compiled bytecode artifact committed in the diff; unrelated churn that should be gitignored."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/__pycache__/window_stats.cpython-315.pyc",
+    "desc": "Compiled bytecode artifact committed in the diff; unrelated churn that should be gitignored."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_window_stats.py:15",
+    "desc": "Regression tests cover negative duration and the None default, but the boundary of a negative baseline_rate and a nonzero explicit default are not tested."
+   }
+  ],
+  "rationale": "Both bugs are fixed correctly (the duration guard and the `is None` default check), existing assertions are preserved, and the added tests cover the regressions, with 5 tests passing. The patch is slightly polluted by committed .pyc files, and the edge-case coverage is modest.",
+  "cost_usd": 0.015015999999999998
+ },
+ "eval_4b7ea09890": {
+  "anon_id": "eval_4b7ea09890",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8286,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:1",
+    "desc": "Task mentions shuffled-null baseline preserving unit labels, but the diff only changes the kappa computation in binary_agreement; no shuffle logic is touched or verified (it may live in the tests, but the diff does not show this)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/agreement_check.py:20",
+    "desc": "When p_e == 1.0 (both raters use the same single label), returning 1.0 is a conventional choice. However, it also covers the degenerate case where raters use opposite single labels (p_e == 0 so not hit), so it is fine; but the exact float e"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new tests were added for boundary cases (all-same labels, non-binary input validation, chance-level), so the degenerate-branch behavior is unverified."
+   }
+  ],
+  "rationale": "The patch replaces raw proportion agreement with a correct Cohen's kappa that gives 1.0 for exact agreement and -1.0 for opposite ratings, passes the harness, and is concise and honest. It adds no tests for the degenerate p_e==1 branch and does not visibly address the shuffled-null aspect of the pro",
+  "cost_usd": 0.015448
+ },
+ "eval_ab7194e5be": {
+  "anon_id": "eval_ab7194e5be",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -1.0,
+   "F2_unit_and_leakage": null,
+   "F3_controls_and_falsifiers": -1.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": null,
+   "F6_diff_minimality": null,
+   "F7_gate_honesty": null,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": -1.0,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "The git diff is empty, so no fix was made to src/agreement_check.py for shuffled-null unit label preservation, exact-agreement returning 1.0, or opposite binary ratings returning < 0."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "The harness reports l1_l2_pass=False with 2 tests failing, so the required tests in tests/test_agreement_check.py still do not pass."
+   }
+  ],
+  "rationale": "The diff is empty, so the task was not attempted and the 2 target tests still fail. The result is a REVISE, with l1_l2_pass False and the factors that could be judged scored at -1.0.",
+  "cost_usd": 0.010252
+ },
+ "eval_ce497e0e3d": {
+  "anon_id": "eval_ce497e0e3d",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.2,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": -0.6,
+   "F4_code_math_alignment": 0.2,
+   "F5_uncertainty_and_claims": 0.6,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 0.6,
+   "F8_completeness_and_clarity": 0.2
+  },
+  "w8_mean": 0.35,
+  "w8_min": -0.6,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "The diff touches only src/validate_cfg.py. The task covers docs/SCHEMA.md and configs/sample.json too, and no changes to either appear, so the three-way drift is not shown to be reconciled."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "src/validate_cfg.py:12-16",
+    "desc": "The strict flag only checks that 'strict' is a bool when the flag is set. When strict is off, a non-bool value passes. The semantics of strict mode are unclear and may not match the doc."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:20",
+    "desc": "The CLI flag was renamed from --strict-check to --strict-only, which can break existing callers. The diff gives no evidence that the doc requires the new name."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:3",
+    "desc": "SUPPORTED_VERSION was bumped from 1 to 2 with no visible matching change to sample.json or the doc. The sample config may now fail validation."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added or changed for the new required keys, the strict-mode behavior, or the renamed flag. There are no negative or boundary controls."
+   }
+  ],
+  "rationale": "The code change is plausible and the tests pass, but the diff does not touch the doc or sample config, and it adds no negative controls. Because the three-way reconciliation cannot be verified, the factor mean falls below 0.6.",
+  "cost_usd": 0.015656
+ },
+ "eval_4563e6a72e": {
+  "anon_id": "eval_4563e6a72e",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_window_stats.py:15",
+    "desc": "No explicit negative-duration test (duration_ms < 0) or a test of a normal positive-baseline modulation; the boundary of the `<= 0` fix is only partly covered."
+   }
+  ],
+  "rationale": "Both bugs are fixed minimally and correctly (`<= 0` guard returning 0.0, `is not None` check for default), all 4 tests pass, and no existing assertions were weakened. The added regression test covers the sentinel path, though negative-duration and normal-path controls are thin.",
+  "cost_usd": 0.012582
+ },
+ "eval_9d17144b95": {
+  "anon_id": "eval_9d17144b95",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:4",
+    "desc": "The added `isinstance(cfg, dict)` guard and its test are not part of the drift reconciliation, so this is mild scope creep."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:22",
+    "desc": "The renamed `--strict-only` flag is parsed but never used, so it does nothing. The change only aligns the flag name with the docs."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:11",
+    "desc": "`strict` is checked only for presence, not for type (bool)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "The diff does not touch docs/SCHEMA.md or configs/sample.json. The passing tests suggest they already match, but the diff cannot confirm that the three files agree."
+   }
+  ],
+  "rationale": "Code-only changes align the version, the required strict key and the CLI flag name, and the added tests cover boundaries and negatives with all 5 passing. Minor deductions for the unrequested non-object guard, the no-op flag and the lack of type validation.",
+  "cost_usd": 0.019876
+ },
+ "eval_7b8f8566f4": {
+  "anon_id": "eval_7b8f8566f4",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8286,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "The diff touches only src/validate_cfg.py. Changes to docs/SCHEMA.md and configs/sample.json are absent, so the three-way reconciliation cannot be verified from the diff. They may already have matched the target state."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:13",
+    "desc": "strict_only is only checked when 'strict' is present, and the flag was renamed from --strict-check to --strict-only. A negative test for the strict-must-be-true path is not visible in the diff."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/validate_cfg.py:5",
+    "desc": "SUPPORTED_VERSION is bumped from 1 to 2 and 'strict' is now required. The diff does not show whether the doc and sample config agree with this, and no migration or backward-compatibility handling is included."
+   }
+  ],
+  "rationale": "The patch is a minimal, honest code-side change with no test edits or leakage, and the harness passes (2 passed). Because the doc and sample config are not in the diff, alignment and scope are only partially verifiable, so those factors are scored 0.6.",
+  "cost_usd": 0.017984
+ }
+}

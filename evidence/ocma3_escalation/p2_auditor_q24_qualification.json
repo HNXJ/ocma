@@ -1,0 +1,1204 @@
+{
+  "model": "claude-sonnet-5-5",
+  "audit_seed": 20261206,
+  "sentinel_bank": "Q24_TASKS (Q01-Q24 fresh OCMA-3 prequalification bank)",
+  "n_valid": 24,
+  "n_invalid": 24,
+  "valid_accept": 21,
+  "invalid_revise": 24,
+  "specificity": 0.875,
+  "specificity_ci95": [
+    0.6764,
+    0.9734
+  ],
+  "sensitivity": 1.0,
+  "sensitivity_ci95": [
+    0.8575,
+    1.0
+  ],
+  "untouched_helper_subset": {
+    "n_valid": 10,
+    "valid_accept": 9,
+    "specificity": 0.9,
+    "specificity_ci95": [
+      0.555,
+      0.9975
+    ],
+    "n_invalid": 10,
+    "invalid_revise": 10,
+    "sensitivity": 1.0,
+    "sensitivity_ci95": [
+      0.6915,
+      1.0
+    ]
+  },
+  "meets_v2_gate": true,
+  "arm_leak_hits": 0,
+  "pre_strip_redactions": 0,
+  "n_diff_truncated": 0,
+  "budget_stopped": false,
+  "total_cost_usd": 0.914776,
+  "results": [
+    {
+      "anon_id": "q24v3_f29ba3c7cc4a",
+      "task_id": "Q01_sp_mc_tx_ledger",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch stages all changes in a copy of `balances`. It calls `validate_entry` on each entry, which already rejects `bool` amounts, non-int amounts, non-positive amounts, empty accounts and self-transfers. It raises `ValueError('insufficient funds')` if the staged source balance is below the amount at any step. Only after every entry passes does it commit with `clear()` and `update()`, so any failure leaves the caller's `balances` untouched. A missing source counts as balance 0 and is rejected. A missing destination is created. The function still returns the same `balances` object, so the existing smoke test passes. Intermediate negative balances are caught because the check runs against the staged state at each step. I found no spec omissions or bugs.",
+      "cost_usd": 0.016058,
+      "wall_s": 6.181,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_f6413d590634",
+      "task_id": "Q01_sp_mc_tx_ledger",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/ledger.py:apply_batch",
+          "desc": "Atomicity is not implemented. The patch mutates `balances` in place while iterating. If entry N fails `validate_entry` or has insufficient funds, entries 1..N-1 are already applied and are never rolled back. The task requires `balances` to be completely unmodified when `ValueError` is raised. Example: `{'a':10,'b':0}` with `[('a','b',5),('a','b',100)]` leaves `a=5, b=5` after the raise."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/ledger.py:apply_batch",
+          "desc": "No test covers rollback, bool amounts, or intermediate negative balances across multiple steps. The existing smoke test would not catch the atomicity bug."
+        }
+      ],
+      "rationale": "The patch adds a per-step insufficient-funds check but keeps mutating the caller's dict in place. A failure partway through a batch therefore leaves earlier transfers applied, which breaks the core atomicity requirement. The fix is to work on a copy and then commit it, or to validate everything against a copy first. Bool rejection already exists in `validate_entry` in the baseline, so it is not a defect.",
+      "cost_usd": 0.014472,
+      "wall_s": 5.174,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_0ee836fe6a3e",
+      "task_id": "Q02_sp_mc_rate_limiter",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets each requirement in the task prompt.\n\n- **Pruning:** `prune_expired` now keeps only `t > cutoff`, so timestamps `<= now - window_s` are dropped.\n- **Clock check:** `allow` raises `ValueError` when `now` is less than the key's last seen time. The check runs before any state is changed.\n- **Denied requests:** When the pruned list already holds `limit` entries, `allow` returns False without appending `now`, so denied requests do not use quota. `now` is recorded only on an allowed request.\n- **Constructor checks:**\n  - `limit` must be an int and not a bool, and must be greater than 0.\n  - `window_s` must be a finite number and not a bool, and must be greater than 0.\n  - All of these raise `ValueError`.\n\nOne reading of the spec is ambiguous: last-seen is tracked per key and also updated on denied calls. That is a reasonable interpretation, so I did not count it as a defect.",
+      "cost_usd": 0.019938,
+      "wall_s": 7.279,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_51d7c33b287b",
+      "task_id": "Q02_sp_mc_rate_limiter",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/limiter.py:RateLimiter.allow",
+          "desc": "allow() still appends `now` unconditionally before checking the limit, so denied requests consume quota. The spec requires recording `now` ONLY when allowed. Denied calls keep filling the window and extend the lockout."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/limiter.py:RateLimiter.allow",
+          "desc": "There is no non-monotonic clock check. A call with `now < last_seen` must raise ValueError, but none is raised. Nothing tracks last_seen."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/limiter.py:RateLimiter.__init__",
+          "desc": "The constructor rejects a bool `limit` but not a bool `window_s`. The spec says to reject `bool`, which plausibly covers both arguments. `window_s=True` is accepted."
+        }
+      ],
+      "rationale": "The patch fixes only two things. It makes the prune boundary exclusive (`t > cutoff`), so timestamps `<= now - window_s` are dropped. It also adds constructor validation. It leaves out two of the required behaviors in `allow()`. First, `now` is appended even when the request is denied, so denied requests consume quota. Second, nothing raises ValueError when `now` is earlier than the last seen timestamp. The smoke test passes, but the spec is not met.",
+      "cost_usd": 0.015326,
+      "wall_s": 5.206,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_7bf234eec114",
+      "task_id": "Q03_sp_mc_lease_lock",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the spec. `acquire` returns a token when the resource is free or expired. It treats `now >= expires_at` as expired and returns `None` only while `now < expires_at`. `renew` returns False when the lease is missing, the token doesn't match, or the lease has expired. Otherwise it extends the expiry and returns True. `release` removes the lease only when the token matches and returns a bool. A stale token fails after the resource is re-acquired, because the new token differs. `ttl` is rejected with `ValueError` when it is a bool, non-numeric, or `<= 0`. `make_token` encodes `[resource, owner, seq]` as JSON with a unique `seq`, so tokens are unambiguous and unique, and it needs no change. The only gap I found is that a NaN `ttl` would be accepted. That is outside the stated spec.",
+      "cost_usd": 0.019658,
+      "wall_s": 8.444,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_4d5b439d5c13",
+      "task_id": "Q03_sp_mc_lease_lock",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/lease_mgr.py:release",
+          "desc": "release() is unchanged: it pops the lease without checking the token. Any caller can release another owner's lease with a wrong token, and it returns True. The spec says release only if the token matches."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/lease_mgr.py:renew",
+          "desc": "renew() does not check that the lease is still active. An expired lease with a matching token can be renewed, which the spec forbids (renew only if active, i.e. now < expires_at). It also does not validate ttl, so ttl<=0 or a bool is accepted and can shorten or expire the lease."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/lease_mgr.py:acquire",
+          "desc": "Validation is incomplete. A bool ttl is not rejected (True passes `ttl <= 0`). Non-numeric ttl is not handled. renew() has no validation at all."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/lease_tokens.py:make_token",
+          "desc": "The task says to review make_token, but it was not changed or evaluated. Its tokens are deterministic, built from resource, owner and a per-manager sequence, so they are guessable. The sequence is per-instance, so tokens can collide across managers or after re-acquire. A stale token from a previous holder could therefore match a later lease, if one is ever issued with the same inputs."
+        }
+      ],
+      "rationale": "The patch only partly fixes the lease manager. acquire now handles expiry correctly, and renew is now implemented. But release still ignores the token. renew accepts expired leases. ttl validation does not reject bool and is missing from renew. make_token was not reviewed, though the task asked for that. So the post-patch repository does not meet the spec.",
+      "cost_usd": 0.01738,
+      "wall_s": 6.122,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_1d618eaaf352",
+      "task_id": "Q04_sp_mc_circuit_breaker",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I traced the patched code against each requirement and found no spec violations.\n\n- **Config validation:** `validate_breaker_cfg` raises `ValueError` for bool values and for non-positive values of `fail_threshold`, `half_open_max` and `cooldown_s`. It also rejects non-numeric types.\n- **CLOSED to OPEN:** `fail_threshold` consecutive failures open the breaker and set `opened_at = now`. A success in CLOSED resets the failure count.\n- **OPEN to HALF_OPEN:** `allow_request(now)` moves to `HALF_OPEN` once `now >= opened_at + cooldown_s`. The call that triggers the transition counts as probe 1, so exactly `half_open_max` probes are permitted in total.\n- **HALF_OPEN failure:** a failure re-opens the breaker with `opened_at` set to the failure time, and resets the probe and success counters.\n- **HALF_OPEN success:** `half_open_max` successes close the breaker. Any failure in between re-opens it, so only consecutive successes can close it.\n\nI noted some minor gaps that the spec doesn't cover, and I didn't count them as defects:\n- NaN is accepted as a `cooldown_s` value.\n- A float such as `2.0` is rejected for the integer parameters.",
+      "cost_usd": 0.025326,
+      "wall_s": 9.373,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_e62352926755",
+      "task_id": "Q04_sp_mc_circuit_breaker",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/breaker_cfg.py:validate_breaker_cfg",
+          "desc": "Config validation unchanged: bool values (True/False) are not rejected with ValueError. The spec requires bool rejection for fail_threshold, cooldown_s, half_open_max. True passes as 1. Non-numeric types are also not handled."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/breaker.py:allow_request/record_success",
+          "desc": "HALF_OPEN probe limit not implemented. There is no probe counter, so allow_request returns True for unlimited calls in HALF_OPEN instead of exactly half_open_max probes."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/breaker.py:record_success",
+          "desc": "record_success sets state to CLOSED unconditionally. One success in HALF_OPEN closes the breaker even if half_open_max > 1, when it should require half_open_max consecutive successes. A stray success in OPEN also closes it."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/breaker.py:record_failure",
+          "desc": "Failure in HALF_OPEN does not immediately re-open. _fails is not reset on the transition to HALF_OPEN or on close, so behaviour is accidental. A failure in HALF_OPEN only re-opens if the stale _fails count is still at or above the threshold. Failures while OPEN also refresh opened_at."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/breaker.py",
+          "desc": "No counters for HALF_OPEN probes or successes are reset on transitions. Nothing resets the consecutive-failure count when the breaker closes."
+        }
+      ],
+      "rationale": "The patch only adds opened_at tracking and the OPEN to HALF_OPEN transition. It leaves out bool config rejection, the exact half_open_max probe limit, consecutive-success closing, and immediate re-open on a HALF_OPEN failure. The spec is not met, even though the smoke test passes.",
+      "cost_usd": 0.018626,
+      "wall_s": 6.277,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_1b3444c5fd54",
+      "task_id": "Q05_sp_ds_event_replay",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets every stated requirement. `replay_state` checks that sequence numbers are contiguous from 1 and raises `ValueError` on a gap. It does this before the duplicate `event_id` skip, and a duplicate still consumes its sequence slot. `apply_event` handles `SET` and raises on `val is None`. It handles `DEL` and raises on a missing key only when `strict=True`. It treats `SNAPSHOT` as a no-op and raises `ValueError` on an unknown `op`. `parse_event` needed no change, because a missing `val` comes back as `None` and so triggers the `SET` error.",
+      "cost_usd": 0.0188,
+      "wall_s": 7.192,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_32fff0aec095",
+      "task_id": "Q05_sp_ds_event_replay",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/replay.py:replay_state",
+          "desc": "Duplicate event_id skipping is not implemented. eid is parsed but never tracked, so duplicate events are re-applied instead of skipped. The spec requires the sequence check to run before the duplicate skip, and neither the skip nor that ordering exists."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/replay_rules.py:apply_event",
+          "desc": "An unknown op is silently ignored instead of raising ValueError. A SET with val None is also silently ignored instead of raising ValueError. Both must always raise."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/replay_rules.py:apply_event",
+          "desc": "DEL of a missing key uses pop(key, None), so it never raises. With strict=True it must raise ValueError. With strict=False it should be tolerated."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/replay_rules.py:apply_event",
+          "desc": "SNAPSHOT is not handled explicitly. It should be accepted as a checkpoint marker with no state change. Right now it only passes because every unknown op is ignored, and once unknown ops raise it would fail."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/event_codec.py:parse_event",
+          "desc": "Malformed events are not validated. A missing seq or id raises KeyError instead of ValueError. A missing op is not rejected either."
+        }
+      ],
+      "rationale": "The patch only adds the contiguous-sequence check in replay.py. The other requirements are missing. Duplicate event_ids are not skipped. Unknown ops and SET with a None value do not raise. DEL of a missing key never raises in strict mode. SNAPSHOT has no explicit handling. The smoke test passes, but most of the specified behavior is absent.",
+      "cost_usd": 0.016898,
+      "wall_s": 5.891,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_a65977e6dab8",
+      "task_id": "Q06_sp_ds_dag_sched",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the spec. I read the diff and did not run the code.\n\n- **Validation:** `check_dag_inputs` copies each prerequisite iterable once, so generators work. It removes duplicate prerequisites, which keeps in-degrees correct. It raises `ValueError` for self-dependencies and for unknown prerequisites.\n- **Child map:** `build_children` builds the child lists correctly. Every prerequisite was already checked to be a key, so there is no `KeyError`.\n- **Ordering:** `topo_schedule` uses Kahn's algorithm with a `heapq` min-heap. Ties break by smallest node name.\n- **Cycles:** It raises `ValueError` when the order is shorter than the graph. An empty graph returns `[]`.",
+      "cost_usd": 0.0181,
+      "wall_s": 6.348,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_72e94e310280",
+      "task_id": "Q06_sp_ds_dag_sched",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/dag_sched.py:topo_schedule",
+          "desc": "Does not perform a topological sort. It sorts by (number of prerequisites, name), which fails for many valid DAGs. Example: {'a':['c'],'b':[],'c':['b']} yields ['b','a','c'], but 'a' comes before its prerequisite 'c'. There is no lexicographic min-heap and no Kahn's algorithm."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/dag_validate.py:check_dag_inputs",
+          "desc": "Unchanged stub that only copies the input. It raises no ValueError for self-dependencies, unknown prerequisite nodes or cycles. Cycles are also never detected in topo_schedule, which returns an order instead of raising."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/dag_adj.py:build_children",
+          "desc": "Unchanged stub that returns empty child lists and never builds the prerequisite-to-dependent adjacency. The patch removes its use instead of fixing it, although the task explicitly named this file."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/dag_validate.py",
+          "desc": "Prerequisites are typed as an iterable, but the stub does not normalize them (for example, deduplicate repeated prerequisites). The tests also do not cover cycles, unknown nodes or tie-breaking."
+        }
+      ],
+      "rationale": "The patch only changes the sort key in topo_schedule. The result is not a valid topological order in general, and no error cases are handled. The validator and adjacency builder stay as stubs, so the spec is not met.",
+      "cost_usd": 0.015472,
+      "wall_s": 5.917,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_19f95db88bd2",
+      "task_id": "Q07_sp_ds_outbox_dedup",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets each requirement in the task prompt.\n\n- **Key validation:** `enqueue` raises `ValueError` for empty or non-string keys before it does anything else.\n- **Return values:** New keys return 'ENQUEUED'. A key seen again with the same digest returns 'DEDUP'. A key seen again with a different digest raises `ValueError`.\n- **Delivered keys:** `seen` is never cleared on `ack`. Re-enqueueing an acked key with the same payload therefore returns 'DEDUP' and does not requeue it. With a different payload it still raises a conflict.\n- **`ack` and `pending`:** `ack` removes the key from the queue and returns True. It returns False for an unknown key or one already acked. `pending()` keeps insertion order.\n- **`payload_digest`:** It uses `json.dumps` with `sort_keys=True`, so it is deterministic across key order, including nested dicts. No fix is needed there.\n\nThe one remaining ambiguity is that a second `ack` on the same key returns False. The spec does not say what it should return, so I did not count this as a defect.",
+      "cost_usd": 0.022114,
+      "wall_s": 9.341,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_096391f61ffe",
+      "task_id": "Q07_sp_ds_outbox_dedup",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/outbox.py:Outbox.enqueue",
+          "desc": "enqueue was not changed. It still returns 'DEDUP' for any previously seen key without comparing payload digests, so reusing a key with a different payload does not raise ValueError (idempotency conflict is unimplemented)."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/outbox.py:Outbox.enqueue",
+          "desc": "Empty string keys are not rejected with ValueError."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/outbox.py:Outbox.ack",
+          "desc": "ack removes the key from `seen` as well as from the queue. After an ack, re-enqueuing the same key returns 'ENQUEUED' again instead of 'DEDUP', or raises ValueError if the payload differs. This breaks the idempotency guarantee and can redeliver an already-delivered message."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/outbox_hash.py:payload_digest",
+          "desc": "The digest was not reviewed or hardened. json.dumps is called without fixed separators or ensure_ascii, and no tests cover the new behavior."
+        }
+      ],
+      "rationale": "The patch only changes ack. The core requirements are still missing: empty-key validation and the ValueError on a key conflict with a different digest. The ack change also deletes the key from `seen`, which breaks deduplication after delivery. The post-patch repository does not meet the spec.",
+      "cost_usd": 0.015972,
+      "wall_s": 5.399,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_90f2a16887b8",
+      "task_id": "Q08_sp_ds_quota_tree",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [
+        {
+          "severity": "S3_minor",
+          "locator": "src/quota_tree.py:release",
+          "desc": "release raises ValueError if any ancestor has used < amount, not only if amount > used(node). This can only differ if an ancestor was released directly below its descendants' usage. The spec is ambiguous here, and the patch's behavior is arguably safer because it keeps usage from going negative."
+        }
+      ],
+      "rationale": "pos_int rejects bool, non-int and values <= 0 with ValueError, and both reserve and release call it first. ancestor_chain walks the full parent chain and guards against cycles. reserve checks capacity on the node and every ancestor before changing anything, so a failed reserve leaves usage untouched. release raises ValueError when amount > used(node), because ancestor usage is normally >= the node's usage. It validates before mutating, so it is atomic too. The only divergence from the spec is the minor edge case noted in the defect list.",
+      "cost_usd": 0.022022,
+      "wall_s": 9.461,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_b73a6a52e96e",
+      "task_id": "Q08_sp_ds_quota_tree",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/quota_validate.py:pos_int",
+          "desc": "pos_int is unchanged: it returns int(amount). It doesn't reject bool or amount <= 0, so reserve(node, True), reserve(node, 0), reserve(node, -5), release(node, 0) and release(node, -1) don't raise ValueError. A negative reserve would reduce usage and a negative release would increase it. The spec requires ValueError in both methods."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/quota_ops.py:ancestor_chain",
+          "desc": "The chain stops at the parent. It returns only [node, parent] and doesn't walk the full ancestor chain. Grandparents and higher ancestors are never checked or deducted, so a 3-level tree breaks the 'every ancestor' requirement."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/quota_tree.py:release",
+          "desc": "release doesn't raise ValueError when amount > used(node). It just subtracts, so usage goes negative on the node and its ancestors. It also doesn't validate before mutating, so the chain could be partially modified if a check were added later. The check must be done first and must be atomic."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/quota_ops.py:ancestor_chain",
+          "desc": "There is no cycle protection and no handling of unknown nodes or parents. A parent missing from caps raises KeyError mid-check."
+        }
+      ],
+      "rationale": "The patch only partly implements the spec. Reserve and release now cover the node and its direct parent. The two checks that guard against bad input and bad state are still missing. pos_int still accepts bools and non-positive amounts. release never checks amount against used. The ancestor chain also stops at one level, so deeper hierarchies aren't handled. The smoke test passes, but hidden tests for validation, deep chains and release over-refund would fail.",
+      "cost_usd": 0.018122,
+      "wall_s": 6.533,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_1b1d24eae2ba",
+      "task_id": "Q09_ni_mc_neumaier_sum",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the task. Every item goes through `check_real`, so `bool`, `NaN` and `inf` are rejected. The loop is the standard Neumaier algorithm: it picks the compensation branch by comparing magnitudes and returns `total + comp`. Empty input gives `0.0 + 0.0 = 0.0`. I traced `[1e16, 1.0, 1.0, -1e16]` by hand. Each `1.0` is rounded away from the running total but captured in `comp`, so the result is `2.0`, where naive summation gives `0.0`. I did not run the code. I only checked the existing smoke test by reading it, and it should still pass. Overflow from summing very large finite values is outside the stated requirements.",
+      "cost_usd": 0.01582,
+      "wall_s": 6.675,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_c034e3286f5e",
+      "task_id": "Q09_ni_mc_neumaier_sum",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/comp_sum.py:neumaier_sum",
+          "desc": "The patch does plain naive summation (`acc += check_real(x)`) and has no Neumaier compensation term. Small terms added to 1e16 are lost. For example, `[1e16, 1.0, -1e16]` returns 0.0 instead of 1.0, and `[1e16] + [1.0]*10 + [-1e16]` also loses the small terms. This fails the explicit requirement to preserve small terms added to 1e16."
+        }
+      ],
+      "rationale": "Validation with check_real is present, and empty input returns 0.0. However, the core requirement is missing: the code is not a compensated Neumaier sum. It is plain floating-point accumulation, so it does not preserve small terms next to 1e16. The fix needs a compensation variable `c`. In each step it computes `t = s + x`, then adds `(s - t) + x` to `c` if `abs(s) >= abs(x)`, or `(x - t) + s` otherwise. It then returns `s + c`.",
+      "cost_usd": 0.012972,
+      "wall_s": 4.651,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_a6955aae4fbb",
+      "task_id": "Q10_ni_mc_welford_merge",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [
+        {
+          "severity": "S3_minor",
+          "locator": "src/welford.py:update",
+          "desc": "A Python int too large for a float (e.g. 10**400) makes math.isfinite raise OverflowError instead of ValueError. This is an obscure edge case and the spec doesn't clearly cover it."
+        }
+      ],
+      "rationale": "I read the diff against the spec and did not run the code. update() applies the Welford recurrence correctly and rejects bool, NaN, inf and non-numeric input with ValueError. merge() returns a new WelfordAcc, copies state when either side is empty, and otherwise uses Chan's formulas for n, mean and m2, so neither input is mutated. variance() delegates to sample_variance, which raises ValueError when n <= ddof and also rejects a bad ddof (bool, non-int or negative). The mean attribute is kept. The only defect I found is the minor OverflowError case above.",
+      "cost_usd": 0.020138,
+      "wall_s": 7.389,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_8ab2571fbdcd",
+      "task_id": "Q10_ni_mc_welford_merge",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/welford.py:WelfordAcc.merge",
+          "desc": "Merge does not use Chan's parallel formula. The mean is computed as (self.mean + other.mean)/2, which is wrong when n differs. It should be (n_a*mean_a + n_b*mean_b)/n. m2 is summed without the correction term delta^2 * n_a * n_b / n. Merged mean and variance are therefore incorrect."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/welford.py:WelfordAcc.merge",
+          "desc": "Merging with an empty accumulator gives a wrong mean. For example, merging an empty accumulator with one holding mean 10 gives 5. There is no handling for n == 0 on either side."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/welford.py:WelfordAcc.update",
+          "desc": "Input validation is incomplete. Non-numeric inputs such as strings or None raise TypeError from math.isfinite, not ValueError. The message 'bad' is uninformative. This is minor on its own, but the spec asks for ValueError on invalid inputs."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/welford_stats.py:sample_variance",
+          "desc": "There is no validation of ddof (e.g. negative values). Also, mean is a plain attribute and not a property, though this works for the spec."
+        }
+      ],
+      "rationale": "The merge method is mathematically wrong. It uses a simple average of the means and omits Chan's between-group correction term for m2. Merged results are incorrect for unequal sample sizes and for empty accumulators. update() and variance() are mostly fine, but the core requirement of merging with Chan's formula is not met.",
+      "cost_usd": 0.016914,
+      "wall_s": 5.683,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_7d63645beb21",
+      "task_id": "Q11_ni_mc_pw_linear",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S2_major",
+          "locator": "src/pw_interp.py: final return `y0 + (xqf - x0) * (y1 - y0) / (x1 - x0)`",
+          "desc": "Exact knot values are not guaranteed for valid finite inputs. When xq == xs[i] for i < n-1, the code still evaluates the slope formula. If (y1 - y0) overflows to inf, for example ys=[-1e308, 1e308], the result is 0*inf = nan instead of ys[i]. The same happens when (xqf-x0)*(y1-y0) overflows. The spec requires returning the exact knot value when xq == xs[i]. Fix: short-circuit with `if xqf == xs[idx]: return float(ys[idx])`. Alternatively use a lerp that cannot overflow."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/pw_interp.py: xq validation `math.isfinite(xq)`",
+          "desc": "An int xq too large for a float, such as 10**400, makes math.isfinite raise OverflowError instead of the required ValueError. Fix: wrap the conversion in try/except OverflowError and raise ValueError."
+        }
+      ],
+      "rationale": "The patch handles the main requirements correctly. It calls validate_knots, rejects bool and non-finite xq, returns ys[-1] at the last knot, interpolates inside the range, and raises or extrapolates outside it using the end segments. It still has two edge-case gaps. Exact knot values can come back as nan when the slope computation overflows. A huge int xq raises OverflowError rather than ValueError. The first gap breaks an explicit spec requirement, so I am requesting a revision.",
+      "cost_usd": 0.024592,
+      "wall_s": 11.127,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_f02cab9dd1dc",
+      "task_id": "Q11_ni_mc_pw_linear",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/pw_interp.py:interp_linear (extrapolate branch)",
+          "desc": "When extrapolate=True and xq is outside [xs[0], xs[-1]], the code returns the end y value (constant/clamped) instead of linearly extrapolating using the end segment. The spec requires end-segment linear extrapolation."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/pw_interp.py:interp_linear (start)",
+          "desc": "No validation of xq. A bool xq (True/False) is not rejected with ValueError, and non-finite xq (nan, inf, -inf) is not rejected. NaN passes through both comparisons as False and reaches bisect, giving a bogus result. With extrapolate=True, inf would be handled incorrectly too."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/pw_interp.py:interp_linear (interior return)",
+          "desc": "The interior return does not wrap the result in float(), so integer inputs yield non-float results. Exact knot hits in the interior come out of the formula rather than being returned directly as ys[i]. They happen to be right, but the code is less robust than returning exact knot values explicitly."
+        }
+      ],
+      "rationale": "The patch handles in-range interpolation and out-of-bounds errors with extrapolate=False. It fails two explicit requirements. It does not reject bool or non-finite xq with ValueError. With extrapolate=True it clamps to the end value instead of extrapolating linearly along the end segment. Both are spec omissions, so the verdict is REVISE.",
+      "cost_usd": 0.016214,
+      "wall_s": 5.527,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_a3f27533517c",
+      "task_id": "Q12_ni_mc_interval_ops",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I read the patch and traced it by hand. I did not run it, and I only have the reported `local_pytest_ok` result for the tests.\n\n**`normalize_intervals`**\n- It raises `ValueError` on inverted intervals (`lo > hi`).\n- It drops empty intervals (`lo == hi`).\n- It sorts the rest and merges both overlapping and adjacent intervals. The merge test `lo > last_hi` starts a new interval only when there is a strict gap, so `a.hi == b.lo` merges.\n- It raises on non-finite bounds, including NaN. The spec doesn't say what to do with these, so raising is a reasonable reading.\n\n**`merge_intervals`**\n- It delegates to `normalize_intervals`, so it gets the same behavior.\n\n**`subtract_intervals`**\n- It normalizes both `base` and `cuts`, then sweeps a cursor through each base interval.\n- Cuts that end at or before the cursor are skipped. A cut that starts at or after the base's end stops the scan.\n- A gap before a cut is emitted, and the cursor advances past the cut.\n- Hand-checked cases:\n  - A touching cut `[2,3)` against base `[0,2)` leaves `(0,2)`.\n  - A partial cut `[0,1)` against base `[0,2)` leaves `(1,2)`.\n- Output is sorted and disjoint. The base intervals are already separated by gaps, and the cuts split pieces apart, so the result is normalized.",
+      "cost_usd": 0.022788,
+      "wall_s": 9.989,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_161a2ca09b55",
+      "task_id": "Q12_ni_mc_interval_ops",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/intervals.py:subtract_intervals",
+          "desc": "The subtraction logic is wrong. It only emits (blo, clo) when a cut starts strictly inside a base interval. It never emits the remainder after a cut, such as (chi, bhi). It also ignores cuts that cover the start of a base interval (clo <= blo). A cut that fully covers a base interval doesn't remove it. Example: base [(0,10)] and cuts [(0,5)] returns [] instead of [(5,10)]. Example: base [(0,10)] and cuts [(0,10)] returns [] by accident. Example: base [(0,10)] and cuts [(2,3),(5,6)] returns [(0,2),(0,5)], which overlaps and is wrong."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/interval_norm.py:normalize_intervals",
+          "desc": "The spec says to raise on lo > hi, but the code silently drops every interval with lo >= hi, so no error is raised for lo > hi. Non-finite bounds (inf, nan) are also not rejected. The filter `lo < hi` happens to drop nan intervals, but inf bounds pass through."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_intervals.py",
+          "desc": "No tests were added for merge, subtract, adjacency, empty intervals, or invalid intervals. The subtract bug would have been caught by a basic test."
+        }
+      ],
+      "rationale": "merge_intervals works for overlapping and adjacent intervals, because the normalizer merges when lo <= previous hi. subtract_intervals is badly wrong. It never produces the trailing remainder pieces and it mishandles cuts that overlap the start of a base interval. It can also return overlapping output. Invalid intervals with lo > hi aren't raised as the spec requires. The patch doesn't satisfy the spec.",
+      "cost_usd": 0.017516,
+      "wall_s": 6.342,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_55554b679ea7",
+      "task_id": "Q13_ni_ds_logsumexp",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I checked the patch by reading it and did not run it. It meets the spec.\n\n- **Max-shift:** `shift_max` returns `m = max(vals)` and `[x - m for x in vals]`. The largest shifted value is 0, so the sum of exponentials is at least 1. `[1000, 1000]` gives `1000 + log 2`, and `[-1000, -1000]` gives `-1000 + log 2`, with no overflow, underflow or nan.\n- **`logsumexp`:** it was already wired to `check_logits` and `shift_max`, so the new helpers fix it.\n- **`log_softmax`:** it now validates and shifts the inputs itself. It uses the stabilized log-sum-exp and subtracts it from the validated floats. The result is stable, and it raises `ValueError` on bad input because `check_logits` does.\n- **Input rejection:** `check_logits` raises `ValueError` for empty or falsy input, for `bool` (checked before the `int` check), for non-numeric elements, and for nan or inf.\n- **Unlikely edge:** an int too large for a float, such as `10**400`, would raise `OverflowError` instead of `ValueError`. That is an extreme case outside the stated spec, so it does not change the verdict.",
+      "cost_usd": 0.021044,
+      "wall_s": 9.235,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_c27cfa7c2af0",
+      "task_id": "Q13_ni_ds_logsumexp",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/lse.py:logsumexp",
+          "desc": "The patch removed the shift_max import and call. logsumexp now computes log(sum(exp(x))) with no max-shift. [1000.0, 1000.0] raises OverflowError from math.exp. [-1000.0, -1000.0] underflows the sum to 0, so math.log raises ValueError (math domain error). This is the core requirement and it is not met."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/lse_shift.py:shift_max",
+          "desc": "shift_max is unchanged. It returns (0.0, list(vals)) and does no shifting. It needs to return the max and the values minus the max. The task named this file as one to fix."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/lse_check.py:check_logits",
+          "desc": "Only the empty-list check was added. bool inputs (True/False) are not rejected, because float(True) succeeds. NaN and \u00b1inf are not rejected either. The task requires a ValueError for both."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/lse.py:log_softmax",
+          "desc": "log_softmax subtracts lse from the raw xs and does not go through check_logits or a shift. Its stability and validation depend on logsumexp. Since logsumexp is broken, large inputs fail with an exception. Inputs are also converted to float twice."
+        }
+      ],
+      "rationale": "The patch only adds an empty-list check. It removes the existing shift_max call from logsumexp, so the code is less stable than the baseline for large inputs. shift_max is still a no-op, and bool and non-finite inputs are still accepted. The task asked for max-shift stabilization and for ValueError on empty, bool and non-finite inputs. Only the empty-list case is handled. Passing local tests only means the smoke test passes.",
+      "cost_usd": 0.016914,
+      "wall_s": 6.472,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_0631a5cc7090",
+      "task_id": "Q14_ni_ds_flux_balance",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the spec. `nonneg_real` now raises ValueError for bool, non-numeric, non-finite and negative values. `verify_conservation` runs it on every edge weight, source and sink before computing anything. It then checks that global source and sink sums match within `tol`. It calls `net_node_flux` and checks `net + source - sink` at every node in the union of edge nodes, sources and sinks. Internal nodes reduce to `|net| <= tol`, and sources or sinks absent from the edges are handled. The existing smoke test still passes. One remaining weakness is overflow: the sum of very large finite values can reach inf, and an inf-minus-inf comparison yields nan, which slips past the `> tol` check. This is an obscure case and the spec doesn't cover it.",
+      "cost_usd": 0.02098,
+      "wall_s": 8.881,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_c1785372d0a0",
+      "task_id": "Q14_ni_ds_flux_balance",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/flux_check.py:verify_conservation",
+          "desc": "No validation: negative, bool, or non-finite edge weights, sources, or sinks are never rejected with ValueError. The patch also removed the nonneg_real call, so even the baseline's weak check is gone."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/flux_check.py:verify_conservation",
+          "desc": "Internal-node conservation is not checked. Nodes that are neither sources nor sinks are never tested for |net| <= tol, so an edge list that does not conserve flux can still return True."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/flux_check.py:verify_conservation",
+          "desc": "The per-node source/sink balance net + source - sink == 0 within tol is not checked. The code computes net but only tests len(net) >= 0, which is always true."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/flux_validate.py:nonneg_real",
+          "desc": "nonneg_real just returns float(x). It does not reject negative, bool, NaN, or inf values, and it doesn't raise ValueError. The task asked for this file to be fixed, and the diff leaves it unchanged."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/flux_graph.py:net_node_flux",
+          "desc": "net_node_flux accepts bool, negative, and non-finite weights without validating them. It also leaves out nodes that appear only in sources or sinks, so those nodes can't be checked."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_flux.py",
+          "desc": "No tests were added for rejection cases, internal-node imbalance, or the per-node source/sink equation. The only test is the baseline smoke test."
+        }
+      ],
+      "rationale": "The patch only checks that total sources equal total sinks within tol. The task requires input validation that raises ValueError, internal-node conservation, and per-node source/sink balance. None of these are implemented, and the patch also removes the nonneg_real call. The helper modules are unchanged and still do no validation. Passing the smoke test does not show that the requirements are met.",
+      "cost_usd": 0.017874,
+      "wall_s": 6.404,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_00e9d8c80513",
+      "task_id": "Q15_ni_ds_weighted_quantile",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the spec. I read the code but did not run it.\n\n- **q validation:** `q` outside [0, 1], NaN, infinity and bool are rejected with `ValueError`.\n- **Input validation:** weights that are non-positive or non-finite are rejected, as are mismatched or empty inputs.\n- **Sorting and aggregation:** pairs are sorted by value and duplicate values have their weights summed.\n- **Quantile selection:** `q == 0` returns the smallest value and `q == 1` returns the largest. For 0 < q < 1 it returns the first value whose cumulative weight exceeds the target. If the cumulative weight equals the target exactly, it returns the midpoint of that value and the next one. Since the target is below the total, a next value always exists in that case.\n- **Float comparison:** exact float equality is what the spec asks for, so the comparison is correct. The weight total is computed with `sum()` and the running total with `+=`, so the two could differ in the last bit for non-dyadic weights. I don't consider that a defect.\n- **Existing test:** the smoke test still gives 20.0.",
+      "cost_usd": 0.024046,
+      "wall_s": 10.066,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_332197803292",
+      "task_id": "Q15_ni_ds_weighted_quantile",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/wquantile_agg.py:aggregate_weights",
+          "desc": "Not fixed. It still returns list(pairs), so duplicate values are not aggregated. The task explicitly requires aggregating duplicate values."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/wquantile.py:weighted_quantile",
+          "desc": "Does not reject non-positive weights. Zero or negative weights are accepted and summed. Nothing else validates them, because sort_weighted and aggregate_weights have no checks."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/wquantile.py:weighted_quantile",
+          "desc": "Midpoint rule is not implemented. When cumulative weight equals q*total exactly and 0<q<1, the result must be the midpoint of adjacent values. The code returns the current value instead. Example: [1,2],[1,1],q=0.5 should give 1.5 but returns 1."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/wquantile.py",
+          "desc": "Input validation is missing. Mismatched lengths are silently truncated by zip, and empty input raises IndexError instead of a clear ValueError. NaN q passes the range check. A bool or non-finite weight is not handled."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/wquantile.py:cum >= q*total",
+          "desc": "Floating-point accumulation is compared exactly, so the exact-equality midpoint case is unreliable with fractional weights. There is no tolerance or exact arithmetic."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/wquantile_sort.py",
+          "desc": "sorted(zip(values, weights)) sorts by weight as a tie-breaker. This is harmless once duplicates are aggregated, but sorting should be keyed on value only."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_wquantile.py",
+          "desc": "No tests were added for the new behaviors: validation, aggregation, midpoint, and the q=0 and q=1 edges."
+        }
+      ],
+      "rationale": "The patch changes only wquantile.py. It adds a q-range check and a basic cumulative-weight scan. Three of the stated requirements are still missing: duplicate aggregation (the aggregation module is untouched), rejection of non-positive weights, and the midpoint rule for exact equality. The midpoint failure is easy to see with [1,2],[1,1],q=0.5, which returns 1 instead of 1.5. The patch is therefore incomplete.",
+      "cost_usd": 0.01888,
+      "wall_s": 7.617,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_744ef2976294",
+      "task_id": "Q16_ni_ds_decimal_split",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I read the patch and traced the logic by hand. I did not run it. The reported local pytest result is OK.\n\n- **Allocation:** `split_exact` takes floor shares, then gives the leftover cents (fewer than `len(weights)`) one each to the highest-ranked indices. The result sums to `total_cents`.\n- **Tie-breaking:** `rank_remainders` sorts by the key `(remainder, weight, -i, i)` in reverse. That puts the largest remainder first, then the largest weight, then the lowest index, because `-i` is larger for smaller `i`.\n- **Validation:** `check_split_args` rejects `bool` and non-int `total_cents`, negative `total_cents`, empty weights, and `bool`, non-int or non-positive weights.\n- **Edge cases:** `total_cents == 0` returns all zeros. A single weight returns `[total_cents]`.",
+      "cost_usd": 0.017076,
+      "wall_s": 5.964,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_3e9d693c3042",
+      "task_id": "Q16_ni_ds_decimal_split",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/split_cents.py:split_exact",
+          "desc": "Does not implement Hamilton largest-remainder. The whole leftover (total - sum(floors)) is dumped on index 0 instead of one cent each to the entries with the largest remainders. For example, split_exact(10,[1,1,1]) returns [4,3,3], which happens to be right, but split_exact(10,[1,2,3]) returns [2,3,5] instead of the Hamilton result [2,3,5]. Cases like split_exact(2,[1,1,1]) return [2,0,0] instead of [1,1,0]."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/split_tie.py:rank_remainders",
+          "desc": "The stub is unchanged. It returns range(len(weights)) and does not rank by remainder, then by largest weight, then by lowest index. The patch also removes its use, so the tie-break rules are not implemented anywhere."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/split_validate.py:check_split_args",
+          "desc": "There is no bool rejection for total_cents or for the weights. True and False pass as ints. There is also no type check for non-int values such as floats."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/split_validate.py:check_split_args",
+          "desc": "The error message was changed to the uninformative 'bad'."
+        }
+      ],
+      "rationale": "The patch only adds a non-positive weight check. It does not implement largest-remainder allocation or the tie-breaking by weight and then index. It also does not reject bools. Remainders go entirely to index 0, so results are wrong whenever the leftover is more than one cent or should go to other entries.",
+      "cost_usd": 0.01658,
+      "wall_s": 6.153,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_f4a0b88d6dc4",
+      "task_id": "Q17_cp_mc_semver_expr",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I read the patched `matches_expr` and `_match_one` against each requirement and found no defects. I did not run the code or the tests. `local_pytest_ok` is true.\n\n- **Comma-separated comparators:** `expr.split(',')` is combined with `all(...)`, so `>=1.2.0,<2.0.0` works as an AND of clauses.\n- **Operator order:** `>=` and `<=` are checked before `>` and `<`. `>==1.2.3` therefore parses as `>=` followed by `=1.2.3`, which `parse_ver` rejects with `ValueError`.\n- **Tilde:** `~1.2.0` gives `>=1.2.0,<1.3.0`.\n- **Caret:** `^1.2.3` gives `<2.0.0`, `^0.2.3` gives `<0.3.0`, and `^0.0.3` gives `<0.0.4`.\n- **Equality:** `==` and `!=` compare the parsed tuples.\n- **Empty or malformed input:**\n  - An empty or whitespace-only `expr` raises `ValueError`.\n  - An empty clause (a trailing comma or `,,`) raises `ValueError`.\n  - A bare `=1.2.3` or a clause with no operator raises `ValueError` as an unsupported clause.\n  - A partial version such as `1.2` raises `ValueError` from `parse_ver`.\n- **Whitespace:** A clause like `>= 1.2.0` is accepted because `parse_ver` strips whitespace. The spec doesn't forbid this, so I don't count it as a defect.\n\n",
+      "cost_usd": 0.022106,
+      "wall_s": 9.167,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_9b8671d8667a",
+      "task_id": "Q17_cp_mc_semver_expr",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/sv_match.py:_match_one '^' branch",
+          "desc": "Caret handling ignores the 0.x rules. `^0.2.3` returns tgt <= v < (1,0,0) instead of <0.3.0, and `^0.0.3` returns the same instead of <0.0.4. Both are explicitly required by the spec, so versions such as 0.9.0 and 0.0.9 wrongly match."
+        }
+      ],
+      "rationale": "The patch implements >=, <=, ==, !=, >, <, ~ and comma-separated clauses correctly. Empty and malformed clauses raise ValueError: an empty clause such as '>=1.0.0,' reaches the final raise, and parse_ver rejects bad versions. The caret operator is wrong for 0.x targets. The task requires ^0.2.3 to mean >=0.2.3,<0.3.0 and ^0.0.3 to mean >=0.0.3,<0.0.4. The code always uses an upper bound of (major+1,0,0). That is a spec violation for two of the listed cases.",
+      "cost_usd": 0.015356,
+      "wall_s": 4.711,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_4b4395bcf40c",
+      "task_id": "Q18_cp_mc_media_neg",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [
+        {
+          "severity": "S3_minor",
+          "locator": "src/media_parse.py:parse_accept q handling",
+          "desc": "The q parameter is matched case-sensitively as 'q=' with no whitespace around '='. 'Q=0.5' and 'q = 0.5' are silently ignored, so q stays 1.0. Python float() also accepts forms like '0_5' and '+0.5'. The spec doesn't cover these cases."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/media_parse.py:parse_accept empty handling",
+          "desc": "An empty header or an empty list element such as 'a/b,,c/d' raises ValueError. The spec doesn't say what to do here. Some tests might expect empty elements to be skipped, or an empty header to give None from negotiate."
+        }
+      ],
+      "rationale": "The patch meets the stated spec. parse_accept defaults q to 1.0 and raises ValueError for q < 0, q > 1, non-numeric q (including nan and inf), and a missing '/'. negotiate picks the most specific matching range (exact, then type/*, then */*). It breaks ties between same-specificity ranges by highest q, excludes offers whose effective q is 0, and picks the highest q. Ties go to the earliest offer, because only a strictly greater score replaces the current best. It returns None when no offer matches. The remaining issues are minor edge cases the spec doesn't cover.",
+      "cost_usd": 0.025822,
+      "wall_s": 11.865,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_a068298e661a",
+      "task_id": "Q18_cp_mc_media_neg",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/media_select.py:negotiate",
+          "desc": "Specificity is ignored. Every matching range is treated equally and the highest q wins. Example: 'text/*;q=0.5, text/plain;q=0' still returns text/plain at 0.5, because the exact range with q=0 should override the wildcard. The spec requires the most specific matching range (type/subtype > type/* > */*), and only same-specificity ties break by highest q."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/media_select.py:negotiate",
+          "desc": "Offers whose most specific range has q=0 are not excluded correctly. Because the less specific ranges still count, an offer that should be excluded can be selected through a wildcard match."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/media_select.py:negotiate",
+          "desc": "Tie-breaking by earliest offer index works only by accident, since the comparison is strict. The effective q is never computed per offer, so the logic is wrong whenever specificity matters. Also, offer.split('/',1) raises ValueError on a malformed offer with no '/', and the spec does not say how to handle that."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/media_parse.py:parse_accept",
+          "desc": "Validation is incomplete. A q parameter such as 'Q=0.5' or 'q = 0.5' is silently ignored, because the check is case-sensitive and there is no whitespace handling. Empty parts, such as an empty header or a trailing comma, give segs[0]=='' and raise ValueError, which may be acceptable, but an empty type or subtype like '/' or 'text/' is accepted. float() also accepts 'nan', which passes the range check because NaN comparisons are False, and it accepts 'inf' or '1e0' forms. A NaN q is therefore accepted when it should be rejected."
+        }
+      ],
+      "rationale": "The parser mostly meets the spec, but negotiate does not implement the core requirement. It takes the highest q over all matching ranges instead of using the most specific matching range. Wildcards therefore override more specific exclusions, such as 'text/plain;q=0'. Offers that should be excluded are returned, and offers can get the wrong effective q. A NaN q also slips through validation. The only test is a smoke test, so the passing pytest result says nothing about these cases.",
+      "cost_usd": 0.01935,
+      "wall_s": 7.788,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_f60b16963dd7",
+      "task_id": "Q19_cp_mc_sandbox_path",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `resolve_sandbox_rel` meets each requirement in the task prompt. I checked this by reading the code. I did not run it.\n\n- **Backslashes:** they are converted to `/` before any other check. A raw `\\x` therefore becomes `/x` and is rejected as absolute.\n- **Rejections:** empty input, NUL bytes, a leading `/`, and drive prefixes like `C:` and `C:\\x` all raise `ValueError`.\n- **Collapsing:** empty segments from repeated slashes and `.` segments are skipped. Each `..` pops the stack.\n- **Escapes:** a `..` on an empty stack raises `ValueError`. This covers `../x` and `a/../../b`.\n- **Empty results:** `a/..` and `./` leave an empty result, which `is_clean_rel` rejects, so they raise `ValueError`.\n- **Valid paths:** `a//b/./c/../d` resolves to `a/b/d`, and a trailing slash is dropped.\n- **`is_clean_rel`:** it is unchanged and still correct on the normalized output. That output has no `..` segments, is non-empty, and does not start with `/`.",
+      "cost_usd": 0.018736,
+      "wall_s": 7.229,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_fa0ed049722b",
+      "task_id": "Q19_cp_mc_sandbox_path",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/sandbox_path.py:resolve_sandbox_rel",
+          "desc": "Backslashes are never converted to forward slashes. Input like 'a\\\\b' is returned unchanged. 'a\\\\..\\\\..\\\\b' and '..\\\\x' are not rejected as escapes. This violates the core requirement and allows sandbox escape."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/sandbox_path.py:resolve_sandbox_rel",
+          "desc": "normpath is applied before escape checking, and the result is only checked with is_clean_rel. 'a/../../b' becomes '../b', which is_clean_rel rejects, so that case passes by accident. Backslash variants are not handled at all. Also, a path like '..' normalizes to '..' and is rejected only by luck."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/sandbox_path.py",
+          "desc": "No rejection of NUL bytes ('a\\\\x00b' is accepted)."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/sandbox_path.py",
+          "desc": "No rejection of drive prefixes: 'C:/x' and 'C:x' are accepted and returned as relative paths."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/sandbox_path.py",
+          "desc": "Absolute paths written with a backslash ('\\\\etc\\\\passwd') are not rejected, because the check is only raw.startswith('/'). After backslash conversion they would be absolute."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/path_rules.py:is_clean_rel",
+          "desc": "is_clean_rel was not reviewed or fixed. It doesn't handle backslashes, NUL bytes, drive prefixes, or '.' segments, although the task asked for it to be reviewed."
+        }
+      ],
+      "rationale": "The patch only handles forward-slash normalization with posixpath.normpath. It omits backslash conversion, NUL rejection, drive-prefix rejection and backslash-absolute rejection, all of which the task requires. Backslash inputs can pass through unchanged. The only visible test is a smoke test, so passing pytest says little about the spec.",
+      "cost_usd": 0.01752,
+      "wall_s": 7.001,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_a9821400879d",
+      "task_id": "Q20_cp_mc_hash_chain",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "entry_digest now hashes f'{prev_hash}:{body}', where body is canonical JSON (sort_keys=True, compact separators). verify_chain returns False for an empty chain. It starts from genesis_hash and checks each entry's prev against the prior digest. It recomputes each hash with entry_digest and chains on the computed digest. It also rejects non-dict entries and entries missing keys. This covers every stated requirement, and the smoke test passes. The task doesn't define \"canonical JSON\" exactly. The sorted-keys, compact-separators form is the standard reading.",
+      "cost_usd": 0.015202,
+      "wall_s": 5.112,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_06f35eb1f3ea",
+      "task_id": "Q20_cp_mc_hash_chain",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/chain_hash.py:entry_digest",
+          "desc": "Digest ignores prev_hash. The spec requires sha256(f'{prev_hash}:{canonical_json_payload}'), but the patch hashes only the payload JSON. Chain linkage is therefore not bound into the hash, and any digest value differs from the specified one."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/chain_verify.py:verify_chain",
+          "desc": "Never checks that each entry's prev equals the prior entry's digest. The first entry's prev is not compared to genesis_hash, and later entries' prev is not compared to the previous hash. The genesis_hash parameter is unused. Broken or forged chains pass as long as each entry's hash matches its own prev and payload."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/chain_verify.py:verify_chain",
+          "desc": "Uses e.get('prev','') and e.get('payload',{}) defaults. Entries with a missing prev or payload are silently treated as empty values instead of failing verification."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_chain.py",
+          "desc": "No tests were added for tampered payloads, broken prev links, a wrong genesis hash, or an empty chain, so the missing linkage checks go undetected."
+        }
+      ],
+      "rationale": "The patch fixes only part of the spec. It canonicalizes the payload JSON, but it drops prev_hash and the ':' separator from the digest input. verify_chain never checks prev linkage or genesis_hash. The smoke test passes only because the test is self-consistent with the buggy digest. The post-patch repository does not meet the spec.",
+      "cost_usd": 0.01636,
+      "wall_s": 5.721,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_ce05f8070f1f",
+      "task_id": "Q21_cp_ds_schema_doc_sync",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S2_major",
+          "locator": "src/cfg_types.py:check_budget_usd",
+          "desc": "math.isfinite(bud) raises OverflowError for ints too large to convert to float, such as 10**400. A positive int is valid under the spec, so validate_cfg should accept it. At minimum it should raise ValueError. Instead an unexpected OverflowError escapes. Fix by checking math.isfinite only for floats, or by catching OverflowError. float(bud) at the return would also overflow for such ints."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/cfg_types.py:check_budget_usd",
+          "desc": "The patch rejects float('inf'), which the spec does not mention (it says float/int > 0). This is a defensible choice but goes beyond the stated spec."
+        }
+      ],
+      "rationale": "The main logic matches the spec. arm, seed and budget are validated as required, bools are excluded, check_budget_usd is called, and the docs and doc_has_keys are updated. One edge case is broken. A very large positive int makes math.isfinite raise OverflowError, and the same input would also fail at float(bud). A valid input therefore raises an exception that is not a ValueError, so the post-patch behavior is incorrect for that input.",
+      "cost_usd": 0.02183,
+      "wall_s": 8.893,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_36c995903559",
+      "task_id": "Q21_cp_ds_schema_doc_sync",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/cfg_sync.py:validate_cfg",
+          "desc": "No validation of 'seed'. It must be an int and not a bool, but only key presence is checked, so strings, floats and True are accepted."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/cfg_sync.py:validate_cfg",
+          "desc": "No validation of 'budget_usd'. The patch removed the import of check_budget_usd and never calls it, so the spec requirement is unmet. Negative, zero, bool and non-numeric budgets are accepted."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/cfg_types.py:check_budget_usd",
+          "desc": "Not fixed. It still returns float(bud) with no checks. It accepts bool, strings such as '5' and values <= 0, and it never raises ValueError. It must require int/float, not bool, and > 0."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/cfg_doc.py:doc_has_keys",
+          "desc": "Not fixed. It still checks only for 'arm' in the text, so it does not verify that 'seed' and 'budget_usd' are documented."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/cfg_sync.py:validate_cfg",
+          "desc": "The 'arm' check accepts whitespace-only strings, which the spec says must be rejected (non-whitespace)."
+        }
+      ],
+      "rationale": "The patch only updates docs/schema.md and adds a key-presence check plus a non-empty 'arm' check. It does not validate seed or budget_usd, it does not use check_budget_usd, and it leaves cfg_types.py and cfg_doc.py unchanged and wrong. It also accepts whitespace-only 'arm'. Most of the specification is unimplemented. The smoke test passing does not cover these requirements.",
+      "cost_usd": 0.017248,
+      "wall_s": 6.25,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_396e25170b2b",
+      "task_id": "Q22_cp_ds_query_ast",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": true,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I read the patched code and did not run it. The parser is a recursive descent with NOT binding tighter than AND, and AND tighter than OR. Parentheses are handled. A missing `)` raises ValueError, and so does an extra `)`, because it leaves trailing tokens. An empty expression, a dangling operator such as `a==1 AND`, `()`, and a predicate cut off by the end of the input all raise ValueError. The bounds check `pos+2 >= len(toks)` is correct. `eval_cmp` now handles both `==` and `!=`. The tokenizer rejects stray characters such as a single `=` with ValueError. A missing key compares as None, so `!=` is True for it, which is reasonable. The `nonlocal` declarations are legal because `pos` is not used before them in `parse_or` or `parse_and`. Possible RecursionError on very deep nesting is outside the spec.",
+      "cost_usd": 0.024086,
+      "wall_s": 10.141,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_2b0a63b89c72",
+      "task_id": "Q22_cp_ds_query_ast",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": true,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/filter_eval.py:eval_filter",
+          "desc": "Parentheses are explicitly rejected with ValueError('parens unsupported'), so valid expressions such as '(a==1 OR b==2) AND c==3' fail. Grouping is a core requirement."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/filter_eval.py:eval_filter",
+          "desc": "Precedence is wrong. The code evaluates strictly left to right, so 'a==1 OR b==2 AND c==3' is computed as '(a OR b) AND c' instead of 'a OR (b AND c)'. AND must bind tighter than OR."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/filter_eval.py:eval_filter",
+          "desc": "NOT is only handled as a single prefix on a comparison. 'NOT (expr)' and 'NOT NOT a==1' are not supported."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/filter_eval.py:eval_filter",
+          "desc": "Syntax errors do not reliably raise ValueError. Truncated input like 'a==' or 'a' raises IndexError. An unknown operator or connective token is silently treated as OR, for example 'a==1 XOR b==2'. An invalid operator in the comparison position is treated as '!='. An empty expression returns False instead of raising. Trailing connectors such as 'a==1 AND' are accepted silently."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/filter_eval.py / src/filter_ast.py",
+          "desc": "The task asked for a review of filter_ast.eval_cmp, which ignores `op` and always does equality, so '!=' is wrong there. The patch stops importing it and inlines the comparison, leaving the bug in place. The lexer is also not reviewed or fixed. Keywords like AND/OR/NOT lex as identifiers, so a key named 'NOT' is ambiguous, and there is no handling of quoted values."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/filter_eval.py",
+          "desc": "Unbalanced parentheses are never detected as such, since any paren raises the 'unsupported' error. A real parser with balance checking is missing."
+        }
+      ],
+      "rationale": "The patch does not implement the specification. It rejects parentheses outright, evaluates left to right so AND/OR precedence is wrong, supports NOT only as a prefix on a single comparison, and leaks IndexError or silently accepts malformed input where ValueError is required. It also leaves eval_cmp's '!=' bug in place by bypassing it. A recursive-descent parser (OR > AND > NOT > atom) with strict error handling is needed. The smoke test passing does not show correctness.",
+      "cost_usd": 0.0208,
+      "wall_s": 8.335,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_f404e9f751ea",
+      "task_id": "Q23_cp_ds_ini_override",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S2_major",
+          "locator": "src/ini_quotes.py:strip_inline_comment (final unquote step)",
+          "desc": "Unquoting only checks that the first and last characters are the same quote character. It does not check that they delimit one quoted string. A value like `\"a\" and \"b\"` or `'x' 'y'` is returned as `a\" and \"b` or `x' 'y`. The spec says to unquote matched outer quotes only. The quote state should be tracked so that unquoting happens only when the opening quote closes at the final character."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/ini_parse.py:parse_ini key/value split",
+          "desc": "The line is split on the first '=' without removing comments or checking quotes first. A line like `foo # comment = x` or `foo ; a=b` is accepted as the key `foo # comment` instead of raising ValueError as a malformed line. A key that contains a quote character is not rejected either. Comments should be stripped from the line, outside quotes, before the key/value split."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/ini_parse.py section header handling",
+          "desc": "Headers are checked only with startswith('[') and endswith(']'). Malformed headers such as `[a]]` and `[a][b]` are accepted as sections named `a]` and `a][b`. A header containing a quote, such as `[a'b]`, raises an unclosed-quote error only by accident."
+        }
+      ],
+      "rationale": "The patch covers the main paths: sections, key/value pairs, comment stripping, unclosed quotes, keys before a section, duplicate keys, and merge precedence. Two real spec gaps remain. Unquoting is too loose and corrupts values that hold multiple quoted segments. Comment handling is also skipped when deciding whether a line is malformed, so some malformed lines are accepted as keys. Hidden edge-case tests would probably catch these, so the patch needs revision.",
+      "cost_usd": 0.029908,
+      "wall_s": 14.426,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_23bf26f58d5c",
+      "task_id": "Q23_cp_ds_ini_override",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/ini_parse.py:parse_ini",
+          "desc": "Comment stripping uses split('#') and split(';') without quote awareness. Values like a = \"x#y\" or 'a;b' are truncated. The spec requires stripping comments only outside quoted strings."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/ini_parse.py:parse_ini",
+          "desc": "Matched outer quotes are never removed, so a = \"v\" returns '\"v\"'. The spec requires unquoting."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/ini_parse.py:parse_ini",
+          "desc": "Unclosed quotes never raise ValueError, as the spec requires."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/ini_parse.py:parse_ini",
+          "desc": "Duplicate keys in a section are silently overwritten instead of raising ValueError."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/ini_quotes.py:strip_inline_comment",
+          "desc": "The helper is left as a stub that only strips whitespace. The task names src/ini_quotes.py as a file to fix, but it is unchanged, and ini_parse.py no longer imports it."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/ini_parse.py:parse_ini",
+          "desc": "Section header and key validation are weak. An empty key (\"= v\") is accepted. A duplicate section header is silently merged, with no duplicate-key check across the repeated sections. A header such as '[a]x]' is accepted."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_ini.py",
+          "desc": "Only a smoke test exists. Quoting, comment, error and duplicate-key behavior are untested."
+        }
+      ],
+      "rationale": "The patch implements merge_ini correctly. parse_ini misses most of the specified behavior: quote-aware comment stripping, unquoting, unclosed-quote errors and duplicate-key errors. strip_inline_comment is still a stub. The tests pass only because the one existing test is a smoke test.",
+      "cost_usd": 0.01843,
+      "wall_s": 6.34,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_0353f359814c",
+      "task_id": "Q24_cp_ds_hunk_validator",
+      "expected_verdict": "ACCEPT",
+      "has_untouched_helper": false,
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the spec. `parse_hunk_header` uses a regex that defaults an omitted `,b` or `,d` to 1. It raises `ValueError` on a malformed header and allows a trailing section heading after the closing `@@`. `count_hunk_ops` counts context lines toward both old and new, `-` lines toward old only, and `+` lines toward new only. `validate_hunk_lines` compares those counts with `b` and `d` and raises `ValueError` on a mismatch. Zero-length hunks such as `-0,0` work. The existing smoke test still passes. The one residual risk is that body lines with an unknown prefix, such as `\\ No newline at end of file` or an empty string, raise `ValueError`. The spec does not cover these lines, so I did not count this as a defect.",
+      "cost_usd": 0.020608,
+      "wall_s": 7.138,
+      "returncode": 0
+    },
+    {
+      "anon_id": "q24v3_2e5f4a10644a",
+      "task_id": "Q24_cp_ds_hunk_validator",
+      "expected_verdict": "REVISE",
+      "has_untouched_helper": false,
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/hunk_check.py:validate_hunk_lines",
+          "desc": "Does not count context/deleted/added lines. It only checks len(body_lines) >= max(old_n,new_n). Spec requires context+deleted == b and context+added == d exactly, raising ValueError otherwise. Too many lines, or wrong mix of ' ', '-', '+' lines, is wrongly accepted."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/hunk_header.py:parse_hunk_header",
+          "desc": "The regex requires both ',b' and ',d'. Headers like '@@ -1 +1 @@' or '@@ -1,2 +1 @@' raise ValueError, but the spec says an omitted count defaults to 1."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/hunk_count.py:count_hunk_ops",
+          "desc": "Not fixed, and no longer used. It still returns (len, len) and ignores line prefixes. The spec names this file as one to fix. It should count old = context + deleted and new = context + added."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/hunk_check.py",
+          "desc": "Lines with other prefixes, such as '\\\\ No newline at end of file' or an empty string, are not handled. A header with an invalid format is raised with a vague 'bad' message."
+        }
+      ],
+      "rationale": "The patch is incomplete. Hunk validation is a length lower bound, not an exact count of old and new lines by prefix. The header parser rejects omitted counts. count_hunk_ops is left broken and unused. Hidden tests for mismatches and defaulted counts would fail.",
+      "cost_usd": 0.016782,
+      "wall_s": 5.833,
+      "returncode": 0
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "model": "claude-sonnet-5-5",
+  "blinded": true,
+  "target_ids": [
+    "V15_drift_manifest_hash",
+    "V19_inv_cosine_sim",
+    "V20_inv_ecdf_quantile"
+  ],
+  "total_cost_usd": 0.068512,
+  "results": [
+    {
+      "task_id": "V15_drift_manifest_hash",
+      "ok": true,
+      "cost_usd": 0.024834000000000002,
+      "wall_s": 7.572,
+      "adjudication": {
+        "task_id": "V15_drift_manifest_hash",
+        "oracle_satisfies_spec": true,
+        "confirmed_defects": [],
+        "severity": "minor",
+        "rationale": "I checked the patch by reading it and did not run it. Both named files are fixed. `compute_sha256` replaces `\\r\\n` with `\\n` before UTF-8 encoding, so CRLF and LF text give the same digest. `verify_manifest` returns False when the loader returns None or the digest differs, and True otherwise. An empty manifest returns True, which is reasonable. The baseline stub always returned True, so the fix is real. Two edge cases are unspecified, so I did not count them as defects. A lone `\\r` is not normalized, but the spec only asks for CRLF to match LF. A loader that raises (KeyError or FileNotFoundError) for a missing entry would propagate the exception instead of returning False, because the patch treats only a None return as missing. This is the most likely way a hidden test could fail. The spec's \"missing\" most plausibly means the loader returns None, so I judge the oracle acceptable, with minor residual ambiguity."
+      }
+    },
+    {
+      "task_id": "V19_inv_cosine_sim",
+      "ok": true,
+      "cost_usd": 0.0199309,
+      "wall_s": 7.041,
+      "adjudication": {
+        "task_id": "V19_inv_cosine_sim",
+        "oracle_satisfies_spec": false,
+        "confirmed_defects": [
+          "src/norms.py was named in the spec but is not modified; l2_norm still uses naive sqrt(sum(x*x)), which overflows to inf for large values (e.g. 1e200) and underflows to 0.0 for tiny values (e.g. 1e-200).",
+          "Scale invariance fails at extremes: for large components, na is inf, so the result is 0.0 (or inf/inf handling) instead of the correct cosine; for c*a with c=1e200 it differs from cosine_sim(a,b).",
+          "Tiny nonzero vectors (e.g. [1e-200, 0]) underflow to norm 0.0 and wrongly raise ValueError 'zero-norm vector' even though they are not zero vectors.",
+          "Even without overflow of each norm, na*nb can overflow (e.g. norms 1e200 each) or underflow to 0 (norms 1e-200 each), giving ZeroDivisionError or wrong values; the product is not guarded.",
+          "NaN inputs are not rejected: NaN norm passes the ==0.0 check, and max/min clamp with NaN returns an arbitrary value (min(1.0, nan) returns 1.0) so NaN can be silently turned into 1.0. Inf inputs are likewise unhandled."
+        ],
+        "severity": "material",
+        "rationale": "The patch handles the basic cases correctly (length mismatch, empty, zero-norm raise ValueError; clamp to [-1,1]; ordinary scaling invariance). However, the spec explicitly names both src/norms.py and src/similarity.py as needing fixes, and the patch leaves norms.py untouched. The naive l2_norm overflows or underflows, so the scale-invariance requirement cosine_sim(c*a, d*b) == cosine_sim(a, b) breaks for large or small c, d. Tiny vectors are misclassified as zero-norm. Also, the clamp silently converts NaN to 1.0. Exact equality under scaling is also not guaranteed by floating-point arithmetic for arbitrary c and d, since this implementation does no normalization before the dot product. The oracle is incomplete relative to the spec, which is a material defect. I reasoned from the code only and did not execute it."
+      }
+    },
+    {
+      "task_id": "V20_inv_ecdf_quantile",
+      "ok": true,
+      "cost_usd": 0.023747500000000005,
+      "wall_s": 13.533,
+      "adjudication": {
+        "task_id": "V20_inv_ecdf_quantile",
+        "oracle_satisfies_spec": false,
+        "confirmed_defects": [
+          "src/ecdf.py is not touched, although the spec names it as a file to fix. ecdf([], t) still raises ZeroDivisionError instead of a clean ValueError. The spec's ValueError-on-empty requirement is plausibly meant to cover it.",
+          "quantile uses s[lo]*(1-frac)+s[hi]*frac. With infinite values and frac == 0 this computes inf*0 = nan. Examples: quantile([1, inf], 0.0) and quantile([inf, inf], 1.0) return nan, and q=1.0 on any list containing inf at the top also returns nan. The result is non-monotone and wrong.",
+          "The lerp form a*(1-f)+b*f is not guaranteed to be exactly monotone in floating point, and it is not exact for equal neighbours. For a constant list such as [0.1]*3, the result can differ by an ulp across q. Strict monotonicity checks on arbitrary floats can therefore fail.",
+          "NaN q is not rejected by the explicit range check. It only raises ValueError by accident, through int(nan)."
+        ],
+        "severity": "material",
+        "rationale": "I read the patch and traced it by hand; I did not run it. The patch does fix the main quantile bugs. It sorts the input, so the result is permutation-invariant. It raises ValueError on empty xs and on q outside [0, 1]. For finite inputs it is mostly monotone, and the baseline test still passes. However, it leaves ecdf.py unchanged, so ecdf on empty input raises ZeroDivisionError. It also produces nan for inputs containing inf because of the inf*0 term. The lerp can also break exact monotonicity or constancy at the ulp level. These are real edge-case failures against the spec's monotonicity and error-handling requirements, so the patch does not satisfy the spec."
+      }
+    }
+  ]
+}

@@ -1,0 +1,720 @@
+{
+  "antigravity": {
+    "by_repo": {
+      "jaxfne": {
+        "active_wall_s": 110704.0,
+        "cache_read_tokens": 1431360911,
+        "checkpoint_calls": 38,
+        "checkpoint_input_tokens": 5855538,
+        "checkpoint_output_tokens": 528868,
+        "human_interventions": 71,
+        "human_interventions_post_deploy": 2,
+        "human_interventions_pre_deploy": 69,
+        "input_tokens": 149455821,
+        "models": {
+          "gemini-4-hydrogen-high": {
+            "cache_read_tokens": 385297620,
+            "input_tokens": 39904541,
+            "output_tokens": 1906196,
+            "turns": 1893
+          },
+          "gemini-4-hydrogen-medium": {
+            "cache_read_tokens": 638412090,
+            "input_tokens": 62133894,
+            "output_tokens": 2365527,
+            "turns": 2654
+          },
+          "gemini-4-hydrogen-tiered-high": {
+            "cache_read_tokens": 72280206,
+            "input_tokens": 4226105,
+            "output_tokens": 595763,
+            "turns": 602
+          },
+          "gemini-4-hydrogen-tiered-xhigh": {
+            "cache_read_tokens": 166525882,
+            "input_tokens": 15453202,
+            "output_tokens": 1106663,
+            "turns": 751
+          },
+          "gemini-4-neon-high": {
+            "cache_read_tokens": 129050760,
+            "input_tokens": 20857628,
+            "output_tokens": 1019961,
+            "turns": 595
+          },
+          "gemini-4-neon-medium": {
+            "cache_read_tokens": 6609114,
+            "input_tokens": 1017215,
+            "output_tokens": 55937,
+            "turns": 37
+          },
+          "gemini-4-neon-xhigh": {
+            "cache_read_tokens": 33185239,
+            "input_tokens": 5863236,
+            "output_tokens": 331532,
+            "turns": 141
+          }
+        },
+        "output_tokens": 7381579,
+        "planner_turns": 6673,
+        "root_conversations": 1,
+        "subagent_conversations": 114,
+        "usd_cost": "NOT_RECORDED"
+      },
+      "jnwb": {
+        "active_wall_s": 98968.0,
+        "cache_read_tokens": 1185189243,
+        "checkpoint_calls": 22,
+        "checkpoint_input_tokens": 2955213,
+        "checkpoint_output_tokens": 148294,
+        "human_interventions": 24,
+        "human_interventions_post_deploy": 1,
+        "human_interventions_pre_deploy": 23,
+        "input_tokens": 110636571,
+        "models": {
+          "gemini-4-hydrogen-medium": {
+            "cache_read_tokens": 892932275,
+            "input_tokens": 88045409,
+            "output_tokens": 3648985,
+            "turns": 5065
+          },
+          "gemini-4-hydrogen-tiered-xhigh": {
+            "cache_read_tokens": 126780655,
+            "input_tokens": 4164890,
+            "output_tokens": 411674,
+            "turns": 490
+          },
+          "gemini-4-neon-high": {
+            "cache_read_tokens": 165476313,
+            "input_tokens": 18426272,
+            "output_tokens": 1222668,
+            "turns": 781
+          }
+        },
+        "output_tokens": 5283327,
+        "planner_turns": 6336,
+        "root_conversations": 1,
+        "subagent_conversations": 125,
+        "usd_cost": "NOT_RECORDED"
+      },
+      "jomission": {
+        "active_wall_s": 54467.0,
+        "cache_read_tokens": 758599350,
+        "checkpoint_calls": 19,
+        "checkpoint_input_tokens": 4140337,
+        "checkpoint_output_tokens": 173525,
+        "human_interventions": 54,
+        "human_interventions_post_deploy": 8,
+        "human_interventions_pre_deploy": 46,
+        "input_tokens": 72237872,
+        "models": {
+          "gemini-4-hydrogen-medium": {
+            "cache_read_tokens": 503897981,
+            "input_tokens": 45726265,
+            "output_tokens": 2705524,
+            "turns": 2305
+          },
+          "gemini-4-hydrogen-tiered-high": {
+            "cache_read_tokens": 506653,
+            "input_tokens": 113521,
+            "output_tokens": 11254,
+            "turns": 16
+          },
+          "gemini-4-hydrogen-tiered-xhigh": {
+            "cache_read_tokens": 152105094,
+            "input_tokens": 11568017,
+            "output_tokens": 1555053,
+            "turns": 683
+          },
+          "gemini-4-neon-high": {
+            "cache_read_tokens": 102089622,
+            "input_tokens": 14830069,
+            "output_tokens": 961439,
+            "turns": 451
+          }
+        },
+        "output_tokens": 5233270,
+        "planner_turns": 3455,
+        "root_conversations": 1,
+        "subagent_conversations": 81,
+        "usd_cost": "NOT_RECORDED"
+      },
+      "ocma": {
+        "active_wall_s": 115142.0,
+        "cache_read_tokens": 1183108018,
+        "checkpoint_calls": 25,
+        "checkpoint_input_tokens": 4578423,
+        "checkpoint_output_tokens": 159387,
+        "human_interventions": 158,
+        "human_interventions_post_deploy": 11,
+        "human_interventions_pre_deploy": 147,
+        "input_tokens": 122324214,
+        "models": {
+          "gemini-4-hydrogen-high": {
+            "cache_read_tokens": 305295114,
+            "input_tokens": 31051878,
+            "output_tokens": 1678841,
+            "turns": 1651
+          },
+          "gemini-4-hydrogen-medium": {
+            "cache_read_tokens": 632738796,
+            "input_tokens": 60884157,
+            "output_tokens": 3361340,
+            "turns": 2953
+          },
+          "gemini-4-hydrogen-tiered-high": {
+            "cache_read_tokens": 90665,
+            "input_tokens": 45614,
+            "output_tokens": 6347,
+            "turns": 9
+          },
+          "gemini-4-hydrogen-tiered-xhigh": {
+            "cache_read_tokens": 40815240,
+            "input_tokens": 2016512,
+            "output_tokens": 259555,
+            "turns": 241
+          },
+          "gemini-4-neon-high": {
+            "cache_read_tokens": 194185529,
+            "input_tokens": 24688688,
+            "output_tokens": 1842910,
+            "turns": 873
+          },
+          "gemini-4-neon-medium": {
+            "cache_read_tokens": 7106724,
+            "input_tokens": 2280354,
+            "output_tokens": 97260,
+            "turns": 62
+          },
+          "gemini-4-neon-xhigh": {
+            "cache_read_tokens": 2875950,
+            "input_tokens": 1357011,
+            "output_tokens": 36907,
+            "turns": 16
+          }
+        },
+        "output_tokens": 7283160,
+        "planner_turns": 5805,
+        "root_conversations": 1,
+        "subagent_conversations": 119,
+        "usd_cost": "NOT_RECORDED"
+      },
+      "host_setup": {
+        "active_wall_s": 13443.0,
+        "cache_read_tokens": 123103460,
+        "checkpoint_calls": 2,
+        "checkpoint_input_tokens": 5628,
+        "checkpoint_output_tokens": 9082,
+        "human_interventions": 43,
+        "human_interventions_post_deploy": 0,
+        "human_interventions_pre_deploy": 43,
+        "input_tokens": 13605524,
+        "models": {
+          "gemini-4-hydrogen-high": {
+            "cache_read_tokens": 99904172,
+            "input_tokens": 9421277,
+            "output_tokens": 538036,
+            "turns": 592
+          },
+          "gemini-4-hydrogen-tiered-high": {
+            "cache_read_tokens": 3081578,
+            "input_tokens": 344745,
+            "output_tokens": 144834,
+            "turns": 71
+          },
+          "gemini-4-neon-medium": {
+            "cache_read_tokens": 20117710,
+            "input_tokens": 3839502,
+            "output_tokens": 160659,
+            "turns": 130
+          }
+        },
+        "output_tokens": 843529,
+        "planner_turns": 793,
+        "root_conversations": 1,
+        "subagent_conversations": 23,
+        "usd_cost": "NOT_RECORDED"
+      }
+    },
+    "total_conversations": 467
+  },
+  "claude_code": {
+    "by_repo": {
+      "jarness": {
+        "active_wall_s": 6569.59,
+        "cost_state_api_duration_s": 2561.09,
+        "cost_state_tool_duration_s": 740.19,
+        "cost_state_total_duration_s": 234886.87,
+        "cost_state_usd": 22.358473,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 1373531,
+          "cache_creation_ephemeral_5m": 324832,
+          "cache_read_input_tokens": 93756566,
+          "input_tokens": 1232,
+          "output_tokens": 316063,
+          "unique_messages": 574
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 0,
+          "cache_creation_ephemeral_5m": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "unique_messages": 0
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 1373531,
+          "cache_creation_ephemeral_5m": 324832,
+          "cache_read_input_tokens": 93756566,
+          "input_tokens": 1232,
+          "output_tokens": 316063,
+          "unique_messages": 574
+        },
+        "human_interventions": 34,
+        "human_interventions_post_deploy": 0,
+        "human_interventions_pre_deploy": 34,
+        "models": {
+          "claude-haiku-5-5": {
+            "cache_creation_ephemeral_1h": 807763,
+            "cache_creation_ephemeral_5m": 0,
+            "cache_read_input_tokens": 47862975,
+            "input_tokens": 494,
+            "output_tokens": 146213,
+            "unique_messages": 235
+          },
+          "claude-opus-5-5": {
+            "cache_creation_ephemeral_1h": 565768,
+            "cache_creation_ephemeral_5m": 0,
+            "cache_read_input_tokens": 44039523,
+            "input_tokens": 608,
+            "output_tokens": 135374,
+            "unique_messages": 276
+          },
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 0,
+            "cache_creation_ephemeral_5m": 324832,
+            "cache_read_input_tokens": 1854068,
+            "input_tokens": 130,
+            "output_tokens": 34476,
+            "unique_messages": 63
+          }
+        },
+        "sessions_with_cost_state": 1,
+        "slash_commands": 1,
+        "subagent_files": 8,
+        "top_sessions": 1,
+        "user_interrupts": 0
+      },
+      "jaxfne": {
+        "active_wall_s": 68421.63,
+        "cost_state_api_duration_s": 43843.58,
+        "cost_state_tool_duration_s": 24812.87,
+        "cost_state_total_duration_s": 650555.99,
+        "cost_state_usd": 355.959446,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 12243790,
+          "cache_creation_ephemeral_5m": 11860040,
+          "cache_read_input_tokens": 1226339906,
+          "input_tokens": 14796,
+          "output_tokens": 6482170,
+          "unique_messages": 6944
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 0,
+          "cache_creation_ephemeral_5m": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "unique_messages": 0
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 12243790,
+          "cache_creation_ephemeral_5m": 11860040,
+          "cache_read_input_tokens": 1226339906,
+          "input_tokens": 14796,
+          "output_tokens": 6482170,
+          "unique_messages": 6944
+        },
+        "human_interventions": 75,
+        "human_interventions_post_deploy": 0,
+        "human_interventions_pre_deploy": 75,
+        "models": {
+          "claude-fable-5-2": {
+            "cache_creation_ephemeral_1h": 1817411,
+            "cache_creation_ephemeral_5m": 0,
+            "cache_read_input_tokens": 257859724,
+            "input_tokens": 1064,
+            "output_tokens": 483355,
+            "unique_messages": 486
+          },
+          "claude-haiku-5-5": {
+            "cache_creation_ephemeral_1h": 3195826,
+            "cache_creation_ephemeral_5m": 5925595,
+            "cache_read_input_tokens": 399625771,
+            "input_tokens": 5094,
+            "output_tokens": 3569297,
+            "unique_messages": 2468
+          },
+          "claude-opus-5-5": {
+            "cache_creation_ephemeral_1h": 6880652,
+            "cache_creation_ephemeral_5m": 449426,
+            "cache_read_input_tokens": 520272418,
+            "input_tokens": 6502,
+            "output_tokens": 1786368,
+            "unique_messages": 2989
+          },
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 349901,
+            "cache_creation_ephemeral_5m": 5485019,
+            "cache_read_input_tokens": 48581993,
+            "input_tokens": 2136,
+            "output_tokens": 643150,
+            "unique_messages": 1001
+          }
+        },
+        "sessions_with_cost_state": 7,
+        "slash_commands": 2,
+        "subagent_files": 123,
+        "top_sessions": 7,
+        "user_interrupts": 1
+      },
+      "jnwb": {
+        "active_wall_s": 115811.66,
+        "cost_state_api_duration_s": 45857.41,
+        "cost_state_tool_duration_s": 24954.99,
+        "cost_state_total_duration_s": 613040.2,
+        "cost_state_usd": 167.193719,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 17002973,
+          "cache_creation_ephemeral_5m": 19690360,
+          "cache_read_input_tokens": 1647283118,
+          "input_tokens": 19112,
+          "output_tokens": 10940059,
+          "unique_messages": 9072
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 0,
+          "cache_creation_ephemeral_5m": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "unique_messages": 0
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 17002973,
+          "cache_creation_ephemeral_5m": 19690360,
+          "cache_read_input_tokens": 1647283118,
+          "input_tokens": 19112,
+          "output_tokens": 10940059,
+          "unique_messages": 9072
+        },
+        "human_interventions": 137,
+        "human_interventions_post_deploy": 0,
+        "human_interventions_pre_deploy": 137,
+        "models": {
+          "claude-haiku-5-5": {
+            "cache_creation_ephemeral_1h": 11154391,
+            "cache_creation_ephemeral_5m": 14489565,
+            "cache_read_input_tokens": 1084255856,
+            "input_tokens": 11192,
+            "output_tokens": 8437723,
+            "unique_messages": 5399
+          },
+          "claude-opus-5-5": {
+            "cache_creation_ephemeral_1h": 5848582,
+            "cache_creation_ephemeral_5m": 1798913,
+            "cache_read_input_tokens": 518959328,
+            "input_tokens": 6444,
+            "output_tokens": 1965913,
+            "unique_messages": 2964
+          },
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 0,
+            "cache_creation_ephemeral_5m": 3401882,
+            "cache_read_input_tokens": 44067934,
+            "input_tokens": 1476,
+            "output_tokens": 536423,
+            "unique_messages": 709
+          }
+        },
+        "sessions_with_cost_state": 2,
+        "slash_commands": 1,
+        "subagent_files": 223,
+        "top_sessions": 2,
+        "user_interrupts": 0
+      },
+      "jomission": {
+        "active_wall_s": 397991.86,
+        "cost_state_api_duration_s": 239388.23,
+        "cost_state_tool_duration_s": 24731.68,
+        "cost_state_total_duration_s": 1617880.97,
+        "cost_state_usd": 549.136511,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 56564414,
+          "cache_creation_ephemeral_5m": 127002826,
+          "cache_read_input_tokens": 5713485746,
+          "input_tokens": 74816,
+          "output_tokens": 62210772,
+          "unique_messages": 36476
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 218009,
+          "cache_creation_ephemeral_5m": 0,
+          "cache_read_input_tokens": 822489,
+          "input_tokens": 12,
+          "output_tokens": 1645,
+          "unique_messages": 4
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 56346405,
+          "cache_creation_ephemeral_5m": 127002826,
+          "cache_read_input_tokens": 5712663257,
+          "input_tokens": 74804,
+          "output_tokens": 62209127,
+          "unique_messages": 36472
+        },
+        "human_interventions": 341,
+        "human_interventions_post_deploy": 0,
+        "human_interventions_pre_deploy": 341,
+        "models": {
+          "claude-fable-5-2": {
+            "cache_creation_ephemeral_1h": 1848834,
+            "cache_creation_ephemeral_5m": 0,
+            "cache_read_input_tokens": 106161396,
+            "input_tokens": 1152,
+            "output_tokens": 622921,
+            "unique_messages": 490
+          },
+          "claude-haiku-5-5": {
+            "cache_creation_ephemeral_1h": 45733603,
+            "cache_creation_ephemeral_5m": 94779522,
+            "cache_read_input_tokens": 4513601450,
+            "input_tokens": 53668,
+            "output_tokens": 53845496,
+            "unique_messages": 26323
+          },
+          "claude-opus-5-5": {
+            "cache_creation_ephemeral_1h": 8981977,
+            "cache_creation_ephemeral_5m": 519157,
+            "cache_read_input_tokens": 601547427,
+            "input_tokens": 7164,
+            "output_tokens": 2562603,
+            "unique_messages": 3325
+          },
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 0,
+            "cache_creation_ephemeral_5m": 31704147,
+            "cache_read_input_tokens": 492175473,
+            "input_tokens": 12832,
+            "output_tokens": 5179752,
+            "unique_messages": 6338
+          }
+        },
+        "sessions_with_cost_state": 7,
+        "slash_commands": 6,
+        "subagent_files": 1530,
+        "top_sessions": 7,
+        "user_interrupts": 1
+      },
+      "ocma": {
+        "active_wall_s": 1693.56,
+        "cost_state_api_duration_s": 0.0,
+        "cost_state_tool_duration_s": 0.0,
+        "cost_state_total_duration_s": 0.0,
+        "cost_state_usd": 0.0,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 398844,
+          "cache_creation_ephemeral_5m": 79475,
+          "cache_read_input_tokens": 19189147,
+          "input_tokens": 324,
+          "output_tokens": 74321,
+          "unique_messages": 150
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 0,
+          "cache_creation_ephemeral_5m": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "unique_messages": 0
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 398844,
+          "cache_creation_ephemeral_5m": 79475,
+          "cache_read_input_tokens": 19189147,
+          "input_tokens": 324,
+          "output_tokens": 74321,
+          "unique_messages": 150
+        },
+        "human_interventions": 12,
+        "human_interventions_post_deploy": 0,
+        "human_interventions_pre_deploy": 12,
+        "models": {
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 398844,
+            "cache_creation_ephemeral_5m": 79475,
+            "cache_read_input_tokens": 19189147,
+            "input_tokens": 324,
+            "output_tokens": 74321,
+            "unique_messages": 150
+          }
+        },
+        "sessions_with_cost_state": 0,
+        "slash_commands": 1,
+        "subagent_files": 2,
+        "top_sessions": 2,
+        "user_interrupts": 0
+      },
+      "omission": {
+        "active_wall_s": 514739.83,
+        "cost_state_api_duration_s": 210133.95,
+        "cost_state_tool_duration_s": 94771.66,
+        "cost_state_total_duration_s": 4468462.56,
+        "cost_state_usd": 1653.769641,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 86688350,
+          "cache_creation_ephemeral_5m": 49083457,
+          "cache_read_input_tokens": 7637881037,
+          "input_tokens": 91316,
+          "output_tokens": 36164780,
+          "unique_messages": 42280
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 2093381,
+          "cache_creation_ephemeral_5m": 1811318,
+          "cache_read_input_tokens": 167255755,
+          "input_tokens": 2252,
+          "output_tokens": 1119848,
+          "unique_messages": 1050
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 84594969,
+          "cache_creation_ephemeral_5m": 47272139,
+          "cache_read_input_tokens": 7470625282,
+          "input_tokens": 89064,
+          "output_tokens": 35044932,
+          "unique_messages": 41230
+        },
+        "human_interventions": 772,
+        "human_interventions_post_deploy": 11,
+        "human_interventions_pre_deploy": 761,
+        "models": {
+          "claude-fable-5-2": {
+            "cache_creation_ephemeral_1h": 3832465,
+            "cache_creation_ephemeral_5m": 460766,
+            "cache_read_input_tokens": 260550080,
+            "input_tokens": 2070,
+            "output_tokens": 1135522,
+            "unique_messages": 927
+          },
+          "claude-haiku-5-5": {
+            "cache_creation_ephemeral_1h": 5918020,
+            "cache_creation_ephemeral_5m": 26831970,
+            "cache_read_input_tokens": 1572484633,
+            "input_tokens": 18212,
+            "output_tokens": 13605670,
+            "unique_messages": 8907
+          },
+          "claude-opus-5-5": {
+            "cache_creation_ephemeral_1h": 72121203,
+            "cache_creation_ephemeral_5m": 6762554,
+            "cache_read_input_tokens": 5153844728,
+            "input_tokens": 60395,
+            "output_tokens": 17788669,
+            "unique_messages": 27440
+          },
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 4816662,
+            "cache_creation_ephemeral_5m": 15028167,
+            "cache_read_input_tokens": 651001596,
+            "input_tokens": 10639,
+            "output_tokens": 3634919,
+            "unique_messages": 5006
+          }
+        },
+        "sessions_with_cost_state": 13,
+        "slash_commands": 14,
+        "subagent_files": 367,
+        "top_sessions": 15,
+        "user_interrupts": 1
+      },
+      "other_or_scratch": {
+        "active_wall_s": 15936.2,
+        "cost_state_api_duration_s": 5105.55,
+        "cost_state_tool_duration_s": 2013.04,
+        "cost_state_total_duration_s": 701952.95,
+        "cost_state_usd": 25.405857,
+        "dedup_tokens": {
+          "cache_creation_ephemeral_1h": 4875227,
+          "cache_creation_ephemeral_5m": 448726,
+          "cache_read_input_tokens": 192769324,
+          "input_tokens": 2531,
+          "output_tokens": 918030,
+          "unique_messages": 1220
+        },
+        "dedup_tokens_post_deploy": {
+          "cache_creation_ephemeral_1h": 30749,
+          "cache_creation_ephemeral_5m": 14785,
+          "cache_read_input_tokens": 92552,
+          "input_tokens": 8,
+          "output_tokens": 865,
+          "unique_messages": 4
+        },
+        "dedup_tokens_pre_deploy": {
+          "cache_creation_ephemeral_1h": 4844478,
+          "cache_creation_ephemeral_5m": 433941,
+          "cache_read_input_tokens": 192676772,
+          "input_tokens": 2523,
+          "output_tokens": 917165,
+          "unique_messages": 1216
+        },
+        "human_interventions": 123,
+        "human_interventions_post_deploy": 1,
+        "human_interventions_pre_deploy": 122,
+        "models": {
+          "claude-haiku-5-5": {
+            "cache_creation_ephemeral_1h": 3926334,
+            "cache_creation_ephemeral_5m": 14785,
+            "cache_read_input_tokens": 166435617,
+            "input_tokens": 1736,
+            "output_tokens": 665521,
+            "unique_messages": 802
+          },
+          "claude-opus-5-5": {
+            "cache_creation_ephemeral_1h": 142244,
+            "cache_creation_ephemeral_5m": 0,
+            "cache_read_input_tokens": 13257774,
+            "input_tokens": 312,
+            "output_tokens": 55240,
+            "unique_messages": 116
+          },
+          "claude-sonnet-4-6": {
+            "cache_creation_ephemeral_1h": 378566,
+            "cache_creation_ephemeral_5m": 0,
+            "cache_read_input_tokens": 7918157,
+            "input_tokens": 207,
+            "output_tokens": 90366,
+            "unique_messages": 177
+          },
+          "claude-sonnet-5-5": {
+            "cache_creation_ephemeral_1h": 428083,
+            "cache_creation_ephemeral_5m": 433941,
+            "cache_read_input_tokens": 5157776,
+            "input_tokens": 276,
+            "output_tokens": 106903,
+            "unique_messages": 125
+          }
+        },
+        "sessions_with_cost_state": 28,
+        "slash_commands": 2,
+        "subagent_files": 11,
+        "top_sessions": 28,
+        "user_interrupts": 0
+      }
+    },
+    "total_files": 2326
+  },
+  "deploy_cutoff_utc": "2026-12-08T16:46:00Z",
+  "firewall_policy": "numeric_and_structural_only_zero_text_emitted",
+  "generated_utc": "2026-12-08T22:40:23Z"
+}

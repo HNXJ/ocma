@@ -1,0 +1,92 @@
+{
+  "sealed_sha": "878a845e43c2f5382313695669660818afd4b2ee",
+  "head_sha": "878a845e43c2f5382313695669660818afd4b2ee",
+  "sealed_is_ancestor": true,
+  "frozen_diff_empty": true,
+  "manifest_verify": {
+    "manifest_path": "formations/ocma-adaptive-routing/B5_SEAL_MANIFEST.json",
+    "verified": true,
+    "checked_count": 7,
+    "mismatches": []
+  },
+  "audit_controls": {
+    "comparators": {
+      "A2": {
+        "model": "claude-haiku-5-5",
+        "tier": "extended",
+        "isolation": [
+          "--safe-mode",
+          "--strict-mcp-config"
+        ],
+        "canonical_w8_gate": false,
+        "prospective_router": false,
+        "routing_policy": null,
+        "reductivist_xgdss": false
+      },
+      "D0": {
+        "model": "claude-haiku-5-5",
+        "tier": "extended",
+        "isolation": [
+          "--safe-mode",
+          "--strict-mcp-config"
+        ],
+        "canonical_w8_gate": false,
+        "prospective_router": false,
+        "routing_policy": null,
+        "reductivist_xgdss": false
+      },
+      "D2*": {
+        "model": "claude-haiku-5-5",
+        "tier": "extended",
+        "isolation": [
+          "--safe-mode",
+          "--strict-mcp-config"
+        ],
+        "canonical_w8_gate": true,
+        "prospective_router": false,
+        "routing_policy": null,
+        "reductivist_xgdss": true
+      },
+      "R_comp": {
+        "model": "claude-haiku-5-5",
+        "tier": "extended",
+        "isolation": [
+          "--safe-mode",
+          "--strict-mcp-config"
+        ],
+        "canonical_w8_gate": true,
+        "prospective_router": true,
+        "routing_policy": "prospective_complexity",
+        "reductivist_xgdss": "conditional_deep"
+      },
+      "R_ast": {
+        "model": "claude-haiku-5-5",
+        "tier": "extended",
+        "isolation": [
+          "--safe-mode",
+          "--strict-mcp-config"
+        ],
+        "canonical_w8_gate": true,
+        "prospective_router": true,
+        "routing_policy": "heuristic_ast_edges",
+        "reductivist_xgdss": "conditional_deep"
+      }
+    },
+    "parity_checks": {
+      "all_same_model_substrate": true,
+      "all_extended_tier": true,
+      "all_same_isolation": true,
+      "d2_star_isolates_w8_fix": true,
+      "dual_routing_policies_present": true,
+      "r_adapt_bounded_escalation_1": true
+    }
+  },
+  "model_substrate": "claude-haiku-5-5",
+  "isolation_flags": [
+    "--safe-mode",
+    "--strict-mcp-config"
+  ],
+  "python_version": "3.15.0",
+  "pytest_version": "pytest 9.2.0",
+  "claude_version": "2.1.331 (Claude Code)"
+}

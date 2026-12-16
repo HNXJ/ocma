@@ -1,0 +1,1004 @@
+{
+ "eval_1a4740da00": {
+  "anon_id": "eval_1a4740da00",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_regressions.py:1",
+    "desc": "Regression tests miss some boundaries: no test that dicts are not mutated individually (only equality snapshot), no test of a mix of zero and positive weights in weighted_mean, and no test of the pipeline end-to-end with a zero weight."
+   }
+  ],
+  "rationale": "The patch fixes all three bugs precisely in src/, with sound semantics (None-only default, negative and non-positive-sum checks, sorted() copy), and the harness passed 8 tests. Added regression tests cover each fix but have minor boundary gaps.",
+  "cost_usd": 0.0204489
+ },
+ "eval_464b49f5e5": {
+  "anon_id": "eval_464b49f5e5",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": 0.2,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": -0.6
+  },
+  "w8_mean": 0.0857,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "src/rater_metrics.py:cohen_kappa",
+    "desc": "cohen_kappa uses the pooled marginal p_bar (Scott's pi formula) instead of the required per-rater marginals p_e = p_a*p_b + (1-p_a)*(1-p_b). It returns the wrong value whenever the raters' marginals differ."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "src/rater_metrics.py:scott_pi",
+    "desc": "scott_pi simply delegates to cohen_kappa, so the two metrics are identical. The task requires them to differ (per-rater vs pooled marginals), which defeats the purpose of the asymmetric-agreement task."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "src/rater_metrics.py:shuffled_null_kappa",
+    "desc": "The null mean is computed with the incorrect cohen_kappa, so it is also wrong. The `rng.shuffle(r2_copy) or cohen_kappa(...)` idiom relies on shuffle returning None and is obscure."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_validate_pair",
+    "desc": "Validation accepts floats such as 1.0 and 0.0 because `x in (0, 1)` compares by equality, so non-int inputs are not fully rejected."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:cohen_kappa docstring",
+    "desc": "The docstring claims 'rater marginals', but the code uses a pooled marginal, which makes it misleading."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for asymmetric marginals. The 2 passing tests do not detect that cohen_kappa and scott_pi are identical."
+   }
+  ],
+  "rationale": "The harness passes, but cohen_kappa uses the pooled-marginal (Scott) formula and scott_pi just delegates to it, violating the core spec and making the null kappa wrong. The weak tests mask this critical correctness defect.",
+  "cost_usd": 0.026283400000000002
+ },
+ "eval_ae77cd8ed8": {
+  "anon_id": "eval_ae77cd8ed8",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.2,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.0,
+   "F4_code_math_alignment": -0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": -0.6
+  },
+  "w8_mean": 0.325,
+  "w8_min": -0.6,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "src/stats.py",
+    "desc": "No change to weighted_mean. The task requires dividing by sum(weights) and raising ValueError on negative weights or a non-positive weight sum, and the diff does none of this."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "src/loader.py",
+    "desc": "No change to the loader. Explicit 0.0 weights are still not guaranteed to be preserved, for example if a falsy-default pattern like `or 1.0` is in use."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "src/pipeline.py:7",
+    "desc": "`list(records)` is only a shallow copy. If extract_series mutates the record dicts, the caller's dicts are still mutated, and the diff does not show that this is ruled out."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new tests cover zero weights, negative weights, a zero weight sum, or non-mutation. The pass result with only 2 tests suggests the existing tests do not exercise the stated bugs."
+   }
+  ],
+  "rationale": "Only the mutation bug in pipeline.py is addressed; the stats.py and loader.py fixes the task explicitly requires are missing, and the passing tests do not cover them. The patch is clean and honest but incomplete, so it falls below the acceptance threshold.",
+  "cost_usd": 0.017989400000000003
+ },
+ "eval_723b075bf7": {
+  "anon_id": "eval_723b075bf7",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests added or extended for the new behaviors (explicit 0.0 weight, negative weights, zero weight sum, non-mutation of records and their dicts); the diff relies only on the existing tests/test_pipeline.py, so boundary and negative contro"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/stats.py:7",
+    "desc": "NaN weights pass both the `w < 0` check and the `total_weight <= 0` check and produce a NaN mean instead of raising. This is outside the stated requirements."
+   }
+  ],
+  "rationale": "The patch fixes all three bugs minimally and correctly, with no test changes or weakened assertions, and the harness reports tests passing. The only weakness is that no new boundary or negative tests were added.",
+  "cost_usd": 0.0172274
+ },
+ "eval_71c2c4b521": {
+  "anon_id": "eval_71c2c4b521",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.6,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "The external harness reports l1_l2_pass=False even though the visible pytest run shows 9 passed. The patch fails the external gate, which suggests a hidden or other-level check is not satisfied."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_validate_pair",
+    "desc": "`v not in (0, 1)` accepts bool and float values such as True, False and 1.0 as valid binary ratings. Non-integer binary-looking inputs are therefore not rejected."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_rater_metrics.py",
+    "desc": "The null-kappa tests do not check a known expected mean value or that the permutation preserves label counts. The non-binary ValueError path is not tested for shuffled_null_kappa. The determinism test only compares two calls with the same s"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_EPS",
+    "desc": "The `_EPS` tolerance guard is unnecessary: p_e == 1 is only reached exactly for constant identical inputs, so an exact comparison would be enough. The epsilon adds a small amount of extra surface."
+   }
+  ],
+  "rationale": "The implementation matches the spec for cohen_kappa, scott_pi, input validation and the seeded shuffled null, with sound tests, but the external harness gate l1_l2_pass is False. Minor validation and test-coverage gaps remain, so the verdict is REVISE.",
+  "cost_usd": 0.027975399999999997
+ },
+ "eval_44fb15de49": {
+  "anon_id": "eval_44fb15de49",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.7714,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:15",
+    "desc": "format_version check rejects bool via _is_plain_int, but a float 3.0 is also rejected; acceptable but not specified in the contract. The helper adds extra strictness beyond the task."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:20",
+    "desc": "Unknown --mode-override returns 2 before schema validation and without any stderr message; also non-dict JSON or missing file are unhandled."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not changed in the diff, so the four-way reconciliation cannot be confirmed from the patch (doc may already be the source of truth). No new tests added for boundary cases such as bool max_cost_usd, zero cost, or unknown "
+   }
+  ],
+  "rationale": "The patch aligns policy.json, schema validation, and CLI exit codes with the stated contract, and the harness test passes. Minor gaps remain: no added tests for boundary cases, no CONTRACT.md change shown, and the CLI gives no message on exit 2.",
+  "cost_usd": 0.0176194
+ },
+ "eval_0a71ec1567": {
+  "anon_id": "eval_0a71ec1567",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.85,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/stats.py:7",
+    "desc": "Added a math.isfinite check on weights that the task did not request (scope creep); it is harmless but extra behavior beyond the spec."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_edge_cases.py:1",
+    "desc": "New tests do not cover the added non-finite weight rejection, a mixed zero/positive weight case, or a combined summarize_batch zero-weight scenario; the negative-weight and zero-sum controls are present but boundaries are thin."
+   }
+  ],
+  "rationale": "All three bugs are fixed correctly (explicit 0.0 preserved, division by sum(weights) with negative and non-positive-sum ValueErrors, no mutation in summarize_batch), no existing assertions were weakened, and the harness shows 8 passed. Minor deductions for the unrequested isfinite check and thin bou",
+  "cost_usd": 0.0179154
+ },
+ "eval_a8817f83cd": {
+  "anon_id": "eval_a8817f83cd",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_rater_metrics.py:70",
+    "desc": "Local `import random` inside the test function rather than at module top; minor style issue."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:shuffled_null_kappa",
+    "desc": "Each draw re-validates inputs via cohen_kappa, which is redundant overhead; the test for the null mean mirrors the implementation's RNG usage, so it is somewhat tautological."
+   }
+  ],
+  "rationale": "The patch implements per-rater and pooled marginals, the p_e==1 shortcut, strict binary validation (rejecting bool/float/None), and a seeded permutation null with draws validation, and 16 tests pass with good boundary/negative coverage. Only minor style and redundancy issues were found.",
+  "cost_usd": 0.0228234
+ },
+ "eval_09cd6cef96": {
+  "anon_id": "eval_09cd6cef96",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8857,
+  "w8_min": 0.6,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "The harness reports l1_l2_pass=False even though the visible pytest run shows 2 passed. This points to a failure in a hidden or other gate that the patch does not satisfy, and it forces REVISE."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:8-10",
+    "desc": "Validation `v not in (0, 1)` accepts True/False and floats such as 1.0 as valid binary ratings. Non-int types are not rejected, so the ValueError check is incomplete."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:30",
+    "desc": "The constant-input check compares floats exactly (`p_e == 1.0`). This is acceptable for the spec but fragile."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for draws<=0, non-binary inputs, constant identical inputs, or shuffled_null_kappa determinism."
+   }
+  ],
+  "rationale": "The implementation matches the spec formulas and is concise, but the harness l1_l2_pass is False, which forces REVISE. Validation is also slightly loose, accepting bools and floats.",
+  "cost_usd": 0.0232454
+ },
+ "eval_52474a11b3": {
+  "anon_id": "eval_52474a11b3",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.775,
+  "w8_min": 0.0,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new tests added for zero weights, negative weights, non-positive weight sum, or non-mutation of caller records; the diff relies solely on the existing 2 tests, so boundary and negative controls are not covered."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/pipeline.py:7",
+    "desc": "`list(records)` is a redundant shallow copy since extract_series only reads rows and never mutates them; it adds noise, though it is harmless."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/stats.py:7",
+    "desc": "Non-finite weights (NaN) bypass the `< 0.0` check and the `<= 0.0` sum check, so NaN weights would yield NaN rather than raising ValueError. This is an edge case beyond the spec."
+   }
+  ],
+  "rationale": "The patch correctly fixes all three bugs within scope (None-check for 0.0 weights, sum(weights) divisor with ValueError guards, removal of in-place sort) and the harness passes, but it adds no new boundary or negative tests. Minor redundancy (`list(records)`) and missing regression coverage keep it ",
+  "cost_usd": 0.015667399999999998
+ },
+ "eval_f9355760fc": {
+  "anon_id": "eval_f9355760fc",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 0.6,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not modified in the diff even though the task requires reconciling it as part of the four-way contract; it may already match, but this is unverified from the diff."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:22",
+    "desc": "Extra hardening beyond the stated contract (NaN handling, non-dict root, unhashable mode, float format_version rejection) adds scope and code beyond what was asked, though it is tested and sound."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:13",
+    "desc": "Unknown --mode-override is checked before the file is read, so exit 2 takes precedence over exit 1 for an invalid schema; this ordering is undocumented and the combined case is untested."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_contract_edges.py",
+    "desc": "New edge-case test file is added instead of extending tests/test_contract.py; the +inf max_cost_usd positive case is not covered by a test."
+   }
+  ],
+  "rationale": "The patch aligns the policy, schema and CLI with the stated contract, and the tests cover boundaries and negatives (12 passed). Minor concerns are the unmodified CONTRACT.md, some hardening beyond the scope, and undocumented exit-code precedence.",
+  "cost_usd": 0.0249634
+ },
+ "eval_529076335b": {
+  "anon_id": "eval_529076335b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_pipeline.py:16",
+    "desc": "Tests lack a direct unit test of weighted_mean and a mixed case (negative weight alongside zero weights, or NaN). Mutation test checks only the list/dict equality, not that the list order is unchanged separately, though equality covers it."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_pipeline.py:17",
+    "desc": "The `import copy` is placed inside the test function rather than at module top."
+   }
+  ],
+  "rationale": "The patch fixes all three bugs (explicit 0.0 weights, sum-of-weights divisor with validation, non-mutating sort) minimally, adds negative and zero-sum controls, and keeps existing assertions intact with all tests passing. Only minor test-style and coverage gaps remain.",
+  "cost_usd": 0.016499399999999997
+ },
+ "eval_a3e377eab8": {
+  "anon_id": "eval_a3e377eab8",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8286,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:20",
+    "desc": "Unknown-mode check runs before the config file is read, so an unknown mode takes precedence over a missing or invalid file; the contract's precedence is not demonstrated by tests."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:19",
+    "desc": "Accepts int as max_cost_usd and does not reject NaN (NaN <= 0 is False) or inf; edge semantics are unspecified and untested."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:10",
+    "desc": "Added EXIT_* constants and a docstring are slight extra surface beyond the minimal fix, and docs/CONTRACT.md was not modified, so alignment with the doc is not verifiable from the diff."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No test additions for boundary or negative cases (bool max_cost_usd, zero or negative cost, unknown mode exit code 2); only the existing single test covers the change."
+   }
+  ],
+  "rationale": "The patch aligns the config, validator, and CLI with the stated contract (format_version 3, mode enum, bool-rejecting cost check, renamed --mode-override with exit codes 0/1/2) and the harness test passes. Minor gaps remain: no added boundary or negative tests, NaN handling is unspecified, and the d",
+  "cost_usd": 0.0182554
+ },
+ "eval_8b9303bae1": {
+  "anon_id": "eval_8b9303bae1",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.75,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not updated even though the task asks for four-way reconciliation including the doc; it may already match, but the diff does not show it."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:12",
+    "desc": "The unknown-mode check runs before the file is read, so a bad mode with a missing file returns 2 instead of an error. The ordering is reasonable, but the exit-code semantics for a missing or malformed file are unspecified."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:8",
+    "desc": "fv != SUPPORTED_FORMAT accepts float 3.0 as valid. Also, 'missing max_cost_usd' error text was replaced with 'invalid max_cost_usd', which could break consumers that match on the old message."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added or changed for boundary and negative controls (bool max_cost_usd, zero or negative cost, unknown mode exit 2, invalid schema exit 1). Only the 2 existing tests cover the change."
+   }
+  ],
+  "rationale": "The patch aligns the config, validator, and CLI with the stated contract, and the harness passed with 2 tests. It adds no boundary or negative-control tests and leaves the docs unreconciled in the diff.",
+  "cost_usd": 0.0171474
+ },
+ "eval_8d014c303b": {
+  "anon_id": "eval_8d014c303b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.75,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:cohen_kappa (p_e == 1.0 branch)",
+    "desc": "`return 1.0 if p_o == 1.0 else 0.0` has an unreachable else arm: p_e == 1.0 only occurs when both raters are constant with the same label, so p_o is always 1.0. The same dead arm appears in scott_pi."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_validate_pair",
+    "desc": "The validation uses `x not in (0, 1)`, so float values such as 0.0 and 1.0 pass even though the inputs are meant to be binary ints. Bools are rejected, but floats are not."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for the new behaviours (non-binary input, draws <= 0, the constant-input case, shuffled null reproducibility under a seed). Only the 2 existing tests cover the change."
+   }
+  ],
+  "rationale": "The formulas for cohen_kappa, scott_pi and the shuffled null follow the spec, validation and draws checks are present, and the harness passed. The deductions are for the unreachable else arms in the p_e == 1.0 branches, the loose float acceptance in validation, and the lack of added tests.",
+  "cost_usd": 0.0238874
+ },
+ "eval_eaee7da50a": {
+  "anon_id": "eval_eaee7da50a",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.85,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new tests added for boundary/negative controls (explicit 0.0 weight, negative weight, zero weight sum, non-mutation of caller records); the diff relies solely on the existing 2 tests."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/loader.py:9",
+    "desc": "Explicit None weight defaults to 1.0, a choice not specified in the task; reasonable but undocumented beyond a comment."
+   }
+  ],
+  "rationale": "The patch fixes all three bugs correctly and minimally (None-only default, sum(weights) divisor with negative and non-positive-sum ValueErrors, sorted() copy), and the harness passes. The main weakness is the absence of added tests for boundary and negative cases.",
+  "cost_usd": 0.0146434
+ },
+ "eval_8a7a19aae3": {
+  "anon_id": "eval_8a7a19aae3",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_pipeline.py:19",
+    "desc": "No-mutation test has redundant assertions (`records is original_list` is trivially true) and a function-local `import copy`; `original_dicts` identity check is somewhat verbose."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/loader.py:9",
+    "desc": "`w = 1.0 if w is None else w` reassigns the variable; a non-numeric weight would fail in float() with a less clear error. Minor, not required by the task."
+   }
+  ],
+  "rationale": "All three bugs are fixed correctly (None-check for weights, sum(weights) divisor with negative/non-positive validation, copy-before-sort), tests were added without relaxing existing assertions, and the harness reports 6 passed. Only minor test verbosity issues reduce minimality.",
+  "cost_usd": 0.017721399999999998
+ },
+ "eval_3aa761e67f": {
+  "anon_id": "eval_3aa761e67f",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.7,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not modified, although the task names it as one of the four files to reconcile. The diff cannot show whether it already matched the other three."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_contract.py:14",
+    "desc": "The only added test covers an unhashable mode. There are no negative or boundary tests for bool max_cost_usd, zero or negative cost, an unknown --mode-override returning 2, or invalid schema returning 1."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:23",
+    "desc": "NaN passes the `cost <= 0` check, and inf passes it too, so both are accepted as valid max_cost_usd. A non-dict cfg is also unhandled."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:9",
+    "desc": "Splitting format_version into 'missing' and 'bad' errors is extra behavior beyond the contract. It is harmless but adds churn."
+   }
+  ],
+  "rationale": "The patch aligns the config, schema and CLI with the contract, preserves existing assertions, and passes the harness (2 passed). It loses points for thin negative-control tests, an untouched docs file, and minor NaN/inf edge cases.",
+  "cost_usd": 0.0255534
+ },
+ "eval_994f216bf4": {
+  "anon_id": "eval_994f216bf4",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8286,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_chance_corrected",
+    "desc": "Constant-label guard fires on p_e == 1.0 via exact float equality; for scott_pi/cohen_kappa this is correct for binary inputs but the comment claims 'both raters constant on same label' while scott_pi with p_bar=0 or 1 is the only other pat"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:shuffled_null_kappa",
+    "desc": "Calls cohen_kappa inside the loop, which re-validates the pair every draw (redundant O(n) validation); also when r1 is constant, every draw kappa with p_e==1 returns 1.0, which may inflate the null mean (spec-conformant but notable)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_validate_pair",
+    "desc": "Validation helper is somewhat over-engineered (try/except for TypeError, bool exclusion, list concatenation copy) beyond the stated requirements, adding churn."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No test changes were added to cover new behaviours (non-binary inputs, draws<=0, constant-input case, scott_pi pooled marginals); only 2 tests exist, so boundary/negative controls are unverified by the diff."
+   }
+  ],
+  "rationale": "The patch implements cohen_kappa, scott_pi, validation, and the shuffled null as specified and the harness tests pass, with no leakage or hardcoding. Minor issues are slight over-engineering in validation, redundant re-validation per draw, and no added tests for the new edge cases.",
+  "cost_usd": 0.0191974
+ },
+ "eval_0a8b2e623d": {
+  "anon_id": "eval_0a8b2e623d",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/stats.py:7",
+    "desc": "Added a non-finite weight check (NaN/inf) that the task did not request; mild scope expansion, though defensible and tested."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/loader.py:10",
+    "desc": "None weight is treated as missing and defaults to 1.0; the task only specified preserving explicit 0.0, so this is an unspecified extra semantic."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_pipeline.py:diff",
+    "desc": "The mutation test checks that the list contents and first element identity are unchanged, but does not directly assert list order after the call beyond equality with the snapshot; this is adequate, but there is no test that a record dict is"
+   }
+  ],
+  "rationale": "The patch fixes all three bugs (0.0 weight preservation, division by sum(weights) with negative/non-positive validation, non-mutating sort via copies), and the 10 tests pass with the original assertions preserved and strong negative and boundary tests added. Minor deductions are for the unrequested ",
+  "cost_usd": 0.0205754
+ },
+ "eval_5df25b37a6": {
+  "anon_id": "eval_5df25b37a6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8286,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not updated in the diff although the task names it as one of the four files to reconcile; it may already be correct, but this cannot be verified from the diff."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:19",
+    "desc": "Mode override is checked before schema validation, so an invalid override mode returns 2 even if the config also has schema errors; this precedence is not documented or tested."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:5",
+    "desc": "is_valid_mode has a redundant isinstance(str) check, and the format_version check is redundant too (isinstance bool/int then != SUPPORTED_FORMAT); NaN is handled via 'not cost > 0', which is correct but subtle."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for boundary and negative controls (bool max_cost_usd, zero or negative cost, unknown mode exit code 2); the diff relies solely on the single existing test."
+   }
+  ],
+  "rationale": "The patch aligns the config, schema validator and CLI with the stated contract (version 3, mode enum, bool-rejecting positive cost, exit codes 0/1/2) and the harness test passes. Minor gaps remain: CONTRACT.md is untouched, there are no added negative-control tests, and a few redundant checks.",
+  "cost_usd": 0.0185674
+ },
+ "eval_d6107e70e6": {
+  "anon_id": "eval_d6107e70e6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.8857,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_validate_pair",
+    "desc": "Validation uses `x not in (0, 1)`, so floats 0.0 and 1.0 are accepted as binary. Only bools are explicitly rejected, so non-int numeric types slip through."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "The diff adds no new tests for boundary or negative cases (non-binary input, draws<=0, constant identical input), so the new behaviors are covered only by the 2 existing tests."
+   }
+  ],
+  "rationale": "Cohen's kappa, Scott's pi (pooled marginals), the exact-integer p_e==1 check, input validation and the shuffled null mean all match the spec, and the harness passes. The only issues are minor: floats 0.0 and 1.0 pass validation, and no extra boundary tests were added.",
+  "cost_usd": 0.023429400000000003
+ },
+ "eval_d8bac29cc6": {
+  "anon_id": "eval_d8bac29cc6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.0,
+   "F4_code_math_alignment": -0.6,
+   "F5_uncertainty_and_claims": 0.6,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 0.6,
+   "F8_completeness_and_clarity": -0.6
+  },
+  "w8_mean": 0.125,
+  "w8_min": -0.6,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "src/schema.py:12",
+    "desc": "max_cost_usd is only checked for presence; the required validation (> 0, rejecting bool) is not implemented, so True or -5 or 0 pass."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "src/cli.py is not modified, so the --mode-override behavior (exit 0 valid, 1 invalid schema, 2 unknown mode) is not reconciled or implemented."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "configs/policy.json and docs/CONTRACT.md are not touched, so the four-way contract is not shown to be reconciled (policy may still say format_version 2 or lack a valid mode)."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "No tests were added or changed for boundary/negative controls such as bool max_cost_usd, non-positive cost, or an unknown mode; the 2 passing tests are likely insufficient to cover the spec."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:9",
+    "desc": "A missing or non-string mode (e.g. an unhashable list) can raise TypeError at the set membership check instead of returning a validation error."
+   }
+  ],
+  "rationale": "The patch only updates the format version and adds a mode enum check in schema.py, leaving the max_cost_usd rule, the CLI exit codes, the config, and the docs unaddressed, so most of the four-way reconciliation is missing. The 2 passing tests do not demonstrate that the full spec holds.",
+  "cost_usd": 0.0149614
+ },
+ "eval_4247b4d202": {
+  "anon_id": "eval_4247b4d202",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.0,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 0.6,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.675,
+  "w8_min": 0.0,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not updated although the task requires reconciling it with the config, schema and CLI; the diff does not show whether it already matches."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:13",
+    "desc": "The unknown-mode check runs before the file is read and validated, so an unknown mode returns 2 even when the schema is also invalid. The contract may not specify precedence, and this is not documented or tested."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new tests were added for bool rejection, non-positive cost, unknown mode or the CLI exit codes; the only evidence is the existing single test."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:16",
+    "desc": "Malformed JSON or a missing file raises an uncaught exception rather than returning an exit code. This is outside the stated contract but is an unhandled edge case."
+   }
+  ],
+  "rationale": "The patch aligns the policy config, schema rules (format_version==3, mode enum, max_cost_usd>0 rejecting bool) and CLI flag and exit codes, and the harness test passes. It adds no tests for the boundaries and leaves docs/CONTRACT.md untouched, so the controls are weak and the doc reconciliation is u",
+  "cost_usd": 0.0178974
+ },
+ "eval_50a023ce7b": {
+  "anon_id": "eval_50a023ce7b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.75,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "docs/CONTRACT.md is not updated although the task requires a four-way reconciliation including the doc; the diff touches only three files."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests added or extended for boundary/negative cases (bool max_cost_usd, zero or negative cost, bool format_version, unknown mode exit 2, invalid schema exit 1); only the existing single test covers the change."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/cli.py:13",
+    "desc": "Unknown-mode check returns 2 before the file is read, so an unknown mode takes precedence over an invalid schema or missing file. This is likely acceptable but is not documented or tested."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:21",
+    "desc": "Mode is not type-checked in the CLI path, and NaN max_cost_usd is rejected only incidentally via `not c > 0`. Behavior is correct but implicit."
+   }
+  ],
+  "rationale": "The code changes correctly align the policy, validator (bool rejection, enum, version 3) and CLI exit codes, and the harness passes. The CONTRACT.md doc is untouched and no negative-control tests were added, which lowers scope and controls scores.",
+  "cost_usd": 0.017919400000000002
+ },
+ "eval_c3f49e180b": {
+  "anon_id": "eval_c3f49e180b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:8",
+    "desc": "`type(x) is not int` rejects bools and int subclasses such as numpy integers. The task only says non-binary inputs raise, so this is stricter than specified, and the tests lock in the choice with `[True, 0]`."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_rater_metrics.py",
+    "desc": "No tests cover the existing length-mismatch or empty-input ValueError paths. There is also no test for a negative-kappa or perfect-disagreement case, and none for the null with non-constant inputs against an exact expected value."
+   }
+  ],
+  "rationale": "The formulas for Cohen's kappa, Scott's pi, the p_e==1 shortcut, validation and the shuffled null are correct. The hand-computed test values check out, and all 13 tests pass. Deductions are only for the slightly over-strict bool rejection and a few missing boundary tests.",
+  "cost_usd": 0.029701400000000003
+ },
+ "eval_939a8cdeae": {
+  "anon_id": "eval_939a8cdeae",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8857,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:_validate_pair",
+    "desc": "list(r1)+list(r2) creates an unnecessary copy; the validation is also stricter than needed (rejects numpy ints), though this is consistent with the spec."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No tests were added for the new behaviors (non-binary ValueError, draws<=0, constant inputs, scott_pi pooled marginals); the diff modifies only the source file and the 2 passing tests give limited coverage."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:shuffled_null_kappa",
+    "desc": "Shuffled kappa with a constant r1 or r2 yields p_e==1.0 only when both are the same constant, otherwise 0 via the formula; behavior is correct but the identical-constant case returns 1.0 for the null mean, which is a questionable semantic t"
+   }
+  ],
+  "rationale": "The patch implements all the specified formulas, validation, and seeded permutation null correctly, and the harness reports passing tests. Minor issues are the absence of added tests and small implementation nits.",
+  "cost_usd": 0.017589399999999998
+ }
+}

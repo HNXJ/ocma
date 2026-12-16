@@ -1,0 +1,1113 @@
+{
+  "empirical_ocma1_rho": {
+    "A2": {
+      "n_trials": 54,
+      "m_defects": 3,
+      "p_hat": 0.1235,
+      "var_obs": 0.4263,
+      "var_binom": 0.3246,
+      "rho_hat": 0.1565
+    },
+    "D0": {
+      "n_trials": 54,
+      "m_defects": 3,
+      "p_hat": 0.1358,
+      "var_obs": 0.3592,
+      "var_binom": 0.3521,
+      "rho_hat": 0.0101
+    },
+    "D2": {
+      "n_trials": 54,
+      "m_defects": 3,
+      "p_hat": 0.1481,
+      "var_obs": 0.6289,
+      "var_binom": 0.3786,
+      "rho_hat": 0.3306
+    }
+  },
+  "n_sim": 400,
+  "assumed_true_e_ratio": 1.3,
+  "assumed_true_der_diff": 0.0,
+  "grid": [
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.5375,
+      "power_ni_marg": 0.0775,
+      "joint_power": 0.0475
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.5175,
+      "power_ni_marg": 0.175,
+      "joint_power": 0.0925
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.5575,
+      "power_ni_marg": 0.41,
+      "joint_power": 0.2475
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.69,
+      "power_ni_marg": 0.125,
+      "joint_power": 0.0825
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.695,
+      "power_ni_marg": 0.2425,
+      "joint_power": 0.18
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.6675,
+      "power_ni_marg": 0.545,
+      "joint_power": 0.36
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.7925,
+      "power_ni_marg": 0.135,
+      "joint_power": 0.1075
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.81,
+      "power_ni_marg": 0.27,
+      "joint_power": 0.215
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.8075,
+      "power_ni_marg": 0.6425,
+      "joint_power": 0.515
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.85,
+      "power_ni_marg": 0.1275,
+      "joint_power": 0.1125
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.835,
+      "power_ni_marg": 0.37,
+      "joint_power": 0.3075
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2127,
+      "power_eff_marg": 0.885,
+      "power_ni_marg": 0.735,
+      "joint_power": 0.645
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.5375,
+      "power_ni_marg": 0.2025,
+      "joint_power": 0.11
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.545,
+      "power_ni_marg": 0.4525,
+      "joint_power": 0.26
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.5175,
+      "power_ni_marg": 0.8475,
+      "joint_power": 0.4275
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.705,
+      "power_ni_marg": 0.2375,
+      "joint_power": 0.1725
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.6575,
+      "power_ni_marg": 0.595,
+      "joint_power": 0.39
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.6775,
+      "power_ni_marg": 0.9375,
+      "joint_power": 0.6475
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.84,
+      "power_ni_marg": 0.28,
+      "joint_power": 0.225
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.835,
+      "power_ni_marg": 0.7025,
+      "joint_power": 0.59
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.7975,
+      "power_ni_marg": 0.985,
+      "joint_power": 0.79
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.9075,
+      "power_ni_marg": 0.3675,
+      "joint_power": 0.3325
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.885,
+      "power_ni_marg": 0.7475,
+      "joint_power": 0.6575
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1302,
+      "power_eff_marg": 0.86,
+      "power_ni_marg": 0.995,
+      "joint_power": 0.855
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.535,
+      "power_ni_marg": 0.2225,
+      "joint_power": 0.1275
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.535,
+      "power_ni_marg": 0.52,
+      "joint_power": 0.275
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.535,
+      "power_ni_marg": 0.93,
+      "joint_power": 0.5125
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.63,
+      "power_ni_marg": 0.31,
+      "joint_power": 0.2025
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.7075,
+      "power_ni_marg": 0.6725,
+      "joint_power": 0.49
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.72,
+      "power_ni_marg": 0.9725,
+      "joint_power": 0.6975
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.83,
+      "power_ni_marg": 0.35,
+      "joint_power": 0.28
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.7725,
+      "power_ni_marg": 0.815,
+      "joint_power": 0.6225
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.7725,
+      "power_ni_marg": 0.985,
+      "joint_power": 0.7575
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.8525,
+      "power_ni_marg": 0.395,
+      "joint_power": 0.345
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.8575,
+      "power_ni_marg": 0.8275,
+      "joint_power": 0.7125
+    },
+    {
+      "rho": 0.0,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1165,
+      "power_eff_marg": 0.8425,
+      "power_ni_marg": 1.0,
+      "joint_power": 0.8425
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.535,
+      "power_ni_marg": 0.075,
+      "joint_power": 0.035
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.52,
+      "power_ni_marg": 0.1775,
+      "joint_power": 0.09
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.5175,
+      "power_ni_marg": 0.3125,
+      "joint_power": 0.145
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.665,
+      "power_ni_marg": 0.1,
+      "joint_power": 0.055
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.7025,
+      "power_ni_marg": 0.1925,
+      "joint_power": 0.13
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.6775,
+      "power_ni_marg": 0.455,
+      "joint_power": 0.2875
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.8475,
+      "power_ni_marg": 0.09,
+      "joint_power": 0.075
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.765,
+      "power_ni_marg": 0.1925,
+      "joint_power": 0.14
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.8125,
+      "power_ni_marg": 0.4825,
+      "joint_power": 0.395
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.87,
+      "power_ni_marg": 0.1125,
+      "joint_power": 0.105
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.865,
+      "power_ni_marg": 0.25,
+      "joint_power": 0.215
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2444,
+      "power_eff_marg": 0.8725,
+      "power_ni_marg": 0.5925,
+      "joint_power": 0.4975
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.505,
+      "power_ni_marg": 0.0775,
+      "joint_power": 0.05
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.5025,
+      "power_ni_marg": 0.225,
+      "joint_power": 0.1225
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.5225,
+      "power_ni_marg": 0.5025,
+      "joint_power": 0.265
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.655,
+      "power_ni_marg": 0.11,
+      "joint_power": 0.0725
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.71,
+      "power_ni_marg": 0.27,
+      "joint_power": 0.1925
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.7175,
+      "power_ni_marg": 0.6775,
+      "joint_power": 0.4725
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.795,
+      "power_ni_marg": 0.1475,
+      "joint_power": 0.1225
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.7775,
+      "power_ni_marg": 0.37,
+      "joint_power": 0.285
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.7675,
+      "power_ni_marg": 0.74,
+      "joint_power": 0.56
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.8975,
+      "power_ni_marg": 0.155,
+      "joint_power": 0.1475
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.8675,
+      "power_ni_marg": 0.46,
+      "joint_power": 0.41
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.1896,
+      "power_eff_marg": 0.8775,
+      "power_ni_marg": 0.8375,
+      "joint_power": 0.74
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.49,
+      "power_ni_marg": 0.115,
+      "joint_power": 0.045
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.4975,
+      "power_ni_marg": 0.2175,
+      "joint_power": 0.105
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.565,
+      "power_ni_marg": 0.535,
+      "joint_power": 0.31
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.695,
+      "power_ni_marg": 0.1375,
+      "joint_power": 0.1125
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.705,
+      "power_ni_marg": 0.3275,
+      "joint_power": 0.245
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.7,
+      "power_ni_marg": 0.6825,
+      "joint_power": 0.485
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.7825,
+      "power_ni_marg": 0.155,
+      "joint_power": 0.1225
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.81,
+      "power_ni_marg": 0.4375,
+      "joint_power": 0.3575
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.8025,
+      "power_ni_marg": 0.7975,
+      "joint_power": 0.65
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.9075,
+      "power_ni_marg": 0.195,
+      "joint_power": 0.165
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.8425,
+      "power_ni_marg": 0.41,
+      "joint_power": 0.355
+    },
+    {
+      "rho": 0.16,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.182,
+      "power_eff_marg": 0.86,
+      "power_ni_marg": 0.875,
+      "joint_power": 0.7475
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.555,
+      "power_ni_marg": 0.0575,
+      "joint_power": 0.035
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.5475,
+      "power_ni_marg": 0.1275,
+      "joint_power": 0.0725
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.5,
+      "power_ni_marg": 0.265,
+      "joint_power": 0.135
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.68,
+      "power_ni_marg": 0.0475,
+      "joint_power": 0.025
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.6875,
+      "power_ni_marg": 0.1775,
+      "joint_power": 0.1075
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.6925,
+      "power_ni_marg": 0.375,
+      "joint_power": 0.2575
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.8175,
+      "power_ni_marg": 0.0725,
+      "joint_power": 0.05
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.825,
+      "power_ni_marg": 0.2,
+      "joint_power": 0.165
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.745,
+      "power_ni_marg": 0.43,
+      "joint_power": 0.325
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.86,
+      "power_ni_marg": 0.09,
+      "joint_power": 0.075
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.8675,
+      "power_ni_marg": 0.2375,
+      "joint_power": 0.21
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 3,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.274,
+      "power_eff_marg": 0.9075,
+      "power_ni_marg": 0.475,
+      "joint_power": 0.425
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.485,
+      "power_ni_marg": 0.0375,
+      "joint_power": 0.025
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.5425,
+      "power_ni_marg": 0.14,
+      "joint_power": 0.075
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.47,
+      "power_ni_marg": 0.375,
+      "joint_power": 0.185
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.6875,
+      "power_ni_marg": 0.075,
+      "joint_power": 0.0475
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.655,
+      "power_ni_marg": 0.18,
+      "joint_power": 0.12
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.6875,
+      "power_ni_marg": 0.4725,
+      "joint_power": 0.3175
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.7725,
+      "power_ni_marg": 0.1025,
+      "joint_power": 0.09
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.79,
+      "power_ni_marg": 0.2475,
+      "joint_power": 0.2
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.7875,
+      "power_ni_marg": 0.5525,
+      "joint_power": 0.43
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.86,
+      "power_ni_marg": 0.11,
+      "joint_power": 0.1075
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.8875,
+      "power_ni_marg": 0.265,
+      "joint_power": 0.2275
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 8,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.237,
+      "power_eff_marg": 0.9,
+      "power_ni_marg": 0.665,
+      "joint_power": 0.59
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.56,
+      "power_ni_marg": 0.07,
+      "joint_power": 0.0475
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.5725,
+      "power_ni_marg": 0.1475,
+      "joint_power": 0.09
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 27,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.5625,
+      "power_ni_marg": 0.375,
+      "joint_power": 0.2075
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.6625,
+      "power_ni_marg": 0.1,
+      "joint_power": 0.0625
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.7075,
+      "power_ni_marg": 0.19,
+      "joint_power": 0.1225
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 36,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.6925,
+      "power_ni_marg": 0.5,
+      "joint_power": 0.3475
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.7875,
+      "power_ni_marg": 0.1175,
+      "joint_power": 0.09
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.7925,
+      "power_ni_marg": 0.28,
+      "joint_power": 0.21
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 45,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.7875,
+      "power_ni_marg": 0.55,
+      "joint_power": 0.415
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.03,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.86,
+      "power_ni_marg": 0.1375,
+      "joint_power": 0.1125
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.05,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.87,
+      "power_ni_marg": 0.2875,
+      "joint_power": 0.2325
+    },
+    {
+      "rho": 0.33,
+      "m_defects": 10,
+      "k_tasks": 54,
+      "margin": 0.08,
+      "sd_task_der_diff": 0.2321,
+      "power_eff_marg": 0.8525,
+      "power_ni_marg": 0.635,
+      "joint_power": 0.555
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_4bb7c5b490",
+ "task_id": "C10_drift_doc_default",
+ "stratum": "drift_repair",
+ "task_prompt": "Fix `configs/stats.json` and `src/stats_cfg.py` so defaults match `docs/STATS_DEFAULTS.md` (`seed=0`, `draws=1000`, `alpha=0.05`; non-positive draws or out-of-range alpha raise `ValueError`) and explicit `seed=0` overrides are never replaced by fallback defaults. Make `tests/test_stats_cfg.py` pass.",
+ "git_diff": "diff --git a/configs/stats.json b/configs/stats.json\nindex d4e49ea..9d8bdc3 100644\n--- a/configs/stats.json\n+++ b/configs/stats.json\n@@ -1,4 +1,5 @@\n {\n-  \"draws\": 200,\n-  \"alpha\": 0.1\n+  \"seed\": 0,\n+  \"draws\": 1000,\n+  \"alpha\": 0.05\n }\ndiff --git a/src/stats_cfg.py b/src/stats_cfg.py\nindex d4d6571..68d7735 100644\n--- a/src/stats_cfg.py\n+++ b/src/stats_cfg.py\n@@ -1,6 +1,26 @@\n import json\n from pathlib import Path\n \n+# Defaults documented in docs/STATS_DEFAULTS.md\n+DEFAULTS = {'seed': 0, 'draws': 1000, 'alpha': 0.05}\n+\n+\n def load_stats_cfg(path: Path) -> dict:\n     raw = json.loads(Path(path).read_text(encoding='utf-8'))\n-    return {'seed': raw.get('seed') or 42, 'draws': raw.get('draws') or 200, 'alpha': raw.get('alpha') or 0.1}\n+\n+    cfg = {}\n+    for key, default in DEFAULTS.items():\n+        # Only a missing key (or JSON null) falls back to the default.\n+        # Falsy-but-valid values such as seed=0 must be preserved.\n+        value = raw.get(key)\n+        cfg[key] = default if value is None else value\n+\n+    draws = cfg['draws']\n+    if isinstance(draws, bool) or not isinstance(draws, int) or draws <= 0:\n+        raise ValueError(f'draws must be a positive integer, got {draws!r}')\n+\n+    alpha = cfg['alpha']\n+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not (0 < alpha < 1):\n+        raise ValueError(f'alpha must be in (0, 1), got {alpha!r}')\n+\n+    return cfg\n",
+ "l1_l2_pass": false,
+ "pytest_summary": "1 passed in 0.01s"
+}

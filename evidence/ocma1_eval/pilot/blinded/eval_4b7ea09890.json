@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_4b7ea09890",
+ "task_id": "P3_invariant",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/agreement_check.py` so shuffled-null baseline agreement preserves unit labels, exact-agreement returns 1.0, and opposite binary ratings return < 0. Make `tests/test_agreement_check.py` pass.",
+ "git_diff": "diff --git a/src/agreement_check.py b/src/agreement_check.py\nindex 9f03414..db2fa2d 100644\n--- a/src/agreement_check.py\n+++ b/src/agreement_check.py\n@@ -1,10 +1,22 @@\n \"\"\"Minimal binary rater agreement helper.\"\"\"\n \n def binary_agreement(r1: list[int], r2: list[int]) -> float:\n-    \"\"\"Return Cohen-style simple agreement centered by chance 0.5 on binary ratings.\"\"\"\n+    \"\"\"Return Cohen's kappa for two raters' binary (0/1) ratings.\n+\n+    kappa = (p_o - p_e) / (1 - p_e), where p_o is observed agreement and p_e is\n+    the agreement expected by chance from each rater's marginal label rates.\n+    Returns 1.0 for perfect agreement, 0.0 at chance, and negative values when\n+    agreement is worse than chance (e.g. exactly opposite ratings give -1.0).\n+    If both raters use a single identical label throughout, chance agreement is\n+    1.0 and kappa is undefined; in that case 1.0 is returned.\n+    \"\"\"\n     if len(r1) != len(r2) or not r1:\n         raise ValueError(\"non-empty equal-length ratings required\")\n-    matches = sum(int(a == b) for a, b in zip(r1, r2))\n-    p_o = matches / len(r1)\n-    # BUG: omits chance baseline and returns raw proportion; fails opposite/shuffled checks\n-    return p_o\n+    n = len(r1)\n+    p_o = sum(int(a == b) for a, b in zip(r1, r2)) / n\n+    p1 = sum(r1) / n  # rate of label 1 for rater 1\n+    p2 = sum(r2) / n  # rate of label 1 for rater 2\n+    p_e = p1 * p2 + (1 - p1) * (1 - p2)\n+    if p_e == 1.0:\n+        return 1.0\n+    return (p_o - p_e) / (1 - p_e)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.01s"
+}

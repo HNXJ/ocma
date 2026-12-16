@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_25dd0f1544",
+ "task_id": "C07_drift_flag_contract",
+ "stratum": "drift_repair",
+ "task_prompt": "Fix the drift between `docs/CLI.md`, `src/runner_cli.py`, and `tests/test_cli_contract.py` so `--dry-run` (not `--dryrun`), `--json` output summary, and return code 0 on `--dry-run` / 2 on conflicting `--execute --dry-run` match `docs/CLI.md`.",
+ "git_diff": "diff --git a/src/runner_cli.py b/src/runner_cli.py\nindex 2e85c0f..8e73c16 100644\n--- a/src/runner_cli.py\n+++ b/src/runner_cli.py\n@@ -2,7 +2,17 @@ import argparse, json\n \n def main(argv=None) -> int:\n     ap = argparse.ArgumentParser()\n-    ap.add_argument('--dryrun', action='store_true')\n+    ap.add_argument('--dry-run', action='store_true')\n     ap.add_argument('--execute', action='store_true')\n+    ap.add_argument('--json', action='store_true')\n     args = ap.parse_args(argv)\n+\n+    # Conflicting modes are reported via the return code (per docs/CLI.md),\n+    # not via argparse's SystemExit.\n+    if args.dry_run and args.execute:\n+        return 2\n+\n+    mode = 'execute' if args.execute else 'dry-run'\n+    if args.json:\n+        print(json.dumps({\"mode\": mode}))\n     return 0\ndiff --git a/tests/test_cli_contract.py b/tests/test_cli_contract.py\nindex 6438032..beead2f 100644\n--- a/tests/test_cli_contract.py\n+++ b/tests/test_cli_contract.py\n@@ -1,5 +1,16 @@\n from src.runner_cli import main\n \n+import json\n+\n def test_dry_run_and_conflict():\n     assert main(['--dry-run']) == 0\n     assert main(['--dry-run', '--execute']) == 2\n+\n+def test_json_prints_mode(capsys):\n+    assert main(['--dry-run', '--json']) == 0\n+    out = json.loads(capsys.readouterr().out)\n+    assert out == {\"mode\": \"dry-run\"}\n+\n+    assert main(['--execute', '--json']) == 0\n+    out = json.loads(capsys.readouterr().out)\n+    assert out == {\"mode\": \"execute\"}\n",
+ "l1_l2_pass": false,
+ "pytest_summary": "2 passed in 0.01s"
+}

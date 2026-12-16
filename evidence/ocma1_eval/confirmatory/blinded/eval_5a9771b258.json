@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_5a9771b258",
+ "task_id": "C12_drift_exit_code",
+ "stratum": "drift_repair",
+ "task_prompt": "Fix `src/gate.py` so exit codes follow `docs/EXIT_CODES.md` (`0` when clean and >=1 item checked, `1` when findings exist, `2` when path missing or empty/unparseable JSON, `3` when `'stop': true` tripwire is set even if clean otherwise), without using `git grep`/exit-code collapsing. Make `tests/test_gate.py` pass.",
+ "git_diff": "diff --git a/src/gate.py b/src/gate.py\nindex af6b863..2236875 100644\n--- a/src/gate.py\n+++ b/src/gate.py\n@@ -2,5 +2,21 @@ import json, sys\n from pathlib import Path\n \n def run_gate(path: Path) -> int:\n-    data = json.loads(Path(path).read_text(encoding='utf-8'))\n-    return 1 if data.get('findings') else 0\n+    # 2: missing file, invalid JSON / bad UTF-8, or non-object payload\n+    try:\n+        data = json.loads(Path(path).read_text(encoding='utf-8'))\n+    except (OSError, ValueError):\n+        return 2\n+    if not isinstance(data, dict):\n+        return 2\n+    # 2: empty or missing items\n+    if not data.get('items'):\n+        return 2\n+    # 3: stop tripwire overrides findings/clean\n+    if data.get('stop') is True:\n+        return 3\n+    # 1: findings present\n+    if data.get('findings'):\n+        return 1\n+    # 0: clean and items non-empty\n+    return 0\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_058709fac9",
+ "task_id": "C03_bugfix_default_zero",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/defaults.py` so `apply_defaults(cfg, base)` preserves explicit falsy overrides (`0`, `0.0`, `False`, `\"\"`) whenever key is present with non-None value, rejects non-dict inputs with `TypeError`, and returns a fresh dict without mutating `cfg` or `base` (including nested `tags` lists). Make `tests/test_defaults.py` pass.",
+ "git_diff": "diff --git a/src/defaults.py b/src/defaults.py\nindex 3c29ea0..bb9f076 100644\n--- a/src/defaults.py\n+++ b/src/defaults.py\n@@ -1,4 +1,22 @@\n+import copy\n+\n+\n def apply_defaults(cfg: dict, base: dict) -> dict:\n+    \"\"\"Return a new dict: ``base`` values filled in for keys that ``cfg`` lacks\n+    or maps to ``None``. Explicit falsy overrides (0, 0.0, False, \"\") are kept.\n+\n+    Neither input is mutated, and the result shares no mutable objects with\n+    either input.\n+    \"\"\"\n+    if not isinstance(cfg, dict):\n+        raise TypeError(f\"cfg must be a dict, got {type(cfg).__name__}\")\n+    if not isinstance(base, dict):\n+        raise TypeError(f\"base must be a dict, got {type(base).__name__}\")\n+\n+    out = {}\n     for k, v in base.items():\n-        cfg[k] = cfg.get(k) or v\n-    return cfg\n+        out[k] = copy.deepcopy(v)\n+    for k, v in cfg.items():\n+        if v is not None:\n+            out[k] = copy.deepcopy(v)\n+    return out\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.00s"
+}

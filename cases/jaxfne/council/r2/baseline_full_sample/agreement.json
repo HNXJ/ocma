@@ -1,0 +1,60 @@
+{
+ "seed": 0,
+ "draws": 1000,
+ "rounds": {
+  "round1": {
+   "raters": [
+    "rA.json",
+    "rB.json",
+    "rC.json"
+   ],
+   "papers": 25,
+   "uncited_set_null": 11,
+   "H1": {
+    "alpha": 0.9017860380779692,
+    "shuffle_p95": 0.3490130137035521,
+    "shuffle_mean": 0.2204345843498184,
+    "above_p95": true
+   },
+   "H2": {
+    "alpha": 0.9272486671160681,
+    "shuffle_p95": 0.2084003517225813,
+    "shuffle_mean": 0.0763462609329926,
+    "above_p95": true
+   },
+   "H3": {
+    "alpha": 0.8357563202946153,
+    "shuffle_p95": 0.3415862194119552,
+    "shuffle_mean": 0.21053900809573145,
+    "above_p95": true
+   }
+  },
+  "feedback": {
+   "raters": [
+    "rA.rev.json",
+    "rB.rev.json",
+    "rC.rev.json"
+   ],
+   "papers": 25,
+   "uncited_set_null": 7,
+   "H1": {
+    "alpha": 0.9474093618509394,
+    "shuffle_p95": 0.38263267064492457,
+    "shuffle_mean": 0.25157147517116657,
+    "above_p95": true
+   },
+   "H2": {
+    "alpha": 0.9854443891284352,
+    "shuffle_p95": 0.2152251398664502,
+    "shuffle_mean": 0.07863147196556897,
+    "above_p95": true
+   },
+   "H3": {
+    "alpha": 0.9421729907626292,
+    "shuffle_p95": 0.4447249310619278,
+    "shuffle_mean": 0.34761553297688075,
+    "above_p95": true
+   }
+  }
+ }
+}

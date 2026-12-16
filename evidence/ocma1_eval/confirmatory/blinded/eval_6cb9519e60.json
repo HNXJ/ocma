@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_6cb9519e60",
+ "task_id": "C04_bugfix_path_escape",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/path_guard.py` and `src/reader.py` so `resolve_under_root(root, rel)` blocks empty/absolute paths, `..` traversal, prefix-sibling bypasses (`/tmp/root_evil` vs `/tmp/root`), and symlinks pointing outside `root` with `ValueError`, and `read_safe_text(root, rel)` enforces the same check via resolved paths. Make `tests/test_path_guard.py` pass.",
+ "git_diff": "diff --git a/src/path_guard.py b/src/path_guard.py\nindex fea66b6..06c6bf3 100644\n--- a/src/path_guard.py\n+++ b/src/path_guard.py\n@@ -1,4 +1,25 @@\n from pathlib import Path\n \n+\n def resolve_under_root(root: Path, rel: str) -> Path:\n-    return Path(root) / rel\n+    \"\"\"Return the resolved path for ``rel`` under ``root``.\n+\n+    Raises ValueError if ``rel`` is empty, absolute, contains a ``..``\n+    component, or resolves (following symlinks) to a location outside\n+    ``root``. The containment check compares path components, so a sibling\n+    such as ``/tmp/root_evil`` is not mistaken for ``/tmp/root``.\n+    \"\"\"\n+    if not isinstance(rel, str) or rel == '':\n+        raise ValueError('empty path')\n+\n+    rel_path = Path(rel)\n+    if rel_path.is_absolute() or rel_path.drive or rel_path.root:\n+        raise ValueError(f'absolute path not allowed: {rel!r}')\n+    if '..' in rel_path.parts:\n+        raise ValueError(f'parent traversal not allowed: {rel!r}')\n+\n+    root_resolved = Path(root).resolve()\n+    candidate = (root_resolved / rel_path).resolve()\n+    if candidate != root_resolved and root_resolved not in candidate.parents:\n+        raise ValueError(f'path escapes root: {rel!r}')\n+    return candidate\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

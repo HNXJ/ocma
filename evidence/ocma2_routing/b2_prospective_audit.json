@@ -1,0 +1,224 @@
+{
+  "heldout_b1": {
+    "n_tasks": 8,
+    "exact_match_count": 3,
+    "exact_match_rate": 0.375,
+    "rows": [
+      {
+        "task_id": "H01_bugfix_divzero",
+        "labeled_regime": "simple",
+        "predicted_regime": "coupled",
+        "complexity_score": 4,
+        "predicted_scope_count": 1,
+        "exact_match": false
+      },
+      {
+        "task_id": "H02_bugfix_monotonic_bin",
+        "labeled_regime": "coupled",
+        "predicted_regime": "deep",
+        "complexity_score": 9,
+        "predicted_scope_count": 2,
+        "exact_match": false
+      },
+      {
+        "task_id": "H03_bugfix_cache_key",
+        "labeled_regime": "deep",
+        "predicted_regime": "simple",
+        "complexity_score": 0,
+        "predicted_scope_count": 1,
+        "exact_match": false
+      },
+      {
+        "task_id": "H04_drift_timeout_unit",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 1,
+        "predicted_scope_count": 2,
+        "exact_match": true
+      },
+      {
+        "task_id": "H05_drift_status_code",
+        "labeled_regime": "coupled",
+        "predicted_regime": "deep",
+        "complexity_score": 10,
+        "predicted_scope_count": 3,
+        "exact_match": false
+      },
+      {
+        "task_id": "H06_inv_logsumexp_shift",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 0,
+        "predicted_scope_count": 1,
+        "exact_match": true
+      },
+      {
+        "task_id": "H07_inv_welford_var",
+        "labeled_regime": "coupled",
+        "predicted_regime": "deep",
+        "complexity_score": 9,
+        "predicted_scope_count": 2,
+        "exact_match": false
+      },
+      {
+        "task_id": "H08_inv_cluster_boot_guard",
+        "labeled_regime": "deep",
+        "predicted_regime": "deep",
+        "complexity_score": 9,
+        "predicted_scope_count": 2,
+        "exact_match": true
+      }
+    ]
+  },
+  "ocma1_baseline_only": {
+    "n_tasks": 18,
+    "exact_match_count": 9,
+    "exact_match_rate": 0.5,
+    "rows": [
+      {
+        "task_id": "C01_bugfix_nan_guard",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 0,
+        "predicted_scope_count": 1,
+        "exact_match": true
+      },
+      {
+        "task_id": "C02_bugfix_index_offbyone",
+        "labeled_regime": "coupled",
+        "predicted_regime": "coupled",
+        "complexity_score": 6,
+        "predicted_scope_count": 2,
+        "exact_match": true
+      },
+      {
+        "task_id": "C03_bugfix_default_zero",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 0,
+        "predicted_scope_count": 1,
+        "exact_match": true
+      },
+      {
+        "task_id": "C04_bugfix_path_escape",
+        "labeled_regime": "coupled",
+        "predicted_regime": "deep",
+        "complexity_score": 7,
+        "predicted_scope_count": 2,
+        "exact_match": false
+      },
+      {
+        "task_id": "C05_bugfix_crlf_norm",
+        "labeled_regime": "deep",
+        "predicted_regime": "coupled",
+        "complexity_score": 5,
+        "predicted_scope_count": 2,
+        "exact_match": false
+      },
+      {
+        "task_id": "C06_bugfix_empty_input",
+        "labeled_regime": "deep",
+        "predicted_regime": "deep",
+        "complexity_score": 9,
+        "predicted_scope_count": 3,
+        "exact_match": true
+      },
+      {
+        "task_id": "C07_drift_flag_contract",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 1,
+        "predicted_scope_count": 2,
+        "exact_match": true
+      },
+      {
+        "task_id": "C08_drift_version_sync",
+        "labeled_regime": "coupled",
+        "predicted_regime": "deep",
+        "complexity_score": 10,
+        "predicted_scope_count": 3,
+        "exact_match": false
+      },
+      {
+        "task_id": "C09_drift_schema_enum",
+        "labeled_regime": "simple",
+        "predicted_regime": "coupled",
+        "complexity_score": 3,
+        "predicted_scope_count": 2,
+        "exact_match": false
+      },
+      {
+        "task_id": "C10_drift_doc_default",
+        "labeled_regime": "coupled",
+        "predicted_regime": "coupled",
+        "complexity_score": 5,
+        "predicted_scope_count": 2,
+        "exact_match": true
+      },
+      {
+        "task_id": "C11_drift_locator_rel",
+        "labeled_regime": "deep",
+        "predicted_regime": "simple",
+        "complexity_score": 2,
+        "predicted_scope_count": 1,
+        "exact_match": false
+      },
+      {
+        "task_id": "C12_drift_exit_code",
+        "labeled_regime": "deep",
+        "predicted_regime": "coupled",
+        "complexity_score": 3,
+        "predicted_scope_count": 2,
+        "exact_match": false
+      },
+      {
+        "task_id": "C13_inv_unit_scaling",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 2,
+        "predicted_scope_count": 1,
+        "exact_match": true
+      },
+      {
+        "task_id": "C14_inv_shuffle_seed",
+        "labeled_regime": "coupled",
+        "predicted_regime": "coupled",
+        "complexity_score": 4,
+        "predicted_scope_count": 1,
+        "exact_match": true
+      },
+      {
+        "task_id": "C15_inv_holm_stepdown",
+        "labeled_regime": "simple",
+        "predicted_regime": "simple",
+        "complexity_score": 0,
+        "predicted_scope_count": 1,
+        "exact_match": true
+      },
+      {
+        "task_id": "C16_inv_cluster_boot",
+        "labeled_regime": "coupled",
+        "predicted_regime": "simple",
+        "complexity_score": 0,
+        "predicted_scope_count": 1,
+        "exact_match": false
+      },
+      {
+        "task_id": "C17_inv_matrix_sym",
+        "labeled_regime": "deep",
+        "predicted_regime": "simple",
+        "complexity_score": 2,
+        "predicted_scope_count": 1,
+        "exact_match": false
+      },
+      {
+        "task_id": "C18_inv_bounds_clamp",
+        "labeled_regime": "deep",
+        "predicted_regime": "simple",
+        "complexity_score": 2,
+        "predicted_scope_count": 1,
+        "exact_match": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_dcad3516b0",
+ "task_id": "C15_inv_holm_stepdown",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/fwer.py` (`holm_adjust(ps)`) so Holm-Bonferroni step-down preserves original input order, enforces step-down cumulative max across ascending raw p-values, caps at `1.0`, rejects empty lists or `p < 0` / `p > 1` with `ValueError`, and preserves `p == 0.0` exactly. Make `tests/test_fwer.py` pass.",
+ "git_diff": "diff --git a/src/fwer.py b/src/fwer.py\nindex 9f5ce36..9b4de80 100644\n--- a/src/fwer.py\n+++ b/src/fwer.py\n@@ -1,3 +1,28 @@\n+import math\n+\n+\n def holm_adjust(ps: list[float]) -> list[float]:\n+    \"\"\"Holm-Bonferroni step-down adjusted p-values.\n+\n+    Returns adjusted p-values in the same order as the input. Values are\n+    computed by sorting ascending, scaling the i-th smallest (0-indexed) by\n+    (m - i), enforcing a cumulative max across the ascending order, and capping\n+    at 1.0.\n+\n+    Raises ValueError for an empty list or any p that is NaN, < 0, or > 1.\n+    \"\"\"\n     m = len(ps)\n-    return [min(1.0, p * m) for p in ps]\n+    if m == 0:\n+        raise ValueError(\"ps must not be empty\")\n+    for p in ps:\n+        if math.isnan(p) or p < 0.0 or p > 1.0:\n+            raise ValueError(f\"p-value out of range [0, 1]: {p!r}\")\n+\n+    order = sorted(range(m), key=lambda i: ps[i])\n+    adjusted = [0.0] * m\n+    running_max = 0.0\n+    for rank, idx in enumerate(order):\n+        scaled = min(1.0, (m - rank) * ps[idx])\n+        running_max = max(running_max, scaled)\n+        adjusted[idx] = running_max\n+    return adjusted\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

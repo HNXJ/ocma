@@ -1,0 +1,33 @@
+# Interoperable Work Scroll Contract (`WORK_SCROLL.md`)
+
+**Status:** Canonical minimal work-scroll specification (`ocma/formations/WORK_SCROLL.md`, `tools/work_scroll.py`).
+**Scope:** Reuses existing block receipts and execution traces as append-only JSONL records; **not** a parallel task tracker and **never** replaces authoritative repository state (`artifacts/state.md`, git history, or primary evidence).
+
+## 1. Design Principles
+
+1. **Reuse over duplication:** Adapt existing block receipts, execution traces, and `state.md` stamps into scroll records referencing primary evidence rather than copying payloads.
+2. **Unknown stays unknown:** Omit or set optional fields (`costs`, `failures`, `owner_interventions`, `feedback`) to `null` when unmeasured; never invent metrics or force feedback.
+3. **Append-only & idempotent:** Every record has a deterministic `event_id`; re-appending an existing `event_id` is a safe no-op (`False`) and never overwrites prior records.
+4. **Privacy boundary:** Public exports (`visibility="public"`) must exclude `visibility="private"` records and must contain zero local host paths (`/home/`, `/Users/`, `/mnt/`, `C:\`, `D:\`) or private-repository references (`hnxj/jynx`, `hnxj/jarness`).
+5. **Observational vs. comparative:** Natural scroll summaries are strictly `observational_non_comparative`; they nominate workflow improvements without substituting for controlled comparative validation.
+
+## 2. Minimal JSONL Schema
+
+### Required fields
+- `event_id` (`str`): Stable deterministic identifier (e.g. `canonical_event_id(project, result_rev, objective)`).
+- `project` (`str`): Public or internal project identifier (e.g. `"jaxfne"`, `"ocma"`).
+- `objective` (`str`): Concise statement of the work block or campaign objective.
+- `baseline_rev` (`str`): Starting commit SHA, tag, or `"unknown"`.
+- `result_rev` (`str`): Resulting commit SHA, tag, or release revision.
+- `outcome` (`str`): One of `accepted`, `completed`, `partial`, `blocked`, `failed`, `unknown`.
+- `evidence_refs` (`list[str]`): Non-empty list of resolvable primary evidence locators.
+- `visibility` (`str`): `"public"` or `"private"`.
+
+### Optional fields (`null`/omitted when unknown)
+- `formation` (`str | null`): Formation or workflow used (e.g. `"PREE+GDSS"`).
+- `timestamp_utc` (`str | null`): ISO-8601 UTC timestamp if recorded.
+- `costs` (`dict | null`): Measured cost ledger (`usd`, `tokens`, `wall_s`, etc.); `null` when unmeasured.
+- `failures` (`list[str] | null`): Observed dispatch, gate, or execution failures.
+- `owner_interventions` (`int | null`): Count of owner decisions required during the horizon.
+- `feedback` (`str | null`): Optional transferable observation or workflow nomination.
+- `source_record` (`str | null`): Locator of the adapted source trace or receipt.

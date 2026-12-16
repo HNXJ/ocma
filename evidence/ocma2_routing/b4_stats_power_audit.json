@@ -1,0 +1,68 @@
+{
+  "inference_calibration": {
+    "n_sim": 400,
+    "k_clusters": 24,
+    "nominal_alpha": 0.05,
+    "empirical_perm_type1_error": 0.0425,
+    "empirical_bca_95_coverage": 0.9375
+  },
+  "option1_calibration": {
+    "n_sim": 400,
+    "k_clusters": 36,
+    "pass_noninf_margin": 0.08,
+    "nominal_alpha": 0.05,
+    "empirical_ni_boundary_type1_error": 0.06,
+    "empirical_one_sided_bca_95_coverage": 0.9375
+  },
+  "power_and_budget_sizing": {
+    "ocma1_empirical_sd_der_diff": 0.224,
+    "projected_m10_sd_der_diff": 0.1227,
+    "k_eff_80pct_raw": 26,
+    "k_noninf_80pct_raw": 492,
+    "k_noninf_m10_003_80pct": 148,
+    "k_noninf_m10_005_80pct": 54,
+    "recommended_k": 27,
+    "power_table_by_k": {
+      "18": {
+        "trials": 216,
+        "power_noninf_der_003": 0.0594,
+        "power_noninf_m10_003": 0.1377,
+        "power_noninf_m10_005": 0.3448,
+        "power_eff_125x": 0.6221,
+        "projected_exec_usd": 2.61,
+        "projected_blinded_eval_usd": 4.54,
+        "projected_total_usd_with_margin": 10.01
+      },
+      "27": {
+        "trials": 324,
+        "power_noninf_der_003": 0.076,
+        "power_noninf_m10_003": 0.1955,
+        "power_noninf_m10_005": 0.4957,
+        "power_eff_125x": 0.8209,
+        "projected_exec_usd": 3.92,
+        "projected_blinded_eval_usd": 6.8,
+        "projected_total_usd_with_margin": 15.01
+      },
+      "36": {
+        "trials": 432,
+        "power_noninf_der_003": 0.0927,
+        "power_noninf_m10_003": 0.2543,
+        "power_noninf_m10_005": 0.6243,
+        "power_eff_125x": 0.9238,
+        "projected_exec_usd": 5.22,
+        "projected_blinded_eval_usd": 9.07,
+        "projected_total_usd_with_margin": 20.01
+      },
+      "45": {
+        "trials": 540,
+        "power_noninf_der_003": 0.1094,
+        "power_noninf_m10_003": 0.3128,
+        "power_noninf_m10_005": 0.7275,
+        "power_eff_125x": 0.9701,
+        "projected_exec_usd": 6.53,
+        "projected_blinded_eval_usd": 11.34,
+        "projected_total_usd_with_margin": 25.01
+      }
+    }
+  }
+}

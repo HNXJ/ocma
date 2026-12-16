@@ -1,0 +1,146 @@
+{
+  "case": "LANSA v2 (OPEN-81) Exact Non-Identifiability vs. Ill-Conditioning & Correlated-Noise CSD SNR",
+  "current_versions": {
+    "Q_lfp_matched_rank": "01052a85",
+    "Q_lfp_subgrid_unique": "01052a85",
+    "Q_csd_snr_correlated": "01052a85",
+    "P_lansa_v2_identifiability_taxonomy": "01052a85"
+  },
+  "propositions": [
+    {
+      "id": "Q_lfp_matched_rank",
+      "statement": "Matched 21x20 LFP operator A_LFP_matched is full column rank (nullspace_dim=0) yet ill-conditioned (kappa=535.819)",
+      "version": "01052a85",
+      "declared_status": "VERIFIED",
+      "required_domain": ["matched_21x20_operator", "kirchhoff_constraint"]
+    },
+    {
+      "id": "Q_lfp_subgrid_unique",
+      "statement": "Underdetermined 21x40 sub-grid LFP inversion (41 sources) is algebraically uniquely identifiable",
+      "version": "01052a85",
+      "declared_status": "INVALIDATED_BY_CONTRADICTION"
+    },
+    {
+      "id": "Q_csd_snr_correlated",
+      "statement": "Unwhitened CSD/LFP SNR exceeds 1.0 when spatial noise correlation length ell_c > 0.20055 mm",
+      "version": "01052a85",
+      "declared_status": "VERIFIED",
+      "required_domain": ["correlated_noise_gt_0.20055mm"]
+    },
+    {
+      "id": "P_lansa_v2_identifiability_taxonomy",
+      "statement": "LANSA v2 separates exact sub-grid non-identifiability from matched ill-conditioning and characterizes correlated-noise CSD SNR",
+      "version": "01052a85",
+      "declared_status": "VERIFIED"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E_lansa_matched",
+      "summary": "A_LFP_matched (21x20) has numerical rank 20, nullspace_dim=0, kappa=535.819",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/JOMISSION_PUBQUAL_DEVCAL_TRANSFER_2026-12-09.md:20",
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:178"
+      ]
+    },
+    {
+      "id": "E_lansa_subgrid_null",
+      "summary": "A_LFP_underdetermined (21x40) has nullspace_dim=19 with silent unit current ||I||_2=1.0, ||K_LFP I||_2=1.541e-15",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/JOMISSION_PUBQUAL_DEVCAL_TRANSFER_2026-12-09.md:21",
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:178"
+      ]
+    },
+    {
+      "id": "E_lansa_csd_snr",
+      "summary": "Propagated LFP noise covariance gives unwhitened CSD/LFP SNR crossover ell_c*=0.20055 mm (1.4037x at 0.40 mm, 1.9816x at 0.80 mm)",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/JOMISSION_PUBQUAL_DEVCAL_TRANSFER_2026-12-09.md:25",
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:178"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "V_lansa_blob_and_pytest",
+      "summary": "Sealed lansa_noise_and_identifiability.json (731f074f...) + 2 passed L2 pytest checks",
+      "locators": [
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:174",
+        "repo:evidence/ocma1_cross_project/CONSUMER_SCIENTIFIC_AUDIT_2026-12-07.md:176"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "DependsOn",
+      "source": "P_lansa_v2_identifiability_taxonomy",
+      "target": "Q_lfp_matched_rank"
+    },
+    {
+      "type": "DependsOn",
+      "source": "P_lansa_v2_identifiability_taxonomy",
+      "target": "Q_csd_snr_correlated"
+    },
+    {
+      "type": "Supports",
+      "source": "E_lansa_matched",
+      "target": "Q_lfp_matched_rank",
+      "assumptions": "21 electrodes, 20 balanced compartments",
+      "method": "SVD singular-value & condition-number analysis",
+      "version": "01052a85"
+    },
+    {
+      "type": "Qualifies",
+      "source": "V_lansa_blob_and_pytest",
+      "target": "Q_lfp_matched_rank",
+      "domain": "21x20 matched LFP operator",
+      "domain_tags": ["matched_21x20_operator", "kirchhoff_constraint"],
+      "tolerance": "kappa=535.819, nullspace_dim=0",
+      "outcome": "PASS",
+      "version": "01052a85"
+    },
+    {
+      "type": "Contradicts",
+      "source": "E_lansa_subgrid_null",
+      "target": "Q_lfp_subgrid_unique",
+      "assumptions": "21 electrodes, 41 sub-grid sources",
+      "method": "Nullspace basis construction",
+      "version": "01052a85"
+    },
+    {
+      "type": "Supports",
+      "source": "E_lansa_csd_snr",
+      "target": "Q_csd_snr_correlated",
+      "assumptions": "Sigma_CSD = D_2 Sigma_Phi D_2^T spatial covariance propagation",
+      "method": "Analytical covariance sweep",
+      "version": "01052a85"
+    },
+    {
+      "type": "Qualifies",
+      "source": "V_lansa_blob_and_pytest",
+      "target": "Q_csd_snr_correlated",
+      "domain": "Correlated noise ell_c > 0.20055 mm",
+      "domain_tags": ["correlated_noise_gt_0.20055mm"],
+      "tolerance": "ell_c*=0.20055 mm",
+      "outcome": "PASS",
+      "version": "01052a85"
+    },
+    {
+      "type": "Supports",
+      "source": "E_lansa_matched",
+      "target": "P_lansa_v2_identifiability_taxonomy",
+      "assumptions": "OPEN-81 Table 3 constraint taxonomy",
+      "method": "Independent L2 audit of sealed JSON",
+      "version": "01052a85"
+    },
+    {
+      "type": "Qualifies",
+      "source": "V_lansa_blob_and_pytest",
+      "target": "P_lansa_v2_identifiability_taxonomy",
+      "domain": "OPEN-81 sealed artifact + pytest",
+      "tolerance": "2 passed in 0.05s",
+      "outcome": "PASS",
+      "version": "01052a85"
+    }
+  ]
+}

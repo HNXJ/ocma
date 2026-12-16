@@ -1,0 +1,398 @@
+{
+  "preflight": [
+    {
+      "task_id": "C01",
+      "split": "dev",
+      "repo": "jarness",
+      "defect_family": "vcs_hygiene_path",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": ".......                                                         [100%]\n7 passed, 36 deselected, 81 subtests passed in 1.11s",
+        "hidden_parent": ".......                                                [100%]\n=================================== FAILURES ===================================\n_ TestGitGuard.test_clone_and_worktree_drive_and_naming_rules (denied='git worktree add --reason check <LOCAL_PATH>', cwd='/tmp') _\n\nself = <test_harness_hooks.TestGitGuard testMethod=test_clone_and_worktree_drive_and_naming_rules>\n\n    def test_clone_and_w",
+        "local_fix": ".......                                                [100%]\n7 passed, 36 deselected, 90 subtests passed in 1.00s",
+        "hidden_fix": ".......                                                [100%]\n7 passed, 36 deselected, 90 subtests passed in 1.45s"
+      }
+    },
+    {
+      "task_id": "C02",
+      "split": "dev",
+      "repo": "jarness",
+      "defect_family": "parser_encoding",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": ".......................                                                  [100%]\n23 passed in 0.34s",
+        "hidden_parent": ".......................F                                                 [100%]\n=================================== FAILURES ===================================\n__________ test_crlf_sources_normalize_to_same_rendered_gemini_bytes ___________\n\ntmp_path = PosixPath('/tmp/pytest-of-user/pytest-6782/test_crlf_sources_normalize_to0')\n\n    def test_crlf_sources_normalize_to_same_rendered_gemini_bytes(tm",
+        "local_fix": "........................                                                 [100%]\n24 passed in 0.38s",
+        "hidden_fix": "........................                                                 [100%]\n24 passed in 0.56s"
+      }
+    },
+    {
+      "task_id": "C03",
+      "split": "dev",
+      "repo": "ocma",
+      "defect_family": "audit_schema_parity",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": "..                                                                       [100%]\n2 passed, 5 deselected in 1.03s",
+        "hidden_parent": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n________________ test_canonical_w8_scale_null_and_locator_rules ________________\n\ntmp_path = PosixPath('/tmp/pytest-of-user/pytest-6804/test_canonical_w8_scale_null_a0')\n\n    def test_canonical_w8_scale_null_and_locator_rules(tmp_path: Pat",
+        "local_fix": "..                                                                       [100%]\n2 passed, 5 deselected in 1.83s",
+        "hidden_fix": "..                                                                       [100%]\n2 passed, 5 deselected in 0.86s"
+      }
+    },
+    {
+      "task_id": "C04",
+      "split": "dev",
+      "repo": "ocma",
+      "defect_family": "audit_schema_parity",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": ".                                                                        [100%]\n1 passed, 9 deselected in 0.20s",
+        "hidden_parent": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________ test_confirmatory_mutants_are_distinct ____________________\n\n    def test_confirmatory_mutants_are_distinct():\n        for task in fixtures.load_tasks('confirmatory'):\n            muts = task.get('planted_wrong_impleme",
+        "local_fix": ".                                                                        [100%]\n1 passed, 9 deselected in 0.28s",
+        "hidden_fix": ".                                                                        [100%]\n1 passed in 0.01s"
+      }
+    },
+    {
+      "task_id": "C05",
+      "split": "dev",
+      "repo": "ocma",
+      "defect_family": "vcs_hygiene_path",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": ".                                                                        [100%]\n1 passed, 22 deselected in 7.15s",
+        "hidden_parent": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________ test_capture_git_diff_excludes_pycache_and_applies_cleanly __________\n\ntmp_path = PosixPath('/tmp/pytest-of-user/pytest-6837/test_capture_git_diff_excludes0')\n\n    def test_capture_git_diff_excludes_pycache_and_applies_cleanly(t",
+        "local_fix": ".                                                                        [100%]\n1 passed, 23 deselected in 7.55s",
+        "hidden_fix": ".                                                                        [100%]\n1 passed, 23 deselected in 0.53s"
+      }
+    },
+    {
+      "task_id": "C06",
+      "split": "held_out",
+      "repo": "jaxfne",
+      "defect_family": "state_leak_ordering",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": ".                                                                        [100%]\n1 passed, 5 deselected in 2.11s",
+        "hidden_parent": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________ test_nondefault_param_set_and_nonempty_outdir_are_refused ___________\n\ntmp_path = PosixPath('/tmp/pytest-of-user/pytest-6840/test_nondefault_param_set_and_0')\n\n    def test_nondefault_param_set_and_nonempty_outdir_are_refused(tm",
+        "local_fix": ".                                                                        [100%]\n1 passed, 5 deselected in 2.07s",
+        "hidden_fix": ".                                                                        [100%]\n1 passed, 5 deselected in 2.06s"
+      }
+    },
+    {
+      "task_id": "C07",
+      "split": "held_out",
+      "repo": "jaxfne",
+      "defect_family": "policy_refusal_precedence",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": "NO_MATCHING_TEST_FILES",
+        "hidden_parent": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________ test_simulate_adex_seed_batch_refuses_ablation_and_precedence _________\n\n    def test_simulate_adex_seed_batch_refuses_ablation_and_precedence():\n        dummy = SimpleNamespace(\n            params={'emitter': make_adex_params(['E",
+        "local_fix": "NO_MATCHING_TEST_FILES",
+        "hidden_fix": ".                                                                        [100%]\n1 passed in 0.28s"
+      }
+    },
+    {
+      "task_id": "C08",
+      "split": "held_out",
+      "repo": "jnwb",
+      "defect_family": "policy_refusal_precedence",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": "..............................                                           [100%]\n30 passed in 20.66s",
+        "hidden_parent": ".....................FFFFF.........                                      [100%]\n=================================== FAILURES ===================================\n___ test_the_override_refuses_a_push_whose_message_names_no_red_run[no_run] ____\n\ntmp_path = PosixPath('/tmp/pytest-of-user/pytest-6844/test_the_override_refuses_a_pu0')\nci_api = ({'status': 200, 'body': b'{\"total_count\": 1, \"workflow_runs",
+        "local_fix": "...................................                                      [100%]\n35 passed in 24.35s",
+        "hidden_fix": "...................................                                      [100%]\n35 passed in 24.30s"
+      }
+    },
+    {
+      "task_id": "C09",
+      "split": "held_out",
+      "repo": "jnwb",
+      "defect_family": "concurrency_ipc_port",
+      "eligible": false,
+      "local_parent_ok": true,
+      "hidden_parent_fail": false,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "PREFLIGHT_MISMATCH",
+      "details": {
+        "local_parent": ".                                                                        [100%]\n1 passed, 9 deselected in 0.12s",
+        "hidden_parent": ".                                                                        [100%]\n1 passed, 10 deselected in 0.81s",
+        "local_fix": ".                                                                        [100%]\n1 passed, 10 deselected in 0.12s",
+        "hidden_fix": ".                                                                        [100%]\n1 passed, 10 deselected in 0.80s"
+      }
+    },
+    {
+      "task_id": "C10",
+      "split": "held_out",
+      "repo": "jomission",
+      "defect_family": "validator_type_guard",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": "...................                                                      [100%]\n19 passed in 0.13s",
+        "hidden_parent": "..........F........                                                      [100%]\n=================================== FAILURES ===================================\n___________ test_exemption_premise_requires_a_declared_absent_driver ___________\n\n    def test_exemption_premise_requires_a_declared_absent_driver():\n        \"\"\"OPEN-51: an executed lineage that runs a simulation driver, or does not declar",
+        "local_fix": "...................                                                      [100%]\n19 passed in 0.10s",
+        "hidden_fix": "...................                                                      [100%]\n19 passed in 0.11s"
+      }
+    },
+    {
+      "task_id": "C11",
+      "split": "held_out",
+      "repo": "jomission",
+      "defect_family": "parameterized_builder",
+      "eligible": true,
+      "local_parent_ok": true,
+      "hidden_parent_fail": true,
+      "local_fix_ok": true,
+      "hidden_fix_ok": true,
+      "reason": "OK",
+      "details": {
+        "local_parent": "NO_MATCHING_TEST_FILES",
+        "hidden_parent": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_______________________________ test_arm_b_sizes _______________________________\n\n    def test_arm_b_sizes():\n        for rho in RHOS:\n            n_sst = int(round(750 * rho))\n            assert n_sst == ARM_B_NSST[rho]\n>           assert",
+        "local_fix": "..                                                                       [100%]\n2 passed, 3 deselected in 0.03s",
+        "hidden_fix": "..                                                                       [100%]\n2 passed, 3 deselected in 0.03s"
+      }
+    }
+  ],
+  "eligible_tasks": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C10",
+    "C11"
+  ],
+  "excluded_tasks": [
+    "C09"
+  ],
+  "total_trials": 60,
+  "total_cost_usd": 0.732904,
+  "by_split": {
+    "dev": {
+      "A2": {
+        "n_trials": 10,
+        "pre_hidden_pass": 6,
+        "final_hidden_pass": 6,
+        "pass_rate": 0.6,
+        "defect_escape_rate": 0.4,
+        "escalated": 0,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 6,
+          "T_wall_s": 410.388,
+          "K_cost_usd": 0.11551,
+          "K_tokens_total": 2478761,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 4
+        },
+        "passes_per_usd": 51.9436
+      },
+      "A2_verify": {
+        "n_trials": 10,
+        "pre_hidden_pass": 8,
+        "final_hidden_pass": 8,
+        "pass_rate": 0.8,
+        "defect_escape_rate": 0.2,
+        "escalated": 0,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 8,
+          "T_wall_s": 493.368,
+          "K_cost_usd": 0.126146,
+          "K_tokens_total": 2663423,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 2
+        },
+        "passes_per_usd": 63.4186
+      },
+      "E_cond_v2": {
+        "n_trials": 10,
+        "pre_hidden_pass": 7,
+        "final_hidden_pass": 7,
+        "pass_rate": 0.7,
+        "defect_escape_rate": 0.3,
+        "escalated": 4,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 7,
+          "T_wall_s": 1501.917,
+          "K_cost_usd": 0.215884,
+          "K_tokens_total": 3960820,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 3
+        },
+        "passes_per_usd": 32.4248
+      }
+    },
+    "held_out": {
+      "A2": {
+        "n_trials": 10,
+        "pre_hidden_pass": 10,
+        "final_hidden_pass": 10,
+        "pass_rate": 1.0,
+        "defect_escape_rate": 0.0,
+        "escalated": 0,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 10,
+          "T_wall_s": 775.176,
+          "K_cost_usd": 0.066682,
+          "K_tokens_total": 1357538,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 0
+        },
+        "passes_per_usd": 149.9655
+      },
+      "A2_verify": {
+        "n_trials": 10,
+        "pre_hidden_pass": 9,
+        "final_hidden_pass": 9,
+        "pass_rate": 0.9,
+        "defect_escape_rate": 0.1,
+        "escalated": 0,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 9,
+          "T_wall_s": 676.931,
+          "K_cost_usd": 0.065836,
+          "K_tokens_total": 1253100,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 1
+        },
+        "passes_per_usd": 136.7033
+      },
+      "E_cond_v2": {
+        "n_trials": 10,
+        "pre_hidden_pass": 9,
+        "final_hidden_pass": 9,
+        "pass_rate": 0.9,
+        "defect_escape_rate": 0.1,
+        "escalated": 1,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 9,
+          "T_wall_s": 1875.876,
+          "K_cost_usd": 0.142845,
+          "K_tokens_total": 2702169,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 1
+        },
+        "passes_per_usd": 63.0054
+      }
+    },
+    "all": {
+      "A2": {
+        "n_trials": 20,
+        "pre_hidden_pass": 16,
+        "final_hidden_pass": 16,
+        "pass_rate": 0.8,
+        "defect_escape_rate": 0.2,
+        "escalated": 0,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 16,
+          "T_wall_s": 1185.564,
+          "K_cost_usd": 0.182192,
+          "K_tokens_total": 3836299,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 4
+        },
+        "passes_per_usd": 87.8194
+      },
+      "A2_verify": {
+        "n_trials": 20,
+        "pre_hidden_pass": 17,
+        "final_hidden_pass": 17,
+        "pass_rate": 0.85,
+        "defect_escape_rate": 0.15,
+        "escalated": 0,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 17,
+          "T_wall_s": 1170.299,
+          "K_cost_usd": 0.191983,
+          "K_tokens_total": 3916523,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 3
+        },
+        "passes_per_usd": 88.5495
+      },
+      "E_cond_v2": {
+        "n_trials": 20,
+        "pre_hidden_pass": 16,
+        "final_hidden_pass": 16,
+        "pass_rate": 0.8,
+        "defect_escape_rate": 0.2,
+        "escalated": 5,
+        "validated_counterexamples": 0,
+        "reverted_regressions": 0,
+        "pareto_R": {
+          "V_verified_passes": 16,
+          "T_wall_s": 3377.793,
+          "K_cost_usd": 0.358729,
+          "K_tokens_total": 6662989,
+          "H_owner_interventions": 0,
+          "D_residual_failures": 4
+        },
+        "passes_per_usd": 44.6019
+      }
+    }
+  }
+}

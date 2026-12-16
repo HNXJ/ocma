@@ -1,0 +1,59 @@
+{
+  "id": "ocma-jaxfne",
+  "subject": "jaxfne",
+  "subject_repo": "https://github.com/HNXJ/jaxfne.git",
+  "subject_branch": "dev",
+  "keeper": "jaxfne maintainer session (integrates, verifies, pushes to jaxfne)",
+  "executor": "jaxfne orchestrator via method/council.js; subject tree at $OCMA_REPO",
+  "case": "cases/jaxfne",
+  "ontology": {
+    "core": "method/ontology_core.md",
+    "glossary": "cases/jaxfne/glossary.md",
+    "version": "J24.1",
+    "frozen": true
+  },
+  "prompt": "cases/jaxfne/prompt.md",
+  "validator": "cases/jaxfne/tools/validate.py",
+  "round": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "agents_min": 8,
+    "agents_max": 16
+  },
+  "agreement": {
+    "metric": "krippendorff_alpha",
+    "shuffles": 1000,
+    "feedback_spread": 0.4,
+    "feedback_rounds": 1
+  },
+  "modes": {
+    "rate": {
+      "unit": "one in-scope row of jaxfne docs/reference/references.md",
+      "inventory": "cases/jaxfne/data/scope.json",
+      "raters": "3 independent raters per unit, 5 units per packet; a round runs at most agents_max raters at once"
+    },
+    "work": {
+      "tasks": "jaxfne artifacts/todo_stack.md, items with no blocker, one task per agent",
+      "lane": "each writer in its own `_temp_` clone of jaxfne at the round's baseline commit",
+      "peer_scorers": 2,
+      "rubric": "method/work_ontology.md (W8, approved by project owner 2026-11-09)",
+      "council": "the keeper reads each diff and reruns its check before merging; scores are evidence, not approval"
+    }
+  },
+  "runner": {
+    "keys": ["Emitter class", "Synapse kinetics", "Plasticity rule", "Network topology", "Drive protocol",
+             "Observable readout", "Parameters transcribed", "Core gap",
+             "Value pinned", "Regime reproduced", "Panel remade", "Quantitative match", "Preregistered", "Scored",
+             "Oracle comparison", "No target fitting",
+             "Named target", "Estimand from core", "Criterion from paper", "Oracle available", "Cheap run",
+             "Scorer exists", "Publishable", "Core-check fit"],
+    "groups": {"H1": [1, 8], "H2": [9, 16], "H3": [17, 24]},
+    "paper_ok": ["Named target", "Estimand from core", "Criterion from paper", "Oracle available", "Cheap run"],
+    "raters_per_unit": 3,
+    "units_per_packet": 5,
+    "rated_tree": ["jaxfne/", "tests/", "artifacts/etudes/", "dashboard/sources.json", "docs/"],
+    "excluded": ["artifacts/etudes/meta/literature/ocma/"]
+  },
+  "tooling_outside_rated_tree": true,
+  "round_record": "cases/jaxfne/council/<round>/ (baseline SHA, glossary version, r?.json and r?.rev.json)"
+}

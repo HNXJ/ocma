@@ -1,0 +1,149 @@
+[
+ {
+  "anon_id": "eval_ea86bb7c06",
+  "run_id": "pilot_P2_drift_C_s0_1796321457",
+  "arm": "C",
+  "task_id": "P2_drift",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_22ec4fd4c6",
+  "run_id": "pilot_P3_invariant_D1_s0_1796321783",
+  "arm": "D1",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_a60bbb4154",
+  "run_id": "pilot_P3_invariant_C_s0_1796321724",
+  "arm": "C",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_6da008758b",
+  "run_id": "pilot_P3_invariant_A1_s0_1796321682",
+  "arm": "A1",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_eb6d58fcb4",
+  "run_id": "pilot_P1_bugfix_A1_s0_1796321179",
+  "arm": "A1",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_650459e4ef",
+  "run_id": "pilot_P3_invariant_D0_s0_1796321738",
+  "arm": "D0",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_7e19df76a9",
+  "run_id": "pilot_P2_drift_D0_s0_1796321471",
+  "arm": "D0",
+  "task_id": "P2_drift",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_e0c293981b",
+  "run_id": "pilot_P1_bugfix_B_s0_1796321202",
+  "arm": "B",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_426c81a5a4",
+  "run_id": "pilot_P1_bugfix_C_s0_1796321213",
+  "arm": "C",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_0ee3a28ad8",
+  "run_id": "pilot_P2_drift_B_s0_1796321443",
+  "arm": "B",
+  "task_id": "P2_drift",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_ce778e40aa",
+  "run_id": "pilot_P1_bugfix_D1_s0_1796321266",
+  "arm": "D1",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_740b13f1a1",
+  "run_id": "pilot_P2_drift_A1_s0_1796321415",
+  "arm": "A1",
+  "task_id": "P2_drift",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_b5dc0c09e7",
+  "run_id": "pilot_P1_bugfix_D0_s0_1796321225",
+  "arm": "D0",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_f311baf1a9",
+  "run_id": "pilot_P3_invariant_D2_s0_1796321856",
+  "arm": "D2",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_97f53870a9",
+  "run_id": "pilot_P1_bugfix_D2_s0_1796321320",
+  "arm": "D2",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4b7ea09890",
+  "run_id": "pilot_P3_invariant_A2_s0_1796321690",
+  "arm": "A2",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_ab7194e5be",
+  "run_id": "pilot_P3_invariant_B_s0_1796321708",
+  "arm": "B",
+  "task_id": "P3_invariant",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_ce497e0e3d",
+  "run_id": "pilot_P2_drift_A2_s0_1796321423",
+  "arm": "A2",
+  "task_id": "P2_drift",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_4563e6a72e",
+  "run_id": "pilot_P1_bugfix_A2_s0_1796321188",
+  "arm": "A2",
+  "task_id": "P1_bugfix",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_9d17144b95",
+  "run_id": "pilot_P2_drift_D2_s0_1796321609",
+  "arm": "D2",
+  "task_id": "P2_drift",
+  "seed": 0
+ },
+ {
+  "anon_id": "eval_7b8f8566f4",
+  "run_id": "pilot_P2_drift_D1_s0_1796321536",
+  "arm": "D1",
+  "task_id": "P2_drift",
+  "seed": 0
+ }
+]

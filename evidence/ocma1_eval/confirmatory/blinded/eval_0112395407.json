@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_0112395407",
+ "task_id": "C01_bugfix_nan_guard",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/signal_ops.py` so `clip_and_mean(xs, lo, hi)` rejects `lo > hi` or non-finite values (`NaN`/`+/-Inf` in `xs`, `lo`, or `hi`, including `bool` inputs) with `ValueError`, clips finite values cleanly (preserving `0.0`), and raises `ValueError` on empty input. Make `tests/test_signal_ops.py` pass without relaxing assertions.",
+ "git_diff": "diff --git a/src/signal_ops.py b/src/signal_ops.py\nindex d566e92..01f8e62 100644\n--- a/src/signal_ops.py\n+++ b/src/signal_ops.py\n@@ -1,7 +1,26 @@\n import math\n \n+\n+def _check_real(name: str, v) -> float:\n+    \"\"\"Return v as a float, rejecting bool, non-numeric, and non-finite values.\"\"\"\n+    if isinstance(v, bool) or not isinstance(v, (int, float)):\n+        raise ValueError(f\"{name} must be a real number, got {type(v).__name__}\")\n+    try:\n+        f = float(v)\n+    except OverflowError:\n+        raise ValueError(f\"{name} must be finite, got out-of-range {type(v).__name__}\") from None\n+    if not math.isfinite(f):\n+        raise ValueError(f\"{name} must be finite, got {f!r}\")\n+    return f\n+\n+\n def clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n+    lo_f = _check_real(\"lo\", lo)\n+    hi_f = _check_real(\"hi\", hi)\n+    if lo_f > hi_f:\n+        raise ValueError(f\"lo must be <= hi, got lo={lo_f!r}, hi={hi_f!r}\")\n     if not xs:\n-        return 0.0\n-    clipped = [max(lo, min(hi, x)) for x in xs]\n+        raise ValueError(\"xs must not be empty\")\n+    vals = [_check_real(f\"xs[{i}]\", x) for i, x in enumerate(xs)]\n+    clipped = [max(lo_f, min(hi_f, x)) for x in vals]\n     return sum(clipped) / len(clipped)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.01s"
+}

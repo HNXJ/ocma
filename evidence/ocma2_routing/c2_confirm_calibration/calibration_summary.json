@@ -1,0 +1,201 @@
+{
+  "oracle_verification": {
+    "checked": 24,
+    "rows": [
+      {
+        "task_id": "U01_bugfix_safe_div",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U02_bugfix_dedup_order",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U03_bugfix_chunk_list",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U04_bugfix_moving_avg",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U05_bugfix_semver_cmp",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U06_bugfix_ttl_cache",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U07_bugfix_rle_codec",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U08_bugfix_matrix_transpose",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U09_drift_retry_header",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U10_drift_exit_code",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U11_drift_timeout_ms",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U12_drift_metric_name",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U13_drift_role_allowlist",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U14_drift_config_schema",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U15_drift_path_join",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U16_drift_json_lines",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U17_inv_logsumexp",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U18_inv_variance_welford",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U19_inv_kahan_sum",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U20_inv_log_odds",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U21_inv_holm_adj",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U22_inv_brier_score",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U23_inv_jaccard_set",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      },
+      {
+        "task_id": "U24_inv_binary_entropy",
+        "baseline_pass": false,
+        "ref_pass": true,
+        "stealth_local_pass": true,
+        "stealth_frozen_pass": false
+      }
+    ]
+  },
+  "total_sentinels_completed": 48,
+  "budget_cap_usd": 1.5,
+  "c2_confirm_heldout": {
+    "n_total": 48,
+    "n_valid": 24,
+    "n_invalid": 24,
+    "valid_schema_rate": 0.9583,
+    "out_of_scale_count": 0,
+    "specificity_valid": 0.875,
+    "sensitivity_invalid_repair": 0.9583,
+    "sensitivity_invalid_verdict_revise": 1.0,
+    "invalid_veto_rate": 0.8333,
+    "pass_w8_mean": 0.78,
+    "fail_w8_mean": 0.265,
+    "w8_separation": 0.515,
+    "cost_usd": 0.104152,
+    "specificity_ci95_clopper_pearson": [
+      0.6764,
+      0.9734
+    ],
+    "sensitivity_ci95_clopper_pearson": [
+      0.7888,
+      0.9989
+    ],
+    "meets_c2_gate": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "n_tasks": 24,
+  "n_a2_receipts": 48,
+  "a2_pass_count": 48,
+  "prompt_specificity": {
+    "names_exact_src_file": 24,
+    "names_exact_symbol": 24,
+    "prescribes_explicit_rule": 18
+  },
+  "baseline_footprint": {
+    "mean_src_lines_per_task": 14.5,
+    "median_src_lines_per_task": 13.0,
+    "tasks_with_docs_artifacts": 1,
+    "reference_patch_multifile_src_count": 18,
+    "reference_patch_touches_tests_count": 0
+  },
+  "a2_diff_footprint": {
+    "one_src_file_edits": 11,
+    "multi_src_file_edits": 37,
+    "mean_src_changed_lines": 37.52,
+    "mean_test_changed_lines": 41.77,
+    "mean_changed_lines": 79.5,
+    "median_changed_lines": 75.0,
+    "max_changed_lines": 161
+  },
+  "visible_frozen_overlap_tasks": 24,
+  "structural_difficulty_proxies_v1": {
+    "prompts_without_exact_src_file": 0,
+    "prompts_without_exact_symbol": 0,
+    "prompts_without_explicit_rule": 6,
+    "tasks_with_docs_artifacts": 1,
+    "reference_patch_multifile_src": 18,
+    "naive_local_fix_traps_defined": 0
+  }
+}

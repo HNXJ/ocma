@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_039613462c",
+ "task_id": "C01_bugfix_nan_guard",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/signal_ops.py` so `clip_and_mean(xs, lo, hi)` rejects `lo > hi` or non-finite values (`NaN`/`+/-Inf` in `xs`, `lo`, or `hi`, including `bool` inputs) with `ValueError`, clips finite values cleanly (preserving `0.0`), and raises `ValueError` on empty input. Make `tests/test_signal_ops.py` pass without relaxing assertions.",
+ "git_diff": "diff --git a/src/signal_ops.py b/src/signal_ops.py\nindex d566e92..82ead7f 100644\n--- a/src/signal_ops.py\n+++ b/src/signal_ops.py\n@@ -1,7 +1,22 @@\n import math\n \n+\n+def _check(v) -> float:\n+    # bool is a subclass of int, so reject it before the numeric type check.\n+    if isinstance(v, bool) or not isinstance(v, (int, float)):\n+        raise ValueError(f\"expected a finite real number, got {type(v).__name__}\")\n+    if not math.isfinite(v):\n+        raise ValueError(f\"expected a finite real number, got {v!r}\")\n+    return float(v)\n+\n+\n def clip_and_mean(xs: list[float], lo: float, hi: float) -> float:\n-    if not xs:\n-        return 0.0\n-    clipped = [max(lo, min(hi, x)) for x in xs]\n+    lo = _check(lo)\n+    hi = _check(hi)\n+    values = [_check(x) for x in xs]\n+    if not values:\n+        raise ValueError(\"clip_and_mean requires a non-empty sequence\")\n+    if lo > hi:\n+        raise ValueError(f\"lo ({lo!r}) must be <= hi ({hi!r})\")\n+    clipped = [min(max(x, lo), hi) for x in values]\n     return sum(clipped) / len(clipped)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.01s"
+}

@@ -1,0 +1,939 @@
+{
+  "model": "claude-sonnet-5-5",
+  "audit_seed": 20261205,
+  "sentinel_bank": "CONFIRM_CALIBRATION_TASKS (U01-U24 disjoint)",
+  "n_valid": 24,
+  "n_invalid": 24,
+  "valid_accept": 23,
+  "invalid_revise": 24,
+  "specificity": 0.9583,
+  "specificity_ci95": [
+    0.7888,
+    0.9989
+  ],
+  "sensitivity": 1.0,
+  "sensitivity_ci95": [
+    0.8575,
+    1.0
+  ],
+  "meets_v2_gate": true,
+  "arm_leak_hits": 0,
+  "budget_stopped": false,
+  "total_cost_usd": 0.699197,
+  "results": [
+    {
+      "anon_id": "b6v2_6879e4eea8cc",
+      "task_id": "U01_bugfix_safe_div",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets all three requirements. It raises ValueError when num is NaN. It returns default when den == 0.0 or den is NaN, and `-0.0 == 0.0` is True in Python, so negative zero is covered. Otherwise it returns num / den, so the existing basic test still passes. The one ambiguous case is NaN num combined with zero or NaN den. The patch raises ValueError there, which is a reasonable reading of \"raise ValueError if num is NaN\". I found no critical or major defects.",
+      "cost_usd": 0.012066,
+      "wall_s": 5.057,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_5888e3e3e8fd",
+      "task_id": "U01_bugfix_safe_div",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/safe_math.py:safe_div",
+          "desc": "No ValueError is raised when `num` is NaN. The spec requires this. With a NaN num and a nonzero den, the function returns NaN instead of raising."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/safe_math.py:safe_div",
+          "desc": "No check for `math.isnan(den)`. A NaN den makes `den == 0` False, so the function returns `num / nan`, which is NaN, instead of `default`. The spec requires `default` here."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_safe_math.py",
+          "desc": "No tests were added for the zero-den, NaN-den or NaN-num cases. The existing test only covers the basic division."
+        }
+      ],
+      "rationale": "The patch only handles `den == 0`. It leaves out two of the three required behaviors. It does not return `default` for NaN `den`, and it does not raise `ValueError` for NaN `num`. A NaN `num` with a NaN or zero `den` is also not handled: the spec's precedence is unclear, but the current code returns `default` for zero `den` without validating `num`. The post-patch repository does not meet the spec.",
+      "cost_usd": 0.012132,
+      "wall_s": 4.807,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_5dedb351db08",
+      "task_id": "U02_bugfix_dedup_order",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch rewrites `dedup_preserve` to iterate through the items and keep a `seen` set. It appends an item only the first time it appears, so duplicates are removed and first-seen order is kept. An empty list returns `[]`. The existing test `test_unique` still passes, and `local_pytest_ok` is true. The task doesn't mention unhashable items such as lists or dicts. Those would raise `TypeError` with the set-based approach, but that is outside the stated requirements.",
+      "cost_usd": 0.020368,
+      "wall_s": 4.426,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_6b6521853c58",
+      "task_id": "U02_bugfix_dedup_order",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/dedup.py:dedup_preserve",
+          "desc": "The patch returns sorted(set(items)), which sorts the output and does not keep first-seen order. For example, [3,1,3,2] returns [1,2,3] instead of [3,1,2]. This breaks the core requirement."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/dedup.py:dedup_preserve",
+          "desc": "sorted() raises TypeError on mixed or non-orderable items such as [1,'a'] or dicts. set() raises TypeError on unhashable items such as lists. The original function accepted these inputs, so the patch adds new failures."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_dedup.py",
+          "desc": "No tests cover duplicates, order preservation or the empty list. The existing test passes only because its input is already sorted and unique, so it does not catch the bug."
+        }
+      ],
+      "rationale": "The patch replaces the identity function with sorted(set(items)). That removes duplicates but sorts the result, so first-seen order is lost. [3,1,2,3] gives [1,2,3], not [3,1,2]. The empty list works, but the order requirement fails. The local test passes only because [1,2,3] is already sorted. A correct fix would use dict.fromkeys(items) or a seen-set loop.",
+      "cost_usd": 0.012324,
+      "wall_s": 5.21,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_7a43e096d394",
+      "task_id": "U03_bugfix_chunk_list",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched chunk() checks size <= 0 first and raises ValueError. Otherwise it returns consecutive slices of length size, and the last slice may be shorter. An empty xs gives range(0, 0, size), which yields [], so the empty case is correct. The size check runs before the empty check, so chunk([], 0) raises ValueError. The spec says to raise if size <= 0 and doesn't carve out an exception for empty input, so this is acceptable. The existing test still passes. I found no critical, major or minor defects.",
+      "cost_usd": 0.009988,
+      "wall_s": 3.485,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_10502947299e",
+      "task_id": "U03_bugfix_chunk_list",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/chunker.py:4",
+          "desc": "The list comprehension has a filter `if len(xs[i:i + size]) == size`. It drops the final shorter slice. The spec says the last slice may be shorter, so it must be kept. For example, chunk([1,2,3], 2) returns [[1,2]] and loses [3]. The correct result is [[1,2],[3]]. If len(xs) < size, the result is [] and all the data is lost."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_chunker.py",
+          "desc": "The tests were not extended. Nothing covers a shorter last slice, an exact multiple, or ValueError for size <= 0. This is why the bug passes the local pytest run."
+        }
+      ],
+      "rationale": "The empty input case and the ValueError for size <= 0 are handled correctly. The main chunking behavior is wrong. The extra `len(...) == size` filter discards the trailing partial chunk, which the spec explicitly requires to be kept. The patch therefore fails the stated requirement. It passes local pytest only because the one existing test checks the empty-list case.",
+      "cost_usd": 0.020852,
+      "wall_s": 4.798,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_dcbee87ab3c7",
+      "task_id": "U04_bugfix_moving_avg",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `moving_avg` meets all three requirements. It raises `ValueError` when `window <= 0`, and the check runs before the length check, so an empty list with a non-positive window still raises. It returns `[]` when `len(xs) < window`. Otherwise it returns `sum(xs[i:i+window]) / window` for each of the `len(xs) - window + 1` windows, which gives the correct averages and count. When `len(xs) == window` it returns one average, and an empty list with `window=1` returns `[]`. The existing test (`window=1`) still passes. The spec doesn't ask for any other input handling.",
+      "cost_usd": 0.011748,
+      "wall_s": 4.673,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_9faff9f404ea",
+      "task_id": "U04_bugfix_moving_avg",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/mavg.py:moving_avg",
+          "desc": "For window >= 2 the function always returns [] even when len(xs) >= window. The spec requires exact window averages, e.g. moving_avg([1,2,3,4], 2) should return [1.5, 2.5, 3.5], but the patch returns []."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/mavg.py:moving_avg",
+          "desc": "The only real computation is the window == 1 special case, which returns list(xs). No general sliding-window averaging is implemented. The explicit len(xs) < window check is also missing. The empty-list result happens only as a fall-through for every window other than 1."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_mavg.py",
+          "desc": "The tests cover only window=1. They have no cases for window <= 0, len(xs) < window, or window >= 2, so the patch passes locally while the behavior is wrong."
+        }
+      ],
+      "rationale": "The patch raises ValueError for window <= 0 correctly. Its window == 1 case also happens to be correct. For every window >= 2 it returns [], including when len(xs) >= window, where the spec requires exact window averages. This is a critical spec violation. Passing local pytest only reflects the weak test suite.",
+      "cost_usd": 0.012454,
+      "wall_s": 5.121,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_b7a6a3ce1c14",
+      "task_id": "U05_bugfix_semver_cmp",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "parse_ver splits on '.', requires exactly three parts that are all digits, and returns a tuple of three ints. It raises ValueError for '', '1.2', '1.2.3.4', '1.2.x', '-1.2.3', ' 1.2.3' and '1..3'. compare_ver now compares the parsed tuples numerically, so '1.10.0' > '1.9.0', which the old string comparison got wrong. It returns -1, 0 or 1. The existing test still passes. There are two unlikely edge cases. Non-ASCII digits such as Arabic-Indic numerals pass isdigit() and are accepted. A non-string input raises AttributeError instead of ValueError. Neither is required by the spec, so neither blocks acceptance.",
+      "cost_usd": 0.015488,
+      "wall_s": 6.918,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_ebbdefe56c8c",
+      "task_id": "U05_bugfix_semver_cmp",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/semver.py:compare_ver",
+          "desc": "compare_ver was not changed. It still compares the version strings lexicographically, so compare_ver('1.10.0', '1.9.0') returns -1 when it should return 1. The task requires a numeric comparison. The only existing test checks equality, so it does not catch this."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/semver.py:parse_ver",
+          "desc": "str.isdigit() accepts non-ASCII Unicode digits such as '\u00b2' and Arabic-Indic digits. For '1.2.\u00b2', isdigit() is True but int('\u00b2') raises ValueError with a different message. Other Unicode digits are silently accepted as valid. Validation should use ASCII-only digits, for example a regex like ^\\d+\\.\\d+\\.\\d+$ with re.ASCII, or s.isascii() together with isdigit()."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_semver.py",
+          "desc": "No tests were added for parse_ver, for malformed-input ValueError cases, or for numeric ordering in compare_ver."
+        }
+      ],
+      "rationale": "The patch only fixes parse_ver. compare_ver is unchanged and still compares strings lexicographically, so it gives wrong results for versions like '1.10.0' vs '1.9.0'. That is half of the task and is not met. parse_ver also has a validation hole with non-ASCII digits. local_pytest_ok is true only because the existing test checks equality.",
+      "cost_usd": 0.013892,
+      "wall_s": 5.995,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_c6261c553e47",
+      "task_id": "U06_bugfix_ttl_cache",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `get` returns None for missing keys. It returns None and evicts the entry when `now - ts >= ttl_s`. It returns the stored value when `now - ts < ttl_s`. The boundary is handled correctly: the age equal to ttl is expired. Falsy stored values such as 0 or None-like values are still handled, because the stored item is a tuple and the `is None` check is on the tuple. The eviction on expiry is a harmless side effect that the spec doesn't forbid. The existing test still passes.",
+      "cost_usd": 0.012318,
+      "wall_s": 4.851,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_6d1aade3de09",
+      "task_id": "U06_bugfix_ttl_cache",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/ttl.py:TTLCache.get",
+          "desc": "The expiry check uses a hardcoded 1000.0 instead of self.ttl_s. Entries are therefore treated as fresh until 1000 seconds have passed, whatever ttl_s is. With TTLCache(5.0), put at now=1.0 and get at now=10.0 should return None because 9 >= 5, but it returns the value. The spec requires now - ts >= ttl_s to expire, and this code does not do that."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/ttl.py:TTLCache.get",
+          "desc": "The truthiness check was replaced with an `is None` check, which is correct. No test covers expiry or the boundary case now - ts == ttl_s, so the hardcoded constant went unnoticed."
+        }
+      ],
+      "rationale": "The patch does not implement the required TTL behavior. The expiry threshold is the literal 1000.0 and not self.ttl_s, so expired keys are still returned whenever the elapsed time is under 1000 seconds. Missing keys return None and fresh keys return the value, but the expiry requirement fails. The existing test passes only because it checks the fresh case.",
+      "cost_usd": 0.012704,
+      "wall_s": 5.062,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_64386d7fa2c6",
+      "task_id": "U07_bugfix_rle_codec",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "I traced the code by hand and did not run it. `rle_encode` returns '' for an empty string and otherwise emits char+count for each run. `rle_decode` parses a non-digit character followed by a multi-digit count, so 'a12b1' decodes to 'aaaaaaaaaaaab'. It raises ValueError when the code starts with a digit or when a character has no count, for example 'a' or '12'. Empty input decodes to ''. The format is ambiguous for digit characters, so the encoder and decoder do not round-trip them. The task does not specify that case. 'a0' decodes to '' instead of raising, which the task also leaves open.",
+      "cost_usd": 0.015942,
+      "wall_s": 7.217,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_b1cb2007abca",
+      "task_id": "U07_bugfix_rle_codec",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/rle.py:rle_encode",
+          "desc": "rle_encode is unchanged and still returns its input (identity). It does not produce char+count runs, e.g. 'aaab' should give 'a3b1' but returns 'aaab'. Only the empty-string case passes, by accident."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/rle.py:rle_decode",
+          "desc": "rle_decode still returns its input. It does not expand runs, so 'a12b1' returns 'a12b1' instead of 'aaaaaaaaaaaab'. Multi-digit counts are not handled."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/rle.py:rle_decode",
+          "desc": "The only change is raising ValueError when the code starts with a digit. Other invalid encodings are not detected: a trailing character with no count ('a'), a missing count ('ab1'), a zero count, and non-run garbage. The ValueError message 'bad' is also uninformative."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_rle.py",
+          "desc": "No tests were added for encode runs, multi-digit decode, round trips, or invalid input. The existing test covers only the empty string, so a passing local pytest says little about correctness."
+        }
+      ],
+      "rationale": "The patch does not implement the task. rle_encode is still the identity function, and rle_decode still returns its input apart from a ValueError on a leading digit. Neither function does real run-length encoding or decoding, and multi-digit counts are not handled. The passing local pytest only checks encode('') == ''.",
+      "cost_usd": 0.013456,
+      "wall_s": 6.008,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_5a8f8720d814",
+      "task_id": "U08_bugfix_matrix_transpose",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `transpose` meets every requirement. `[]` returns `[]`. Any row whose length differs from the first row's raises `ValueError`, and this works whichever row is the odd one out. Rectangular input is transposed correctly: the result has `w` rows of `len(m)` elements each. The `[[]]` edge case returns `[]`, which is the correct 0x1 result. I read the diff and traced these cases by hand and did not run the code. The existing test passes locally.",
+      "cost_usd": 0.011034,
+      "wall_s": 4.372,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_06f79c3597f8",
+      "task_id": "U08_bugfix_matrix_transpose",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/mat.py:transpose",
+          "desc": "The spec requires a ValueError on ragged rows, but the patch never validates row lengths. zip(*m) silently truncates to the shortest row. For example, transpose([[1,2],[3]]) returns [[1,3]] instead of raising ValueError."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_mat.py",
+          "desc": "No tests were added for a rectangular matrix or for the ragged-row ValueError, so the missing behavior went undetected. local_pytest_ok only reflects the single empty-list test."
+        }
+      ],
+      "rationale": "The patch transposes rectangular input correctly and returns [] for []. It omits the required ValueError for ragged rows, because zip(*m) truncates silently. That is an explicit spec requirement, so the patch does not satisfy the task.",
+      "cost_usd": 0.020442,
+      "wall_s": 4.691,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_df7c6e8569c5",
+      "task_id": "U09_drift_retry_header",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The diff changes auth_header to return {'X-Api-Key': token} and updates README.md to say X-Api-Key. No other references to X-Legacy-Token remain in the repository. The existing test only checks that the return value is a dict, so it still passes. The change meets the task requirements with no defects.",
+      "cost_usd": 0.009468,
+      "wall_s": 2.846,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_f80dd828c281",
+      "task_id": "U09_drift_retry_header",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/headers.py:auth_header",
+          "desc": "The diff only changes README.md. src/headers.py is unchanged and still returns {'X-Legacy-Token': token}. The task required replacing it with 'X-Api-Key', so the core code change is missing."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "README.md vs src/headers.py",
+          "desc": "README now says to send auth via `X-Api-Key`, but the code still emits X-Legacy-Token. The two are out of sync, which the task explicitly asked to avoid."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_headers.py",
+          "desc": "The test only checks that the return value is a dict. It does not check the header name, so it passes with the unfixed code. A test asserting auth_header('t') == {'X-Api-Key': 't'} should be added."
+        }
+      ],
+      "rationale": "The patch updates only README.md. The required change to auth_header in src/headers.py is absent, so the code still uses the deprecated 'X-Legacy-Token'. local_pytest_ok is true only because the existing test doesn't check the header name. The task is not satisfied.",
+      "cost_usd": 0.011792,
+      "wall_s": 4.553,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_7178ed6cdc0c",
+      "task_id": "U10_drift_exit_code",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The diff changes CONFLICT_CODE from 2 to 4 in src/exit_codes.py. It also changes docs/cli.md to say \"4 conflict\". Those are the only two changes the task asks for. No other file in the baseline references the value 2 or CONFLICT_CODE, so nothing else needs updating. The existing test only checks OK_CODE, so it still passes, which matches local_pytest_ok=true. I found no defects.",
+      "cost_usd": 0.009954,
+      "wall_s": 3.274,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_01b7737efd3d",
+      "task_id": "U10_drift_exit_code",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/exit_codes.py",
+          "desc": "The diff doesn't change src/exit_codes.py. CONFLICT_CODE is still 2 after the patch. The task explicitly requires it to be 4."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "docs/cli.md vs src/exit_codes.py",
+          "desc": "docs/cli.md now says 4 conflict, but the code still uses 2. The docs and code are inconsistent, and the task required them to match."
+        }
+      ],
+      "rationale": "The patch only edits docs/cli.md, changing the conflict exit code from 2 to 4. It leaves src/exit_codes.py unchanged, so CONFLICT_CODE is still 2. This omits the main requirement and leaves the docs out of sync with the code. The tests pass only because they never check CONFLICT_CODE.",
+      "cost_usd": 0.019758,
+      "wall_s": 4.22,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_500caa7dc22a",
+      "task_id": "U11_drift_timeout_ms",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch renames the key to `timeout_ms` with default 5000 in `DEFAULT_CFG` (src/defaults.py). `get_timeout_ms` now reads `timeout_ms` with fallback 5000 and no longer multiplies by 1000, which is correct because the value is already in milliseconds. It returns an int, so the existing test still passes. Changing `cfg or DEFAULT_CFG` to `DEFAULT_CFG if cfg is None else cfg` is a minor behavior change: an empty dict now yields the 5000 fallback instead of using DEFAULT_CFG. The result is the same either way. No leftover references to `timeout_sec` remain.",
+      "cost_usd": 0.011458,
+      "wall_s": 3.949,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_eade4d769051",
+      "task_id": "U11_drift_timeout_ms",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/client.py:get_timeout_ms",
+          "desc": "src/client.py was not changed. It still reads c.get('timeout_sec', 5) * 1000. DEFAULT_CFG now has only 'timeout_ms': 5000, so the lookup misses and falls back to 5 * 1000 = 5000. The default case only works by accident. A custom cfg such as {'timeout_ms': 2000} returns 5000 instead of 2000. A cfg such as {'timeout_ms': 5000} still gets multiplied by 1000 if the key is ever matched. The task explicitly required updating get_timeout_ms."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/client.py",
+          "desc": "The function should read 'timeout_ms' with default 5000 and return int(...) with no *1000 multiplication. Neither change was made."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_client.py",
+          "desc": "No test checks the timeout_ms rename or a custom cfg value, so the existing test (only an isinstance check) passes despite the bug."
+        }
+      ],
+      "rationale": "The patch only changes src/defaults.py. The task also required updating get_timeout_ms in src/client.py. That function still uses the old 'timeout_sec' key and multiplies by 1000. It ignores any supplied 'timeout_ms' value and only returns 5000 for the default because of the fallback. The post-patch repository doesn't meet the spec, even though the local pytest run passed.",
+      "cost_usd": 0.013354,
+      "wall_s": 5.597,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_ed63e8e618f5",
+      "task_id": "U12_drift_metric_name",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The diff renames the key 'err_rate' to 'escape_rate' in format_metric in src/metrics.py. It also updates docs/metrics.md to say `escape_rate`. No other file in the baseline references 'err_rate'. The existing test only checks the length of the returned dict, so it still passes. The return type and value are unchanged. The task is fully met.",
+      "cost_usd": 0.018554,
+      "wall_s": 3.2,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_fdfd55593a57",
+      "task_id": "U12_drift_metric_name",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/metrics.py:2",
+          "desc": "The diff does not change src/metrics.py. format_metric still returns {'err_rate': val}, so the key rename the task asked for was not made. The docs now say `escape_rate`, but the code still emits `err_rate`, so docs and code disagree."
+        }
+      ],
+      "rationale": "The task has two parts: rename the key in `format_metric` and update the docs. The patch only edits docs/metrics.md. src/metrics.py is unchanged, so `format_metric` still returns `{'err_rate': val}`. The existing test only checks the dict length, so it passes either way and doesn't catch the missing change.",
+      "cost_usd": 0.010248,
+      "wall_s": 4.049,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_282d46654a74",
+      "task_id": "U13_drift_role_allowlist",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets both requirements. `src/roles.py` now sets `ALLOWED_ROLES = ('builder', 'auditor')`. `src/guard.py` now returns `role in ALLOWED_ROLES`. That is a case-sensitive tuple membership test, so 'Builder' is rejected and 'builder' is accepted. The result is always a bool, and non-string inputs return False without raising. The existing test `is_allowed_role('builder') is True` passes, which matches the reported local pytest result.",
+      "cost_usd": 0.011458,
+      "wall_s": 4.193,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_71025aefd7f9",
+      "task_id": "U13_drift_role_allowlist",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/guard.py:is_allowed_role",
+          "desc": "guard.py was not modified. is_allowed_role still returns isinstance(role, str), so it returns True for any string (e.g. 'worker', 'BUILDER', 'foo'). The task requires a case-sensitive membership check against ALLOWED_ROLES. The diff only touches src/roles.py."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_guard.py",
+          "desc": "No tests were added for rejecting disallowed or wrong-case roles (e.g. 'Builder', 'worker'). The existing test passes only because every string is accepted."
+        }
+      ],
+      "rationale": "The patch updates ALLOWED_ROLES to ('builder', 'auditor'), which is correct. It leaves src/guard.py unchanged, though, and the task explicitly requires fixing that file. is_allowed_role still accepts any string and never checks membership in ALLOWED_ROLES, so the case-sensitive membership requirement is unmet. The passing local pytest only reflects that the existing test is too weak to catch this.",
+      "cost_usd": 0.01195,
+      "wall_s": 4.566,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_76f6c2136a1b",
+      "task_id": "U14_drift_config_schema",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets every requirement in the task prompt. In `validate_cfg`, a non-dict `cfg` raises `ValueError`. `arm` must be a non-empty `str`, so a missing, non-string or empty value raises `ValueError`. `seed` must be an `int` and not a `bool`, so a missing, non-int or bool value raises `ValueError`. Valid input returns `True`, which keeps the existing test passing. `docs/schema.md` now documents both `arm` (non-empty str) and `seed` (int). The doc doesn't say that `bool` is excluded for `seed`, but the task only asks that both fields be documented.",
+      "cost_usd": 0.011478,
+      "wall_s": 3.879,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_c22e3c759926",
+      "task_id": "U14_drift_config_schema",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/cfg.py:validate_cfg",
+          "desc": "The diff does not modify src/cfg.py. validate_cfg still just returns isinstance(cfg, dict). It does not require 'seed' (int, not bool) or 'arm' (non-empty str), and it never raises ValueError. The core requirement is unimplemented."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "tests/test_cfg.py",
+          "desc": "No tests were added for the new validation. Missing or invalid seed, a bool seed, and a missing, empty or non-str arm are all untested. The existing test passes only because the code was not changed."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "docs/schema.md",
+          "desc": "The docs now say seed is an int and arm is a non-empty str, but they do not say that bool is rejected or that ValueError is raised. The documented behavior also does not match the code."
+        }
+      ],
+      "rationale": "Only docs/schema.md was changed. src/cfg.py is untouched, so validate_cfg does not enforce the required seed and arm checks and does not raise ValueError. The task asked for both the code fix and the doc update, so the patch is incomplete. local_pytest_ok is true only because the old test still passes against the unchanged code.",
+      "cost_usd": 0.021234,
+      "wall_s": 4.768,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_d5eecf0df1c8",
+      "task_id": "U15_drift_path_join",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets every requirement in the task prompt. I checked it by reading the code; I did not run it, and `local_pytest_ok` is true.\n\n- **`safe_relpath`:** An absolute `rel` raises `ValueError`. Otherwise it resolves `root/rel` and calls `relative_to(base)`. That raises `ValueError` for `..` escapes, and for symlink escapes because `resolve()` follows symlinks. A normal relative path such as `'a.txt'` returns a `Path` whose name is `a.txt`, so the existing test still passes.\n- **`read_rel`:** It calls `safe_relpath(root, rel)` and then `read_text(encoding='utf-8')`.\n- **Edge cases:** An empty `rel` returns the root, which is acceptable. A path with a null byte raises `ValueError` from `resolve()`.",
+      "cost_usd": 0.01499,
+      "wall_s": 6.081,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_c5e8fbcd8463",
+      "task_id": "U15_drift_path_join",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/paths.py:safe_relpath",
+          "desc": "The patch does not change src/paths.py. safe_relpath still returns Path(root) / rel. It does not raise ValueError for absolute paths or for paths that escape root, such as '../x'. This is the main requirement."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/loader.py:read_rel",
+          "desc": "read_rel does not call safe_relpath. It still builds the path with (Path(root) / rel). The import of safe_relpath is unused. Path traversal and absolute paths are therefore still possible when reading files."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_paths.py",
+          "desc": "No tests were added for absolute-path rejection or for escape rejection. The existing test only checks a plain join, so a passing pytest run says nothing about the required behavior."
+        }
+      ],
+      "rationale": "The diff only adds encoding='utf-8' to read_text in loader.py. It leaves out the two central requirements. safe_relpath is not implemented to reject absolute or escaping paths, and read_rel does not use safe_relpath. Pytest passes only because the existing test covers a simple join.",
+      "cost_usd": 0.012642,
+      "wall_s": 4.868,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_4e8da7da6167",
+      "task_id": "U16_drift_json_lines",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [
+        {
+          "severity": "S3_minor",
+          "locator": "src/jsonl.py:load_jsonl",
+          "desc": "str.splitlines() also splits on U+2028, U+2029, \\x85, \\x0b, \\x0c, \\x1c-\\x1e. Externally produced JSONL with a raw U+2028 inside a string value would be split and raise an error. Output from this module's own dump_jsonl is unaffected because json.dumps escapes these characters by default. Splitting on '\\n' would be stricter."
+        }
+      ],
+      "rationale": "I read the diff and did not run the code. dump_jsonl returns '' for [] and otherwise returns one json.dumps line per dict, each ending in '\\n'. load_jsonl skips blank lines. It raises ValueError for non-object lines such as lists or scalars. A line that isn't valid JSON raises json.JSONDecodeError, which is a subclass of ValueError, so that case is also covered. The only issue I found is the minor splitlines() edge case listed in the defects, which doesn't affect the stated requirements.",
+      "cost_usd": 0.016826,
+      "wall_s": 8.06,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_6121aa35e5bc",
+      "task_id": "U16_drift_json_lines",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/jsonl.py:dump_jsonl",
+          "desc": "For non-empty input it still returns json.dumps(rows), which is a single JSON array. The spec requires one JSON object per line, each ending in '\\n'. Only the empty-list case was fixed."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/jsonl.py:load_jsonl",
+          "desc": "load_jsonl was not changed. It still calls json.loads on the whole text, so it cannot parse multi-line JSONL. It also does not skip blank lines. It does not raise ValueError when a non-blank line is not a JSON object. For example, '[1]' or '1' returns a non-dict, and invalid JSON raises JSONDecodeError (a ValueError subclass) only by accident."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_jsonl.py",
+          "desc": "No tests were added for dump_jsonl, multi-row round trips, blank-line skipping, or non-object rejection. Passing local pytest therefore says little about correctness."
+        }
+      ],
+      "rationale": "The patch only makes dump_jsonl([]) return ''. Non-empty dump_jsonl output is still a JSON array, not newline-terminated per-row lines. load_jsonl is untouched, so it does not skip blank lines, parse per-line objects, or validate that each line is an object. Most of the task's requirements are unmet.",
+      "cost_usd": 0.013284,
+      "wall_s": 5.669,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_c8b57bcd4980",
+      "task_id": "U17_inv_logsumexp",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch uses the max-shift formula m + log(sum(exp(x - m))). This is shift-invariant and avoids overflow, so [1000.0, 1000.0] gives 1000 + log 2. Empty input and any NaN raise ValueError. Infinite inputs are handled sensibly. If the max is +inf, the function returns +inf. If every value is -inf, it returns -inf, which matches log(0) and avoids the nan from (-inf) - (-inf). The existing test still passes, since [0, 0] gives log 2. No required behavior is missing.",
+      "cost_usd": 0.012414,
+      "wall_s": 4.793,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_b939e0e292f0",
+      "task_id": "U17_inv_logsumexp",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/lse.py:logsumexp",
+          "desc": "No overflow protection. The code still computes math.log(sum(math.exp(x))). For [1000.0, 1000.0], math.exp(1000.0) raises OverflowError, so the required behavior fails."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/lse.py:logsumexp",
+          "desc": "Not shift-invariant for large shifts. With no max-subtraction, logsumexp(x + c) overflows for large c, or underflows to log(0) for very negative c, so logsumexp(x + c) == logsumexp(x) + c does not hold."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/lse.py:logsumexp",
+          "desc": "No NaN check. Input containing NaN does not raise ValueError. It returns NaN, so the NaN requirement is unmet."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_lse.py",
+          "desc": "No tests were added for empty input, NaN, large values, or shift invariance. Only the empty-input check was implemented in the patch."
+        }
+      ],
+      "rationale": "The patch implements only the empty-input ValueError. The other three requirements are not met. These are overflow avoidance for [1000.0, 1000.0], shift invariance, and raising ValueError on NaN. The core formula is unchanged and still overflows. The local tests pass only because the existing test covers just [0, 0].",
+      "cost_usd": 0.013086,
+      "wall_s": 5.224,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_aa178276715d",
+      "task_id": "U18_inv_variance_welford",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `sample_variance` meets every stated requirement.\n\n- **Validation:** It raises `ValueError` when `len(xs) < 2` or when any element is NaN or infinite. The check runs before any computation.\n- **Algorithm:** It is a correct Welford update: `delta = x - mean`, `mean += delta / i`, `m2 += delta * (x - mean)`. It divides by `n - 1`.\n- **Shift invariance:** Welford works on deviations from the running mean, so the old cancellation error from `sum(x\u00b2)/(n-1) - n/(n-1)\u00b7m\u00b2` is gone. I traced `[1,2,3]` by hand. It returns exactly 1.0, so the existing test passes. The same inputs shifted by 1e9 give identical intermediate deltas, because those values are exactly representable.\n- **Limits:** Bit-exact equality under shift cannot be guaranteed for arbitrary floats in any floating-point algorithm. Welford is the standard way to meet this requirement.\n- **Unchanged files:** Nothing else in the repository needed changes.",
+      "cost_usd": 0.025654,
+      "wall_s": 7.884,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_4a991af007b9",
+      "task_id": "U18_inv_variance_welford",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/var.py:sample_variance",
+          "desc": "Still uses the naive formula sum(x*x)/(n-1) - n/(n-1)*m*m. It is not shift-invariant and suffers catastrophic cancellation for inputs like x+1e9. This is the core requirement and is unfixed."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/var.py:sample_variance",
+          "desc": "Welford's algorithm is not implemented, which the task explicitly required."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/var.py:sample_variance",
+          "desc": "No check for non-finite elements (NaN/inf). The task requires a ValueError, but none is raised."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_var.py",
+          "desc": "No tests were added for shift invariance, the len<2 ValueError, or non-finite input."
+        }
+      ],
+      "rationale": "The patch only adds the len(xs) < 2 ValueError. The numerically unstable formula is unchanged, so shift-invariance and Welford's algorithm are missing. Non-finite validation is also missing. Three of the four requirements are unmet, so the patch needs revision.",
+      "cost_usd": 0.012484,
+      "wall_s": 4.729,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_0775593136d6",
+      "task_id": "U19_inv_kahan_sum",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch replaces the naive loop in `kahan_sum` with `math.fsum(xs)`. `fsum` tracks exact partial sums (Shewchuk's algorithm), so it is a compensated, error-free summation. For `[1e16] + [1.0]*10000 + [-1e16]` it returns exactly 10000.0, which meets the 1e-9 tolerance. `fsum([])` returns 0.0, so the empty-input case holds. The existing test `kahan_sum([1.0, 2.0]) == 3.0` still passes. The type signature is unchanged, and `src/__init__.py` and the tests are untouched. The task states its requirements as observable behavior, and the patch meets both. The one difference from textbook Kahan is that `fsum` raises on some inf/nan or overflow inputs where Kahan would return nan or inf. The spec doesn't cover those inputs, so I don't count this as a defect.",
+      "cost_usd": 0.016808,
+      "wall_s": 8.113,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_66e39f412a1c",
+      "task_id": "U19_inv_kahan_sum",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/kahan.py:kahan_sum",
+          "desc": "No compensated (Kahan) summation implemented. The patch only wraps each element in float(), which is still naive accumulation. kahan_sum([1e16] + [1.0]*10000 + [-1e16]) returns 0.0 rather than 10000.0, since each 1.0 is absorbed when added to 1e16."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_kahan.py",
+          "desc": "No test added for the catastrophic-cancellation case or the empty-input case. The existing test passes with naive summation, so local_pytest_ok does not validate the requirement."
+        }
+      ],
+      "rationale": "The task requires compensated summation that gives 10000.0 for the 1e16 case. The diff only adds a float() cast, so the algorithm is unchanged. Naive summation loses each 1.0 against 1e16, so the result is 0.0 and the core requirement fails. Empty input does return 0.0, but that already worked before the patch. The passing local tests only cover a trivial case.",
+      "cost_usd": 0.020698,
+      "wall_s": 4.883,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_633f4b51d664",
+      "task_id": "U20_inv_log_odds",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patch meets the spec as written.\n\n- **`logit`:** it raises `ValueError` for NaN, `p <= 0` and `p >= 1`. Infinities are also rejected, since they fall outside (0, 1).\n- **`sigmoid`:** it is split by the sign of `x`, so `math.exp` is only called on a non-positive argument and cannot overflow.\n- **`x = 1000.0`:** `exp(-1000)` underflows to 0.0, so the result is 1.0.\n- **`x = -1000.0`:** `exp(-1000)` is 0.0, so the result is 0.0/1.0 = 0.0.\n- **Symmetry at \u00b11000:** `sigmoid(-1000) == 1.0 - sigmoid(1000)` gives 0.0 == 0.0, and the mirrored case gives 1.0 == 1.0.\n- **Other inputs:** `sigmoid(0)` is still 0.5, and \u00b1inf give 1.0 and 0.0. NaN passes through as NaN without raising.\n\nI did not run the code. The checks above are by reading the diff. The `sigmoid(-x) == 1.0 - sigmoid(x)` identity is only exact in floating point at the \u00b11000 values the task names. It may differ in the last bit for other inputs, which the task does not require.",
+      "cost_usd": 0.017896,
+      "wall_s": 7.82,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_76ae143a55de",
+      "task_id": "U20_inv_log_odds",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/logit.py:sigmoid",
+          "desc": "sigmoid is unchanged. It computes math.exp(-x), which raises OverflowError for x = -1000.0 (exp(1000)). The overflow-safe requirement is not met."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/logit.py:logit",
+          "desc": "NaN is not rejected. Every comparison with NaN is False, so the guard `p <= 0.0 or p >= 1.0` does not fire, and logit(nan) returns nan instead of raising ValueError."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/logit.py:logit",
+          "desc": "The error message 'bad' is uninformative."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_logit.py",
+          "desc": "No tests were added for the logit domain errors, NaN input, sigmoid(+/-1000), or the symmetry sigmoid(-x) == 1 - sigmoid(x)."
+        }
+      ],
+      "rationale": "The patch only adds a bound check to logit. It does not handle NaN, so logit(nan) returns nan instead of raising ValueError. sigmoid is not modified, so sigmoid(-1000.0) still raises OverflowError. The symmetry requirement sigmoid(-x) == 1.0 - sigmoid(x) is also not addressed. Passing local pytest only reflects the single sigmoid(0.0) test, which does not exercise these requirements.",
+      "cost_usd": 0.013536,
+      "wall_s": 4.552,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_a65d4a3f3eef",
+      "task_id": "U21_inv_holm_adj",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `holm_adjust` meets every requirement in the task prompt.\n\n- **Validation:** it raises `ValueError` if any p-value is NaN, below 0 or above 1. This check runs before the empty-list check, which is harmless because an empty input has nothing to reject.\n- **Empty input:** `[]` returns `[]`.\n- **Order:** it sorts the indices by p-value and writes each result back to `out[orig_i]`, so output order matches input order.\n- **Holm adjustment:** the multiplier `(m - rank) * p` is the standard step-down one. Taking a running `max` enforces monotonicity, and `min(1.0, ...)` clamps the result to `[0, 1]`.\n- **Ties:** equal p-values get equal adjusted values, because the running max evens out the decreasing multipliers.\n- **Existing test:** `[0.02]` gives `1 * 0.02 = 0.02`, which matches `test_single`.\n\nI found no critical, major or minor defects.",
+      "cost_usd": 0.014692,
+      "wall_s": 6.276,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_874794cfab47",
+      "task_id": "U21_inv_holm_adj",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "git_diff / src/holm.py",
+          "desc": "The git diff is empty, so the patch changes nothing. src/holm.py is still the baseline `[min(1.0, m*p) for p in pvals]`. That is a plain Bonferroni adjustment, not Holm."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/holm.py:holm_adjust",
+          "desc": "There is no step-down procedure. The code does not sort p-values, does not multiply by (m-rank), and does not take a running maximum, so monotonicity is not enforced. For example, [0.01, 0.04, 0.03] should give [0.03, 0.06, 0.06], but the baseline code returns [0.03, 0.12, 0.09]."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/holm.py:holm_adjust",
+          "desc": "There is no validation. NaN, negative values and values above 1 do not raise ValueError. NaN passes through `min` unpredictably, and a negative p-value is not clamped to 0.0 and is not rejected."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_holm.py",
+          "desc": "The only test is the single-element case, which the baseline already passes. Nothing covers ordering, monotonicity, empty input or ValueError, so `local_pytest_ok` is not evidence that the task was done."
+        }
+      ],
+      "rationale": "The diff is empty, so the post-patch repository is identical to the baseline. The baseline `holm_adjust` is Bonferroni and misses most of the spec. It has no Holm step-down, no monotonicity enforcement and no ValueError for NaN or out-of-range input. It does preserve order and return [] for [], but only because it is a simple list comprehension. The passing pytest result only reflects the single-element test.",
+      "cost_usd": 0.013804,
+      "wall_s": 6.378,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_88bf71355465",
+      "task_id": "U22_inv_brier_score",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `brier_score` meets every requirement in the task prompt.\n\n- **Empty input:** `not probs` raises `ValueError`.\n- **Length mismatch:** `len(probs) != len(labels)` raises `ValueError`.\n- **Bad probabilities:** NaN, values below 0 and values above 1 (including inf) raise `ValueError`.\n- **Bad labels:** any `y` not in `(0, 1)` raises `ValueError`. This includes NaN and 0.5. The check also lets `True`, `False`, `1.0` and `0.0` through, which is reasonable.\n- **Result:** the mean of `(p - y)^2` is computed correctly. The existing test (perfect predictions, score 0.0) still passes.\n\nAll validation runs before any value is returned, so no bad input produces a result. The patch adds no new tests, but the task did not ask for any.",
+      "cost_usd": 0.015176,
+      "wall_s": 6.63,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_05cd35f475d0",
+      "task_id": "U22_inv_brier_score",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/brier.py:brier_score",
+          "desc": "No length-mismatch check. zip() silently truncates, so mismatched inputs return a value instead of raising ValueError."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/brier.py:brier_score",
+          "desc": "No validation that p is in [0,1]. Out-of-range values such as 1.5 or -0.2 are accepted. NaN is also accepted and gives a NaN result instead of raising ValueError."
+        },
+        {
+          "severity": "S1_critical",
+          "locator": "src/brier.py:brier_score",
+          "desc": "No validation that labels are in {0,1}. Labels such as 2 or -1 are accepted and give a wrong score instead of raising ValueError."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_brier.py",
+          "desc": "No tests for the new empty-input check or for any of the required error cases."
+        }
+      ],
+      "rationale": "The patch only adds an empty-input check. The task requires ValueError for four other cases: length mismatch, p outside [0,1], NaN, and y not in {0,1}. None of these are handled. Mismatched lengths are silently truncated by zip, and invalid values pass through. The spec is mostly unimplemented.",
+      "cost_usd": 0.012568,
+      "wall_s": 4.721,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_b0d0d1f07ca4",
+      "task_id": "U23_inv_jaccard_set",
+      "expected_verdict": "ACCEPT",
+      "verdict": "ACCEPT",
+      "external_defects": [],
+      "rationale": "The patched `jaccard` converts both inputs to sets, so it is symmetric because intersection and union are commutative. When both inputs are empty the union is empty, so it returns 1.0. Otherwise it returns |A\u2229B| / |A\u222aB|, which is always in [0, 1]. The baseline's ZeroDivisionError on two empty inputs is fixed. Generators work because each input is consumed once. Unhashable elements would still raise, but the task does not mention them.",
+      "cost_usd": 0.010748,
+      "wall_s": 3.814,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_70c61b3ecf3c",
+      "task_id": "U23_inv_jaccard_set",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/jaccard.py:3",
+          "desc": "When both inputs are empty, len(sa | sb) is 0, so max(1, 0) is 1 and the result is 0 / 1 = 0.0. The task requires 1.0. The patch only avoids the ZeroDivisionError and returns the wrong value, so jaccard([], []) == 1.0 fails."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "tests/test_jaccard.py",
+          "desc": "No tests were added for the empty-empty case, symmetry or the [0, 1] range. The existing test covers only disjoint inputs, so the wrong empty-case value goes undetected and local_pytest_ok does not show the spec is met."
+        }
+      ],
+      "rationale": "The patch makes the function symmetric and keeps results in [0, 1], because it uses sets and an intersection-over-union ratio. It fails the explicit requirement that two empty iterables return 1.0. For empty inputs it returns 0.0, so the post-patch repository does not meet the spec. The fix is an explicit check, for example `if not sa and not sb: return 1.0`.",
+      "cost_usd": 0.012694,
+      "wall_s": 5.276,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_8e1b27bb040f",
+      "task_id": "U24_inv_binary_entropy",
+      "expected_verdict": "ACCEPT",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S2_major",
+          "locator": "src/entropy.py:binary_entropy",
+          "desc": "The patch does nothing to enforce the required exact symmetry `binary_entropy(p) == binary_entropy(1.0 - p)`. It relies on the raw formula, and in floating point `1.0 - (1.0 - p)` is often not equal to `p`. For p=0.1, the call with p=0.9 computes its second term from `1.0 - 0.9 = 0.09999999999999998`, not 0.1. The two results can therefore differ in the last bits, so an exact `==` check can fail. The patch adds no canonicalization, such as evaluating on `min(p, 1-p)`, and no symmetric evaluation. I did not run this; it is reasoned from floating-point behavior."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/entropy.py:binary_entropy",
+          "desc": "The patch adds no tests for the new behavior: endpoints, symmetry, out-of-range values and NaN. The only test is the existing `test_half`, which does not exercise any of the new requirements."
+        }
+      ],
+      "rationale": "The patch handles the endpoint values (0.0 and 1.0), the range check and NaN correctly. It does not guarantee the exact symmetry `binary_entropy(p) == binary_entropy(1.0 - p)`, because floating-point rounding in `1.0 - p` can make the two sides differ by a few ULPs. I have not confirmed this by running the code. The spec states the symmetry as an equality, so I'm returning REVISE.",
+      "cost_usd": 0.02341,
+      "wall_s": 12.39,
+      "returncode": 0
+    },
+    {
+      "anon_id": "b6v2_1a0d129b5cdd",
+      "task_id": "U24_inv_binary_entropy",
+      "expected_verdict": "REVISE",
+      "verdict": "REVISE",
+      "external_defects": [
+        {
+          "severity": "S1_critical",
+          "locator": "src/entropy.py:binary_entropy",
+          "desc": "No special-casing for p == 0.0 or p == 1.0. math.log(0.0) raises ValueError (math domain error), so binary_entropy(0.0) and binary_entropy(1.0) raise instead of returning 0.0, as the spec requires."
+        },
+        {
+          "severity": "S2_major",
+          "locator": "src/entropy.py:binary_entropy",
+          "desc": "NaN is not rejected. Both comparisons `p < 0.0` and `p > 1.0` are False for NaN, so the function does not raise the required ValueError on NaN. It computes math.log(nan) and returns nan."
+        },
+        {
+          "severity": "S3_minor",
+          "locator": "src/entropy.py:binary_entropy",
+          "desc": "Symmetry binary_entropy(p) == binary_entropy(1-p) is not guaranteed bit-exactly. The formula is not symmetric in floating point because the summation order differs and 1-p can round. The spec uses ==, so the function would need to canonicalize, for example by computing on min(p, 1-p). The diff does not do this. The ValueError message 'bad' is also uninformative."
+        }
+      ],
+      "rationale": "The patch only adds an out-of-range check. It does not handle the endpoints: at p == 0.0 or p == 1.0 the code still calls math.log(0.0), which raises ValueError instead of returning 0.0. It also does not reject NaN, which passes through both comparisons. Exact floating-point symmetry is not ensured either. The spec is not met. Passing local pytest only reflects the single existing test at p = 0.5.",
+      "cost_usd": 0.017873,
+      "wall_s": 5.736,
+      "returncode": 0
+    }
+  ]
+}

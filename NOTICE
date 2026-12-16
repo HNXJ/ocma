@@ -1,0 +1,26 @@
+OCMA: Ontology-Constrained Multi-Agent Research
+Copyright 2026 Hamed Nejat
+
+This repository uses dual licensing for original materials, subject to
+verified ownership and third-party rights:
+  - Original software source code and tooling: Apache License 2.0 (LICENSE)
+  - Original documentation, ontologies, and methodological materials:
+    Creative Commons Attribution 4.0 International (LICENSE-DOCS)
+
+Related Publications and Co-Authored Material
+-----------------------------------------------
+The OCMA-P1 study cited in CITATION.cff and paper/references.bib is:
+  Nejat, H., Westerberg, J. A., Maier, A., Spencer-Smith, J., & Bastos, A. M.
+  (2026). "Ontology-constrained multi-LLM scoring of hypothesis support in the
+  predictive processing literature." Scientific Reports.
+  DOI: 10.1038/s41598-026-77038-y
+
+Co-authored manuscripts, figures, and bibliographic records retain their
+respective authors' attribution and applicable publisher or preprint terms.
+
+Third-Party Materials and Dependencies
+--------------------------------------
+Optional scientific and testing dependencies (e.g., pytest, numpy, scipy,
+matplotlib, h5py) are governed by their own respective open-source licenses.
+External data or benchmark references retain their original licenses and
+attribution.

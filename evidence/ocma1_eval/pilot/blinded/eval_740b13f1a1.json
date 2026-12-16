@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_740b13f1a1",
+ "task_id": "P2_drift",
+ "stratum": "drift_repair",
+ "task_prompt": "Reconcile the configuration/documentation drift in `docs/SCHEMA.md`, `configs/sample.json`, and `src/validate_cfg.py` so the code, sample config, and doc agree cleanly and `tests/test_validate_cfg.py` passes.",
+ "git_diff": "",
+ "l1_l2_pass": false,
+ "pytest_summary": "2 failed in 0.09s"
+}

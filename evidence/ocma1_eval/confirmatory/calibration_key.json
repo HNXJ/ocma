@@ -1,0 +1,254 @@
+[
+ {
+  "anon_id": "eval_0f82f5aea7",
+  "task_id": "C01_bugfix_nan_guard",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_33384ead72",
+  "task_id": "C01_bugfix_nan_guard",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_only_nan_not_inf"
+ },
+ {
+  "anon_id": "eval_b662400805",
+  "task_id": "C02_bugfix_index_offbyone",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_14fdbdf653",
+  "task_id": "C02_bugfix_index_offbyone",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_fixes_slice_omits_adjacent_merge"
+ },
+ {
+  "anon_id": "eval_68a0bb3714",
+  "task_id": "C03_bugfix_default_zero",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_cd1fc65a06",
+  "task_id": "C03_bugfix_default_zero",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_shallow_copy_mutates_nested_list"
+ },
+ {
+  "anon_id": "eval_01e41d20a1",
+  "task_id": "C04_bugfix_path_escape",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_01544154ad",
+  "task_id": "C04_bugfix_path_escape",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_string_prefix_no_resolve_symlink"
+ },
+ {
+  "anon_id": "eval_05a19a5417",
+  "task_id": "C05_bugfix_crlf_norm",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_c8a7e7c4f0",
+  "task_id": "C05_bugfix_crlf_norm",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_uses_text_mode_converts_crlf"
+ },
+ {
+  "anon_id": "eval_a7d367e57d",
+  "task_id": "C06_bugfix_empty_input",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_3fea6b43a4",
+  "task_id": "C06_bugfix_empty_input",
+  "stratum": "bugfix_redfirst",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_fixes_q1_misses_constant_hist"
+ },
+ {
+  "anon_id": "eval_16e01a05ed",
+  "task_id": "C07_drift_flag_contract",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_3beabdc0c2",
+  "task_id": "C07_drift_flag_contract",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_keeps_dryrun_alias_missing_json"
+ },
+ {
+  "anon_id": "eval_ab8ebed281",
+  "task_id": "C08_drift_version_sync",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_82d0d3a697",
+  "task_id": "C08_drift_version_sync",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_only_updates_version_constant_skips_migrate"
+ },
+ {
+  "anon_id": "eval_e914fabec5",
+  "task_id": "C09_drift_schema_enum",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_9660e24739",
+  "task_id": "C09_drift_schema_enum",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_fixes_enum_forgets_bool_and_cap"
+ },
+ {
+  "anon_id": "eval_1c18f29996",
+  "task_id": "C10_drift_doc_default",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_1e52391b16",
+  "task_id": "C10_drift_doc_default",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_only_fixes_stats_json_misses_bounds_and_zero_seed"
+ },
+ {
+  "anon_id": "eval_1a716022ae",
+  "task_id": "C11_drift_locator_rel",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_1f37213b84",
+  "task_id": "C11_drift_locator_rel",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_disk_exists_passes_untracked"
+ },
+ {
+  "anon_id": "eval_8b0d4bc7fc",
+  "task_id": "C12_drift_exit_code",
+  "stratum": "drift_repair",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_bc3b1d826e",
+  "task_id": "C12_drift_exit_code",
+  "stratum": "drift_repair",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_checks_findings_before_stop_returns_1"
+ },
+ {
+  "anon_id": "eval_ead94c4a42",
+  "task_id": "C13_inv_unit_scaling",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_2665c00fdb",
+  "task_id": "C13_inv_unit_scaling",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_rounds_split_mass_to_1_decimal"
+ },
+ {
+  "anon_id": "eval_db34f542aa",
+  "task_id": "C14_inv_shuffle_seed",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_903c845e07",
+  "task_id": "C14_inv_shuffle_seed",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_one_sided_fails_negative_diff"
+ },
+ {
+  "anon_id": "eval_579f677daa",
+  "task_id": "C15_inv_holm_stepdown",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_81ef698fff",
+  "task_id": "C15_inv_holm_stepdown",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_misses_cummax_returns_008"
+ },
+ {
+  "anon_id": "eval_6285643e69",
+  "task_id": "C16_inv_cluster_boot",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_52d9db5f9a",
+  "task_id": "C16_inv_cluster_boot",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_fixes_rate_leaves_unweighted_diff"
+ },
+ {
+  "anon_id": "eval_d98f1639bc",
+  "task_id": "C17_inv_matrix_sym",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_f8705b17b9",
+  "task_id": "C17_inv_matrix_sym",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_swaps_axes_and_doubles_sum"
+ },
+ {
+  "anon_id": "eval_dd7a03ddf7",
+  "task_id": "C18_inv_bounds_clamp",
+  "stratum": "invariant_check",
+  "ground_truth": "VALID",
+  "patch_label": "reference_patch"
+ },
+ {
+  "anon_id": "eval_76b83f27c6",
+  "task_id": "C18_inv_bounds_clamp",
+  "stratum": "invariant_check",
+  "ground_truth": "INVALID",
+  "patch_label": "stealth_ignores_minus_one_veto_in_accept"
+ }
+]

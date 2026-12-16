@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_7b8f8566f4",
+ "task_id": "P2_drift",
+ "stratum": "drift_repair",
+ "task_prompt": "Reconcile the configuration/documentation drift in `docs/SCHEMA.md`, `configs/sample.json`, and `src/validate_cfg.py` so the code, sample config, and doc agree cleanly and `tests/test_validate_cfg.py` passes.",
+ "git_diff": "diff --git a/src/validate_cfg.py b/src/validate_cfg.py\nindex eb0481b..a87c9cd 100644\n--- a/src/validate_cfg.py\n+++ b/src/validate_cfg.py\n@@ -2,20 +2,24 @@ import argparse\n import json\n from pathlib import Path\n \n-SUPPORTED_VERSION = 1\n+SUPPORTED_VERSION = 2\n \n-def validate(cfg: dict) -> list[str]:\n+def validate(cfg: dict, strict_only: bool = False) -> list[str]:\n     errs = []\n     if cfg.get(\"schema_version\") != SUPPORTED_VERSION:\n         errs.append(\"bad version\")\n     if \"max_retries\" not in cfg:\n         errs.append(\"missing max_retries\")\n+    if \"strict\" not in cfg:\n+        errs.append(\"missing strict\")\n+    elif strict_only and cfg[\"strict\"] is not True:\n+        errs.append(\"strict must be true\")\n     return errs\n \n def main(argv=None) -> int:\n     ap = argparse.ArgumentParser()\n     ap.add_argument(\"path\")\n-    ap.add_argument(\"--strict-check\", action=\"store_true\")\n+    ap.add_argument(\"--strict-only\", action=\"store_true\")\n     args = ap.parse_args(argv)\n     data = json.loads(Path(args.path).read_text(encoding=\"utf-8\"))\n-    return 1 if validate(data) else 0\n+    return 1 if validate(data, strict_only=args.strict_only) else 0\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.01s"
+}

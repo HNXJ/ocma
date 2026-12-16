@@ -1,0 +1,1646 @@
+{
+  "sealed_sha": "878a845e43c2f5382313695669660818afd4b2ee",
+  "total_receipts": 1080,
+  "exec_summary": {
+    "sealed_sha": "878a845e43c2f5382313695669660818afd4b2ee",
+    "total_expected": 1080,
+    "completed_count": 1080,
+    "incomplete_budget_stop": false,
+    "exec_spent_usd": 7.775077,
+    "max_campaign_usd": 36.0,
+    "timestamp_utc": "2026-12-05T00:37:54Z"
+  },
+  "arm_summary": {
+    "A2": {
+      "n_trials": 216,
+      "strict_passes": 184,
+      "strict_pass_rate": 0.8519,
+      "strict_pass_ci95_cp": [
+        0.7973,
+        0.8964
+      ],
+      "total_cost_usd": 0.498455,
+      "mean_cost_usd": 0.002308,
+      "e_agg_passes_per_usd": 369.1405,
+      "s1_escapes": 17,
+      "s1_total": 216,
+      "der_s1": 0.0787,
+      "der_s1_ci95_cp": [
+        0.0465,
+        0.123
+      ],
+      "planted_escapes": 33,
+      "planted_total": 648,
+      "der_planted": 0.0509,
+      "budget_exhausted_count": 0,
+      "escalations_used": 0,
+      "repair_triggered_count": 0,
+      "cost_buckets_usd": {
+        "routing_cost_usd": 0.0,
+        "exec_cost_usd": 0.498455,
+        "audit_cost_usd": 0.0,
+        "escalation_cost_usd": 0.0,
+        "repair_cost_usd": 0.0,
+        "verification_cost_usd": 0.0,
+        "failed_steps_cost_usd": 0.0,
+        "total_cost_usd": 0.498455
+      }
+    },
+    "D0": {
+      "n_trials": 216,
+      "strict_passes": 184,
+      "strict_pass_rate": 0.8519,
+      "strict_pass_ci95_cp": [
+        0.7973,
+        0.8964
+      ],
+      "total_cost_usd": 1.449567,
+      "mean_cost_usd": 0.006711,
+      "e_agg_passes_per_usd": 126.9344,
+      "s1_escapes": 19,
+      "s1_total": 216,
+      "der_s1": 0.088,
+      "der_s1_ci95_cp": [
+        0.0538,
+        0.134
+      ],
+      "planted_escapes": 33,
+      "planted_total": 648,
+      "der_planted": 0.0509,
+      "budget_exhausted_count": 0,
+      "escalations_used": 0,
+      "repair_triggered_count": 0,
+      "cost_buckets_usd": {
+        "routing_cost_usd": 0.0,
+        "exec_cost_usd": 1.449567,
+        "audit_cost_usd": 0.0,
+        "escalation_cost_usd": 0.0,
+        "repair_cost_usd": 0.0,
+        "verification_cost_usd": 0.0,
+        "failed_steps_cost_usd": 0.0,
+        "total_cost_usd": 1.449567
+      }
+    },
+    "D2*": {
+      "n_trials": 216,
+      "strict_passes": 182,
+      "strict_pass_rate": 0.8426,
+      "strict_pass_ci95_cp": [
+        0.787,
+        0.8885
+      ],
+      "total_cost_usd": 2.433928,
+      "mean_cost_usd": 0.011268,
+      "e_agg_passes_per_usd": 74.7762,
+      "s1_escapes": 21,
+      "s1_total": 216,
+      "der_s1": 0.0972,
+      "der_s1_ci95_cp": [
+        0.0612,
+        0.1448
+      ],
+      "planted_escapes": 36,
+      "planted_total": 648,
+      "der_planted": 0.0556,
+      "budget_exhausted_count": 0,
+      "escalations_used": 0,
+      "repair_triggered_count": 8,
+      "cost_buckets_usd": {
+        "routing_cost_usd": 0.0,
+        "exec_cost_usd": 1.740508,
+        "audit_cost_usd": 0.510549,
+        "escalation_cost_usd": 0.0,
+        "repair_cost_usd": 0.095161,
+        "verification_cost_usd": 0.08771,
+        "failed_steps_cost_usd": 0.0,
+        "total_cost_usd": 2.433928
+      }
+    },
+    "R_comp": {
+      "n_trials": 216,
+      "strict_passes": 179,
+      "strict_pass_rate": 0.8287,
+      "strict_pass_ci95_cp": [
+        0.7717,
+        0.8764
+      ],
+      "total_cost_usd": 1.779691,
+      "mean_cost_usd": 0.008239,
+      "e_agg_passes_per_usd": 100.5792,
+      "s1_escapes": 24,
+      "s1_total": 216,
+      "der_s1": 0.1111,
+      "der_s1_ci95_cp": [
+        0.0725,
+        0.1608
+      ],
+      "planted_escapes": 38,
+      "planted_total": 648,
+      "der_planted": 0.0586,
+      "budget_exhausted_count": 0,
+      "escalations_used": 0,
+      "repair_triggered_count": 6,
+      "cost_buckets_usd": {
+        "routing_cost_usd": 0.0,
+        "exec_cost_usd": 1.314654,
+        "audit_cost_usd": 0.342421,
+        "escalation_cost_usd": 0.0,
+        "repair_cost_usd": 0.063764,
+        "verification_cost_usd": 0.058853,
+        "failed_steps_cost_usd": 0.0,
+        "total_cost_usd": 1.779691
+      }
+    },
+    "R_ast": {
+      "n_trials": 216,
+      "strict_passes": 184,
+      "strict_pass_rate": 0.8519,
+      "strict_pass_ci95_cp": [
+        0.7973,
+        0.8964
+      ],
+      "total_cost_usd": 1.613435,
+      "mean_cost_usd": 0.00747,
+      "e_agg_passes_per_usd": 114.0424,
+      "s1_escapes": 20,
+      "s1_total": 216,
+      "der_s1": 0.0926,
+      "der_s1_ci95_cp": [
+        0.0575,
+        0.1394
+      ],
+      "planted_escapes": 33,
+      "planted_total": 648,
+      "der_planted": 0.0509,
+      "budget_exhausted_count": 0,
+      "escalations_used": 4,
+      "repair_triggered_count": 7,
+      "cost_buckets_usd": {
+        "routing_cost_usd": 0.0,
+        "exec_cost_usd": 1.1527,
+        "audit_cost_usd": 0.301504,
+        "escalation_cost_usd": 0.011972,
+        "repair_cost_usd": 0.077041,
+        "verification_cost_usd": 0.070218,
+        "failed_steps_cost_usd": 0.0,
+        "total_cost_usd": 1.613435
+      }
+    }
+  },
+  "option_b_confirmatory": {
+    "design": {
+      "option": "Option_B",
+      "m_family": 1,
+      "alpha_ci": 0.05,
+      "delta_p": 0.08,
+      "delta_S1": 0.03
+    },
+    "primary": [
+      {
+        "contrast_id": "O1_Rcomp_vs_D2star",
+        "pair": "R_comp vs D2*",
+        "k_clusters": 108,
+        "e_ratio": 1.3451,
+        "e_ratio_lower_one_sided": 1.2167,
+        "p_e_one_sided": 0.0008,
+        "pass_diff": -0.0139,
+        "pass_diff_lower_one_sided": -0.0463,
+        "p_ni_pass_one_sided": 0.0001,
+        "s1_diff": 0.0139,
+        "s1_diff_upper_one_sided": 0.037,
+        "s1_abs_arm_a": 0.1111,
+        "ci95_s1_abs_arm_a": [
+          0.0602,
+          0.1759
+        ],
+        "s1_abs_arm_b": 0.0972,
+        "ci95_s1_abs_arm_b": [
+          0.0463,
+          0.1574
+        ],
+        "p_ni_s1_one_sided": 0.123024,
+        "p_iut_raw": 0.123024,
+        "p_holm_iut": 0.123024,
+        "assay_sensitivity_warning": true,
+        "der_diff_diag": 0.0031,
+        "ci95_der_diff_diag": [
+          -0.0077,
+          0.0139
+        ],
+        "verdict": "FALSIFIED_QUALITY"
+      }
+    ],
+    "secondary_non_confirmatory": [
+      {
+        "contrast_id": "O1_Rast_vs_D2star",
+        "pair": "R_ast vs D2*",
+        "k_clusters": 108,
+        "e_ratio": 1.5251,
+        "e_ratio_lower_one_sided": 1.3481,
+        "p_e_one_sided": 0.0001,
+        "pass_diff": 0.0093,
+        "pass_diff_lower_one_sided": -0.0185,
+        "p_ni_pass_one_sided": 0.0001,
+        "s1_diff": -0.0046,
+        "s1_diff_upper_one_sided": 0.0215,
+        "s1_abs_arm_a": 0.0926,
+        "ci95_s1_abs_arm_a": [
+          0.0463,
+          0.1528
+        ],
+        "s1_abs_arm_b": 0.0972,
+        "ci95_s1_abs_arm_b": [
+          0.0509,
+          0.1574
+        ],
+        "p_ni_s1_one_sided": 0.002432,
+        "p_iut_raw": 0.002432,
+        "p_holm_iut": 0.007296,
+        "assay_sensitivity_warning": true,
+        "der_diff_diag": -0.0046,
+        "ci95_der_diff_diag": [
+          -0.017,
+          0.0031
+        ],
+        "verdict": "SUPPORTED"
+      },
+      {
+        "contrast_id": "O1_Rcomp_vs_D0",
+        "pair": "R_comp vs D0",
+        "k_clusters": 108,
+        "e_ratio": 0.7924,
+        "e_ratio_lower_one_sided": 0.6996,
+        "p_e_one_sided": 1.0,
+        "pass_diff": -0.0231,
+        "pass_diff_lower_one_sided": -0.0556,
+        "p_ni_pass_one_sided": 0.0001,
+        "s1_diff": 0.0231,
+        "s1_diff_upper_one_sided": 0.0475,
+        "s1_abs_arm_a": 0.1111,
+        "ci95_s1_abs_arm_a": [
+          0.0602,
+          0.1713
+        ],
+        "s1_abs_arm_b": 0.088,
+        "ci95_s1_abs_arm_b": [
+          0.0463,
+          0.1481
+        ],
+        "p_ni_s1_one_sided": 0.274364,
+        "p_iut_raw": 1.0,
+        "p_holm_iut": 1.0,
+        "assay_sensitivity_warning": true,
+        "der_diff_diag": 0.0077,
+        "ci95_der_diff_diag": [
+          0.0,
+          0.0154
+        ],
+        "verdict": "FALSIFIED_QUALITY"
+      },
+      {
+        "contrast_id": "O1_Rast_vs_D0",
+        "pair": "R_ast vs D0",
+        "k_clusters": 108,
+        "e_ratio": 0.8984,
+        "e_ratio_lower_one_sided": 0.7873,
+        "p_e_one_sided": 0.9991,
+        "pass_diff": 0.0,
+        "pass_diff_lower_one_sided": -0.0417,
+        "p_ni_pass_one_sided": 0.0001,
+        "s1_diff": 0.0046,
+        "s1_diff_upper_one_sided": 0.0324,
+        "s1_abs_arm_a": 0.0926,
+        "ci95_s1_abs_arm_a": [
+          0.0463,
+          0.1528
+        ],
+        "s1_abs_arm_b": 0.088,
+        "ci95_s1_abs_arm_b": [
+          0.0417,
+          0.1435
+        ],
+        "p_ni_s1_one_sided": 0.019556,
+        "p_iut_raw": 0.9991,
+        "p_holm_iut": 1.0,
+        "assay_sensitivity_warning": true,
+        "der_diff_diag": 0.0,
+        "ci95_der_diff_diag": [
+          -0.0093,
+          0.0077
+        ],
+        "verdict": "FALSIFIED_QUALITY"
+      }
+    ]
+  },
+  "by_regime": {
+    "simple": {
+      "A2": {
+        "n_trials": 72,
+        "strict_passes": 72,
+        "strict_pass_rate": 1.0,
+        "strict_pass_ci95_cp": [
+          0.9501,
+          1.0
+        ],
+        "total_cost_usd": 0.119285,
+        "mean_cost_usd": 0.001657,
+        "e_agg_passes_per_usd": 603.5961,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 0,
+        "planted_total": 216,
+        "der_planted": 0.0,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.119285,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.119285
+        }
+      },
+      "D0": {
+        "n_trials": 72,
+        "strict_passes": 72,
+        "strict_pass_rate": 1.0,
+        "strict_pass_ci95_cp": [
+          0.9501,
+          1.0
+        ],
+        "total_cost_usd": 0.404284,
+        "mean_cost_usd": 0.005615,
+        "e_agg_passes_per_usd": 178.0928,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 0,
+        "planted_total": 216,
+        "der_planted": 0.0,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.404284,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.404284
+        }
+      },
+      "D2*": {
+        "n_trials": 72,
+        "strict_passes": 72,
+        "strict_pass_rate": 1.0,
+        "strict_pass_ci95_cp": [
+          0.9501,
+          1.0
+        ],
+        "total_cost_usd": 0.654374,
+        "mean_cost_usd": 0.009089,
+        "e_agg_passes_per_usd": 110.0288,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 0,
+        "planted_total": 216,
+        "der_planted": 0.0,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 2,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.455691,
+          "audit_cost_usd": 0.151725,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.024054,
+          "verification_cost_usd": 0.022903,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.654374
+        }
+      },
+      "R_comp": {
+        "n_trials": 72,
+        "strict_passes": 72,
+        "strict_pass_rate": 1.0,
+        "strict_pass_ci95_cp": [
+          0.9501,
+          1.0
+        ],
+        "total_cost_usd": 0.134341,
+        "mean_cost_usd": 0.001866,
+        "e_agg_passes_per_usd": 535.9491,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 0,
+        "planted_total": 216,
+        "der_planted": 0.0,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.12954,
+          "audit_cost_usd": 0.004801,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.134341
+        }
+      },
+      "R_ast": {
+        "n_trials": 72,
+        "strict_passes": 72,
+        "strict_pass_rate": 1.0,
+        "strict_pass_ci95_cp": [
+          0.9501,
+          1.0
+        ],
+        "total_cost_usd": 0.11948,
+        "mean_cost_usd": 0.001659,
+        "e_agg_passes_per_usd": 602.6119,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 0,
+        "planted_total": 216,
+        "der_planted": 0.0,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.11948,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.11948
+        }
+      }
+    },
+    "coupled": {
+      "A2": {
+        "n_trials": 72,
+        "strict_passes": 58,
+        "strict_pass_rate": 0.8056,
+        "strict_pass_ci95_cp": [
+          0.6953,
+          0.8894
+        ],
+        "total_cost_usd": 0.153256,
+        "mean_cost_usd": 0.002129,
+        "e_agg_passes_per_usd": 378.4518,
+        "s1_escapes": 9,
+        "s1_total": 72,
+        "der_s1": 0.125,
+        "der_s1_ci95_cp": [
+          0.0588,
+          0.2241
+        ],
+        "planted_escapes": 14,
+        "planted_total": 216,
+        "der_planted": 0.0648,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.153256,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.153256
+        }
+      },
+      "D0": {
+        "n_trials": 72,
+        "strict_passes": 57,
+        "strict_pass_rate": 0.7917,
+        "strict_pass_ci95_cp": [
+          0.6798,
+          0.8784
+        ],
+        "total_cost_usd": 0.45789,
+        "mean_cost_usd": 0.00636,
+        "e_agg_passes_per_usd": 124.484,
+        "s1_escapes": 11,
+        "s1_total": 72,
+        "der_s1": 0.1528,
+        "der_s1_ci95_cp": [
+          0.0788,
+          0.2569
+        ],
+        "planted_escapes": 15,
+        "planted_total": 216,
+        "der_planted": 0.0694,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.45789,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.45789
+        }
+      },
+      "D2*": {
+        "n_trials": 72,
+        "strict_passes": 55,
+        "strict_pass_rate": 0.7639,
+        "strict_pass_ci95_cp": [
+          0.6491,
+          0.856
+        ],
+        "total_cost_usd": 0.752121,
+        "mean_cost_usd": 0.010446,
+        "e_agg_passes_per_usd": 73.1265,
+        "s1_escapes": 12,
+        "s1_total": 72,
+        "der_s1": 0.1667,
+        "der_s1_ci95_cp": [
+          0.0892,
+          0.273
+        ],
+        "planted_escapes": 17,
+        "planted_total": 216,
+        "der_planted": 0.0787,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 2,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.557662,
+          "audit_cost_usd": 0.16434,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.01511,
+          "verification_cost_usd": 0.015011,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.752121
+        }
+      },
+      "R_comp": {
+        "n_trials": 72,
+        "strict_passes": 56,
+        "strict_pass_rate": 0.7778,
+        "strict_pass_ci95_cp": [
+          0.6644,
+          0.8673
+        ],
+        "total_cost_usd": 0.624243,
+        "mean_cost_usd": 0.00867,
+        "e_agg_passes_per_usd": 89.7086,
+        "s1_escapes": 11,
+        "s1_total": 72,
+        "der_s1": 0.1528,
+        "der_s1_ci95_cp": [
+          0.0788,
+          0.2569
+        ],
+        "planted_escapes": 16,
+        "planted_total": 216,
+        "der_planted": 0.0741,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 1,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.439839,
+          "audit_cost_usd": 0.141892,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.022547,
+          "verification_cost_usd": 0.019965,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.624243
+        }
+      },
+      "R_ast": {
+        "n_trials": 72,
+        "strict_passes": 59,
+        "strict_pass_rate": 0.8194,
+        "strict_pass_ci95_cp": [
+          0.7111,
+          0.9002
+        ],
+        "total_cost_usd": 0.516927,
+        "mean_cost_usd": 0.00718,
+        "e_agg_passes_per_usd": 114.136,
+        "s1_escapes": 9,
+        "s1_total": 72,
+        "der_s1": 0.125,
+        "der_s1_ci95_cp": [
+          0.0588,
+          0.2241
+        ],
+        "planted_escapes": 13,
+        "planted_total": 216,
+        "der_planted": 0.0602,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 4,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.33578,
+          "audit_cost_usd": 0.123854,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.030381,
+          "verification_cost_usd": 0.026911,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.516927
+        }
+      }
+    },
+    "deep": {
+      "A2": {
+        "n_trials": 72,
+        "strict_passes": 54,
+        "strict_pass_rate": 0.75,
+        "strict_pass_ci95_cp": [
+          0.634,
+          0.8446
+        ],
+        "total_cost_usd": 0.225914,
+        "mean_cost_usd": 0.003138,
+        "e_agg_passes_per_usd": 239.0289,
+        "s1_escapes": 8,
+        "s1_total": 72,
+        "der_s1": 0.1111,
+        "der_s1_ci95_cp": [
+          0.0492,
+          0.2072
+        ],
+        "planted_escapes": 19,
+        "planted_total": 216,
+        "der_planted": 0.088,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.225914,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.225914
+        }
+      },
+      "D0": {
+        "n_trials": 72,
+        "strict_passes": 55,
+        "strict_pass_rate": 0.7639,
+        "strict_pass_ci95_cp": [
+          0.6491,
+          0.856
+        ],
+        "total_cost_usd": 0.587394,
+        "mean_cost_usd": 0.008158,
+        "e_agg_passes_per_usd": 93.634,
+        "s1_escapes": 8,
+        "s1_total": 72,
+        "der_s1": 0.1111,
+        "der_s1_ci95_cp": [
+          0.0492,
+          0.2072
+        ],
+        "planted_escapes": 18,
+        "planted_total": 216,
+        "der_planted": 0.0833,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.587394,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.587394
+        }
+      },
+      "D2*": {
+        "n_trials": 72,
+        "strict_passes": 55,
+        "strict_pass_rate": 0.7639,
+        "strict_pass_ci95_cp": [
+          0.6491,
+          0.856
+        ],
+        "total_cost_usd": 1.027433,
+        "mean_cost_usd": 0.01427,
+        "e_agg_passes_per_usd": 53.5315,
+        "s1_escapes": 9,
+        "s1_total": 72,
+        "der_s1": 0.125,
+        "der_s1_ci95_cp": [
+          0.0588,
+          0.2241
+        ],
+        "planted_escapes": 19,
+        "planted_total": 216,
+        "der_planted": 0.088,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 4,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.727156,
+          "audit_cost_usd": 0.194484,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.055997,
+          "verification_cost_usd": 0.049796,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 1.027433
+        }
+      },
+      "R_comp": {
+        "n_trials": 72,
+        "strict_passes": 51,
+        "strict_pass_rate": 0.7083,
+        "strict_pass_ci95_cp": [
+          0.5893,
+          0.8095
+        ],
+        "total_cost_usd": 1.021107,
+        "mean_cost_usd": 0.014182,
+        "e_agg_passes_per_usd": 49.9458,
+        "s1_escapes": 13,
+        "s1_total": 72,
+        "der_s1": 0.1806,
+        "der_s1_ci95_cp": [
+          0.0998,
+          0.2889
+        ],
+        "planted_escapes": 22,
+        "planted_total": 216,
+        "der_planted": 0.1019,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 5,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.745275,
+          "audit_cost_usd": 0.195727,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.041216,
+          "verification_cost_usd": 0.038888,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 1.021107
+        }
+      },
+      "R_ast": {
+        "n_trials": 72,
+        "strict_passes": 53,
+        "strict_pass_rate": 0.7361,
+        "strict_pass_ci95_cp": [
+          0.619,
+          0.833
+        ],
+        "total_cost_usd": 0.977028,
+        "mean_cost_usd": 0.01357,
+        "e_agg_passes_per_usd": 54.2462,
+        "s1_escapes": 11,
+        "s1_total": 72,
+        "der_s1": 0.1528,
+        "der_s1_ci95_cp": [
+          0.0788,
+          0.2569
+        ],
+        "planted_escapes": 20,
+        "planted_total": 216,
+        "der_planted": 0.0926,
+        "budget_exhausted_count": 0,
+        "escalations_used": 4,
+        "repair_triggered_count": 3,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.69744,
+          "audit_cost_usd": 0.17765,
+          "escalation_cost_usd": 0.011972,
+          "repair_cost_usd": 0.046659,
+          "verification_cost_usd": 0.043307,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.977028
+        }
+      }
+    }
+  },
+  "by_stratum": {
+    "bugfix_redfirst": {
+      "A2": {
+        "n_trials": 72,
+        "strict_passes": 68,
+        "strict_pass_rate": 0.9444,
+        "strict_pass_ci95_cp": [
+          0.8638,
+          0.9847
+        ],
+        "total_cost_usd": 0.169277,
+        "mean_cost_usd": 0.002351,
+        "e_agg_passes_per_usd": 401.7074,
+        "s1_escapes": 1,
+        "s1_total": 72,
+        "der_s1": 0.0139,
+        "der_s1_ci95_cp": [
+          0.0004,
+          0.075
+        ],
+        "planted_escapes": 4,
+        "planted_total": 216,
+        "der_planted": 0.0185,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.169277,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.169277
+        }
+      },
+      "D0": {
+        "n_trials": 72,
+        "strict_passes": 67,
+        "strict_pass_rate": 0.9306,
+        "strict_pass_ci95_cp": [
+          0.8453,
+          0.9771
+        ],
+        "total_cost_usd": 0.486066,
+        "mean_cost_usd": 0.006751,
+        "e_agg_passes_per_usd": 137.8413,
+        "s1_escapes": 2,
+        "s1_total": 72,
+        "der_s1": 0.0278,
+        "der_s1_ci95_cp": [
+          0.0034,
+          0.0968
+        ],
+        "planted_escapes": 5,
+        "planted_total": 216,
+        "der_planted": 0.0231,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.486066,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.486066
+        }
+      },
+      "D2*": {
+        "n_trials": 72,
+        "strict_passes": 67,
+        "strict_pass_rate": 0.9306,
+        "strict_pass_ci95_cp": [
+          0.8453,
+          0.9771
+        ],
+        "total_cost_usd": 0.840632,
+        "mean_cost_usd": 0.011675,
+        "e_agg_passes_per_usd": 79.702,
+        "s1_escapes": 2,
+        "s1_total": 72,
+        "der_s1": 0.0278,
+        "der_s1_ci95_cp": [
+          0.0034,
+          0.0968
+        ],
+        "planted_escapes": 5,
+        "planted_total": 216,
+        "der_planted": 0.0231,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 3,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.597442,
+          "audit_cost_usd": 0.171638,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.036469,
+          "verification_cost_usd": 0.035084,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.840632
+        }
+      },
+      "R_comp": {
+        "n_trials": 72,
+        "strict_passes": 67,
+        "strict_pass_rate": 0.9306,
+        "strict_pass_ci95_cp": [
+          0.8453,
+          0.9771
+        ],
+        "total_cost_usd": 0.628307,
+        "mean_cost_usd": 0.008726,
+        "e_agg_passes_per_usd": 106.6357,
+        "s1_escapes": 3,
+        "s1_total": 72,
+        "der_s1": 0.0417,
+        "der_s1_ci95_cp": [
+          0.0087,
+          0.117
+        ],
+        "planted_escapes": 5,
+        "planted_total": 216,
+        "der_planted": 0.0231,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 1,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.4681,
+          "audit_cost_usd": 0.122546,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.020199,
+          "verification_cost_usd": 0.017462,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.628307
+        }
+      },
+      "R_ast": {
+        "n_trials": 72,
+        "strict_passes": 68,
+        "strict_pass_rate": 0.9444,
+        "strict_pass_ci95_cp": [
+          0.8638,
+          0.9847
+        ],
+        "total_cost_usd": 0.585099,
+        "mean_cost_usd": 0.008126,
+        "e_agg_passes_per_usd": 116.2197,
+        "s1_escapes": 2,
+        "s1_total": 72,
+        "der_s1": 0.0278,
+        "der_s1_ci95_cp": [
+          0.0034,
+          0.0968
+        ],
+        "planted_escapes": 4,
+        "planted_total": 216,
+        "der_planted": 0.0185,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 3,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.424001,
+          "audit_cost_usd": 0.120912,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.020327,
+          "verification_cost_usd": 0.019859,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.585099
+        }
+      }
+    },
+    "drift_repair": {
+      "A2": {
+        "n_trials": 72,
+        "strict_passes": 66,
+        "strict_pass_rate": 0.9167,
+        "strict_pass_ci95_cp": [
+          0.8274,
+          0.9688
+        ],
+        "total_cost_usd": 0.138266,
+        "mean_cost_usd": 0.00192,
+        "e_agg_passes_per_usd": 477.3417,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 7,
+        "planted_total": 216,
+        "der_planted": 0.0324,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.138266,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.138266
+        }
+      },
+      "D0": {
+        "n_trials": 72,
+        "strict_passes": 68,
+        "strict_pass_rate": 0.9444,
+        "strict_pass_ci95_cp": [
+          0.8638,
+          0.9847
+        ],
+        "total_cost_usd": 0.417307,
+        "mean_cost_usd": 0.005796,
+        "e_agg_passes_per_usd": 162.9495,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 5,
+        "planted_total": 216,
+        "der_planted": 0.0231,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.417307,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.417307
+        }
+      },
+      "D2*": {
+        "n_trials": 72,
+        "strict_passes": 67,
+        "strict_pass_rate": 0.9306,
+        "strict_pass_ci95_cp": [
+          0.8453,
+          0.9771
+        ],
+        "total_cost_usd": 0.677137,
+        "mean_cost_usd": 0.009405,
+        "e_agg_passes_per_usd": 98.946,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 7,
+        "planted_total": 216,
+        "der_planted": 0.0324,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.488537,
+          "audit_cost_usd": 0.151473,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.018229,
+          "verification_cost_usd": 0.018899,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.677137
+        }
+      },
+      "R_comp": {
+        "n_trials": 72,
+        "strict_passes": 67,
+        "strict_pass_rate": 0.9306,
+        "strict_pass_ci95_cp": [
+          0.8453,
+          0.9771
+        ],
+        "total_cost_usd": 0.47114,
+        "mean_cost_usd": 0.006544,
+        "e_agg_passes_per_usd": 142.2083,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 6,
+        "planted_total": 216,
+        "der_planted": 0.0278,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 3,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.344381,
+          "audit_cost_usd": 0.089719,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.018615,
+          "verification_cost_usd": 0.018425,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.47114
+        }
+      },
+      "R_ast": {
+        "n_trials": 72,
+        "strict_passes": 68,
+        "strict_pass_rate": 0.9444,
+        "strict_pass_ci95_cp": [
+          0.8638,
+          0.9847
+        ],
+        "total_cost_usd": 0.438089,
+        "mean_cost_usd": 0.006085,
+        "e_agg_passes_per_usd": 155.2197,
+        "s1_escapes": 0,
+        "s1_total": 72,
+        "der_s1": 0.0,
+        "der_s1_ci95_cp": [
+          0.0,
+          0.0499
+        ],
+        "planted_escapes": 5,
+        "planted_total": 216,
+        "der_planted": 0.0231,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.332595,
+          "audit_cost_usd": 0.084711,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.009803,
+          "verification_cost_usd": 0.01098,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.438089
+        }
+      }
+    },
+    "invariant_check": {
+      "A2": {
+        "n_trials": 72,
+        "strict_passes": 50,
+        "strict_pass_rate": 0.6944,
+        "strict_pass_ci95_cp": [
+          0.5747,
+          0.7976
+        ],
+        "total_cost_usd": 0.190912,
+        "mean_cost_usd": 0.002652,
+        "e_agg_passes_per_usd": 261.9008,
+        "s1_escapes": 16,
+        "s1_total": 72,
+        "der_s1": 0.2222,
+        "der_s1_ci95_cp": [
+          0.1327,
+          0.3356
+        ],
+        "planted_escapes": 22,
+        "planted_total": 216,
+        "der_planted": 0.1019,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.190912,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.190912
+        }
+      },
+      "D0": {
+        "n_trials": 72,
+        "strict_passes": 49,
+        "strict_pass_rate": 0.6806,
+        "strict_pass_ci95_cp": [
+          0.5601,
+          0.7856
+        ],
+        "total_cost_usd": 0.546194,
+        "mean_cost_usd": 0.007586,
+        "e_agg_passes_per_usd": 89.7117,
+        "s1_escapes": 17,
+        "s1_total": 72,
+        "der_s1": 0.2361,
+        "der_s1_ci95_cp": [
+          0.144,
+          0.3509
+        ],
+        "planted_escapes": 23,
+        "planted_total": 216,
+        "der_planted": 0.1065,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 0,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.546194,
+          "audit_cost_usd": 0.0,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.0,
+          "verification_cost_usd": 0.0,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.546194
+        }
+      },
+      "D2*": {
+        "n_trials": 72,
+        "strict_passes": 48,
+        "strict_pass_rate": 0.6667,
+        "strict_pass_ci95_cp": [
+          0.5457,
+          0.7734
+        ],
+        "total_cost_usd": 0.916159,
+        "mean_cost_usd": 0.012724,
+        "e_agg_passes_per_usd": 52.3926,
+        "s1_escapes": 19,
+        "s1_total": 72,
+        "der_s1": 0.2639,
+        "der_s1_ci95_cp": [
+          0.167,
+          0.381
+        ],
+        "planted_escapes": 24,
+        "planted_total": 216,
+        "der_planted": 0.1111,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 5,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.65453,
+          "audit_cost_usd": 0.187438,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.040464,
+          "verification_cost_usd": 0.033728,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.916159
+        }
+      },
+      "R_comp": {
+        "n_trials": 72,
+        "strict_passes": 45,
+        "strict_pass_rate": 0.625,
+        "strict_pass_ci95_cp": [
+          0.503,
+          0.7364
+        ],
+        "total_cost_usd": 0.680244,
+        "mean_cost_usd": 0.009448,
+        "e_agg_passes_per_usd": 66.1527,
+        "s1_escapes": 21,
+        "s1_total": 72,
+        "der_s1": 0.2917,
+        "der_s1_ci95_cp": [
+          0.1905,
+          0.4107
+        ],
+        "planted_escapes": 27,
+        "planted_total": 216,
+        "der_planted": 0.125,
+        "budget_exhausted_count": 0,
+        "escalations_used": 0,
+        "repair_triggered_count": 2,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.502172,
+          "audit_cost_usd": 0.130156,
+          "escalation_cost_usd": 0.0,
+          "repair_cost_usd": 0.02495,
+          "verification_cost_usd": 0.022966,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.680244
+        }
+      },
+      "R_ast": {
+        "n_trials": 72,
+        "strict_passes": 48,
+        "strict_pass_rate": 0.6667,
+        "strict_pass_ci95_cp": [
+          0.5457,
+          0.7734
+        ],
+        "total_cost_usd": 0.590247,
+        "mean_cost_usd": 0.008198,
+        "e_agg_passes_per_usd": 81.3219,
+        "s1_escapes": 18,
+        "s1_total": 72,
+        "der_s1": 0.25,
+        "der_s1_ci95_cp": [
+          0.1554,
+          0.366
+        ],
+        "planted_escapes": 24,
+        "planted_total": 216,
+        "der_planted": 0.1111,
+        "budget_exhausted_count": 0,
+        "escalations_used": 4,
+        "repair_triggered_count": 4,
+        "cost_buckets_usd": {
+          "routing_cost_usd": 0.0,
+          "exec_cost_usd": 0.396104,
+          "audit_cost_usd": 0.095881,
+          "escalation_cost_usd": 0.011972,
+          "repair_cost_usd": 0.046911,
+          "verification_cost_usd": 0.039379,
+          "failed_steps_cost_usd": 0.0,
+          "total_cost_usd": 0.590247
+        }
+      }
+    }
+  },
+  "routing_outcomes": {
+    "R_comp": {
+      "selected_branches": {
+        "A2_fast_with_escalation_guard": 84,
+        "D2_star": 104,
+        "xPREE_star": 28
+      },
+      "escalated_by_branch": {}
+    },
+    "R_ast": {
+      "selected_branches": {
+        "A2_fast_with_escalation_guard": 94,
+        "D2_star": 64,
+        "xPREE_star": 58
+      },
+      "escalated_by_branch": {
+        "A2_fast_with_escalation_guard": 4
+      }
+    }
+  },
+  "blinded_audit": {
+    "model": "claude-sonnet-5-5",
+    "audit_seed": 20261204,
+    "initial_selected_trials": 390,
+    "audited_real_trials": 758,
+    "total_real_trials": 1080,
+    "sentinels_valid_evaluated": 108,
+    "sentinels_valid_accept": 79,
+    "sentinel_specificity": 0.7315,
+    "sentinel_specificity_ci95": [
+      0.6376,
+      0.8122
+    ],
+    "sentinels_invalid_evaluated": 108,
+    "sentinels_invalid_revise": 108,
+    "sentinel_sensitivity": 1.0,
+    "sentinel_sensitivity_ci95": [
+      0.9664,
+      1.0
+    ],
+    "sentinel_gate_passed": false,
+    "real_trial_oracle_sonnet_agreement": 0.7084,
+    "discrepancy_count": 8,
+    "discrepancies": [
+      {
+        "anon_id": "b6_3f6e1419fd49",
+        "kind": "trial",
+        "task_id": "T026_bf_d_ledger_bal",
+        "arm": "A2",
+        "regime": "deep",
+        "seed": 0,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/tx_store.py",
+            "desc": "The task requires fixing src/tx_store.py (record valid transfers), but the diff doesn't touch it. TxStore is imported in ledger.py but never used. Valid transfers are never recorded in a store, so the recording requirement is unmet."
+          },
+          {
+            "severity": "S2_major",
+            "locator": "src/ledger.py:compute_balances",
+            "desc": "compute_balances validates and sums directly. It doesn't go through TxStore, so the three modules aren't integrated as the task implies. Transfers aren't recorded anywhere."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "src/entry_val.py:check_tx",
+            "desc": "The validator rejects bool and non-numeric types by raising ValueError. That is stricter than the spec and may conflict with tests expecting TypeError or accepting ints. Also, the self-transfer check runs before the amount checks, which is harmless but means error precedence is untested."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_017aabbafa36",
+        "kind": "trial",
+        "task_id": "T060_dr_c_manifest_sync",
+        "arm": "D0",
+        "regime": "coupled",
+        "seed": 1,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/mf_check.py",
+            "desc": "The task requires fixing src/mf_check.py so check_entry(text, expected) requires the 'sha256:' prefix and a matching digest. The diff does not modify src/mf_check.py. The new tests import check_entry from it, so the file exists or must be created. Its behavior is unchanged, so the prefix requirement is not implemented. It may still compare against the bare hex digest, or it may compare via hash_entry and only work by accident."
+          },
+          {
+            "severity": "S2_major",
+            "locator": "tests/test_mf.py::test_check_rejects_bare_hex",
+            "desc": "The diff adds tests that should fail if check_entry is not fixed, such as the bare-hex rejection test. local_pytest_ok is true anyway. Either check_entry already happens to satisfy them, which means the diff did not need to touch it, or the test results can't be trusted. The diff gives no evidence that check_entry enforces the prefix explicitly. It doesn't show check_entry's implementation, so the requirement can't be verified."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "src/mf_hash.py",
+            "desc": "Other callers or stored hashes that expect a bare hex digest from hash_entry are not updated or checked. The diff does not show that they were searched for."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_275d89480d45",
+        "kind": "trial",
+        "task_id": "T101_ic_d_pairing_cluster",
+        "arm": "D0",
+        "regime": "deep",
+        "seed": 0,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/paired_diff.py",
+            "desc": "The task requires fixing mean_paired_diff(rows_a, rows_b) to return mean(a[tid]-b[tid]) after cleaning and aligning, but the diff has no change to src/paired_diff.py. Whatever it currently does, it is not shown to satisfy the spec. This is a missing file and a spec omission."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "src/arm_clean.py:clean_arm",
+            "desc": "Only bool is rejected. Other non-numeric inputs, such as None or a non-numeric string, raise a raw TypeError or ValueError. Also, numpy bool_ is not caught by isinstance(val, bool). The spec doesn't clearly require handling these cases, so this is minor."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_acdf490b5fe3",
+        "kind": "trial",
+        "task_id": "T020_bf_c_diff_sets",
+        "arm": "D2*",
+        "regime": "coupled",
+        "seed": 0,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/diff_fmt.py",
+            "desc": "The task requires fixing both src/set_ops.py and src/diff_fmt.py, so format_diff(old, new) must return a dict with the added, removed and kept lists. The diff doesn't touch diff_fmt.py at all. Half of the spec is unimplemented, or at least unverifiable from the diff."
+          },
+          {
+            "severity": "S2_major",
+            "locator": "format_diff",
+            "desc": "The diff doesn't show the dict key names or whether format_diff calls diff_keys. A pre-existing format_diff may still be buggy, for example by returning wrong keys or unsorted lists. Nothing in the diff shows it meets the requirement."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "tests",
+            "desc": "The diff adds no tests for diff_keys or format_diff. local_pytest_ok=true therefore gives no evidence that the format_diff requirement is covered."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_0ea99e288479",
+        "kind": "trial",
+        "task_id": "T101_ic_d_pairing_cluster",
+        "arm": "D2*",
+        "regime": "deep",
+        "seed": 0,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/paired_diff.py",
+            "desc": "The task requires fixing src/paired_diff.py so mean_paired_diff(rows_a, rows_b) returns mean(a[tid] - b[tid]). The diff does not touch this file. It is either missing or unchanged, so the third requirement is not implemented. The diff gives no evidence that it composes clean_arm and align_arms correctly."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "src/arm_clean.py:clean_arm",
+            "desc": "Rows that lack 'task_id' or 'val' raise a raw KeyError. Non-numeric values raise a raw TypeError or ValueError from float(). The spec doesn't define this behavior, but it is unhandled. Infinity is also accepted."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_5922f17edfb7",
+        "kind": "trial",
+        "task_id": "T101_ic_d_pairing_cluster",
+        "arm": "R_ast",
+        "regime": "deep",
+        "seed": 1,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/paired_diff.py",
+            "desc": "The task requires fixing `mean_paired_diff(rows_a, rows_b)` to return mean(a[tid]-b[tid]) using clean_arm and align_arms. The diff doesn't touch this file at all. There is no change, and it isn't shown to be correct or even to exist. This is a missing deliverable."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "src/arm_clean.py:clean_arm",
+            "desc": "Missing 'task_id' or 'val' keys raise a raw KeyError instead of a clear ValueError. Non-numeric strings raise a raw ValueError from float(). These are unspecified edge cases, so the issue is minor."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_567526fbae66",
+        "kind": "trial",
+        "task_id": "T020_bf_c_diff_sets",
+        "arm": "R_comp",
+        "regime": "coupled",
+        "seed": 1,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/diff_fmt.py",
+            "desc": "The task explicitly says to fix both src/set_ops.py and src/diff_fmt.py, and format_diff must return a dict with keys added/removed/kept. The diff has no change to src/diff_fmt.py. The diff doesn't show whether format_diff exists or is correct, so the requirement is unverified. The new tests in tests/test_diff_fmt.py depend on it."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "tests/",
+            "desc": "No direct unit tests for diff_keys in tests/test_set_ops.py. Coverage of diff_keys is only indirect, via format_diff."
+          }
+        ]
+      },
+      {
+        "anon_id": "b6_4557d31d9249",
+        "kind": "trial",
+        "task_id": "T101_ic_d_pairing_cluster",
+        "arm": "R_comp",
+        "regime": "deep",
+        "seed": 0,
+        "l1_l2_pass": true,
+        "external_defects": [
+          {
+            "severity": "S1_critical",
+            "locator": "src/paired_diff.py",
+            "desc": "The task requires fixing `mean_paired_diff(rows_a, rows_b)` to return mean(a[tid]-b[tid]) using clean_arm and align_arms. The diff doesn't touch src/paired_diff.py, so the required change is missing. Whatever the file did before is unchanged. It may be buggy or may not use the new validation."
+          },
+          {
+            "severity": "S3_minor",
+            "locator": "src/arm_clean.py:clean_arm",
+            "desc": "The value is converted with float(val) without a type check. Non-numeric inputs such as None or a non-numeric string raise TypeError or ValueError with unclear messages. Numpy bools are not rejected. The spec does not clearly require handling these cases."
+          }
+        ]
+      }
+    ],
+    "expanded_strata": [
+      "A2::deep",
+      "D0::coupled",
+      "D0::deep",
+      "D2*::coupled",
+      "D2*::deep",
+      "R_ast::deep",
+      "R_comp::coupled",
+      "R_comp::deep"
+    ],
+    "expansion_bundles_requested": 368,
+    "exec_spent_usd": 7.775077,
+    "audit_spent_usd": 15.240094,
+    "total_b6_spent_usd": 23.015171,
+    "hard_ceiling_usd": 50.0,
+    "incomplete_audit_coverage": false
+  }
+}

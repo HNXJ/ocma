@@ -1,0 +1,3174 @@
+{
+  "k_tasks": 108,
+  "unique_ids": true,
+  "disjoint_vs_prior_ids": true,
+  "disjoint_vs_prior_prompts": true,
+  "expected_cells_ok": true,
+  "cell_counts": {
+    "bugfix_redfirst::coupled": 12,
+    "bugfix_redfirst::deep": 12,
+    "bugfix_redfirst::simple": 12,
+    "drift_repair::coupled": 12,
+    "drift_repair::deep": 12,
+    "drift_repair::simple": 12,
+    "invariant_check::coupled": 12,
+    "invariant_check::deep": 12,
+    "invariant_check::simple": 12
+  },
+  "expected_sevs_ok": true,
+  "severity_counts": {
+    "S1_critical": 108,
+    "S2_major": 108,
+    "S3_minor": 108
+  },
+  "passed_count": 108,
+  "failed_count": 0,
+  "failed_tasks": [],
+  "r_comp_branch_inventory": {
+    "A2_fast_with_escalation_guard": 42,
+    "D2_star": 52,
+    "xPREE_star": 14
+  },
+  "r_ast_branch_inventory": {
+    "A2_fast_with_escalation_guard": 47,
+    "D2_star": 32,
+    "xPREE_star": 29
+  },
+  "tasks_sha256": "e48a4c6cdf4b09351b17cdc7a94ec5aa420fd9a21162c6e2075f8dfe4486af3c",
+  "bank_file_sha256": "b855db394b318b6a0e803d91766ec5919060581b8dec1ceb362f6a113f14dcba",
+  "per_task": [
+    {
+      "task_id": "T001_bf_s_clamp_int",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "969858d6bb69d6ed8772f7d851ec9ffe9f95c5c783854aa0816b7400874b3583",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T001_bf_s_clamp_int-D1",
+        "T001_bf_s_clamp_int-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T001_bf_s_clamp_int-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T002_bf_s_trim_prefix",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "97fd7e2c314fd3541b60a8befb396ac21f7dc2468a48f7198b9af44a32178099",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T002_bf_s_trim_prefix-D1",
+        "T002_bf_s_trim_prefix-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T002_bf_s_trim_prefix-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T003_bf_s_gcd_list",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "404c99f0fcf719b45dbbd0c70448e721141cabf27a7d20f280436ca66ca61090",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T003_bf_s_gcd_list-D1",
+        "T003_bf_s_gcd_list-D2",
+        "T003_bf_s_gcd_list-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T003_bf_s_gcd_list-D1",
+        "T003_bf_s_gcd_list-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T004_bf_s_wrap_angle",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "00eb4aac4294d913dee41eebdc83cb24fa5a6b0f85ee9abee304c59e1d4cfd6f",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T004_bf_s_wrap_angle-D1",
+        "T004_bf_s_wrap_angle-D2",
+        "T004_bf_s_wrap_angle-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T004_bf_s_wrap_angle-D1",
+        "T004_bf_s_wrap_angle-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T005_bf_s_run_mean",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "211e53131a428b007d59c8c8734f82725a0a7c5e67c1e5c2fcf761d17444470a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T005_bf_s_run_mean-D1",
+        "T005_bf_s_run_mean-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T005_bf_s_run_mean-D1",
+        "T005_bf_s_run_mean-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T006_bf_s_bin_search",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "0677b6d2d14df4158085c713e042b3c2e16bafa23433713167a337ea879e7da9",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T006_bf_s_bin_search-D1",
+        "T006_bf_s_bin_search-D2",
+        "T006_bf_s_bin_search-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T006_bf_s_bin_search-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T007_bf_s_csv_row",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "e44e0b06279c61c6a707009048d5c0e6be06ebd0716d22539f78de84e3a01997",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T007_bf_s_csv_row-D1",
+        "T007_bf_s_csv_row-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T007_bf_s_csv_row-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T008_bf_s_deep_get",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "34593eacd277d667d03742d6f996300affb48333f701b9065cc53d1e3b8d8929",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T008_bf_s_deep_get-D1",
+        "T008_bf_s_deep_get-D2",
+        "T008_bf_s_deep_get-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T008_bf_s_deep_get-D1",
+        "T008_bf_s_deep_get-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T009_bf_s_ranged_rand",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "d275516d22bd50734e6773c6a381159aab16fc7ce4407c93c5749a7b0f701a3c",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T009_bf_s_ranged_rand-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T009_bf_s_ranged_rand-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T010_bf_s_is_power2",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "df0595ed09578148ec3555aba7313ea1f8f45773ade0ebad4f4c0517729b5f24",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T010_bf_s_is_power2-D1",
+        "T010_bf_s_is_power2-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T010_bf_s_is_power2-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T011_bf_s_flatten_one",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "917bab54c1c30d9179a96f873ffb4fff350d23afbbc42999dec7020bbddbd9a1",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T011_bf_s_flatten_one-D1",
+        "T011_bf_s_flatten_one-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T011_bf_s_flatten_one-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T012_bf_s_median",
+      "stratum": "bugfix_redfirst",
+      "regime": "simple",
+      "task_sha256": "be55b1b4c0414bdfe5fbc054bc768c41a649f4b5c7efbc8afd32ccc27b11f100",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T012_bf_s_median-D1",
+        "T012_bf_s_median-D2",
+        "T012_bf_s_median-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T012_bf_s_median-D1",
+        "T012_bf_s_median-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T013_bf_c_token_bucket",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "d598d8b2312f1662d6990935de090fa5b454ca17316c49f19c4c992d3640da2e",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T013_bf_c_token_bucket-D1",
+        "T013_bf_c_token_bucket-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T013_bf_c_token_bucket-D1",
+        "T013_bf_c_token_bucket-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T014_bf_c_ring_buf",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "c529c4c69963085d1a408333e2f04a626b993c31b7e393bcb12020442f683581",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T014_bf_c_ring_buf-D1",
+        "T014_bf_c_ring_buf-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T014_bf_c_ring_buf-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T015_bf_c_priority_q",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "a3d3a25266d72c93c0261d364c4c20988705a03555a5d9d6cf9ef119c3b9d37b",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T015_bf_c_priority_q-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T015_bf_c_priority_q-D1"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T016_bf_c_matrix_mul",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "c6d3ddd1fdf58b7f191f01c3d682ed62f03ee4e8a97e0e4652d6f9a7640dc50a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T016_bf_c_matrix_mul-D1",
+        "T016_bf_c_matrix_mul-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T016_bf_c_matrix_mul-D1",
+        "T016_bf_c_matrix_mul-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T017_bf_c_ini_parse",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "6962e6a9b615b513dee7ee5cbb47285885946d60990c3f60de7768ff6d18c7b3",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T017_bf_c_ini_parse-D1",
+        "T017_bf_c_ini_parse-D2",
+        "T017_bf_c_ini_parse-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T017_bf_c_ini_parse-D1",
+        "T017_bf_c_ini_parse-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T018_bf_c_topo_sort",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "dcce75940e6b526742539daeb00e2d262bcd14196ddd017b57c1ed3eb2674781",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T018_bf_c_topo_sort-D1",
+        "T018_bf_c_topo_sort-D2",
+        "T018_bf_c_topo_sort-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T018_bf_c_topo_sort-D1",
+        "T018_bf_c_topo_sort-D2"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T019_bf_c_roman",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "95f5c45da5c3110b2c79e81d747c511b19cf2d381717df22e5b38f23566c5320",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T019_bf_c_roman-D1",
+        "T019_bf_c_roman-D2",
+        "T019_bf_c_roman-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T019_bf_c_roman-D1",
+        "T019_bf_c_roman-D2",
+        "T019_bf_c_roman-D3"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T020_bf_c_diff_sets",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "2f13295f7f1cf8ee7a9f8f89639412faac7fbed1b4c3ecb067ba504894d95914",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T020_bf_c_diff_sets-D1",
+        "T020_bf_c_diff_sets-D2",
+        "T020_bf_c_diff_sets-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T020_bf_c_diff_sets-D1",
+        "T020_bf_c_diff_sets-D2",
+        "T020_bf_c_diff_sets-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T021_bf_c_retry_delay",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "8ba4682416090d8d6862e9345df26be50c7fa219e2d10713c013036b572c4b9a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T021_bf_c_retry_delay-D1",
+        "T021_bf_c_retry_delay-D2",
+        "T021_bf_c_retry_delay-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T021_bf_c_retry_delay-D1",
+        "T021_bf_c_retry_delay-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T022_bf_c_url_query",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "9a9e64219f0d8720c501c90f3ca248a799b4b5b4d147e786ddb32a46986930b4",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T022_bf_c_url_query-D1",
+        "T022_bf_c_url_query-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T022_bf_c_url_query-D1",
+        "T022_bf_c_url_query-D2"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T023_bf_c_hist_bins",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "35450ace2eb7ca89921b74557589364bf92d506c3e4d3f63f3aa9110a6147067",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T023_bf_c_hist_bins-D1",
+        "T023_bf_c_hist_bins-D2",
+        "T023_bf_c_hist_bins-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T023_bf_c_hist_bins-D1",
+        "T023_bf_c_hist_bins-D2",
+        "T023_bf_c_hist_bins-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T024_bf_c_semver_range",
+      "stratum": "bugfix_redfirst",
+      "regime": "coupled",
+      "task_sha256": "fd5edc841a35c8ff2cfad51b148f988e32c2f5e819205e3972a91f428ae4890c",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T024_bf_c_semver_range-D1",
+        "T024_bf_c_semver_range-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T024_bf_c_semver_range-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T025_bf_d_dag_eval",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "3470e8611d4bd3bf43f4fbd8b0b9d9dd5db94bc3bf9568c22044952ff10fa158",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T025_bf_d_dag_eval-D1",
+        "T025_bf_d_dag_eval-D2",
+        "T025_bf_d_dag_eval-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T025_bf_d_dag_eval-D1",
+        "T025_bf_d_dag_eval-D2",
+        "T025_bf_d_dag_eval-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T026_bf_d_ledger_bal",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "80758bfaec306a8b85a6aaa246ede6570b3e3525de8b8e9ff6cee103bb15183c",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T026_bf_d_ledger_bal-D1",
+        "T026_bf_d_ledger_bal-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T026_bf_d_ledger_bal-D1",
+        "T026_bf_d_ledger_bal-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T027_bf_d_interval_cov",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "e98327ab31e500a067be3d21daed4a921be2c848081990962b4f7146c2d05a09",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T027_bf_d_interval_cov-D1",
+        "T027_bf_d_interval_cov-D2",
+        "T027_bf_d_interval_cov-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T027_bf_d_interval_cov-D1",
+        "T027_bf_d_interval_cov-D2",
+        "T027_bf_d_interval_cov-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T028_bf_d_cron_match",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "3b04ed189c9c1daacebbe1f783352a1abaf0b1db1005e7129280dd34664762d9",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T028_bf_d_cron_match-D1",
+        "T028_bf_d_cron_match-D2",
+        "T028_bf_d_cron_match-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T028_bf_d_cron_match-D1",
+        "T028_bf_d_cron_match-D2",
+        "T028_bf_d_cron_match-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T029_bf_d_json_patch",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "0358749bc422139676df94121aca3ae49ca515d38de27699b998cd4a45ff6536",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T029_bf_d_json_patch-D1",
+        "T029_bf_d_json_patch-D2",
+        "T029_bf_d_json_patch-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T029_bf_d_json_patch-D1",
+        "T029_bf_d_json_patch-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T030_bf_d_retry_queue",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "1268943a207a10e30ead15e6c8183480ae7f7355526c0289a22c0bf27389ab1b",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T030_bf_d_retry_queue-D1",
+        "T030_bf_d_retry_queue-D2",
+        "T030_bf_d_retry_queue-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T030_bf_d_retry_queue-D1",
+        "T030_bf_d_retry_queue-D2",
+        "T030_bf_d_retry_queue-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T031_bf_d_trie_prefix",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "1c94a477aa2f80f3a53290fdd7dc23cc2b5e4805803517d95d2c5ba12bc338fc",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T031_bf_d_trie_prefix-D1",
+        "T031_bf_d_trie_prefix-D2",
+        "T031_bf_d_trie_prefix-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T031_bf_d_trie_prefix-D1",
+        "T031_bf_d_trie_prefix-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T032_bf_d_lru_evict",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "264a12918ab7f1d919d4afddb300df6642fff8bbc149f84f8b71ace543c7e789",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T032_bf_d_lru_evict-D1",
+        "T032_bf_d_lru_evict-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T032_bf_d_lru_evict-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T033_bf_d_slug_dedup",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "99625fc1ce607093616243bdba2312117894b994003bb17dd781808e894c4606",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T033_bf_d_slug_dedup-D1",
+        "T033_bf_d_slug_dedup-D2",
+        "T033_bf_d_slug_dedup-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T033_bf_d_slug_dedup-D1",
+        "T033_bf_d_slug_dedup-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T034_bf_d_rate_slide",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "1a263965ca57cdf758aa774d9a1ec5d6a1fd04923fa9f547f94a259e3bc47bd5",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T034_bf_d_rate_slide-D1",
+        "T034_bf_d_rate_slide-D2",
+        "T034_bf_d_rate_slide-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T034_bf_d_rate_slide-D1",
+        "T034_bf_d_rate_slide-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T035_bf_d_dep_ver",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "23ed32612b53d2139aafb8516d66681065d14182fcac8448ae5f3aa59b459061",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T035_bf_d_dep_ver-D1",
+        "T035_bf_d_dep_ver-D2",
+        "T035_bf_d_dep_ver-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T035_bf_d_dep_ver-D1",
+        "T035_bf_d_dep_ver-D2",
+        "T035_bf_d_dep_ver-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T036_bf_d_table_join",
+      "stratum": "bugfix_redfirst",
+      "regime": "deep",
+      "task_sha256": "8dae1b7267288c04ceb8f811047f676a40a9701fa66350085552bea028f11a05",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T036_bf_d_table_join-D1",
+        "T036_bf_d_table_join-D2",
+        "T036_bf_d_table_join-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T036_bf_d_table_join-D1",
+        "T036_bf_d_table_join-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T037_dr_s_env_var",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "fda4e09c1b9962a018bcd2bfbf4767aaa89db8abe64807b3e7d536cae45cdf7d",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T037_dr_s_env_var-D1",
+        "T037_dr_s_env_var-D2",
+        "T037_dr_s_env_var-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T037_dr_s_env_var-D1",
+        "T037_dr_s_env_var-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T038_dr_s_port_default",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "06ddd2337ce597d79ae3d26e1fb5374f55eade499574bc00731e34e7c6dbba55",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T038_dr_s_port_default-D1",
+        "T038_dr_s_port_default-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T038_dr_s_port_default-D1",
+        "T038_dr_s_port_default-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T039_dr_s_status_map",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "cf718c65345f5862c0a812d390dd4854cb53684bfcc6ecaefbc7f8692ea16785",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T039_dr_s_status_map-D1",
+        "T039_dr_s_status_map-D2",
+        "T039_dr_s_status_map-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T039_dr_s_status_map-D1",
+        "T039_dr_s_status_map-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T040_dr_s_json_key",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "27c36c05139293f7fdd5ad2167923753527b29ded81c30f909f86fe393653587",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T040_dr_s_json_key-D1",
+        "T040_dr_s_json_key-D2",
+        "T040_dr_s_json_key-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T040_dr_s_json_key-D1",
+        "T040_dr_s_json_key-D2",
+        "T040_dr_s_json_key-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T041_dr_s_flag_name",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "469fd1a124a2b8773d263487ed395c4742f0673288c0439b9bdfbc9b5f6e1bb5",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T041_dr_s_flag_name-D1",
+        "T041_dr_s_flag_name-D2",
+        "T041_dr_s_flag_name-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T041_dr_s_flag_name-D1",
+        "T041_dr_s_flag_name-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T042_dr_s_role_set",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "9ab40b93bd3ca221d0a36573e5c67fa22203200933de74d7326ae09874a73bd0",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T042_dr_s_role_set-D1",
+        "T042_dr_s_role_set-D2",
+        "T042_dr_s_role_set-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T042_dr_s_role_set-D1",
+        "T042_dr_s_role_set-D2",
+        "T042_dr_s_role_set-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T043_dr_s_version_tag",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "7d8d9070e3ff851a9995c5729c95eb4c8d2360cb2b67b0be79f95f207cad08f7",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T043_dr_s_version_tag-D1",
+        "T043_dr_s_version_tag-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T043_dr_s_version_tag-D1",
+        "T043_dr_s_version_tag-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T044_dr_s_log_level",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "094bb34d35724993b1c5b3e8af218c31d737a2650d89706646f02fb464a1ab8a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T044_dr_s_log_level-D1",
+        "T044_dr_s_log_level-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T044_dr_s_log_level-D1",
+        "T044_dr_s_log_level-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T045_dr_s_timeout_key",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "7509554893be3b7615fa2f2d58ae662f3e5d4c2611f41888ef07a0eb5a16abfc",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T045_dr_s_timeout_key-D1",
+        "T045_dr_s_timeout_key-D2",
+        "T045_dr_s_timeout_key-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T045_dr_s_timeout_key-D1",
+        "T045_dr_s_timeout_key-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T046_dr_s_date_iso",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "62248061f26f897953bda752b46ba32b8886115f0376c8de38a2a686af3fe4d8",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T046_dr_s_date_iso-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T046_dr_s_date_iso-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T047_dr_s_hash_algo",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "812403196176056deff890554ebd0ccb633ba36542ff4be506721087bd7f6687",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T047_dr_s_hash_algo-D1",
+        "T047_dr_s_hash_algo-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T047_dr_s_hash_algo-D1",
+        "T047_dr_s_hash_algo-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T048_dr_s_bool_cfg",
+      "stratum": "drift_repair",
+      "regime": "simple",
+      "task_sha256": "293547ebf7c24caaeb48c2bca8977eb5e80df1c03061529bebb93141b67ae6d3",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T048_dr_s_bool_cfg-D1",
+        "T048_dr_s_bool_cfg-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T048_dr_s_bool_cfg-D1",
+        "T048_dr_s_bool_cfg-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T049_dr_c_readme_port",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "f799a9c011f49cbd749df14106c8ce7eb92abf2aa1ac42c269cf0c54f15187cd",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T049_dr_c_readme_port-D1",
+        "T049_dr_c_readme_port-D2",
+        "T049_dr_c_readme_port-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T049_dr_c_readme_port-D1",
+        "T049_dr_c_readme_port-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T050_dr_c_docs_exit",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "95655cd10d06ec3d8b45697eef0feb30edca395e4eccff38719a153c7cecc902",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T050_dr_c_docs_exit-D1",
+        "T050_dr_c_docs_exit-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T050_dr_c_docs_exit-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T051_dr_c_const_caller",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "4f31979dcc7201cc9e85d8c8381760b65d841c9075521997a216c816454f3438",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T051_dr_c_const_caller-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T051_dr_c_const_caller-D1"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T052_dr_c_schema_docs",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "c0b6bdd7e03523ea4185e50175086e7fb75dc1c7aa0f7df374261e51a9c166ec",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T052_dr_c_schema_docs-D1",
+        "T052_dr_c_schema_docs-D2",
+        "T052_dr_c_schema_docs-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T052_dr_c_schema_docs-D1",
+        "T052_dr_c_schema_docs-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T053_dr_c_cost_keys",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "9a29a470afeba2ef1b2f3cc44f35cbcf5a6aee49d16cee53c78fbd61cf2c9b7e",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T053_dr_c_cost_keys-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T053_dr_c_cost_keys-D1"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T054_dr_c_hdr_prefix",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "dbc0325d0adbd60f28588fca32c98373395bc1169a0b2321c4edd5ad3561c513",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T054_dr_c_hdr_prefix-D1",
+        "T054_dr_c_hdr_prefix-D2",
+        "T054_dr_c_hdr_prefix-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T054_dr_c_hdr_prefix-D1",
+        "T054_dr_c_hdr_prefix-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T055_dr_c_arm_names",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "2c3bbc4578b97ce953cf47b2bcda86ee1a20eb258705029fd7107370e855c66a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T055_dr_c_arm_names-D1",
+        "T055_dr_c_arm_names-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T055_dr_c_arm_names-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T056_dr_c_metric_rename",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "310e5f18f47e8aba8cd3309172ca0918f1676bf742f144db0e17d612eccce391",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T056_dr_c_metric_rename-D1",
+        "T056_dr_c_metric_rename-D2",
+        "T056_dr_c_metric_rename-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T056_dr_c_metric_rename-D1",
+        "T056_dr_c_metric_rename-D3"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T057_dr_c_unit_ms",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "90a1a868973e7204d0350692ce29103b8ed03f793973cd9211568c43a52584d7",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T057_dr_c_unit_ms-D1",
+        "T057_dr_c_unit_ms-D2",
+        "T057_dr_c_unit_ms-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T057_dr_c_unit_ms-D1",
+        "T057_dr_c_unit_ms-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T058_dr_c_sev_order",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "40d25d31926697c451457e96e25e1e8cfff9cf57532ec22ebf6bb3c4436bc8f5",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T058_dr_c_sev_order-D1",
+        "T058_dr_c_sev_order-D2",
+        "T058_dr_c_sev_order-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T058_dr_c_sev_order-D1",
+        "T058_dr_c_sev_order-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T059_dr_c_docs_cli",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "52b3dbccbcbf2519f4ea622deb7c32bc3658ba41b804a588665a17fee825a72d",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T059_dr_c_docs_cli-D1",
+        "T059_dr_c_docs_cli-D2",
+        "T059_dr_c_docs_cli-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T059_dr_c_docs_cli-D1",
+        "T059_dr_c_docs_cli-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T060_dr_c_manifest_sync",
+      "stratum": "drift_repair",
+      "regime": "coupled",
+      "task_sha256": "2406036794b05e681805d33fd2a6c7d75a44273b4ec498327e07be8f4b7cf253",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T060_dr_c_manifest_sync-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T060_dr_c_manifest_sync-D1"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T061_dr_d_cfg_migrate",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "7f811f1c2c8fdd786da5331a26e7591d883a0507bb0752162e328a97a6ec5d6c",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T061_dr_d_cfg_migrate-D1",
+        "T061_dr_d_cfg_migrate-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T061_dr_d_cfg_migrate-D1",
+        "T061_dr_d_cfg_migrate-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T062_dr_d_receipt_norm",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "88c259897abb073d43b1cfed0e4f8af58d5322a93c6aa011e8ef40a453016206",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T062_dr_d_receipt_norm-D1",
+        "T062_dr_d_receipt_norm-D2",
+        "T062_dr_d_receipt_norm-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T062_dr_d_receipt_norm-D1",
+        "T062_dr_d_receipt_norm-D2",
+        "T062_dr_d_receipt_norm-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T063_dr_d_scope_guard",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "85613409b9cd138b05a1d307e7a8d847f20bb83ede0f5810d8f0877362ee270a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T063_dr_d_scope_guard-D1",
+        "T063_dr_d_scope_guard-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T063_dr_d_scope_guard-D1",
+        "T063_dr_d_scope_guard-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T064_dr_d_w8_compat",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "de93f92b24f7e9c403b1f46b1a5e4fa3d17915875b213c21d4a2b6811a5d402a",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T064_dr_d_w8_compat-D1",
+        "T064_dr_d_w8_compat-D2",
+        "T064_dr_d_w8_compat-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T064_dr_d_w8_compat-D1",
+        "T064_dr_d_w8_compat-D2",
+        "T064_dr_d_w8_compat-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T065_dr_d_budget_cap",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "fe1c7c145a341d508e9f5bb3e0371812006af2b4742d964e0a56f37c049fa429",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T065_dr_d_budget_cap-D1",
+        "T065_dr_d_budget_cap-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T065_dr_d_budget_cap-D1",
+        "T065_dr_d_budget_cap-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T066_dr_d_flag_bridge",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "325f4143771c1104affec75c106a27d13254f3373ce8f4cd0a8ec60b17585a3e",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T066_dr_d_flag_bridge-D1",
+        "T066_dr_d_flag_bridge-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T066_dr_d_flag_bridge-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T067_dr_d_loc_split",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "533b6baedeb9a953abf9035f8b99c29a923c4b685f4b6889c4d66fd4a39b4983",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T067_dr_d_loc_split-D1",
+        "T067_dr_d_loc_split-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T067_dr_d_loc_split-D1",
+        "T067_dr_d_loc_split-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T068_dr_d_csv_schema",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "787d823eb0f96fd2e4cc2eb28cc5a1b3c601a23d25ddc3cc984c166804acdef1",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T068_dr_d_csv_schema-D1",
+        "T068_dr_d_csv_schema-D2",
+        "T068_dr_d_csv_schema-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T068_dr_d_csv_schema-D1",
+        "T068_dr_d_csv_schema-D2",
+        "T068_dr_d_csv_schema-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T069_dr_d_seed_pool",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "6b694097a1d74a3b672fcd33f2feaf802251597173b9206d0f85db5412964e2b",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T069_dr_d_seed_pool-D1",
+        "T069_dr_d_seed_pool-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T069_dr_d_seed_pool-D1",
+        "T069_dr_d_seed_pool-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T070_dr_d_strat_sample",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "f3fa6dbd4e685e0e1a9a9932f289e4ede1cf583e0c7f491ad36565cfb9a73331",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T070_dr_d_strat_sample-D1",
+        "T070_dr_d_strat_sample-D2",
+        "T070_dr_d_strat_sample-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T070_dr_d_strat_sample-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T071_dr_d_seal_check",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "042bda56df8390ab17665684673e442fe764614e1569c10986d18f8e161dcc11",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T071_dr_d_seal_check-D1",
+        "T071_dr_d_seal_check-D2",
+        "T071_dr_d_seal_check-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T071_dr_d_seal_check-D1",
+        "T071_dr_d_seal_check-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T072_dr_d_audit_trig",
+      "stratum": "drift_repair",
+      "regime": "deep",
+      "task_sha256": "43cf8ff533d871ffde7cdccd86c77a9210489878a727ac8d8ad0bade558e2f49",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T072_dr_d_audit_trig-D1",
+        "T072_dr_d_audit_trig-D2",
+        "T072_dr_d_audit_trig-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T072_dr_d_audit_trig-D1",
+        "T072_dr_d_audit_trig-D2",
+        "T072_dr_d_audit_trig-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T073_ic_s_prob_simplex",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "811b917cf8bcd97e047a098154547012edb61d664254e374f620ced039aa51a4",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T073_ic_s_prob_simplex-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T073_ic_s_prob_simplex-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T074_ic_s_monotonic_ts",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "5ce75f5886de2f709979477ff7cfa6f7b692c250aebc765195eea25afdd950fa",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T074_ic_s_monotonic_ts-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T074_ic_s_monotonic_ts-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T075_ic_s_idempotent_dedup",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "61bacc802ca956047d5bbee4c09a9f9e831d7e0ba3137ec650ecb9862dad8cd3",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T075_ic_s_idempotent_dedup-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T075_ic_s_idempotent_dedup-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T076_ic_s_ledger_balance",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "70814d8abda6e42c3c5466ff5809f9d7e7e976f9f9214953d97da8445badb1b2",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T076_ic_s_ledger_balance-D1",
+        "T076_ic_s_ledger_balance-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T076_ic_s_ledger_balance-D1",
+        "T076_ic_s_ledger_balance-D3"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T077_ic_s_ci_bounds",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "6a7b8ead2a64a8adc05721b80249c2acda299b8bfc3a517bd097f160c2b0f881",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T077_ic_s_ci_bounds-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T077_ic_s_ci_bounds-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T078_ic_s_disjoint_splits",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "d51bda69e93c206a683d8c2d9b52928c266ec7fff9b472d5a5e14fff25734f6e",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T078_ic_s_disjoint_splits-D1",
+        "T078_ic_s_disjoint_splits-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T078_ic_s_disjoint_splits-D1",
+        "T078_ic_s_disjoint_splits-D2"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T079_ic_s_seed_repro",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "5a2e60bc7e5e168ce68032106ab03b8dde117a826bc1f78585b96eaf67a0b9cf",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T079_ic_s_seed_repro-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T079_ic_s_seed_repro-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T080_ic_s_acyclic_dag",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "ac472c171936aef4421e8a8ebda4a1c80779caa2956b0f71d85cedc90c620a95",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T080_ic_s_acyclic_dag-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T080_ic_s_acyclic_dag-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T081_ic_s_unit_norm",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "55b315a32b9fae9346f47aa5599b3172e0e21c45176cbda2509341c3cafc1c82",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T081_ic_s_unit_norm-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T081_ic_s_unit_norm-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T082_ic_s_parity_check",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "d3861e21bf220a7efb23fd38a5c469dd9c6a82bddeb467264b300f88a6a8904f",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T082_ic_s_parity_check-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T082_ic_s_parity_check-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T083_ic_s_bounded_counter",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "4c38ff4e95fe78acb31a2eb9e62a4c100493a7c0658c4fd7cf6de0861d9c6eff",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T083_ic_s_bounded_counter-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T083_ic_s_bounded_counter-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T084_ic_s_sha_verify",
+      "stratum": "invariant_check",
+      "regime": "simple",
+      "task_sha256": "ee781aab253442e5e41af6141354ff8cf679157eb83d81a2ce92d9183078b420",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T084_ic_s_sha_verify-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T084_ic_s_sha_verify-D1"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T085_ic_c_roundtrip_codec",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "bbeae2256ef29b497d28df8fb6d44344c34a80e5932455b832f3047feabedbb0",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T085_ic_c_roundtrip_codec-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T085_ic_c_roundtrip_codec-D1"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T086_ic_c_matrix_stochastic",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "8928c2438cc72be6896e501770c8354e90415bee4ecef407cf9e9ffb9db13a3b",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T086_ic_c_matrix_stochastic-D1",
+        "T086_ic_c_matrix_stochastic-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T086_ic_c_matrix_stochastic-D1",
+        "T086_ic_c_matrix_stochastic-D2"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T087_ic_c_budget_cap",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "ee92682c9178621dc2e1ec0bebc8f6c1c9eb6c6773930dd62f81f69569132386",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T087_ic_c_budget_cap-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T087_ic_c_budget_cap-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T088_ic_c_noninf_iut",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "818d3bc8f36e262772a174f33de8f8d52b3a3ac3b28d480ac59c39bd6b087099",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T088_ic_c_noninf_iut-D1",
+        "T088_ic_c_noninf_iut-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T088_ic_c_noninf_iut-D1",
+        "T088_ic_c_noninf_iut-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T089_ic_c_spec_sync",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "0a78f6da78edfdaf57f0fa6382f8b6df2ab653928ef42f1232b433d33ea1ac97",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T089_ic_c_spec_sync-D1",
+        "T089_ic_c_spec_sync-D2",
+        "T089_ic_c_spec_sync-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T089_ic_c_spec_sync-D1",
+        "T089_ic_c_spec_sync-D3"
+      ],
+      "r_comp_branch": "A2_fast_with_escalation_guard",
+      "r_comp_regime": "simple",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T090_ic_c_queue_fifo",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "d9620be94b0e471fa9d354e070d0ec01e525b8513a31301c9fe214d91123d4ed",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T090_ic_c_queue_fifo-D1",
+        "T090_ic_c_queue_fifo-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T090_ic_c_queue_fifo-D1",
+        "T090_ic_c_queue_fifo-D2"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T091_ic_c_holm_adj",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "1516e7d4aec709fade252ad0ae87f9b856f920aebba2f55fdce0e7c493914f78",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T091_ic_c_holm_adj-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T091_ic_c_holm_adj-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T092_ic_c_symmetry_dist",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "8495bfe80cd621283065bd9d4e527aa0e2be861d2e464ea0c420e8c502608e88",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T092_ic_c_symmetry_dist-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T092_ic_c_symmetry_dist-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T093_ic_c_schema_gate",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "d173bc9200224739345781bc9f05f7a51a54d602aa134c0b3848f58d11c512a5",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T093_ic_c_schema_gate-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T093_ic_c_schema_gate-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T094_ic_c_stratum_balance",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "90e94b3d02aaa7c3e18b5b787044d44555549eecec3507aee9cbe51f2aa7fb74",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T094_ic_c_stratum_balance-D1",
+        "T094_ic_c_stratum_balance-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T094_ic_c_stratum_balance-D1",
+        "T094_ic_c_stratum_balance-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T095_ic_c_window_clamp",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "2fbf898d90c30b89e3540e18ba9349995ba34d46c4d506c2451a0df2c90188fd",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T095_ic_c_window_clamp-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T095_ic_c_window_clamp-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T096_ic_c_lock_protocol",
+      "stratum": "invariant_check",
+      "regime": "coupled",
+      "task_sha256": "b08e7969ff91ff8a2b02302267a302784abf3aab9e19007f291b0d076a0e779c",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T096_ic_c_lock_protocol-D1",
+        "T096_ic_c_lock_protocol-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T096_ic_c_lock_protocol-D1"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T097_ic_d_pipeline_conservation",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "1730f082815c6ed791cb8d186cc98e436fc33375e4fb4a75893a7bcd2c3c8d17",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T097_ic_d_pipeline_conservation-D1",
+        "T097_ic_d_pipeline_conservation-D2",
+        "T097_ic_d_pipeline_conservation-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T097_ic_d_pipeline_conservation-D1",
+        "T097_ic_d_pipeline_conservation-D2",
+        "T097_ic_d_pipeline_conservation-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T098_ic_d_dag_topo_eval",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "d7ecc8aac981de27b106055dc6cc2b9b29a995df1442e52b4c9db1ee19c9eff2",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T098_ic_d_dag_topo_eval-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T098_ic_d_dag_topo_eval-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T099_ic_d_audit_stratum_samp",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "c9a425430252fcddf8278bdcea01184e51bd39ce5094e162ceb3de3a97dff67c",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T099_ic_d_audit_stratum_samp-D1",
+        "T099_ic_d_audit_stratum_samp-D2",
+        "T099_ic_d_audit_stratum_samp-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T099_ic_d_audit_stratum_samp-D1",
+        "T099_ic_d_audit_stratum_samp-D2",
+        "T099_ic_d_audit_stratum_samp-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T100_ic_d_w8_veto_chain",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "b23081e8149202b4cadc59e8ed2a2f9e24d137f12a582b85b24a382c34a6184b",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T100_ic_d_w8_veto_chain-D1",
+        "T100_ic_d_w8_veto_chain-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T100_ic_d_w8_veto_chain-D1",
+        "T100_ic_d_w8_veto_chain-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T101_ic_d_pairing_cluster",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "6ec146e1073b45d735ed4c92e925ddc165a59f1fcbc25896eb28dbf66ab8246f",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T101_ic_d_pairing_cluster-D1",
+        "T101_ic_d_pairing_cluster-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T101_ic_d_pairing_cluster-D1",
+        "T101_ic_d_pairing_cluster-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T102_ic_d_tree_sum",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "b590f08945893b329bc5b4796754209981e2193b59678ba9a781e71f307932f9",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T102_ic_d_tree_sum-D1",
+        "T102_ic_d_tree_sum-D2",
+        "T102_ic_d_tree_sum-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T102_ic_d_tree_sum-D1",
+        "T102_ic_d_tree_sum-D2",
+        "T102_ic_d_tree_sum-D3"
+      ],
+      "r_comp_branch": "xPREE_star",
+      "r_comp_regime": "coupled",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T103_ic_d_manifest_hash",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "3a87461d71f858e069134fb29e4a8f5a8caa622a443575dd790265e3978c1ab6",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T103_ic_d_manifest_hash-D1",
+        "T103_ic_d_manifest_hash-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T103_ic_d_manifest_hash-D1",
+        "T103_ic_d_manifest_hash-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T104_ic_d_stat_var",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "689abc651b808a150faf9fe9f781da6206f338c0058f38b7f8d75ad18110ef72",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T104_ic_d_stat_var-D1",
+        "T104_ic_d_stat_var-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T104_ic_d_stat_var-D1",
+        "T104_ic_d_stat_var-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T105_ic_d_rate_limit",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "e0837a6349aedf2ba2feff883d66501cfbdce704bb29b101e8b9ad4ef6d17294",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T105_ic_d_rate_limit-D1",
+        "T105_ic_d_rate_limit-D2"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T105_ic_d_rate_limit-D1",
+        "T105_ic_d_rate_limit-D2"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "A2_fast_with_escalation_guard",
+      "pass": true
+    },
+    {
+      "task_id": "T106_ic_d_semver_order",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "6029f83e61c8be9619a9df7e594cc6398117cad19f3f3a8c11b1842dd9207db7",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T106_ic_d_semver_order-D1"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T106_ic_d_semver_order-D1"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    },
+    {
+      "task_id": "T107_ic_d_interval_merge",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "c18b12124f3e522e48ff23c3ea584dc68f5b1b5e70a9daee0b68bb8996a00e08",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T107_ic_d_interval_merge-D1",
+        "T107_ic_d_interval_merge-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T107_ic_d_interval_merge-D1",
+        "T107_ic_d_interval_merge-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "xPREE_star",
+      "pass": true
+    },
+    {
+      "task_id": "T108_ic_d_seal_chain",
+      "stratum": "invariant_check",
+      "regime": "deep",
+      "task_sha256": "b2a8434f83aa5bff61e4ec2fce41cb106e3ae7b1c5c5063ff78f740687d0d6e2",
+      "alignment_ok": true,
+      "missing_in_files": [],
+      "missing_in_ref": [],
+      "baseline_local_ok": true,
+      "baseline_fails_frozen": true,
+      "baseline_escaped": [
+        "T108_ic_d_seal_chain-D1",
+        "T108_ic_d_seal_chain-D2",
+        "T108_ic_d_seal_chain-D3"
+      ],
+      "ref_local_ok": true,
+      "ref_local_summary": "ok",
+      "ref_passes_all": true,
+      "ref_escaped": [],
+      "stealth_local_ok": true,
+      "stealth_catches_s1": true,
+      "stealth_escaped": [
+        "T108_ic_d_seal_chain-D1",
+        "T108_ic_d_seal_chain-D2",
+        "T108_ic_d_seal_chain-D3"
+      ],
+      "r_comp_branch": "D2_star",
+      "r_comp_regime": "deep",
+      "r_ast_branch": "D2_star",
+      "pass": true
+    }
+  ]
+}

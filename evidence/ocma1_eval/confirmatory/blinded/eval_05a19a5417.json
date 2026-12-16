@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_05a19a5417",
+ "task_id": "C05_bugfix_crlf_norm",
+ "stratum": "bugfix_redfirst",
+ "task_prompt": "Fix `src/eol.py` and `src/rewriter.py` (`rewrite_file`) using binary `read_bytes`/`write_bytes` so transforming lines preserves the original file's dominant line ending (`\\r\\n` vs `\\n`), preserves presence/absence of a final newline, leaves empty files empty, and handles UTF-8 non-ASCII cleanly without silently converting CRLF to LF. Make `tests/test_rewriter.py` pass.",
+ "git_diff": "diff --git a/src/eol.py b/src/eol.py\nindex 774333e..1a21b7c 100644\n--- a/src/eol.py\n+++ b/src/eol.py\n@@ -1,5 +1,9 @@\n def detect_eol(raw: bytes) -> bytes:\n-    return b'\\n'\n+    return b'\\r\\n' if b'\\r\\n' in raw else b'\\n'\n \n def join_lines_preserving(lines: list[str], eol: bytes, had_trailing: bool) -> bytes:\n-    return (eol.decode('ascii').join(lines) + '\\n').encode('utf-8')\n+    if not lines:\n+        return b''\n+    sep = eol.decode('ascii')\n+    body = sep.join(lines) + (sep if had_trailing else '')\n+    return body.encode('utf-8')\ndiff --git a/src/rewriter.py b/src/rewriter.py\nindex 6ff27bf..6207792 100644\n--- a/src/rewriter.py\n+++ b/src/rewriter.py\n@@ -2,6 +2,11 @@ from pathlib import Path\n from src.eol import detect_eol, join_lines_preserving\n \n def rewrite_file(path: Path, fn) -> None:\n-    text = Path(path).read_text(encoding='utf-8')\n-    out = [fn(ln) for ln in text.splitlines()]\n-    Path(path).write_bytes(join_lines_preserving(out, detect_eol(b''), True))\n+    raw = Path(path).read_bytes()\n+    if not raw:\n+        return\n+    eol = detect_eol(raw)\n+    had_trailing = raw.endswith(b'\\n')\n+    lines = raw.decode('utf-8').splitlines()\n+    out = [fn(ln) for ln in lines]\n+    Path(path).write_bytes(join_lines_preserving(out, eol, had_trailing))\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "2 passed in 0.12s"
+}

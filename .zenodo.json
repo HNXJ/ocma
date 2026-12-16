@@ -1,0 +1,32 @@
+{
+  "title": "OCMA: Ontology-Constrained Multi-Agent Research",
+  "description": "Ontology-Constrained Multi-Agent (OCMA) research repository: ontologies, adaptive formations (PREE/GDSS/AutoFleet/Tournament), verification benchmarks, and scientific case studies.",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Nejat, Hamed"
+    }
+  ],
+  "keywords": [
+    "multi-agent systems",
+    "scientific epistemology",
+    "ontology",
+    "verification",
+    "research software engineering"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1038/s41598-026-77038-y",
+      "relation": "isReferencedBy",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "https://github.com/HNXJ/ocma",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ],
+  "access_right": "open"
+}

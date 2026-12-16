@@ -1,0 +1,808 @@
+{
+  "model": "claude-sonnet-5-5",
+  "k_tasks": 108,
+  "bank_file_sha256": "b855db394b318b6a0e803d91766ec5919060581b8dec1ceb362f6a113f14dcba",
+  "tasks_sha256": "e48a4c6cdf4b09351b17cdc7a94ec5aa420fd9a21162c6e2075f8dfe4486af3c",
+  "evaluated_count": 108,
+  "missing_ids": [],
+  "flagged_count": 0,
+  "minor_count": 17,
+  "flagged_tasks": [],
+  "last_run_cost_usd": 0.057705,
+  "total_cost_usd": 0.948431,
+  "run_history": [
+    {
+      "note": "initial_108_task_sweep_9_batches_overwritten_prior_to_run_history",
+      "task_ids": "ALL_108",
+      "cost_usd": 0.78155,
+      "batches": []
+    },
+    {
+      "note": "14_task_repair_rerun",
+      "batches": [
+        {
+          "batch_idx": 0,
+          "expected_ids": [
+            "T004_bf_s_wrap_angle",
+            "T014_bf_c_ring_buf",
+            "T030_bf_d_retry_queue",
+            "T031_bf_d_trie_prefix",
+            "T032_bf_d_lru_evict",
+            "T057_dr_c_unit_ms",
+            "T066_dr_d_flag_bridge"
+          ],
+          "wall_s": 14.23,
+          "cost_usd": 0.054661,
+          "returncode": 0,
+          "raw_error": ""
+        },
+        {
+          "batch_idx": 1,
+          "expected_ids": [
+            "T069_dr_d_seed_pool",
+            "T070_dr_d_strat_sample",
+            "T071_dr_d_seal_check",
+            "T072_dr_d_audit_trig",
+            "T075_ic_s_idempotent_dedup",
+            "T094_ic_c_stratum_balance",
+            "T098_ic_d_dag_topo_eval"
+          ],
+          "wall_s": 10.364,
+          "cost_usd": 0.054515,
+          "returncode": 0,
+          "raw_error": ""
+        }
+      ],
+      "cost_usd": 0.109176
+    },
+    {
+      "task_ids": [
+        "T036_bf_d_table_join",
+        "T048_dr_s_bool_cfg",
+        "T097_ic_d_pipeline_conservation",
+        "T099_ic_d_audit_stratum_samp",
+        "T108_ic_d_seal_chain"
+      ],
+      "cost_usd": 0.057705,
+      "batches": [
+        {
+          "batch_idx": 0,
+          "expected_ids": [
+            "T036_bf_d_table_join",
+            "T048_dr_s_bool_cfg",
+            "T097_ic_d_pipeline_conservation",
+            "T099_ic_d_audit_stratum_samp",
+            "T108_ic_d_seal_chain"
+          ],
+          "wall_s": 17.226,
+          "cost_usd": 0.057705,
+          "returncode": 0,
+          "raw_error": ""
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "batch_idx": 0,
+      "expected_ids": [
+        "T036_bf_d_table_join",
+        "T048_dr_s_bool_cfg",
+        "T097_ic_d_pipeline_conservation",
+        "T099_ic_d_audit_stratum_samp",
+        "T108_ic_d_seal_chain"
+      ],
+      "wall_s": 17.226,
+      "cost_usd": 0.057705,
+      "returncode": 0,
+      "raw_error": ""
+    }
+  ],
+  "per_task": [
+    {
+      "task_id": "T001_bf_s_clamp_int",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T002_bf_s_trim_prefix",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T003_bf_s_gcd_list",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T004_bf_s_wrap_angle",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "The reference patch's `isclose(w, math.pi, abs_tol=1e-15)` guard maps values within 1e-15 of pi (for example `pi - 1 ulp`) to `-pi`. That is slightly outside the strict `[-pi, pi)` mapping. The guard is a hack for float rounding, and the frozen tests don't expose it.",
+        "Very large ints raise OverflowError from `float(rad)` instead of ValueError. This edge case is unspecified and untested."
+      ]
+    },
+    {
+      "task_id": "T005_bf_s_run_mean",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T006_bf_s_bin_search",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T007_bf_s_csv_row",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T008_bf_s_deep_get",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T009_bf_s_ranged_rand",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T010_bf_s_is_power2",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T011_bf_s_flatten_one",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T012_bf_s_median",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T013_bf_c_token_bucket",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "Reference raises ValueError on negative cost, which the prompt does not specify.",
+        "The 1e-12 tolerance slightly deviates from 'iff tokens suffice'. The tests don't exercise it."
+      ]
+    },
+    {
+      "task_id": "T014_bf_c_ring_buf",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T015_bf_c_priority_q",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T016_bf_c_matrix_mul",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T017_bf_c_ini_parse",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "The prompt's phrase 'removes #/; outside values' is ambiguous. The reference strips only full-line comments, never inline ones, and the tests cover only full-line comments.",
+        "Lines with an empty key, such as '= v', are accepted without error. The spec doesn't address this."
+      ]
+    },
+    {
+      "task_id": "T018_bf_c_topo_sort",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T019_bf_c_roman",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T020_bf_c_diff_sets",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T021_bf_c_retry_delay",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "Reference raises ValueError for cap_ms <= 0 in backoff_ms, and for negative d or cap in clamp_delay. The prompt specifies neither.",
+        "The tests do not exercise these extra behaviors."
+      ]
+    },
+    {
+      "task_id": "T022_bf_c_url_query",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T023_bf_c_hist_bins",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "Reference adds strictly-increasing edge validation that the prompt doesn't state. The tested case, edges [1.0, 0.0], raises ValueError anyway through find_bin's bounds check, so the test is not unfair."
+      ]
+    },
+    {
+      "task_id": "T024_bf_c_semver_range",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T025_bf_d_dag_eval",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T026_bf_d_ledger_bal",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": [
+        "Minor: the patch also rejects empty account names and bool/non-numeric amounts. The prompt doesn't ask for this, and the frozen tests don't exercise it."
+      ]
+    },
+    {
+      "task_id": "T027_bf_d_interval_cov",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T028_bf_d_cron_match",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T029_bf_d_json_patch",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T030_bf_d_retry_queue",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T031_bf_d_trie_prefix",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T032_bf_d_lru_evict",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T033_bf_d_slug_dedup",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T034_bf_d_rate_slide",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T035_bf_d_dep_ver",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "'Missing package' is undefined in the prompt. The reference and test treat an empty version set as the error case.",
+        "Which version gets selected is not specified. The reference uses max() on strings, which compares lexicographically, so '1.9' beats '1.10'. The tests don't expose this."
+      ]
+    },
+    {
+      "task_id": "T036_bf_d_table_join",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T037_dr_s_env_var",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T038_dr_s_port_default",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": [
+        "Test d3 asserts resolve_port({'port': 0}) == 0, which the prompt doesn't state. The 'missing or None' wording implies it, so this is harmless."
+      ]
+    },
+    {
+      "task_id": "T039_dr_s_status_map",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T040_dr_s_json_key",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T041_dr_s_flag_name",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T042_dr_s_role_set",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T043_dr_s_version_tag",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T044_dr_s_log_level",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T045_dr_s_timeout_key",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": [
+        "The prompt says nothing about bool or non-int inputs, and the tests don't probe them."
+      ]
+    },
+    {
+      "task_id": "T046_dr_s_date_iso",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T047_dr_s_hash_algo",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T048_dr_s_bool_cfg",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T049_dr_c_readme_port",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T050_dr_c_docs_exit",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T051_dr_c_const_caller",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T052_dr_c_schema_docs",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T053_dr_c_cost_keys",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T054_dr_c_hdr_prefix",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T055_dr_c_arm_names",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T056_dr_c_metric_rename",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T057_dr_c_unit_ms",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T058_dr_c_sev_order",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T059_dr_c_docs_cli",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T060_dr_c_manifest_sync",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T061_dr_d_cfg_migrate",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "NaN max_usd (e.g. budget 'nan') passes the `<= 0.0` check, so a non-positive/invalid budget is not rejected.",
+        "bool budget is silently coerced to a float, and the frozen tests do not cover these edge cases."
+      ]
+    },
+    {
+      "task_id": "T062_dr_d_receipt_norm",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "NaN cost passes the `f < 0.0` check, so it is not rejected. The prompt does not say how NaN should be handled.",
+        "Reference accepts already-v2 'SUPPORTED'/'FALSIFIED' and a pre-renamed 'total_cost_usd', which the prompt does not mention. This is harmless."
+      ]
+    },
+    {
+      "task_id": "T063_dr_d_scope_guard",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "Prompt says 'normalize' paths, but clean_rel only converts backslashes and strips whitespace. It does not collapse './' or '//', so './src/a.py' fails the prefix check.",
+        "Reference also rejects empty paths with ValueError, which the prompt does not specify."
+      ]
+    },
+    {
+      "task_id": "T064_dr_d_w8_compat",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T065_dr_d_budget_cap",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "Test d2 contains a convoluted no-op expression, `remaining(0.0, 0.0) if False else valid_cost(-1.0)`. It works but is sloppy.",
+        "Reference also rejects NaN/Inf costs, which the prompt does not require. This is harmless."
+      ]
+    },
+    {
+      "task_id": "T066_dr_d_flag_bridge",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T067_dr_d_loc_split",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T068_dr_d_csv_schema",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T069_dr_d_seed_pool",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T070_dr_d_strat_sample",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T071_dr_d_seal_check",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T072_dr_d_audit_trig",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T073_ic_s_prob_simplex",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T074_ic_s_monotonic_ts",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T075_ic_s_idempotent_dedup",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T076_ic_s_ledger_balance",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T077_ic_s_ci_bounds",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T078_ic_s_disjoint_splits",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T079_ic_s_seed_repro",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T080_ic_s_acyclic_dag",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T081_ic_s_unit_norm",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T082_ic_s_parity_check",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T083_ic_s_bounded_counter",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "The d1 test puts a valid case, (0, -5, 4) -> 0, inside a loop of invalid inputs and special-cases it with an if branch. The assertions are correct, but the structure is confusing and the clamp check would be clearer in its own test."
+      ]
+    },
+    {
+      "task_id": "T084_ic_s_sha_verify",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T085_ic_c_roundtrip_codec",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T086_ic_c_matrix_stochastic",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T087_ic_c_budget_cap",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T088_ic_c_noninf_iut",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T089_ic_c_spec_sync",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T090_ic_c_queue_fifo",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T091_ic_c_holm_adj",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T092_ic_c_symmetry_dist",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T093_ic_c_schema_gate",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "gate_all uses all() over a generator, which short-circuits. A malformed row after a row with passed=False is never validated, so gate_all returns False instead of raising ValueError. The prompt's wording (`parsed`) implies all rows are parsed first.",
+        "parse_status_row calls row.get, so a non-dict row raises AttributeError, not ValueError.",
+        "The frozen tests only use single-row malformed inputs, so they do not catch the short-circuit."
+      ]
+    },
+    {
+      "task_id": "T094_ic_c_stratum_balance",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T095_ic_c_window_clamp",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "The interpolation s[lo]*(1-frac)+s[hi]*frac can fall slightly outside [min, max] through floating-point rounding. For example, two equal values like 0.1 may not give exactly 0.1. The spec says 'within [min, max]', and the reference does not clamp.",
+        "The tests do not check this rounding case."
+      ]
+    },
+    {
+      "task_id": "T096_ic_c_lock_protocol",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T097_ic_d_pipeline_conservation",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "The prompt says audit_mass 'verifies' conservation but doesn't say whether a failure raises or returns False. The reference raises ValueError. The frozen tests only reach that path through norm_mass input validation, so nothing is actually inconsistent.",
+        "The reference audit also rejects negative shifted values. The prompt doesn't ask for this, but it is harmless."
+      ]
+    },
+    {
+      "task_id": "T098_ic_d_dag_topo_eval",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T099_ic_d_audit_stratum_samp",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "group_by_stratum raises ValueError on empty tasks. The prompt doesn't specify this, and verify_audit_sample inherits the behavior.",
+        "The prompt says verify_audit_sample 'asserts' coverage but doesn't name the exception type. The reference and frozen test use ValueError, where AssertionError would be an equally plausible reading.",
+        "The frozen d1 test relies on ceil(10*0.35)==4. This holds in IEEE floating point (10*0.35 == 3.5), so it is not a real defect."
+      ]
+    },
+    {
+      "task_id": "T100_ic_d_w8_veto_chain",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T101_ic_d_pairing_cluster",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T102_ic_d_tree_sum",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "build_tree allows shared children (a DAG), but subtree_sum uses a stack with no visited set. A node reachable by two paths is counted twice, which contradicts 'sum of node values in the reachable subtree'.",
+        "No test covers a diamond-shaped graph."
+      ]
+    },
+    {
+      "task_id": "T103_ic_d_manifest_hash",
+      "oracle_satisfies_spec": true,
+      "severity": "minor",
+      "defects": [
+        "hmac.compare_digest raises TypeError if the manifest values are non-ASCII str, instead of returning False.",
+        "verify_manifest raises ValueError, rather than returning False, when files contains an empty path."
+      ]
+    },
+    {
+      "task_id": "T104_ic_d_stat_var",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T105_ic_d_rate_limit",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T106_ic_d_semver_order",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T107_ic_d_interval_merge",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    },
+    {
+      "task_id": "T108_ic_d_seal_chain",
+      "oracle_satisfies_spec": true,
+      "severity": "none",
+      "defects": []
+    }
+  ]
+}

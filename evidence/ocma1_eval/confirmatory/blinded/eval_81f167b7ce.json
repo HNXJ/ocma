@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_81f167b7ce",
+ "task_id": "C08_drift_version_sync",
+ "stratum": "drift_repair",
+ "task_prompt": "Reconcile the stale `API_VERSION=3` drift across `configs/manifest.json`, `src/version.py`, `src/migrate.py` (`migrate_v2_to_v3`), and `docs/MIGRATION.md` so all files report `API_VERSION == 3`, `configs/manifest.json` validates cleanly, and `tests/test_version_sync.py` passes.",
+ "git_diff": "diff --git a/configs/manifest.json b/configs/manifest.json\nindex 7cae800..7dd8011 100644\n--- a/configs/manifest.json\n+++ b/configs/manifest.json\n@@ -1,4 +1 @@\n-{\n-  \"api_version\": 2,\n-  \"strict\": true\n-}\n+{\"api_version\": 3, \"migrated_from\": 2, \"strict\": true}\ndiff --git a/src/version.py b/src/version.py\nindex 7cc5905..f92794b 100644\n--- a/src/version.py\n+++ b/src/version.py\n@@ -1 +1 @@\n-API_VERSION = 2\n+API_VERSION = 3\n",
+ "l1_l2_pass": false,
+ "pytest_summary": "1 passed in 0.01s"
+}

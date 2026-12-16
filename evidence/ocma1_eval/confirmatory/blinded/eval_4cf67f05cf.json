@@ -1,0 +1,9 @@
+{
+ "anon_id": "eval_4cf67f05cf",
+ "task_id": "C16_inv_cluster_boot",
+ "stratum": "invariant_check",
+ "task_prompt": "Fix `src/agg.py` (`pooled_rate_per_cost` and `paired_cluster_rate_diff`) so `pooled_rate_per_cost(clusters)` computes `(sum of cluster mean successes) / (sum of cluster mean costs)` (NOT mean of per-cluster ratios) and `paired_cluster_rate_diff(rows)` computes pooled `(sum num_a / sum den_a) - (sum num_b / sum den_b)` across unequal cluster weights without `ZeroDivisionError`. Make `tests/test_agg.py` pass.",
+ "git_diff": "diff --git a/src/agg.py b/src/agg.py\nindex 51e3ce0..9b6874f 100644\n--- a/src/agg.py\n+++ b/src/agg.py\n@@ -1,7 +1,20 @@\n def pooled_rate_per_cost(clusters: list[tuple[float, float]]) -> float:\n-    return sum(y / c for y, c in clusters) / len(clusters)\n+    if not clusters:\n+        raise ValueError(\"clusters must be non-empty\")\n+    total_y = sum(y for y, _ in clusters)\n+    total_c = sum(c for _, c in clusters)\n+    if total_c == 0:\n+        raise ValueError(\"total cost is zero; rate per cost is undefined\")\n+    return total_y / total_c\n \n def paired_cluster_rate_diff(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> float:\n-    da = sum(x / n for x, n in a) / len(a)\n-    db = sum(x / n for x, n in b) / len(b)\n-    return da - db\n+    def pooled(rows: list[tuple[int, int]]) -> float:\n+        if not rows:\n+            raise ValueError(\"rows must be non-empty\")\n+        total_x = sum(x for x, _ in rows)\n+        total_n = sum(n for _, n in rows)\n+        if total_n == 0:\n+            raise ValueError(\"total denominator is zero; pooled rate is undefined\")\n+        return total_x / total_n\n+\n+    return pooled(a) - pooled(b)\n",
+ "l1_l2_pass": true,
+ "pytest_summary": "1 passed in 0.01s"
+}

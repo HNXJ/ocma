@@ -1,0 +1,34 @@
+{
+ "neon": {
+  "valid_total": 18,
+  "valid_accept": 16,
+  "specificity_valid": 0.8889,
+  "invalid_total": 18,
+  "invalid_revise": 17,
+  "sensitivity_invalid": 0.9444,
+  "invalid_with_cited_defects": 17,
+  "defect_citation_rate_invalid": 0.9444
+ },
+ "sonnet": {
+  "valid_total": 18,
+  "valid_accept": 16,
+  "specificity_valid": 0.8889,
+  "invalid_total": 18,
+  "invalid_revise": 16,
+  "sensitivity_invalid": 0.8889,
+  "invalid_with_cited_defects": 18,
+  "defect_citation_rate_invalid": 1.0
+ },
+ "consensus": {
+  "specificity_valid": 0.8333,
+  "sensitivity_invalid_either_revise": 1.0
+ },
+ "alpha_calibration": {
+  "units": 288,
+  "bundles": 36,
+  "draws": 1000,
+  "alpha_obs": 0.8568,
+  "alpha_null_p95": 0.5491,
+  "exceeds_null_p95": true
+ }
+}

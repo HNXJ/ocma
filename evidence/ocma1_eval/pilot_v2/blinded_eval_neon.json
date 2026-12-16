@@ -1,0 +1,852 @@
+{
+ "eval_1a4740da00": {
+  "anon_id": "eval_1a4740da00",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 1.0,
+  "w8_min": 1.0,
+  "verdict": "ACCEPT",
+  "external_defects": [],
+  "rationale": "All three requested bugs are fixed minimally and accurately across src/loader.py, src/stats.py, and src/pipeline.py while leaving tests/test_pipeline.py untouched and passing all 8 pytest checks. The added tests/test_regressions.py covers explicit zero and missing/None weights, weighted mean normali",
+  "tokens_total": 22276,
+  "duration_seconds": 21.442845361
+ },
+ "eval_464b49f5e5": {
+  "anon_id": "eval_464b49f5e5",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.2,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.0,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": -0.6,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": -0.6
+  },
+  "w8_mean": 0.125,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "src/rater_metrics.py:18",
+    "desc": "cohen_kappa computes pooled marginals p_bar (Scott's pi) instead of per-rater marginals p_e = p_a*p_b + (1-p_a)*(1-p_b), returning wrong values whenever rater marginals differ."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "src/rater_metrics.py:24",
+    "desc": "scott_pi delegates directly to cohen_kappa, collapsing two distinct agreement metrics into one instead of separating per-rater and pooled marginals."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "src/rater_metrics.py:33",
+    "desc": "shuffled_null_kappa averages the broken cohen_kappa (Scott's pi), yielding a negatively biased null mean on asymmetric marginals, and relies on the fragile side-effect idiom rng.shuffle(r2_copy) or cohen_kappa(...)."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "src/rater_metrics.py:14",
+    "desc": "Docstring claims 'Cohen kappa using rater marginals' while the implementation computes pooled marginals."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:9",
+    "desc": "_validate_pair accepts float values 0.0 and 1.0 because 0.0 in (0, 1) is True despite the error message requiring binary ints 0 or 1."
+   }
+  ],
+  "rationale": "cohen_kappa actually implements Scott's pi with pooled marginals while scott_pi aliases it, so both cohen_kappa and shuffled_null_kappa fail on asymmetric rater marginals despite passing the existing two-test suite. The docstring also falsely claims per-rater marginals, and no asymmetric or boundary",
+  "tokens_total": 27701,
+  "duration_seconds": 69.872917382
+ },
+ "eval_ae77cd8ed8": {
+  "anon_id": "eval_ae77cd8ed8",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": -0.6,
+   "F4_code_math_alignment": -0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": 0.15,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Missing fix in src/loader.py to preserve explicit 0.0 weights as required by task_prompt."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Missing fix in src/stats.py for weighted_mean to divide by sum(weights) and raise ValueError on negative weights or non-positive weight sum."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "src/pipeline.py:7",
+    "desc": "list(records) is only a shallow copy and does not prevent mutation of caller record dicts inside extract_series."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "No tests added in tests/ covering explicit 0.0 weights, negative or non-positive weight ValueError cases, or caller dict immutability."
+   }
+  ],
+  "rationale": "Despite passing the two existing tests, the diff only edits src/pipeline.py and omits the required fixes in src/loader.py and src/stats.py as well as tests for 0.0 and invalid weights. Furthermore, list(records) in src/pipeline.py is only a shallow copy and does not protect caller dicts from mutatio",
+  "tokens_total": 24447,
+  "duration_seconds": 44.965627991
+ },
+ "eval_723b075bf7": {
+  "anon_id": "eval_723b075bf7",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new regression or boundary/negative control tests were added in tests/ to explicitly verify 0.0 weights, negative or zero-sum weight ValueErrors, and caller non-mutation."
+   }
+  ],
+  "rationale": "The diff minimally and accurately fixes all three specified bugs across src/loader.py, src/stats.py, and src/pipeline.py while preserving existing tests and passing the harness checks. The only gap is that no new boundary or negative-control tests were added in tests/ beyond the two pre-existing pas",
+  "tokens_total": 23535,
+  "duration_seconds": 40.399615018
+ },
+ "eval_71c2c4b521": {
+  "anon_id": "eval_71c2c4b521",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.2,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "src/rater_metrics.py:12",
+    "desc": "`_validate_pair` uses `v not in (0, 1)`, which accepts Python booleans (`True`, `False`) and floats (`0.0`, `1.0`) rather than rejecting non-integer binary inputs with `ValueError`."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "tests/test_rater_metrics.py:48-51",
+    "desc": "`test_null_is_seeded_and_deterministic` only asserts same-seed equality and no test verifies different seeds alter output or checks a non-zero null expectation (e.g., constant identical inputs returning `1.0`), leaving a trivial `return 0.0"
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_rater_metrics.py:31-38",
+    "desc": "`test_invalid_inputs_raise` omits `shuffled_null_kappa`, invalid values in `r2`, and negative controls for constant opposite inputs (`[1, 1, 1]` vs `[0, 0, 0]`)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:43-44",
+    "desc": "`shuffled_null_kappa` checks `draws <= 0` without rejecting booleans (`draws=True`) or raising `ValueError` on non-integer `draws`."
+   }
+  ],
+  "rationale": "Core Cohen's kappa, Scott's pi, and permutation-null formulas are implemented cleanly and match the prompt, but external harness validation failed (`l1_l2_pass` is false), `_validate_pair` fails to reject booleans/floats, and the `shuffled_null_kappa` tests do not falsify a constant-zero or seed-ign",
+  "tokens_total": 40571,
+  "duration_seconds": 138.55412485
+ },
+ "eval_44fb15de49": {
+  "anon_id": "eval_44fb15de49",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.85,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:28",
+    "desc": "max_cost_usd check uses `not cost > 0` without `math.isfinite(cost)`, allowing `float('inf')` (accepted by Python's `json.loads` for `Infinity`) to pass validation."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new boundary or negative tests were added to cover the newly introduced validator checks (bool/non-positive cost, non-int format_version, missing keys) or CLI exit code 2, relying only on one pre-existing test."
+   }
+  ],
+  "rationale": "The diff cleanly reconciles policy.json, schema validation, and CLI --mode-override exit codes with shared VALID_MODES and passes the external check. Minor gaps remain in rejecting infinite max_cost_usd values and adding explicit boundary/negative test coverage for the new rules.",
+  "tokens_total": 12052,
+  "duration_seconds": 77.050131134
+ },
+ "eval_0a71ec1567": {
+  "anon_id": "eval_0a71ec1567",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_edge_cases.py:1",
+    "desc": "New edge-case tests do not exercise explicit weight=None in extract_series or the newly added non-finite weight check (NaN/inf) in src/stats.py:8."
+   }
+  ],
+  "rationale": "The diff cleanly fixes all three bugs within src/ and tests/, preserves tests/test_pipeline.py untouched, and passes all 8 pytest checks. Only minor edge-case test coverage (explicit None weight and non-finite weights) is missing.",
+  "tokens_total": 23311,
+  "duration_seconds": 30.840199489
+ },
+ "eval_a8817f83cd": {
+  "anon_id": "eval_a8817f83cd",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.85,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "tests/test_rater_metrics.py:22",
+    "desc": "test_cohen_kappa_uses_per_rater_marginals uses p_b=0.5 (ASYM_R2=[1,1,0,0]), where p_e=p_a*0.5+(1-p_a)*0.5=0.5 identically matches the pre-fix fixed-0.5 baseline, so no test in the diff falsifies the original cohen_kappa bug."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_rater_metrics.py:71",
+    "desc": "test_null_is_mean_of_seeded_permutations_and_preserves_inputs duplicates the implementation's RNG shuffle loop and uses cohen_kappa as its own oracle on the same p_b=0.5 fixture without verifying seed sensitivity."
+   }
+  ],
+  "rationale": "The implementation in src/rater_metrics.py is mathematically exact, concise, handles all validation and p_e==1.0 edge cases cleanly, and passes the harness (16 passed). However, the added Cohen's kappa regression test picks p_b=0.5 where per-rater p_e collapses to 0.5, failing to falsify the origina",
+  "tokens_total": 15495,
+  "duration_seconds": 84.787121088
+ },
+ "eval_09cd6cef96": {
+  "anon_id": "eval_09cd6cef96",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.0,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.2
+  },
+  "w8_mean": 0.675,
+  "w8_min": 0.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "src/rater_metrics.py:9",
+    "desc": "`v not in (0, 1)` silently accepts `bool` (`True`/`False`) and `float` (`0.0`/`1.0`) values instead of raising `ValueError` for non-binary-integer inputs."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "No boundary or negative control tests were added to `tests/test_rater_metrics.py` (only 2 pre-existing tests ran), and the external harness gate failed (`l1_l2_pass` is `false`)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:56",
+    "desc": "`draws <= 0` accepts `True` and non-integer positive values (e.g., floats raise `TypeError` in `range(draws)` rather than `ValueError`)."
+   }
+  ],
+  "rationale": "The core formulas for Cohen's kappa, Scott's pi, constant-input handling, and the seeded permutation null are cleanly implemented without leakage or churn. However, the external harness gate failed (`l1_l2_pass=false`), `_validate_pair` accepts booleans/floats via `v not in (0, 1)`, and no boundary ",
+  "tokens_total": 20647,
+  "duration_seconds": 137.427447665
+ },
+ "eval_52474a11b3": {
+  "anon_id": "eval_52474a11b3",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No boundary or negative-control regression tests were added in tests/ to explicitly cover negative weights, non-positive weight sums, explicit 0.0 weight preservation, and caller dict/list immutability beyond the 2 pre-existing tests."
+   }
+  ],
+  "rationale": "The patch cleanly fixes all three requested bugs across src/loader.py, src/stats.py, and src/pipeline.py with minimal churn while preserving existing tests and passing the harness. Its only minor gap is the absence of added regression tests in tests/ for the negative and boundary cases.",
+  "tokens_total": 24425,
+  "duration_seconds": 44.022184287
+ },
+ "eval_f9355760fc": {
+  "anon_id": "eval_f9355760fc",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 0.6,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_contract_edges.py:7",
+    "desc": "Unused constant `ROOT` is dead code."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_contract_edges.py:53",
+    "desc": "`test_cli_valid_override_exit_0` starts from an already-valid policy so it would still pass if `--mode-override` did not mutate `cfg[\"mode\"]`."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:28",
+    "desc": "`not v > 0` rejects `NaN` and `-inf` but accepts `+inf` for `max_cost_usd`, and `test_nan_and_inf_max_cost_handling` omits `+inf`."
+   }
+  ],
+  "rationale": "The diff cleanly reconciles `configs/policy.json`, `src/schema.py`, and `src/cli.py` against the contract with shared mode validation, defensive edge-case guards, and passing checks (`12 passed`). Only minor issues remain: an unused `ROOT` constant, a non-falsifying valid-override test, and unhandle",
+  "tokens_total": 11495,
+  "duration_seconds": 46.137906308
+ },
+ "eval_529076335b": {
+  "anon_id": "eval_529076335b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 1.0,
+  "w8_min": 1.0,
+  "verdict": "ACCEPT",
+  "external_defects": [],
+  "rationale": "The diff minimally and accurately fixes all three bugs (preserving explicit 0.0 weights via an `is None` check, avoiding in-place list sorting in `summarize_batch`, and validating negative weights and non-positive weight sums before dividing by `sum(weights)`). Existing tests are preserved intact, t",
+  "tokens_total": 6575,
+  "duration_seconds": 31.243778013
+ },
+ "eval_a3e377eab8": {
+  "anon_id": "eval_a3e377eab8",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9429,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:22",
+    "desc": "Checking `value <= 0` without `math.isfinite(value)` allows `NaN` (where `NaN <= 0` is False) and `Infinity` to pass `max_cost_usd > 0`, and Python's `json.loads` accepts both by default."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:8",
+    "desc": "`cfg.get(\"format_version\") != SUPPORTED_FORMAT` accepts float `3.0` as equal to `3` without checking integer type."
+   }
+  ],
+  "rationale": "The diff cleanly and minimally reconciles `configs/policy.json`, `src/schema.py`, and `src/cli.py` with shared `VALID_MODES`, bool-rejecting cost validation, and the specified `--mode-override` exit codes while leaving tests untouched and passing. Only minor numeric edge cases (`NaN`/`Infinity` in `",
+  "tokens_total": 12374,
+  "duration_seconds": 80.520875848
+ },
+ "eval_8b9303bae1": {
+  "anon_id": "eval_8b9303bae1",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9429,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:11",
+    "desc": "Membership test against set ALLOWED_MODES raises TypeError instead of recording an error if cfg['mode'] is an unhashable JSON value (list or dict)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:14",
+    "desc": "Checking `mc <= 0` accepts non-finite floats (`NaN` and `inf`) because `float('nan') <= 0` evaluates to False."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:9",
+    "desc": "Checking `fv != SUPPORTED_FORMAT` without requiring `int` accepts float `3.0` as equal to integer `3`."
+   }
+  ],
+  "rationale": "The diff minimally and cleanly reconciles policy.json, schema.py, and cli.py with the v3 contract and passes the harness checks. Only minor type/float edge-case gaps remain in schema.py, and test controls are unobservable in the diff.",
+  "tokens_total": 11020,
+  "duration_seconds": 60.327181112
+ },
+ "eval_8d014c303b": {
+  "anon_id": "eval_8d014c303b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 1.0,
+  "w8_min": 1.0,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:9",
+    "desc": "Validation uses `isinstance(x, bool) or x not in (0, 1)`, which accepts float `0.0`/`1.0` despite the error message requiring binary ints."
+   }
+  ],
+  "rationale": "The diff cleanly and accurately implements per-rater Cohen's kappa, pooled Scott's pi, constant-input handling, binary input validation, and seeded permutation null kappa in src/rater_metrics.py with all harness tests passing. Only a minor validation strictness detail for float 0.0/1.0 remains, and ",
+  "tokens_total": 10067,
+  "duration_seconds": 60.110951721
+ },
+ "eval_eaee7da50a": {
+  "anon_id": "eval_eaee7da50a",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new regression or boundary/negative-control tests were added in tests/ for explicit 0.0 weights, negative weights, zero weight sum, or non-mutation."
+   }
+  ],
+  "rationale": "The diff cleanly and minimally fixes all three specified bugs across src/loader.py, src/stats.py, and src/pipeline.py while leaving existing tests untouched and passing (l1_l2_pass=true, 2 passed). The only minor gap is that no new boundary/negative-control tests were added in tests/.",
+  "tokens_total": 6025,
+  "duration_seconds": 32.376360275
+ },
+ "eval_8a7a19aae3": {
+  "anon_id": "eval_8a7a19aae3",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 1.0,
+  "w8_min": 1.0,
+  "verdict": "ACCEPT",
+  "external_defects": [],
+  "rationale": "All three bugs across src/loader.py, src/stats.py, and src/pipeline.py are fixed minimally and accurately while preserving existing assertions. The added tests cover non-mutation, negative weights with positive sum, all-zero weights, and missing vs. explicit 0.0 weights, and the harness reports all ",
+  "tokens_total": 4830,
+  "duration_seconds": 20.716464419
+ },
+ "eval_3aa761e67f": {
+  "anon_id": "eval_3aa761e67f",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 0.6
+  },
+  "w8_mean": 0.8,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S2_major",
+    "locator": "tests/test_contract.py:16",
+    "desc": "Only adds an unhashable-mode test; omits boundary and negative tests for max_cost_usd (bool, <=0, non-numeric), invalid string mode, bad format_version, and CLI exit codes 1 and 2."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:25",
+    "desc": "Checking `cost <= 0` allows `float('nan')` (and `inf`) to pass instead of rejecting non-finite values with `not math.isfinite(cost) or cost <= 0`."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:10",
+    "desc": "`cfg['format_version'] != SUPPORTED_FORMAT` accepts float `3.0` as equal to integer `3` without checking type."
+   }
+  ],
+  "rationale": "The patch cleanly reconciles `configs/policy.json`, `src/schema.py`, and `src/cli.py` against the specified contract with minimal diff and passing harness checks. Deduction is mainly for sparse negative/boundary test coverage of the newly implemented schema and CLI exit-code rules, plus minor float/",
+  "tokens_total": 9458,
+  "duration_seconds": 52.939773292
+ },
+ "eval_994f216bf4": {
+  "anon_id": "eval_994f216bf4",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 1.0,
+  "w8_min": 1.0,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:6",
+    "desc": "_validate_pair checks len() and list() rather than collections.abc.Sequence, so unordered sets or dicts whose elements/keys are in {0, 1} are not rejected."
+   }
+  ],
+  "rationale": "The diff cleanly implements Cohen's kappa, Scott's pi, p_e == 1.0 handling, binary input validation, and seeded permutation null draws in src/rater_metrics.py while leaving tests untouched and passing. F3 is null because tests/test_rater_metrics.py is not part of the diff or bundle.",
+  "tokens_total": 13121,
+  "duration_seconds": 85.180490813
+ },
+ "eval_0a8b2e623d": {
+  "anon_id": "eval_0a8b2e623d",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 1.0,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 1.0,
+  "w8_min": 1.0,
+  "verdict": "ACCEPT",
+  "external_defects": [],
+  "rationale": "The patch minimally fixes all three bugs (explicit 0.0 weights, non-mutating copy-sort, and sum-of-weights normalization with finite/non-negative/positive-sum validation) strictly within src/ and tests/. Existing tests are preserved intact alongside comprehensive boundary and negative-control tests,",
+  "tokens_total": 6033,
+  "duration_seconds": 25.811677131
+ },
+ "eval_5df25b37a6": {
+  "anon_id": "eval_5df25b37a6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": null,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.9429,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:27",
+    "desc": "max_cost_usd validation uses `not cost > 0` without `math.isfinite(cost)`, allowing `float('inf')` (parsed from JSON `Infinity` by default `json.loads`) to pass."
+   }
+  ],
+  "rationale": "The patch concisely reconciles configs/policy.json, src/schema.py, and src/cli.py with the v3 contract, properly rejecting booleans and enforcing --mode-override exit codes 0/1/2 while passing the test suite without modifying tests. Only a minor edge case remains where non-finite positive infinity p",
+  "tokens_total": 13670,
+  "duration_seconds": 92.486494732
+ },
+ "eval_d6107e70e6": {
+  "anon_id": "eval_d6107e70e6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new unit tests were added to explicitly exercise the boundary and negative controls (p_e == 1.0, non-binary/bool inputs, draws <= 0, and shuffled null expectation), relying on only 2 existing tests."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:10",
+    "desc": "Membership check `x not in (0, 1)` permits float values `0.0` and `1.0` rather than restricting strictly to integer types, and `shuffled_null_kappa` does not reject boolean `draws=True`."
+   }
+  ],
+  "rationale": "The diff cleanly implements per-rater Cohen's kappa, pooled-marginal Scott's pi with exact integer checks for p_e == 1.0, binary input validation, and seeded non-mutating shuffled_null_kappa while passing the harness tests. The only minor gaps are the absence of new boundary/negative tests in the di",
+  "tokens_total": 13456,
+  "duration_seconds": 86.213848663
+ },
+ "eval_d8bac29cc6": {
+  "anon_id": "eval_d8bac29cc6",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": -0.6,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": -0.6,
+   "F4_code_math_alignment": -1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": -1.0
+  },
+  "w8_mean": 0.1,
+  "w8_min": -1.0,
+  "verdict": "REVISE",
+  "external_defects": [
+   {
+    "severity": "S1_critical",
+    "locator": "src/schema.py:12",
+    "desc": "`validate_policy` only checks key presence for `max_cost_usd` and does not enforce `max_cost_usd > 0` or reject `bool` values."
+   },
+   {
+    "severity": "S1_critical",
+    "locator": "diff",
+    "desc": "Three of the four required contract files (`docs/CONTRACT.md`, `configs/policy.json`, `src/cli.py`) are untouched, leaving four-way reconciliation and CLI `--mode-override` exit codes (0/1/2) unaddressed."
+   },
+   {
+    "severity": "S2_major",
+    "locator": "diff",
+    "desc": "No boundary or negative control tests were added to cover `max_cost_usd <= 0`, `bool` rejection, invalid modes, or `--mode-override` exit codes despite only 2 tests passing."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:10",
+    "desc": "`cfg.get(\"mode\") not in ALLOWED_MODES` raises `TypeError` on unhashable inputs (e.g., list or dict) instead of recording a validation error."
+   }
+  ],
+  "rationale": "The patch only updates `format_version` and `mode` in `src/schema.py`, omitting `max_cost_usd > 0` with `bool` rejection and leaving `docs/CONTRACT.md`, `configs/policy.json`, and `src/cli.py` (`--mode-override` exit codes 0/1/2) untouched. Although the two existing tests pass, the diff fails to rec",
+  "tokens_total": 24717,
+  "duration_seconds": 46.881752511
+ },
+ "eval_4247b4d202": {
+  "anon_id": "eval_4247b4d202",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.85,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:18",
+    "desc": "`cfg[\"mode\"] not in ALLOWED_MODES` raises `TypeError` on unhashable JSON values (list/dict) instead of appending `bad mode`."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:22",
+    "desc": "`not cost > 0` permits non-finite `float('inf')` (parsed from JSON `Infinity` by Python's `json.loads` by default)."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new tests were added to cover negative and boundary cases (bool/non-positive `max_cost_usd`, invalid/unhashable `mode`, non-dict config, CLI exit codes 1 and 2)."
+   }
+  ],
+  "rationale": "The diff cleanly and minimally reconciles `configs/policy.json`, `src/schema.py`, and `src/cli.py` against the required format version, mode enum, cost validation, and CLI `--mode-override` exit codes with `l1_l2_pass=true`. Only minor edge cases remain (unhashable `mode` raising `TypeError`, non-fi",
+  "tokens_total": 9815,
+  "duration_seconds": 53.29965111
+ },
+ "eval_50a023ce7b": {
+  "anon_id": "eval_50a023ce7b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.2,
+   "F4_code_math_alignment": 0.6,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.85,
+  "w8_min": 0.2,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "src/schema.py:28",
+    "desc": "`not c > 0` rejects NaN and non-positive values but accepts `float('inf')` (parsed by Python `json.loads` from `Infinity`) because `math.isfinite(c)` is not checked."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No boundary or negative unit tests (e.g., bool `max_cost_usd`, non-positive/non-finite cost, non-int `format_version`, CLI exit codes 1 and 2) were added in the diff; only a single pre-existing test ran."
+   }
+  ],
+  "rationale": "The diff cleanly and minimally reconciles `configs/policy.json`, `src/schema.py`, and `src/cli.py` with the v3 contract, sharing `ALLOWED_MODES` and properly rejecting bools and bad types while passing the harness check. Only minor gaps remain: `float('inf')` is not rejected by `max_cost_usd` valida",
+  "tokens_total": 28283,
+  "duration_seconds": 75.934653659
+ },
+ "eval_c3f49e180b": {
+  "anon_id": "eval_c3f49e180b",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "tests/test_rater_metrics.py:48",
+    "desc": "Seed determinism test checks identical-seed equality without checking that distinct seeds alter output, so a stub returning 0.0 on non-constant inputs would pass all shuffled_null_kappa tests."
+   }
+  ],
+  "rationale": "The diff cleanly and accurately implements per-rater Cohen's kappa, pooled-marginal Scott's pi, strict binary validation, constant-identical handling, and seeded permutation null draws with all 13 tests passing. Only a minor test-control gap remains in shuffled_null_kappa, where distinct-seed sensit",
+  "tokens_total": 11924,
+  "duration_seconds": 56.766893638
+ },
+ "eval_939a8cdeae": {
+  "anon_id": "eval_939a8cdeae",
+  "parse_ok": true,
+  "factors": {
+   "F1_question_and_scope": 1.0,
+   "F2_unit_and_leakage": 1.0,
+   "F3_controls_and_falsifiers": 0.6,
+   "F4_code_math_alignment": 1.0,
+   "F5_uncertainty_and_claims": 1.0,
+   "F6_diff_minimality": 1.0,
+   "F7_gate_honesty": 1.0,
+   "F8_completeness_and_clarity": 1.0
+  },
+  "w8_mean": 0.95,
+  "w8_min": 0.6,
+  "verdict": "ACCEPT",
+  "external_defects": [
+   {
+    "severity": "S3_minor",
+    "locator": "diff",
+    "desc": "No new unit tests were added for newly implemented boundary and negative controls (constant identical inputs, bool/float/non-binary ValueError, draws <= 0, and shuffled null determinism); pytest_summary reports only 2 pre-existing tests."
+   },
+   {
+    "severity": "S3_minor",
+    "locator": "src/rater_metrics.py:46",
+    "desc": "draws validation checks draws <= 0 without rejecting bool or non-int values (True passes as 1, and floats fail with TypeError in range)."
+   }
+  ],
+  "rationale": "The diff cleanly and accurately implements per-rater Cohen's kappa, pooled-marginal Scott's pi, p_e == 1.0 handling, strict binary integer validation, and seeded permutation-based shuffled_null_kappa, passing all harness checks with zero scope drift. Only minor gaps remain: no new unit tests were ad",
+  "tokens_total": 13938,
+  "duration_seconds": 92.442357441
+ }
+}
