@@ -51,8 +51,19 @@ def _validate_nonneg_finite(val: float, name: str) -> float:
     return fval
 
 
+def nano_aiu_to_credits(total_nano_aiu: int | float) -> float:
+    """Convert provider-reported nano-AIU to fractional billing credits (1e9 nano-AIU = 1 credit)."""
+    return _validate_nonneg_finite(total_nano_aiu, "total_nano_aiu") / 1_000_000_000.0
+
+
 class ExpenditureGuard:
-    """Fail-closed reservation-before-dispatch expenditure controller."""
+    """Fail-closed reservation-before-dispatch expenditure controller.
+
+    Distinguishes three accounting channels:
+    - primary/request budget (`authorized_cap`, e.g., dispatched requests)
+    - provider-metered credit budget (`credit_cap`, e.g., AIU = nano_aiu / 1e9)
+    - monetary overage budget (`monetary_overage_cap_usd`, additional charges beyond allowance)
+    """
 
     def __init__(
         self,
@@ -60,10 +71,18 @@ class ExpenditureGuard:
         authorized_cap: float,
         unit: str = "credits",
         run_id: str | None = None,
+        credit_cap: float | None = None,
+        monetary_overage_cap_usd: float | None = None,
     ) -> None:
         self.ledger_path = Path(ledger_path)
         self.lock_path = self.ledger_path.with_suffix(self.ledger_path.suffix + ".lock")
         self.authorized_cap = _validate_positive_finite(authorized_cap, "authorized_cap")
+        self.credit_cap = _validate_positive_finite(credit_cap, "credit_cap") if credit_cap is not None else None
+        self.monetary_overage_cap_usd = (
+            _validate_nonneg_finite(monetary_overage_cap_usd, "monetary_overage_cap_usd")
+            if monetary_overage_cap_usd is not None
+            else None
+        )
         if not isinstance(unit, str) or not unit.strip():
             raise ValueError("unit must be a non-empty string")
         self.unit = unit.strip()
@@ -79,6 +98,8 @@ class ExpenditureGuard:
                         "pid": os.getpid(),
                         "run_id": self.run_id,
                         "authorized_cap": self.authorized_cap,
+                        "credit_cap": self.credit_cap,
+                        "monetary_overage_cap_usd": self.monetary_overage_cap_usd,
                         "unit": self.unit,
                     }
                 )
@@ -94,6 +115,15 @@ class ExpenditureGuard:
                 if state["unit"] != self.unit:
                     raise LedgerIntegrityError(
                         f"Ledger unit mismatch: ledger locked at {state['unit']!r}, requested {self.unit!r}"
+                    )
+                if state["credit_cap"] != self.credit_cap:
+                    raise LedgerIntegrityError(
+                        f"Ledger credit_cap mismatch: locked {state['credit_cap']}, requested {self.credit_cap}"
+                    )
+                if state["monetary_overage_cap_usd"] != self.monetary_overage_cap_usd:
+                    raise LedgerIntegrityError(
+                        f"Ledger monetary_overage_cap_usd mismatch: locked {state['monetary_overage_cap_usd']}, "
+                        f"requested {self.monetary_overage_cap_usd}"
                     )
 
     @contextlib.contextmanager
@@ -127,10 +157,15 @@ class ExpenditureGuard:
             raise LedgerIntegrityError("Ledger is empty (expected init header)")
 
         authorized_cap: float | None = None
+        credit_cap: float | None = None
+        monetary_overage_cap_usd: float | None = None
         unit: str | None = None
         in_flight: dict[str, dict[str, Any]] = {}
         settled: dict[str, dict[str, Any]] = {}
         committed_billed = 0.0
+        credits_billed = 0.0
+        included_value_usd = 0.0
+        overage_usd_billed = 0.0
         total_reserved_events = 0
         total_settled_events = 0
         total_denied_events = 0
@@ -155,6 +190,12 @@ class ExpenditureGuard:
                     raise LedgerIntegrityError(f"Duplicate or misplaced init at line {idx}")
                 try:
                     authorized_cap = _validate_positive_finite(ev["authorized_cap"], "authorized_cap")
+                    if ev.get("credit_cap") is not None:
+                        credit_cap = _validate_positive_finite(ev["credit_cap"], "credit_cap")
+                    if ev.get("monetary_overage_cap_usd") is not None:
+                        monetary_overage_cap_usd = _validate_nonneg_finite(
+                            ev["monetary_overage_cap_usd"], "monetary_overage_cap_usd"
+                        )
                 except Exception as exc:
                     raise LedgerIntegrityError(f"Invalid init cap at line {idx}: {exc}") from exc
                 unit = ev.get("unit")
@@ -167,9 +208,17 @@ class ExpenditureGuard:
                     raise LedgerIntegrityError(f"Invalid or duplicate reservation_id {rid!r} at line {idx}")
                 try:
                     units = _validate_positive_finite(ev["reserved_units"], "reserved_units")
+                    r_credits = _validate_nonneg_finite(ev.get("reserved_credits", 0.0), "reserved_credits")
+                    r_overage = _validate_nonneg_finite(ev.get("reserved_overage_usd", 0.0), "reserved_overage_usd")
                 except Exception as exc:
                     raise LedgerIntegrityError(f"Invalid reserved_units at line {idx}: {exc}") from exc
-                in_flight[rid] = {"reserved_units": units, "kind": ev.get("kind", "primary"), "call_key": ev.get("call_key")}
+                in_flight[rid] = {
+                    "reserved_units": units,
+                    "reserved_credits": r_credits,
+                    "reserved_overage_usd": r_overage,
+                    "kind": ev.get("kind", "primary"),
+                    "call_key": ev.get("call_key"),
+                }
                 total_reserved_events += 1
                 if ev.get("kind") == "retry":
                     retry_events += 1
@@ -180,11 +229,17 @@ class ExpenditureGuard:
                     raise LedgerIntegrityError(f"Settle/reconcile for unknown or already-settled {rid!r} at line {idx}")
                 try:
                     billed = _validate_nonneg_finite(ev["billed_units"], "billed_units")
+                    b_credits = _validate_nonneg_finite(ev.get("billed_credits", 0.0), "billed_credits")
+                    inc_usd = _validate_nonneg_finite(ev.get("included_value_usd", 0.0), "included_value_usd")
+                    b_overage = _validate_nonneg_finite(ev.get("billed_overage_usd", 0.0), "billed_overage_usd")
                 except Exception as exc:
                     raise LedgerIntegrityError(f"Invalid billed_units at line {idx}: {exc}") from exc
                 res_info = in_flight.pop(rid)
                 settled[rid] = {"billed_units": billed, "outcome": ev.get("outcome", "ok"), **res_info}
                 committed_billed += billed
+                credits_billed += b_credits
+                included_value_usd += inc_usd
+                overage_usd_billed += b_overage
                 total_settled_events += 1
                 if ev.get("outcome") not in ("ok", "reconciled"):
                     preamble_or_error_events += 1
@@ -196,13 +251,22 @@ class ExpenditureGuard:
             raise LedgerIntegrityError("Ledger missing init header")
 
         in_flight_reserved = sum(item["reserved_units"] for item in in_flight.values())
+        credits_in_flight = sum(item["reserved_credits"] for item in in_flight.values())
+        overage_usd_in_flight = sum(item["reserved_overage_usd"] for item in in_flight.values())
         remaining = authorized_cap - committed_billed - in_flight_reserved
         return {
             "authorized_cap": authorized_cap,
+            "credit_cap": credit_cap,
+            "monetary_overage_cap_usd": monetary_overage_cap_usd,
             "unit": unit,
             "committed_billed": committed_billed,
             "in_flight_reserved": in_flight_reserved,
             "remaining_available": remaining,
+            "credits_billed": credits_billed,
+            "credits_in_flight": credits_in_flight,
+            "included_value_usd": included_value_usd,
+            "overage_usd_billed": overage_usd_billed,
+            "overage_usd_in_flight": overage_usd_in_flight,
             "in_flight_ids": sorted(in_flight.keys()),
             "total_reserved_events": total_reserved_events,
             "total_settled_events": total_settled_events,
@@ -218,15 +282,28 @@ class ExpenditureGuard:
         units: float = 1.0,
         kind: str = "primary",
         metadata: dict[str, Any] | None = None,
+        reserved_credits: float = 0.0,
+        reserved_overage_usd: float = 0.0,
     ) -> str:
         """Atomically reserve units BEFORE dispatching an external call."""
         req_units = _validate_positive_finite(units, "units")
+        req_credits = _validate_nonneg_finite(reserved_credits, "reserved_credits")
+        req_overage = _validate_nonneg_finite(reserved_overage_usd, "reserved_overage_usd")
         if not isinstance(call_key, str) or not call_key.strip():
             raise ValueError("call_key must be a non-empty string")
         with self._exclusive_lock():
             state = self._replay_locked()
             projected = state["committed_billed"] + state["in_flight_reserved"] + req_units
-            if projected > state["authorized_cap"] + _EPS:
+            credit_exceeded = (
+                state["credit_cap"] is not None
+                and (state["credits_billed"] + state["credits_in_flight"] + req_credits) > (state["credit_cap"] + _EPS)
+            )
+            overage_exceeded = (
+                state["monetary_overage_cap_usd"] is not None
+                and (state["overage_usd_billed"] + state["overage_usd_in_flight"] + req_overage)
+                > (state["monetary_overage_cap_usd"] + _EPS)
+            )
+            if projected > state["authorized_cap"] + _EPS or credit_exceeded or overage_exceeded:
                 self._append_locked(
                     {
                         "type": "denied",
@@ -236,6 +313,8 @@ class ExpenditureGuard:
                         "call_key": call_key,
                         "kind": kind,
                         "requested_units": req_units,
+                        "requested_credits": req_credits,
+                        "requested_overage_usd": req_overage,
                         "committed_billed": state["committed_billed"],
                         "in_flight_reserved": state["in_flight_reserved"],
                         "authorized_cap": state["authorized_cap"],
@@ -244,7 +323,9 @@ class ExpenditureGuard:
                 raise BudgetExhaustedError(
                     f"Budget cap exhausted for {call_key} ({kind}): "
                     f"committed={state['committed_billed']} + in_flight={state['in_flight_reserved']} "
-                    f"+ requested={req_units} > cap={state['authorized_cap']} {self.unit}"
+                    f"+ requested={req_units} (cap={state['authorized_cap']} {self.unit}); "
+                    f"credits={state['credits_billed']}+{state['credits_in_flight']}+{req_credits} (cap={state['credit_cap']}); "
+                    f"overage_usd={state['overage_usd_billed']}+{state['overage_usd_in_flight']}+{req_overage} (cap={state['monetary_overage_cap_usd']})"
                 )
             rid = f"res-{uuid.uuid4().hex[:16]}"
             self._append_locked(
@@ -257,6 +338,8 @@ class ExpenditureGuard:
                     "call_key": call_key,
                     "kind": kind,
                     "reserved_units": req_units,
+                    "reserved_credits": req_credits,
+                    "reserved_overage_usd": req_overage,
                     "metadata": metadata or {},
                 }
             )
@@ -268,20 +351,34 @@ class ExpenditureGuard:
         billed_units: float | None,
         outcome: str = "ok",
         metadata: dict[str, Any] | None = None,
+        billed_credits: float | None = None,
+        included_value_usd: float = 0.0,
+        billed_overage_usd: float | None = None,
     ) -> dict[str, Any]:
-        """Settle an active reservation. None billed_units fails closed at reserved_units."""
+        """Settle an active reservation. None billed values fail closed to reserved values."""
+        inc_usd = _validate_nonneg_finite(included_value_usd, "included_value_usd")
         with self._exclusive_lock():
             state = self._replay_locked()
             if reservation_id not in state["in_flight_ids"]:
                 raise LedgerIntegrityError(f"Cannot settle unknown or already-settled reservation {reservation_id!r}")
-            # Recover exact reserved_units from ledger for fail-closed fallback
-            reserved_units = self._lookup_reserved_units_locked(reservation_id)
+            res_ev = self._lookup_reservation_locked(reservation_id)
+            reserved_units = float(res_ev["reserved_units"])
+            reserved_credits = float(res_ev.get("reserved_credits", 0.0))
+            reserved_overage = float(res_ev.get("reserved_overage_usd", 0.0))
             if billed_units is None:
                 actual_billed = reserved_units
                 fail_closed_fallback = True
             else:
                 actual_billed = _validate_nonneg_finite(billed_units, "billed_units")
                 fail_closed_fallback = False
+            actual_credits = (
+                reserved_credits if billed_credits is None else _validate_nonneg_finite(billed_credits, "billed_credits")
+            )
+            actual_overage = (
+                reserved_overage
+                if billed_overage_usd is None
+                else _validate_nonneg_finite(billed_overage_usd, "billed_overage_usd")
+            )
             self._append_locked(
                 {
                     "type": "settle",
@@ -290,6 +387,9 @@ class ExpenditureGuard:
                     "run_id": self.run_id,
                     "reservation_id": reservation_id,
                     "billed_units": actual_billed,
+                    "billed_credits": actual_credits,
+                    "included_value_usd": inc_usd,
+                    "billed_overage_usd": actual_overage,
                     "fail_closed_fallback": fail_closed_fallback,
                     "outcome": outcome,
                     "metadata": metadata or {},
@@ -325,11 +425,11 @@ class ExpenditureGuard:
             )
             return self._replay_locked()
 
-    def _lookup_reserved_units_locked(self, reservation_id: str) -> float:
+    def _lookup_reservation_locked(self, reservation_id: str) -> dict[str, Any]:
         for line in self.ledger_path.read_text(encoding="utf-8").splitlines():
             ev = json.loads(line)
             if ev.get("type") == "reserve" and ev.get("reservation_id") == reservation_id:
-                return float(ev["reserved_units"])
+                return ev
         raise LedgerIntegrityError(f"Reservation {reservation_id!r} not found during lookup")
 
     @contextlib.contextmanager

@@ -770,6 +770,55 @@
     "cumulative_copilot_premium_requests_including_smoke_probes": 152,
     "v14_actual_billed_copilot_premium_requests": 77,
     "v14_cap_overrun_note": "Amendment v1.4 authorized 48 additional paid calibration credits (24 + 24 nominal). Actual billed v1.4 spend was 77 1x requests (53 in Attempt #5 + 24 in Attempt #6; +29 overrun) because Attempt #5 incurred 9 non-JSON preamble retries and 20 server-restart resumptions not summed in the per-packet final-attempt receipt counter. Cumulative Attempts #3-#6 actual billed spend is 149 1x requests (48 + 24 + 53 + 24), or 152 including 3 pre-calibration 1x smoke probes.",
+    "billing_unit_calibration": {
+      "empirical_formula": "1 Copilot billing credit = 1e9 nano-AIU (1 AIU) ~= $0.01 included allowance value; $0.00 additional monetary overage observed.",
+      "distinction": "CLI premiumRequests measures dispatched request count, NOT fractional provider billing credits.",
+      "per_model_reconciliation": {
+        "copilot/grok-4.7": {
+          "requests": 53,
+          "total_nano_aiu": 120597600000,
+          "aiu_credits": 120.5976,
+          "dashboard_credits": 120.6,
+          "included_value_usd": 1.21
+        },
+        "copilot/kimi-k3": {
+          "requests": 25,
+          "total_nano_aiu": 40211700000,
+          "aiu_credits": 40.2117,
+          "dashboard_credits": 40.21,
+          "included_value_usd": 0.4
+        },
+        "copilot/gpt-5.3-codex": {
+          "requests": 24,
+          "total_nano_aiu": 25224500000,
+          "aiu_credits": 25.2245,
+          "dashboard_credits": 25.22,
+          "included_value_usd": 0.25
+        },
+        "copilot/gpt-5.6-luna": {
+          "requests": 24,
+          "total_nano_aiu": 2276759000,
+          "aiu_credits": 2.2768,
+          "dashboard_credits": 2.28,
+          "included_value_usd": 0.02
+        },
+        "copilot/mai-code-2-flash": {
+          "requests": 25,
+          "total_nano_aiu": 670240000,
+          "aiu_credits": 0.6702,
+          "dashboard_credits": null,
+          "included_value_usd": 0.007
+        }
+      },
+      "ocma_p3_copilot_total_aiu_credits": 188.9808,
+      "ocma_p3_copilot_included_value_usd": 1.89,
+      "additional_monetary_charges_usd": 0.0,
+      "unknowns": [
+        "Total monthly included credit allowance and remaining balance",
+        "Exact provider pricing/billing formula beyond empirical 1e9 nano-AIU correspondence",
+        "Any usage below visible dashboard rows"
+      ]
+    },
     "finite_sample_clopper_pearson_95ci": {
       "n_pos": 12,
       "n_neg": 12,

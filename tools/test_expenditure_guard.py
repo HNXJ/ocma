@@ -12,6 +12,7 @@ from tools.expenditure_guard import (
     BudgetExhaustedError,
     ExpenditureGuard,
     LedgerIntegrityError,
+    nano_aiu_to_credits,
 )
 
 
@@ -207,3 +208,45 @@ def test_context_manager_and_mock_subprocess_never_dispatch_past_cap(tmp_path: P
 
     assert popen_calls == 2
     assert guard.summary()["committed_billed"] == 2.0
+
+
+def test_three_channel_accounting_requests_credits_and_monetary_overage(tmp_path: Path) -> None:
+    """Distinguish request count, fractional AIU credits (nano_aiu / 1e9), included value, and $0 overage."""
+    assert abs(nano_aiu_to_credits(120_597_600_000) - 120.5976) < 1e-9
+    ledger = tmp_path / "three_channel.jsonl"
+    guard = ExpenditureGuard(
+        ledger,
+        authorized_cap=10,
+        unit="requests",
+        credit_cap=200.0,
+        monetary_overage_cap_usd=0.0,
+    )
+    rid = guard.reserve("CAL-01", units=1, reserved_credits=2.5, reserved_overage_usd=0.0)
+    guard.settle(
+        rid,
+        billed_units=1,
+        billed_credits=nano_aiu_to_credits(1_675_000_000),
+        included_value_usd=0.01675,
+        billed_overage_usd=0.0,
+    )
+    s = guard.summary()
+    assert s["committed_billed"] == 1.0
+    assert abs(s["credits_billed"] - 1.675) < 1e-9
+    assert abs(s["included_value_usd"] - 0.01675) < 1e-9
+    assert s["overage_usd_billed"] == 0.0
+
+    with pytest.raises(BudgetExhaustedError):
+        guard.reserve("CAL-02", units=1, reserved_credits=1.0, reserved_overage_usd=0.01)
+
+
+def test_credit_cap_blocks_independently_of_request_cap(tmp_path: Path) -> None:
+    """A high-AIU model hitting credit_cap is blocked even when request_cap has headroom."""
+    ledger = tmp_path / "credit_cap.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=50, unit="requests", credit_cap=5.0)
+    r1 = guard.reserve("C1", units=1, reserved_credits=2.5)
+    guard.settle(r1, billed_units=1, billed_credits=3.2)
+    with pytest.raises(BudgetExhaustedError):
+        guard.reserve("C2", units=1, reserved_credits=2.0)
+    assert guard.summary()["committed_billed"] == 1.0
+    assert abs(guard.summary()["credits_billed"] - 3.2) < 1e-9
+
