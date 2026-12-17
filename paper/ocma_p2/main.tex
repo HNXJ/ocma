@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{placeins}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\title{Ontology-Constrained Multi-Agent Verification Separates Runnable Code from Valid Computational Neuroscience}
+\author{Hamed Nejat$^{1,*}$\\
+\small $^{1}$[MISSING: institutional affiliation and address]\\
+\small $^{*}$Correspondence: [MISSING: correspondence email]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Systems and computational neuroscience seek to explain how networks of neurons, synapses, and circuits compute and how those computations give rise to recorded electrical signals. Despite decades of recordings and theoretical proposals, progress remains slowed by fragmented lab-specific tools, rapid proliferation of untested verbal and mathematical models, and a divide between experimentalists and theorists. Emerging AI coding agents can translate models into executable software at scale, yet standard software tests verify execution rather than scientific validity, risking silent unit mismatches, numerical instability, and circular checks. Here we integrate a differentiable neural biophysics framework (\texttt{JaxFNE} v0.5.16) with ontology-constrained multi-agent verification (\texttt{OCMA}) and evaluate the combined workflow across four empirical fronts. First, across 10 published computational neuroscience models ported into \texttt{JaxFNE}, preregistered fresh-seed criteria cleanly separate public-API execution (9/10 operational) from scientific reproduction (2 full passes, 5 conditional or mixed outcomes, 2 off-target outcomes, and 1 preserved failure).
+Second, in an 88-paper repository council audit, three independent raters constrained by a 24-factor ontology and line-level evidence citations exceeded 1,000-draw shuffled-label nulls across all three hypothesis groups ($\alpha = 0.8146$--$0.8803$, all $p = 0.000999$) and remained stable under cross-family rater sensitivity ($n = 25$).
+Third, on unseen repository claims (209 propositions), executable claim-dependency graphs acted as descriptive structural audits (86 stale-version flags, 55.8\% false positives from un-rebuilt manifests) rather than prospective defect catchers (0 pre-review catches).
+Fourth, in two controlled evaluations, heavy multi-agent orchestration did not outperform a lean single-pass verified baseline: in the 378-trial routing benchmark (\texttt{OCMA-1}), single-pass execution matched multi-agent review (39/54 strict passes, 0.7222) at \$0.0025 vs.\ \$0.0763 per trial, and in the 1,080-trial confirmatory benchmark (\texttt{OCMA-2 B6}), single-pass execution achieved 0.8519 pass rate at \$0.0023 per trial versus 0.8287 at \$0.0082 per trial for complexity-routed orchestration.
+Furthermore, an adversarial falsifier that rescued 85.4\% of frozen synthetic defects ($n = 96$ trials) achieved 0/20 repairs and 5/5 bogus escalations on authentic repository bugs ($n = 60$ trials).
+Together with a companion electrophysiological analysis toolbox (\texttt{JNWB} v0.3.1, 272 public exports; 378 controlled trials) and a 10-dataset public DANDI shortlist, these results establish falsifiable, cost-aware verification as a prerequisite for trustworthy AI-assisted neuroscience.
+\end{abstract}
+
+\section{Introduction}
+
+Understanding how networks of neurons, synapses, and circuits implement cognition requires linking mechanistic theory directly to laboratory observables such as spikes, local field potentials (LFP), current source density (CSD), and electroencephalography (EEG). Four structural bottlenecks slow that loop (\autoref{fig:framework}): incompatible lab-specific scripts across datasets and simulators; hypotheses multiplying faster than they can be falsified against recordings; narrow tools that break outside a single preparation; and a persistent divide between empirical and theoretical workflows \citep{sherfey2018dynasim,edinburgh2026rse}.
+
+AI coding agents offer a route to accelerate model translation and testing across scales, yet benchmarks of scientific coding agents, including SciCode \citep{tian2024scicode} and ScienceAgentBench \citep{chen2024scienceagentbench}, demonstrate that general-purpose agents frequently fail on domain invariants such as physical units, numerical integration stability, and statistical controls. Standard software unit tests exacerbate this risk when they confirm that a function executes cleanly without testing whether its output satisfies biophysical criteria.
+
+Building on our published literature-scoring study (\texttt{OCMA-P1}, 31 predictive-coding papers \citep{nejat2026ocma0}), we evaluate whether ontology-constrained multi-agent verification (\texttt{OCMA} \citep{ocma2026repo}) coupled to a declarative, differentiable neural biophysics substrate (\texttt{JaxFNE} v0.5.16 \citep{jaxfne2026repo}) resolves these failure modes—and where multi-agent orchestration itself hits empirical limits. Rather than treating AI orchestration or structural claim graphs as universally beneficial, we test four concrete hypotheses using preregistered, negative-control-backed evaluations: (i) preregistered biological criteria distinguish runnable simulation APIs from genuine scientific reproduction across 10 published computational models; (ii) a frozen 24-factor ontology with mandatory \texttt{path:line} citations yields above-chance inter-rater reliability when auditing a modeling codebase; (iii) executable claim-dependency graphs detect structural staleness on unseen work; and (iv) cost-aware, controlled evaluations expose when multi-agent escalation adds value versus when lean single-pass verification suffices.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1_framework.pdf}
+\caption{\textbf{Closed scientific verification loop uniting \texttt{OCMA}, \texttt{JaxFNE}, and \texttt{JNWB}.} Fragmented workflows and unconstrained AI coding risk silent scientific failures (left). Coupling declarative biophysical specifications (\texttt{JaxFNE} v0.5.16) with preregistered fresh-seed criteria, ontology-constrained council audits, and cost-aware verification (center) separates executable APIs from valid biophysics across 10 computational models and bridges to 10 public empirical DANDI datasets via \texttt{JNWB} v0.3.1 (right).}
+\label{fig:framework}
+\end{figure}
+
+\section{Results}
+
+\subsection{Ten-Paper Computational Replication Suite in \texttt{JaxFNE}}
+
+To test whether declarative biophysical specifications and preregistered fresh-seed criteria prevent silent false-positive claims of model reproduction, we audited 10 published computational neuroscience models implemented in \texttt{JaxFNE} v0.5.16 \citep{jaxfne2026repo} (\autoref{fig:matrix}; \autoref{tab:ten_papers}). The suite spans single-column neural mass models (NMM) \citep{jansen1995}, sparse leaky integrate-and-fire (LIF) networks \citep{brunel2000}, simple spiking neuron classes and networks \citep{izhikevich2003}, adaptive exponential (AdEx) self-sustained asynchronous irregular (AI) networks \citep{destexhe2009}, inhibitory spike-timing-dependent plasticity (iSTDP) \citep{vogels2011}, predictive-coding mismatch negativity (MMN) circuits \citep{wacongne2012}, full cortical microcircuits \citep{potjans2014}, pharmacokinetic--neural mass models (PK--NMM) \citep{liang2015}, Hodgkin--Huxley (HH) thalamocortical propofol phase-amplitude coupling (PAC) \citep{soplata2017}, and laminar E/PV/SOM gamma circuits \citep{tahvili2026caminos}.
+
+Across the 10 models, public-API execution (\texttt{construct()} followed by \texttt{simulate()}) succeeded in 9 of 10 cases, with \citet{jansen1995} exhibiting an explicit API-wrapper gap (\texttt{ValueError} on the high-level configuration selector while its direct simulator passed 5/5 scoring seeds and 2/2 fresh seeds).
+By contrast, preregistered scientific validity separated the suite into four distinct outcome classes:
+\begin{itemize}
+    \item \textbf{Full scientific pass (2/10):} \citet{jansen1995} reproduced all six Fig.~3 dynamical regimes (\textit{noise, alpha, alpha, spike-wave, spike-wave, noise}) across 5/5 scoring seeds and 2/2 fresh seeds. \citet{tahvili2026caminos} reproduced peak gamma frequency ($33.80$\,Hz vs.\ $33.8$\,Hz), population rate ordering, and onset statistics ($p = 0.04$) under preregistered amendment v7, while preserving its PV$\to$SOM lag discrepancy ($6.32$--$7.22$\,ms vs.\ $8.5$\,ms) as an open finding.
+    \item \textbf{Conditional or mixed reproduction (5/10):}
+    \begin{itemize}
+        \item \citet{brunel2000} matched stationary regimes A--D on seeds 4--8 and passed 8/9 criteria on fresh seed 100 at $\Delta t = 0.5$\,ms.
+        \item \citet{izhikevich2003} passed 6/8 signed single-cell Fig.~2 checks (\texttt{C4} fast-spiking ratio and \texttt{C8} resonator failed) and 3/4 network Fig.~3 checks (9/12 combined under signed v7), preserving a network interspike-interval coefficient of variation (ISI CV) failure ($0.40$ vs.\ $[0.6, 1.5]$, matching $0.39$ in the published MATLAB reference script).
+        \item \citet{liang2015} passed all 4 PK--NMM library criteria ($C_{\mathrm{eff}} \in [3.92, 5.46]\,\mu\mathrm{g/mL}$, $\lambda_{\mathrm{peak}} = 1.49$ across 9 volunteers) while preserving negative adiabatic prediction-error (PE) results.
+        \item \citet{soplata2017} passed HH API parity and $127.7^\circ$ PAC phase reversal while failing strict fresh-seed alpha-amplitude criteria.
+        \item \citet{wacongne2012} passed 3/3 API parity checks while failing strict all-3-seed alternating and omission criteria.
+    \end{itemize}
+    \item \textbf{Off-target empirical metrics (2/10):} \citet{potjans2014} (0.1-scale, 7,717 cells) matched L4E and L6E rates and population rate ordering while missing four criteria: L2/3E rate ($1.508$ vs.\ $0.86$\,Hz), L5E rate ($9.900$ vs.\ $7.59$\,Hz), L5 I/E ordering ($I = 9.66 < E = 9.90$\,Hz), and L6 CV ($0.797$ vs.\ $>0.8$). \citet{vogels2011} matched convergence and drop ratios while settling at $4.13$\,Hz against the target $3.0$\,Hz.
+    \item \textbf{Preserved scientific failure (1/10):} \citet{destexhe2009} passed single-cell and small-network API checks (executing finitely at $N = 200$ in a near-saturated $\sim 217$\,Hz regime rather than an AI state), yet failed 0/5 full-scale ($N = 2{,}000$) continuous Fig.~6B seeds (3 seeds died before $10$\,s; 2 remained at $46$\,Hz), while its Fig.~6A strong-adaptation negative control held.
+\end{itemize}
+This dissociation shows that runnable code and passing API tests do not establish biophysical validity; preserving negative and mixed outcomes under frozen preregistrations is essential to avoid false confirmation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig2_ten_paper_matrix.pdf}
+\caption{\textbf{Ten-paper computational replication matrix in \texttt{JaxFNE} v0.5.16.} Public-API execution (left column) succeeds for 9/10 models (with \citet{jansen1995} showing a wrapper-selector gap in sky blue), whereas preregistered scientific validity (right column) separates full passes (teal), conditional/mixed results (gold), off-target or API-gap outcomes (sky blue), and preserved failures (orange).}
+\label{fig:matrix}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{Published Study} & \textbf{Model Class} & \textbf{API / Science} & \textbf{Primary Observed Outcome} \\
+\midrule
+\citet{jansen1995} & NMM column & GAP / PASS & 5/5 scoring + 2/2 fresh seeds match all 6 regimes; wrapper selector gap preserved \\
+\citet{tahvili2026caminos} & Laminar AdEx & PASS / PASS (v7) & $f_{\mathrm{pk}} = 33.80$\,Hz, onset $p = 0.04$; PV$\to$SOM lag ($6.32$--$7.22$ vs.\ $8.5$\,ms) flagged \\
+\citet{brunel2000} & Sparse LIF & PASS / Conditional & Regimes A--D matched on seeds 4--8; 8/9 criteria on fresh seed 100 ($\Delta t = 0.5$\,ms) \\
+\citet{izhikevich2003} & Spiking + net & PASS / 9 of 12 (v7) & 6/8 Fig.~2 \& 3/4 Fig.~3 pass; network ISI CV $0.40$ fails $[0.6, 1.5]$ (reference $0.39$) \\
+\citet{liang2015} & PK--NMM & PASS / Conditional/Mixed & 4/4 library \& PK criteria PASS (9 volunteers); literal adiabatic PE fails \\
+\citet{soplata2017} & TC propofol & PASS / Conditional/Mixed & HH API \& $127.7^\circ$ PAC reversal PASS; strict fresh-seed alpha criteria fail \\
+\citet{wacongne2012} & Oddball MMN & PASS / Conditional/Mixed & 3/3 API parity PASS; strict all-3-seed alternating/omission criteria fail \\
+\citet{potjans2014} & 8-pop cortex & PASS / Off & L4E, L6E, and ordering hold; L2/3E ($1.508$ vs.\ $0.86$\,Hz), L5E, O-IE, and CV off \\
+\citet{vogels2011} & iSTDP balance & PASS / Off & Convergence \& drop ratio hold; E rate settles at $4.13$\,Hz vs.\ $3.0$\,Hz \\
+\citet{destexhe2009} & AdEx AI state & PASS / FAIL & Small-network API runs ($\sim 217$\,Hz); 0/5 full-scale Fig.~6B seeds sustain AI (Fig.~6A control holds) \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Summary of the 10 computational neuroscience replication lanes in \texttt{JaxFNE} v0.5.16.}}
+\label{tab:ten_papers}
+\end{table}
+
+\subsection{Ontology-Constrained Repository Council Auditing}
+
+We next tested whether an ontology-constrained multi-agent council can reliably audit a modeling repository's own claims against its source tree ($n = 88$ reference papers in \texttt{JaxFNE}). Three independent raters scored every paper across 24 factors grouped into mechanism ($H_1$), replication ($H_2$), and criteria ($H_3$), with every nonzero score requiring a verifiable \texttt{path:line} citation.
+
+In independent Round~1 scoring, inter-rater agreement significantly exceeded the 95th percentile of 1,000-draw shuffled-label nulls across all three groups (\autoref{fig:council}A): $H_1$ $\alpha = 0.8438$ (95\% bootstrap CI $[0.7758, 0.8893]$, null $p_{95} = 0.2827$), $H_2$ $\alpha = 0.8803$ (CI $[0.8333, 0.9179]$, $p_{95} = 0.1063$), and $H_3$ $\alpha = 0.8146$ (CI $[0.7710, 0.8503]$, $p_{95} = 0.2844$; all $p = 0.000999$, below the Bonferroni threshold $0.05/3 = 0.0167$).
+Uncited nonzero scores (46 in Round~1: 17, 13, and 16 per rater) were automatically set to null by the validator. After structured feedback on high-spread items, agreement rose to $0.9391$--$0.9706$, though post-feedback $\alpha$ is not an independent reliability estimate.
+
+In two 25-paper Round-2 sensitivity analyses, agreement remained stable. First, swapping the third Haiku rater for a second model family (GLM 5.3 Flash High, \texttt{ABG} vs.\ baseline \texttt{ABC}, \autoref{fig:council}B) yielded small differences with 95\% CIs spanning zero ($\Delta\alpha = -0.0643$ $[-0.1977, +0.0265]$ for $H_1$, $+0.0025$ $[-0.0336, +0.0682]$ for $H_2$, and $+0.0509$ $[-0.0076, +0.1226]$ for $H_3$). Second, removing repository-specific tooling yielded $\Delta\alpha = -0.006$, $-0.040$, and $-0.110$ across $H_1$--$H_3$, though zero internal tooling citations fell on those 25 rows in either arm, preventing causal isolation of a citation effect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig3_council_reliability.pdf}
+\caption{\textbf{Repository council reliability (\texttt{JaxFNE} 88-paper audit).} \textbf{A:} Krippendorff $\alpha$ ($\pm 95\%$ bootstrap CI, 2,000 resamples) across 88 papers in independent Round~1 (blue) and non-independent post-feedback scoring (teal) versus 1,000-draw shuffled-null $p_{95}$ (dashed orange). \textbf{B:} Cross-family rater sensitivity ($\Delta\alpha$, GLM swap \texttt{ABG} minus Haiku \texttt{ABC}, $n = 25$ papers) shows no statistically significant shift in agreement.}
+\label{fig:council}
+\end{figure}
+
+\subsection{Executable Claim-Dependency Graphs and Prospective Limits}
+
+To evaluate whether executable claim-dependency graphs prevent scientific errors on unseen ongoing work, we audited an automated claim-graph projector on an unseen \texttt{JaxFNE} development snapshot comprising 209 propositions (34 claim ledger rows, 48 atlas rows, and 127 replication criteria) and 336 typed relations. The graph checker ran in $5.28$\,s (versus $0.07$\,s for existing strict ledger checks) and reported 60 \texttt{VERIFIED}, 8 \texttt{INVALIDATED\_BY\_CONTRADICTION}, 86 \texttt{STALE\_VERSION}, and 55 \texttt{UNQUALIFIED} propositions.
+
+Inspection of primary receipts revealed that the graph acted as a descriptive structural audit rather than a prospective bug detector: it caught 0 code or mathematical defects prior to human or AI review, 48/86 (55.8\%) of \texttt{STALE\_VERSION} flags were false positives from un-rebuilt manifests on live-passing suites, and 36/41 (87.8\%) of \texttt{UNQUALIFIED} replication rows reflected a contradiction-propagation bug in the graph checker (since repaired with red-first tests).
+
+\subsection{Controlled Economics of Multi-Agent Verification and Routing}
+
+To measure whether structured multi-agent orchestration outperforms lean single-pass execution on software and scientific verification tasks, we ran two preregistered controlled benchmarks (\autoref{fig:econ}A): an initial 18-task, 7-arm benchmark (\texttt{OCMA-1}, 378 trials, \$20.08 total spend) and a confirmatory 108-task, 5-arm benchmark (\texttt{OCMA-2 B6}, 1,080 trials, cryptographically sealed manifest, \$23.02 total spend).
+
+In \texttt{OCMA-1}, a lean single-pass verified baseline (\texttt{A2}: 39/54 strict passes = 0.7222, \$0.1350 total arm cost = \$0.0025/trial, $E_{\mathrm{agg}} = 288.96$\,passes/\$) outperformed full multi-agent review on cost efficiency (\texttt{C}: 39/54 passes, \$4.1189 = \$0.0763/trial, $E_{\mathrm{agg}} = 9.47$) and outperformed adaptive routing (\texttt{D2}: 38/54 strict passes, \$0.9489 = \$0.0176/trial, falsified vs.\ unverified \texttt{D0} at $E_{\mathrm{ratio}} = 0.4758$, Holm 95\% CI $[0.3496, 0.7007]$). In \texttt{OCMA-2 B6}, the primary contrast comparing complexity-routed orchestration (\texttt{R\_comp}: 179/216 = 0.8287 pass, \$1.7797 = \$0.0082/trial, critical-defect escape rate $\mathrm{DER}_{S1} = 0.1111$) against static escalation (\texttt{D2*}: 182/216 = 0.8426, \$2.4339 = \$0.0113/trial, $\mathrm{DER}_{S1} = 0.0972$) was falsified on quality ($\mathrm{FALSIFIED\_QUALITY}$, $p_{\mathrm{Holm,IUT}} = 0.1230$). Single-pass \texttt{A2} matched or exceeded every multi-agent arm on strict pass rate (184/216 = 0.8519, 95\% Clopper--Pearson CI $[0.7973, 0.8964]$) and critical-defect escape ($\mathrm{DER}_{S1} = 0.0787$) at \$0.4985 total cost (369.14\,passes/\$; \$0.0023/trial vs.\ \$0.0067--\$0.0113/trial across multi-agent arms).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig4_agentic_economics_and_transfer.pdf}
+\caption{\textbf{Controlled verification economics and synthetic-to-authentic transfer gap.} \textbf{A:} In \texttt{OCMA-2 B6} ($n = 1{,}080$ trials, 216/arm; error bars show 95\% Clopper--Pearson CIs; y-axis broken at 74\%), single-pass verified \texttt{A2} (\$0.0023/trial) matches or exceeds static unverified \texttt{D0} (\$0.0067/trial), AST-routed \texttt{R\_ast} (\$0.0075/trial), complexity-routed \texttt{R\_comp} (\$0.0082/trial), and static escalated \texttt{D2*} (\$0.0113/trial). \textbf{B:} An adversarial falsifier rescuing 41/48 (85.4\%) frozen synthetic defects (\texttt{Exp A/B}: causal sensitivity 39/48 = 81.2\%, valid counterexamples 20/26 = 76.9\%) drops to 0/4 (0\%) reference-validated sensitivity, 0/20 (0\%) repairs, and 0/5 (0\%) valid counterexamples on authentic repository bugs (\texttt{Exp C}).}
+\label{fig:econ}
+\end{figure}
+
+\subsection{Synthetic-to-Authentic Falsification Gap}
+
+Finally, we tested whether an adversarial falsifier calibrated on synthetic defects transfers to authentic repository bugs (\autoref{fig:econ}B). In synthetic evaluation (\texttt{Exp A/B}: 48 frozen instances, 96 trials), the falsifier achieved causal sensitivity $\mathrm{TPR}_{\mathrm{causal}} = 39/48$ (0.8125), specificity $39/48$ (0.8125), valid counterexample rate on single-defect instances $20/26$ (0.7692), and unconditional defect rescue $41/48$ (0.8542), predicting positive value of information above a break-even defect prior $p^*_{\mathrm{cond}}(25) = 0.196$.
+
+In authentic repository evaluation (\texttt{Exp C}: $n = 60$ trials across 10 historical bug-fix commits—8 from public repositories and 2 from an internal tooling repository—20 trials/arm), the pooled \texttt{A2} defect escape rate was 0.2000 (4/20), right at the predicted break-even threshold, yet conditional escalation (\texttt{E\_cond\_v2}) failed completely: all 5/5 validated counterexamples failed against authentic reference fixes (100\% bogus escalations), reference-validated sensitivity was 0/4 (0.0000), causal repair gain was 0/20, and \texttt{E\_cond\_v2} cost $1.97\times$ more USD (\$0.3587 vs.\ \$0.1822) and $2.85\times$ more wall time ($3{,}377.8$\,s vs.\ $1{,}185.6$\,s) than \texttt{A2}.
+
+\FloatBarrier
+\section{Discussion}
+
+Across 10 computational neuroscience models, an 88-paper repository council, a 209-proposition claim graph, and 1,614 controlled agentic trials, three principles emerge for trustworthy AI-assisted science. First, \textbf{executable APIs are not scientific proof}: 9 of 10 \texttt{JaxFNE} models execute cleanly through public interfaces, yet 8 of 10 exhibit conditional, mixed, off-target, or failed outcomes under strict preregistered fresh-seed criteria. Separating API qualification from biophysical reproduction, and preserving negative outcomes rather than relaxing thresholds post hoc, protects against silent false confirmation.
+
+Second, \textbf{ontology constraints work best as audit structure, not heavyweight orchestration}. Constraining three raters to a 24-factor ontology with mandatory \texttt{path:line} citations produced high above-chance agreement ($\alpha = 0.8146$--$0.8803$), whereas heavy multi-agent routing and uncalibrated falsification added cost ($1.97\times$--$4.9\times$) without improving pass rates over lean single-pass verification (\texttt{A2}). Similarly, executable claim graphs surfaced structural drift rather than catching novel mathematical bugs prospectively.
+
+Third, \textbf{synthetic benchmarks overstate real-world escalation utility}. The sharp collapse from 85.4\% rescue in \texttt{Exp A/B} to 0/20 repairs in \texttt{Exp C} underscores why realistic historical commits and negative controls are mandatory before deploying autonomous escalation policies.
+
+\subsection{Limitations and Bridge to \texttt{OCMA-P3} (Ten Empirical DANDI Datasets)}
+
+Several limitations bound our conclusions. First, the 10 \texttt{JaxFNE} replications reflect a curated set of classical and recent neural models; generalization to arbitrary multi-area plasticity models remains to be tested. Second, post-feedback council agreement in the 88-paper audit is not independent, and the 24-factor glossary contains a disclosed $-1$ coding ambiguity between failed claims and refused lanes. Third, \texttt{OCMA-1/2/3} evaluate bounded software and scientific-code tasks rather than open-ended experimental discovery.
+
+To extend this framework symmetrically from computational models (\texttt{OCMA-P2}) to empirical neurophysiology (\texttt{OCMA-P3}), we pair \texttt{OCMA} with \texttt{JNWB} v0.3.1 \citep{jnwb2026repo}, a Neurodata Without Borders (NWB) and MNE-Python electrophysiological analysis toolbox featuring 272 public exports, 115 mutation-tested primitives, and 14 signature-verified domain skill specifications. In companion controlled benchmarks ($n = 378$ trials across 18 single/composite tasks in Experiment~1 and 12 multistage tasks across three model families in Experiment~2), skill-guided analysis (\texttt{C2}) reduced per-trial cost on Sonnet by 40.4\% relative to API documentation (\texttt{C1}: \$0.067 vs.\ \$0.112/trial, 10,000-draw permutation $p_{\mathrm{Holm}} = 0.0003$), while remaining above the standard-library baseline (\texttt{C0}: \$0.034/trial, 10,000-draw permutation $p_{\mathrm{Holm}} = 0.0003$). Overall accuracy differences were non-significant in both experiments ($p_{\mathrm{Holm}} = 1.000$; Experiment~1: 0.880/0.954/0.972; Experiment~2 pooled: 0.823/0.832/0.822), and model-conditioned trade-offs emerged: skill context increased per-trial cost on Haiku by 42.4\% ($p_{\mathrm{Holm}} = 0.0039$) and increased timeouts on Gemini (9--10/24 vs.\ 7/24). End-to-end execution was demonstrated on \texttt{DANDI:000253} \citep{dandi000253,westerberg2025openscope,siegle2021}, and an accompanying 10-dataset public DANDI shortlist spanning mouse, rat, macaque, and human recordings defines the empirical roadmap for \texttt{OCMA-P3}.
+
+\section{Methods}
+
+\subsection{Computational Replication Protocol (\texttt{JaxFNE} v0.5.16)}
+Each of the 10 computational lanes in \texttt{HNXJ/jaxfne} (v0.5.16, DOI \url{https://doi.org/10.5281/zenodo.21448155}) maintains a primary source record, a port specification, a signed preregistration locking model equations, integration time steps, simulation durations, and quantitative acceptance bands, and separate public-API (\texttt{P6}) and full-scale (\texttt{P3}) score receipts. Public-API qualification verifies execution through \texttt{jaxfne.construct().simulate()}; scientific qualification evaluates preregistered dynamical regimes, firing rates, spectral peaks, or phase-locking criteria on held-out seeds without post-hoc threshold relaxation.
+
+\subsection{Repository Council Auditing (\texttt{OCMA-J24.1})}
+Three independent \texttt{claude-haiku-5-5} raters scored 88 reference rows from \texttt{JaxFNE} across 24 factors ($H_1$: 8 mechanism factors; $H_2$: 8 replication factors; $H_3$: 8 criterion factors) on $[-1, 1] \cup \{\mathrm{null}\}$. Nonzero scores lacking a verifiable \texttt{path:line} locator in the target checkout were nulled by \texttt{cases/\allowbreak jaxfne/\allowbreak tools/\allowbreak validate.py}. Items with inter-rater spread $> 0.4$ entered a structured feedback round. Agreement was quantified by Krippendorff $\alpha$ \citep{krippendorff2004} against 1,000 label-permuted shuffled draws (seed 0, Bonferroni $\alpha_{\mathrm{Bonf}} = 0.05/3 = 0.0167$) with 2,000-resample paper-clustered bootstrap 95\% CIs (\texttt{cases/\allowbreak jaxfne/\allowbreak council/\allowbreak stats/\allowbreak h6\_\allowbreak audit\_\allowbreak bd37.py}). Round-2 sensitivity ($n = 25$ rows) separately tested tooling removal (\texttt{T-5}) and cross-family rater substitution (replacing the third Haiku rater with Cursor GLM 5.3 Flash High, \texttt{T-6}: \texttt{ABG} vs.\ \texttt{ABC}).
+
+\subsection{Executable Claim-Dependency Graph Audit}
+Unseen structural auditing was evaluated using \texttt{tools/\allowbreak ontology\_\allowbreak graph.py} projected onto 209 propositions (34 claim ledger rows, 48 atlas rows, 127 replication rows) and 336 typed relations (\texttt{Supports}, \texttt{Qualifies}, \texttt{Contradicts}), comparing runtime ($5.28$\,s) and proposition status distributions against strict ledger checks ($0.07$\,s) and independent reviewer defect catches.
+
+\subsection{Controlled Benchmark Designs (\texttt{OCMA-1}, \texttt{OCMA-2 B6}, \texttt{Exp A/B/C})}
+All controlled evaluations used isolated git sandboxes, pre-registered task banks, and deterministic hidden test oracles (receipts in \texttt{evidence/\allowbreak ocma1\_\allowbreak eval/}, \texttt{evidence/\allowbreak ocma2\_\allowbreak routing/}, and \texttt{evidence/\allowbreak ocma3\_\allowbreak escalation/}):
+\begin{itemize}
+    \item \textbf{\texttt{OCMA-1} (378 trials):} 18 tasks $\times$ 7 arms (\texttt{A1} direct, \texttt{A2} single-pass verified, \texttt{B} single-reviewer, \texttt{C} multi-agent review, \texttt{D0} unverified router, \texttt{D1} single-review router, \texttt{D2} adaptive router) $\times$ 3 seeds, comparing aggregate cost-efficiency $E_{\mathrm{agg}} = \text{passes} / \text{USD}$ and $E_{\mathrm{ratio}}$ via task-clustered bootstrap with Holm--Bonferroni correction ($K = 4$).
+    \item \textbf{\texttt{OCMA-2 B6} (1,080 trials):} 108 confirmatory tasks $\times$ 5 arms (\texttt{A2} single-pass verified, \texttt{D0} static unverified, \texttt{D2*} static escalated, \texttt{R\_comp} complexity-routed, \texttt{R\_ast} AST-routed) $\times$ 2 seeds, sealed via \texttt{B5\_\allowbreak SEAL\_\allowbreak MANIFEST.json} (7/7 verified). Primary intersection-union test (IUT) compared \texttt{R\_comp} vs.\ \texttt{D2*} on $E_{\mathrm{ratio}}$, pass-rate difference $\Delta p$, and critical-defect escape difference $\Delta\mathrm{DER}_{S1}$ (noninferiority margin $+0.03$), with 95\% Clopper--Pearson and BCa intervals.
+    \item \textbf{\texttt{Exp A/B} (96 trials) and \texttt{Exp C} (60 trials):} Evaluated adversarial falsification (\texttt{E\_cond\_v2}) versus \texttt{A2} and \texttt{A2\_verify} on 48 frozen synthetic patches (\texttt{Exp A/B}) and 10 authentic historical bug-fix commits (\texttt{Exp C}: 8 public-repo commits, 2 internal-tooling commits), measuring causal falsifier sensitivity $\mathrm{TPR}_{\mathrm{causal}}$, conditional rescue, and plug-in break-even prior $p^*_{\mathrm{cond}}(\lambda = 25) = 0.196$.
+\end{itemize}
+
+\subsection{Companion Empirical Benchmark (\texttt{JNWB} v0.3.1)}
+In \texttt{HNXJ/jnwb} (v0.3.1, DOI \url{https://doi.org/10.5281/zenodo.22949846}), Experiment~1 evaluated 18 electrophysiology tasks $\times$ 3 arms (\texttt{C0} standard NWB/SciPy/MNE, \texttt{C1} \texttt{JNWB} API + docs, \texttt{C2} \texttt{JNWB} + 14 skills) $\times$ 3 repetitions ($n = 162$ trials, \texttt{claude-sonnet-5-5}); Experiment~2 evaluated 12 multistage tasks $\times$ 3 arms $\times$ 3 models (\texttt{claude-sonnet-5-5}, \texttt{claude-haiku-5-5}, \texttt{gemini-4-carbon-medium}) $\times$ 2 repetitions ($n = 216$ trials), using paired sign-flip permutation tests with Holm--Bonferroni correction.
+
+\section*{Declarations}
+\begin{itemize}
+    \item \textbf{Funding:} [MISSING: funding statement]
+    \item \textbf{Competing interests:} [MISSING: competing interests statement]
+    \item \textbf{Author contributions:} [MISSING: author contributions statement]
+    \item \textbf{Ethics and data governance:} [MISSING: ethics / data governance statement]
+    \item \textbf{Code and data availability:} All software, verification scripts, council receipts, and benchmark logs are publicly available in \texttt{HNXJ/ocma} (\url{https://github.com/HNXJ/ocma}; shortlist in \texttt{paper/ocma\_p3\_shortlist.md}), \texttt{HNXJ/jaxfne} (\url{https://github.com/HNXJ/jaxfne}; \url{https://doi.org/10.5281/zenodo.21448155}), and \texttt{HNXJ/jnwb} (\url{https://github.com/HNXJ/jnwb}; \url{https://doi.org/10.5281/zenodo.22949846}).
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+
+\end{document}

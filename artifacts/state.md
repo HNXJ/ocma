@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma-public · 2026-12-16 (Clean public snapshot: retired legacy `paper/ocma1/` and `paper/ocma1_integrated/` drafts and `check_ocma1_submission.py` from public tree; aligned `paper/main.md`, `README.md`, and `artifacts/` around unified `OCMA-P2` manuscript grounded strictly in `JaxFNE`, `JNWB`, and `OCMA`, excluding personal `Jarness`/`Jynx` infrastructure)
+Stamp: ocma@dev · 2026-12-16 (`OCMA-P2` 10-paper computational manuscript drafted & compiled at `paper/ocma_p2/main.pdf` [4 figs] grounded strictly in `JaxFNE v0.5.16`, `OCMA`, and `JNWB v0.3.1`; `OCMA-P3` 10-dataset live-verified DANDI empirical shortlist added at `paper/ocma_p3_shortlist.md`)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 

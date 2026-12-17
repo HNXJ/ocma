@@ -21,7 +21,7 @@ PYTHONPATH=. python3 -B -m pytest -p no:cacheprovider -q -rsx
 
 | Layer | Purpose | Key Paths |
 |---|---|---|
-| **Frontend** | Human-facing manuscripts, documentation, and bibliography | `README.md`, `CONTRIBUTING.md`, `paper/main.md`, `paper/references.bib` |
+| **Frontend** | Human-facing manuscripts, documentation, and bibliography | `README.md`, `CONTRIBUTING.md`, `paper/main.md`, `paper/ocma_p2/`, `paper/ocma_p3_shortlist.md`, `paper/references.bib` |
 | **Midend** | Reusable ontologies, agent formations, decision tiers, work scrolls, and validators | `method/`, `formations/`, `configs/`, `tools/`, `artifacts/` |
 | **Backend** | Reproducible benchmarks, experimental receipts, and case studies | `cases/`, `evidence/` |
 
@@ -34,10 +34,10 @@ PYTHONPATH=. python3 -B -m pytest -p no:cacheprovider -q -rsx
 
 | | OCMA-P1 (formerly OCMA-0) | OCMA-P2 (unified manuscript) | OCMA-P3/P4 (evidence & benchmarks) |
 |---|---|---|---|
-| **Status** | Published: Nejat et al., *Sci Rep* 2026, `doi:10.1038/s41598-026-77038-y` | In preparation (`paper/main.md`; earlier split drafts retired and archived privately) | Consolidated experimental evidence |
-| **Contribution** | Ontology-constrained multi-LLM scoring of literature | Unified open-science manuscript grounded strictly in `JaxFNE`, `JNWB`, and `OCMA` | Limits of organization, evidence-conditioned escalation, and decision theory |
-| **Evidence** | 31 predictive-coding oddball studies | `JaxFNE` & `JNWB` repository audits, `ontology_graph.py`, `formations/`, controlled benchmarks | OCMA-2 (`1,080` trials), Probe v6 (`80`), Exp A/B (`96`), Exp C (`60` trials, `0/20` repairs) |
-| **Record** | Code and data in `HNXJ/mllm-public` | `paper/main.md`, `paper/references.bib`, `cases/jaxfne/`, `cases/jnwb/` | `evidence/ocma2_routing/`, `evidence/ocma3_escalation/`, `evidence/ocma23_programme/` |
+| **Status** | Published: Nejat et al., *Sci Rep* 2026, `doi:10.1038/s41598-026-77038-y` | Drafted (`paper/ocma_p2/main.pdf`, 4 figs; pending owner declarations) | Shortlist verified (`paper/ocma_p3_shortlist.md`, 10 public DANDI datasets) + `JNWB v0.3.1` (`378` trials) |
+| **Contribution** | Ontology-constrained multi-LLM scoring of literature | 10-paper computational verification in `JaxFNE v0.5.16` + `OCMA` council & controlled benchmarks | 10-paper empirical electrophysiology verification in `JNWB v0.3.1` + DANDI |
+| **Evidence** | 31 predictive-coding oddball studies | 10 `JaxFNE` models, `J24.1` (`88` papers), `OCMA-1/2/3` (`1,614` trials) | `JNWB v0.3.1` (`378` trials), `DANDI:000253` + `9` shortlisted DANDI datasets |
+| **Record** | Code and data in `HNXJ/mllm-public` | `paper/ocma_p2/main.pdf`, `paper/main.md`, `cases/jaxfne/`, `evidence/ocma{1,2,3}_*/` | `paper/ocma_p3_shortlist.md`, `cases/jnwb/`, `HNXJ/jnwb` |
 
 ## Optional External Integrations
 
