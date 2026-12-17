@@ -27,9 +27,9 @@ The formation operates over two coordinated sets.
 
 **Execution modes:**
 
-- **P, Plan:** Inspect authority, persistent objectives, and live state; perform proactive opportunity discovery (`A4–A5`) and adaptive goal elaboration when `todo_stack.md` empties before objective closure (anti-goal-tripping: elaborate remaining scientific, mathematical, visual, computational, reproducibility, and manuscript deficiencies), selecting ready tasks by expected verified progress, cost, dependencies, and acceptance gates (without manufacturing activity).
+- **P, Plan:** Inspect authority, persistent objectives, and live state; perform proactive opportunity discovery (`A4–A5`) and adaptive goal elaboration when `todo_stack.md` empties before objective closure (anti-goal-tripping: elaborate remaining scientific, mathematical, visual, computational, reproducibility, and manuscript deficiencies), selecting ready tasks by expected verified progress, cost, dependencies, and acceptance gates (without manufacturing activity). Conditionally consider an optional EMS orientation ([../../method/epistemic_mindset_space.md](../../method/epistemic_mindset_space.md)) when planning or constructing packets that benefit from explicit constructive discovery, solution-space exploration, or criticism (zero mandatory ceremony).
 - **R, Review:** Independent critic (configurable; frontier-tier reasoning model preferred when supported) challenges the plan, scientific assumptions, ordering, and resource allocation.
-- **E, Execute:** Orchestrator delegates bounded tasks to inexpensive actors (configurable; Haiku 5.5 preferred when supported). Block-level reasoning effort is distinct from worker model/effort. Each actor has exact scope, SHA, acceptance, and stop conditions.
+- **E, Execute:** Orchestrator delegates bounded tasks to inexpensive actors (configurable; Haiku 5.5 preferred when supported). Block-level reasoning effort is distinct from worker model/effort. Each actor has exact scope, SHA, acceptance, stop conditions, and an optional task-conditioned EMS orientation when constructive exploration or validation benefits.
 - **E, Evaluate:** Consolidate results, then apply the block-boundary evaluation, stack reconciliation, and adaptive `PREE`/`GDSS` transition contract in [formations/README.md](../README.md).
 
 ## Cycle

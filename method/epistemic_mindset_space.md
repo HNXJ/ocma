@@ -31,7 +31,7 @@ EMS is **orthogonal** to:
 - **Reasoning effort**, and
 - **Formation** (`NO_FORMATION`, `PREE`, `GDSS`, `xPREE–xGDSS`, `Tournament`).
 
-An EMS orientation conditions **constructive reasoning, hypothesis generation, criticism, evidence selection, and falsification**. It is **not** persona roleplay: agents do not adopt fictional identities or stylistic theater; they apply the anchor's epistemic criteria, failure modes, and falsification standards to the active task.
+An EMS orientation conditions **constructive discovery, solution-space exploration, hypothesis generation, criticism, evidence selection, and falsification** on equal footing: it guides which candidate mechanisms, decompositions, algorithms, and design choices an agent proposes just as explicitly as how it critiques and falsifies them. It is **not** persona roleplay: agents do not adopt fictional identities or stylistic theater; they apply the anchor's constructive heuristics, epistemic criteria, failure modes, and falsification standards to the active task.
 
 ## 3. Discrete Anchors, Mixtures, Distributions, and Transitions
 
@@ -42,4 +42,4 @@ An EMS orientation conditions **constructive reasoning, hypothesis generation, c
 
 ## 4. Epistemic Status and Evaluation Discipline
 
-All expected gains from EMS conditioning (reduced correlated blind spots, sharper falsifiers, cleaner separation of mathematical, systems, and empirical defects) are **prospective hypotheses**. Evaluate EMS naturally through productive scientific and engineering work before initiating any dedicated benchmark campaign.
+All expected gains from EMS conditioning (broader solution-space exploration, reduced correlated blind spots, sharper falsifiers, cleaner separation of mathematical, systems, and empirical defects) are **prospective hypotheses**. Evaluate EMS naturally through productive scientific and engineering work with task-dependent orientation transitions and no additional mandatory ceremony; record substantive complementary discoveries and failures through existing portfolio learning mechanisms before initiating any dedicated benchmark campaign.
