@@ -250,3 +250,33 @@ def test_credit_cap_blocks_independently_of_request_cap(tmp_path: Path) -> None:
     assert guard.summary()["committed_billed"] == 1.0
     assert abs(guard.summary()["credits_billed"] - 3.2) < 1e-9
 
+
+def test_three_channel_fail_closed_reconcile_cap_exceeded_and_reopen_mismatch(tmp_path: Path) -> None:
+    """Crash reconcile and None settle fail closed on Channels 2/3; cap_exceeded checks all channels."""
+    ledger = tmp_path / "three_fail_closed.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=10, unit="requests", credit_cap=5.0, monetary_overage_cap_usd=1.0)
+
+    # 1. settle(..., billed_credits=None, billed_overage_usd=None) fails closed to reserved values
+    r1 = guard.reserve("C1", units=1, reserved_credits=2.0, reserved_overage_usd=0.25)
+    guard.settle(r1, billed_units=1, billed_credits=None, billed_overage_usd=None)
+    s1 = guard.summary()
+    assert abs(s1["credits_billed"] - 2.0) < 1e-9
+    assert abs(s1["overage_usd_billed"] - 0.25) < 1e-9
+
+    # 2. reconcile_crashed without explicit credit/overage telemetry fails closed to reserved values
+    r2 = guard.reserve("C2", units=1, reserved_credits=2.5, reserved_overage_usd=0.50)
+    guard.reconcile_crashed(r2, verified_billed_units=1, evidence="session_log:crashed_after_dispatch")
+    s2 = guard.summary()
+    assert abs(s2["credits_billed"] - 4.5) < 1e-9
+    assert abs(s2["overage_usd_billed"] - 0.75) < 1e-9
+
+    # 3. Settling above credit_cap marks cap_exceeded=True
+    r3 = guard.reserve("C3", units=1, reserved_credits=0.5, reserved_overage_usd=0.0)
+    guard.settle(r3, billed_units=1, billed_credits=1.2, billed_overage_usd=0.0)
+    assert guard.summary()["cap_exceeded"] is True
+
+    # 4. Reopening with mismatched credit_cap raises LedgerIntegrityError
+    with pytest.raises(LedgerIntegrityError):
+        ExpenditureGuard(ledger, authorized_cap=10, unit="requests", credit_cap=99.0, monetary_overage_cap_usd=1.0)
+
+

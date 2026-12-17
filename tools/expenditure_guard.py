@@ -254,6 +254,13 @@ class ExpenditureGuard:
         credits_in_flight = sum(item["reserved_credits"] for item in in_flight.values())
         overage_usd_in_flight = sum(item["reserved_overage_usd"] for item in in_flight.values())
         remaining = authorized_cap - committed_billed - in_flight_reserved
+        credit_cap_exceeded = (
+            credit_cap is not None and (credits_billed + credits_in_flight) > (credit_cap + _EPS)
+        )
+        overage_cap_exceeded = (
+            monetary_overage_cap_usd is not None
+            and (overage_usd_billed + overage_usd_in_flight) > (monetary_overage_cap_usd + _EPS)
+        )
         return {
             "authorized_cap": authorized_cap,
             "credit_cap": credit_cap,
@@ -273,7 +280,11 @@ class ExpenditureGuard:
             "total_denied_events": total_denied_events,
             "retry_events": retry_events,
             "preamble_or_error_events": preamble_or_error_events,
-            "cap_exceeded": (committed_billed + in_flight_reserved) > (authorized_cap + _EPS),
+            "cap_exceeded": (
+                (committed_billed + in_flight_reserved) > (authorized_cap + _EPS)
+                or credit_cap_exceeded
+                or overage_cap_exceeded
+            ),
         }
 
     def reserve(
@@ -367,10 +378,8 @@ class ExpenditureGuard:
             reserved_overage = float(res_ev.get("reserved_overage_usd", 0.0))
             if billed_units is None:
                 actual_billed = reserved_units
-                fail_closed_fallback = True
             else:
                 actual_billed = _validate_nonneg_finite(billed_units, "billed_units")
-                fail_closed_fallback = False
             actual_credits = (
                 reserved_credits if billed_credits is None else _validate_nonneg_finite(billed_credits, "billed_credits")
             )
@@ -378,6 +387,11 @@ class ExpenditureGuard:
                 reserved_overage
                 if billed_overage_usd is None
                 else _validate_nonneg_finite(billed_overage_usd, "billed_overage_usd")
+            )
+            fail_closed_fallback = (
+                (billed_units is None)
+                or (billed_credits is None and reserved_credits > 0.0)
+                or (billed_overage_usd is None and reserved_overage > 0.0)
             )
             self._append_locked(
                 {
@@ -402,15 +416,33 @@ class ExpenditureGuard:
         reservation_id: str,
         verified_billed_units: float,
         evidence: str,
+        verified_billed_credits: float | None = None,
+        included_value_usd: float = 0.0,
+        verified_billed_overage_usd: float | None = None,
     ) -> dict[str, Any]:
-        """Explicitly settle a crashed in-flight reservation using verified provider telemetry."""
+        """Explicitly settle a crashed in-flight reservation using verified provider telemetry.
+
+        Unspecified credit/overage fields fail closed to their reserved amounts.
+        """
         billed = _validate_nonneg_finite(verified_billed_units, "verified_billed_units")
+        inc_usd = _validate_nonneg_finite(included_value_usd, "included_value_usd")
         if not isinstance(evidence, str) or not evidence.strip():
             raise ValueError("evidence must be a non-empty string citing provider telemetry")
         with self._exclusive_lock():
             state = self._replay_locked()
             if reservation_id not in state["in_flight_ids"]:
                 raise LedgerIntegrityError(f"Cannot reconcile unknown or settled reservation {reservation_id!r}")
+            res_ev = self._lookup_reservation_locked(reservation_id)
+            actual_credits = (
+                float(res_ev.get("reserved_credits", 0.0))
+                if verified_billed_credits is None
+                else _validate_nonneg_finite(verified_billed_credits, "verified_billed_credits")
+            )
+            actual_overage = (
+                float(res_ev.get("reserved_overage_usd", 0.0))
+                if verified_billed_overage_usd is None
+                else _validate_nonneg_finite(verified_billed_overage_usd, "verified_billed_overage_usd")
+            )
             self._append_locked(
                 {
                     "type": "reconcile",
@@ -419,6 +451,9 @@ class ExpenditureGuard:
                     "run_id": self.run_id,
                     "reservation_id": reservation_id,
                     "billed_units": billed,
+                    "billed_credits": actual_credits,
+                    "included_value_usd": inc_usd,
+                    "billed_overage_usd": actual_overage,
                     "outcome": "reconciled",
                     "evidence": evidence.strip(),
                 }
@@ -439,9 +474,18 @@ class ExpenditureGuard:
         units: float = 1.0,
         kind: str = "primary",
         metadata: dict[str, Any] | None = None,
+        reserved_credits: float = 0.0,
+        reserved_overage_usd: float = 0.0,
     ) -> Iterator[dict[str, Any]]:
         """Reserve before yielding; auto-settle fail-closed if body exits without settling."""
-        rid = self.reserve(call_key=call_key, units=units, kind=kind, metadata=metadata)
+        rid = self.reserve(
+            call_key=call_key,
+            units=units,
+            kind=kind,
+            metadata=metadata,
+            reserved_credits=reserved_credits,
+            reserved_overage_usd=reserved_overage_usd,
+        )
         handle: dict[str, Any] = {"reservation_id": rid, "settled": False}
         try:
             yield handle
