@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@70e7831 · 2026-12-17 (`OCMA-P2` updated with dual strict-gate + `OCMA-RF100` [`77/100` median, `46/74` criteria, judge $\alpha=0.9336$] at `paper/ocma_p2/main.pdf` [`863ffa40...`]; `OCMA-P3` `Phase 0` P0 fail-closed `tools/expenditure_guard.py` + P1 zero-cost validated `Gate 4 v2.0` full-file benchmark & Amendment `v2.0` draft banked; `P3` paid `v2.0` and `P4` `Phase 1` HELD)
+Stamp: ocma@dev@075f4fa · 2026-12-17 (`OCMA-P2` updated with dual strict-gate + `OCMA-RF100` [`77/100` median, `46/74` criteria, judge $\alpha=0.9336$] at `paper/ocma_p2/main.pdf` [`863ffa40...`]; `OCMA-P3` `Phase 0` P0 fail-closed `tools/expenditure_guard.py` + P1 zero-cost validated `Gate 4 v2.0` full-file benchmark & Amendment `v2.0` draft banked; `P3` paid `v2.0` and `P4` `Phase 1` HELD)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
