@@ -14,6 +14,7 @@ Canonical agent formations for Ontology-Constrained Multi-Agent research (OCMA).
 | [ocma-evidence-escalation/README.md](ocma-evidence-escalation/README.md) | **OCMA-3 Evidence-Conditioned Escalation:** `A2` default + deterministic verification + targeted `Critique -> repair -> verify` vs `A2` and `A2_retry_k` | `PROPOSED_PRE_QUALIFICATION / DO_NOT_EXECUTE` (`Probe v6`, `Exp A/B`, `Exp C` completed; `Exp D` held) |
 | [ADAPTIVE_HORIZON.md](ADAPTIVE_HORIZON.md) | **Adaptive Execution Horizons:** Temporal extension of `PREE+GDSS` ($\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$) for continuous authorized execution | Canonical extension, v1 (standalone prototype) |
 | [WORK_SCROLL.md](WORK_SCROLL.md) | **Interoperable Work Scroll:** Minimal append-only JSONL contract (`tools/work_scroll.py`) reusing existing block receipts without a parallel tracker | Canonical contract, v1 |
+| [../method/epistemic_mindset_space.md](../method/epistemic_mindset_space.md) | **Epistemic Mindset Space (EMS):** Nine-anchor `(stance, substrate)` task-conditioned epistemic orientation orthogonal to role, model, effort, and formation | Canonical spec, v1 (prospective hypotheses) |
 | [EXAMPLES.md](EXAMPLES.md) | Acceptance examples (nominations/endorsements, transitions, terminal states, no-op GDSS, `ocma-xpree-xgdss` swarm receipt, `ocma-tournament-preegdss` sweep) | Reference, v1 |
 
 ## Shared Adaptive Block Transition Contract

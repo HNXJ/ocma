@@ -34,7 +34,7 @@ Like stratified `PREE–GDSS`, `ocma-xpree-xgdss` uses only two bounded-block mo
 
 ## 3. Role × Mindset Matrix
 
-All agents share the uniform hydrogen-class substrate (`extended` context tier) and operate strictly within a 1-2-3-1 role schema:
+All agents share the uniform hydrogen-class substrate (`extended` context tier) and operate strictly within a 1-2-3-1 role schema. Workflow role-mindsets below are orthogonal to task-conditioned epistemic orientation in [epistemic_mindset_space.md](../../method/epistemic_mindset_space.md):
 
 | Role (Level) | Assigned Mindset(s) | Write Scope | Active Modes | Primary Epistemic Function | Guarded Failure Mode |
 |---|---|---|---|---|---|
