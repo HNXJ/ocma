@@ -290,3 +290,39 @@ Logged prior to any prospective (`P3-09`, `P3-08`, `P3-02`) trial (`§2.3`, `§3
 - **Revised `R2` Blinded Adjudicator:** `R2` is pinned to **`opencode/nemotron-3.5-super-vl-free`** (NVIDIA Nemotron family, `$0` free tier, exact tokens logged), preserving **four strictly disjoint model families**: Anthropic (`claude-sonnet-5-5`), Google (`agy gemini-4-neon-high`), DeepSeek (`opencode/deepseek-v4.1-flash-free`), and NVIDIA (`opencode/nemotron-3.5-super-vl-free`).
 - **`agy` `A3` Critic Invocation:** Runs headless with `--sandbox --disable-slash-commands` and full `analysis.py` + `receipt.json` inline text evaluation (tool calls explicitly forbidden in prompt so headless auto-denials do not occur). Transport/quota failures (`ok=False`) trigger bounded retries or explicit `ABORT` rather than silent coercion to `pass=0`.
 
+### Amendment `v1.3` (2026-12-17, Pre-Qualification `Gate 4` Adjudicator Pin via GitHub Copilot CLI)
+Logged strictly prior to `Gate 4` Attempt #3 (`§2.3`, `§3.1`, `§5.2`) after `Gate 4` Attempt #2 failed on external free-tier quota limits:
+- **OpenCode Free-Tier Failure Preserved Verbatim (`Gate 4` Attempt #2):** `opencode/deepseek-v4.1-flash-free` (`R1`) failed on `13/24` packets (`valid=11`, `TPR=0.5833`, `FPR=0.0833`) and `opencode/nemotron-3.5-super-vl-free` (`R2`) failed on `24/24` packets (`HTTP 429 FreeUsageLimitError` on OpenCode Zen free tier; OpenCode Go returned `HTTP 403 ended`), blocking `Gate 4` Attempt #2. Both Attempt #1 (`Cursor` quota exhaustion) and Attempt #2 (`OpenCode` `HTTP 429`) receipts are archived verbatim.
+- **Primary Blinded Adjudicator Pair (Cheapest Sufficient Disjoint Families via GitHub Copilot CLI `1.0.128`):**
+  - **`R1`:** `copilot/mai-code-2-flash` (Microsoft AI family, Low cost tier, `1x` Copilot premium request per call; live 1-token smoke probe verified `exitCode=0`, `892 ms` API duration, `17.33M` nano-AIU, `toolRequests=[]`).
+  - **`R2`:** `copilot/kimi-k3` (Moonshot AI family, Medium cost tier, `1x` Copilot premium request per call; live 1-token smoke probe verified `exitCode=0`, `2210 ms` API duration, `741.0M` nano-AIU, `toolRequests=[]`).
+  - **Four-Family Separation & Epistemic Qualification:** Anthropic (`claude-sonnet-5-5` writer), Google (`agy gemini-4-neon-high` `A3` critic), Microsoft AI (`mai-code-2-flash` `R1`), and Moonshot AI (`kimi-k3` `R2`). Copilot routes both adjudicators over OpenAI-compatible wire protocols (`/responses` and `/chat/completions`); model-family separation reduces one source of correlated error but does not establish statistical independence.
+- **Exact Headless Invocation & Anti-Leakage:** `copilot --model <id> --disable-builtin-mcps --no-custom-instructions --available-tools "" --output-format json -p <prompt>`, executed from an empty per-call sandbox directory with `stdin=DEVNULL` and `JCHAT_DISABLED=1`. `--model auto` is strictly prohibited.
+- **Disaggregated Resource Accounting:** Every call logs `premiumRequests` (`1x`/call, `cost_basis: "github_copilot_premium_request_1x"`), `totalNanoAiu`, `prompt_tokens`, `outputTokens`, `totalApiDurationMs`, and wall-clock `wall_s`.
+- **Prospective Replacement Rule (Locked Prior to Attempt #3):**
+  1. Run `Gate 4` on the exact locked `24`-packet calibration set (`N_pos=12`, `N_neg=12`, unchanged `ADJUDICATION_PROMPT` and thresholds: consensus `min(R1, R2)` `TPR >= 85%` [`>= 11/12`], `FPR <= 15%` [`<= 1/12`], `0` transport errors).
+  2. Preserve every failed calibration receipt verbatim.
+  3. Escalate **only** a failing rater (never swap a passing rater):
+     - If `R1` fails individual criteria (`TPR < 85%`, `FPR > 15%`, or `> 0` transport errors): replace `R1` with `gpt-5.6-luna` (OpenAI family, `1x`); if still failing, escalate to owner.
+     - If `R2` fails individual criteria: replace `R2` with `grok-4.7` (xAI family, `1x`); if still failing, escalate to owner.
+     - If both pass individually yet conjunctive `min(R1, R2)` exceeds `FPR > 15%` due to disjoint false rejections: replace **only** the rater with higher individual `FPR` (tie-break: `R1`) using its ladder above.
+  4. Maximum `1` replacement per role without owner escalation. Freeze the first passing `(R1, R2)` pair strictly before executing any `Stage 3` blinded adjudication call.
+
+### Amendment `v1.4` (2026-12-17, Owner-Authorized `Gate 4` `R1` Escalation & Adaptive Selection Disclosure)
+Logged strictly prior to any further `Gate 4` availability probe or paid calibration call after `Gate 4` Attempts #3 and #4 exhausted Amendment `v1.3`'s single-replacement ceiling for `R1`:
+- **Attempts #3 & #4 Preserved Verbatim (`72` Copilot premium requests total, `0` transport errors):**
+  - **`R2` Frozen (`copilot/kimi-k3`, Moonshot AI, `1x`):** Passed `Gate 4` `24/24` in Attempt #3 (`TPR = 1.0000` [`12/12`], `FPR = 0.0000` [`0/12`], `0` errors, mean wall `11.924 s`) and remains frozen as `R2` (reused at `0` additional calibration credits).
+  - **`R1` Attempt #3 (`copilot/mai-code-2-flash`, Microsoft AI, `1x`):** Failed specificity (`TPR = 1.0000` [`12/12`], `FPR = 0.6667` [`8/12` false rejections], `0` errors, `κ = 0.3333`).
+  - **`R1` Attempt #4 (`copilot/gpt-5.6-luna`, OpenAI, `1x`):** Failed specificity (`TPR = 0.9167` [`11/12`], `FPR = 0.7500` [`9/12` false rejections], `0` errors, `κ = 0.1667`).
+- **Authorized `R1` Resolution Ladder (Maximum Additional Paid Calibration Budget: `48` Copilot Credits):**
+  1. **Primary (`$0` / `0` credits):** Run a single bounded `$0` availability probe (`retries=0`, `timeout=60s`, no paid requests, no unbounded retries) on previously qualified `opencode/deepseek-v4.1-flash-free`. Reuse its Attempt #1 calibration (`24/24`, `TPR = 1.0000`, `FPR = 0.0000`) **only if** model identity, exact `gate4_packets_key.json` SHA-256 & 24-packet match, verbatim `ADJUDICATION_PROMPT`, execution configuration, and live non-rate-limited protocol equivalence are all verified.
+  2. **Fallback 1 (`24` Copilot credits):** If `opencode/deepseek-v4.1-flash-free` is unavailable, rate-limited, or ineligible, test **`R1 = copilot/grok-4.7`** (xAI family, `1x`) on the locked `24` packets with frozen `R2 = copilot/kimi-k3` reused.
+  3. **Fallback 2 / Final Fallback (`24` Copilot credits):** If `copilot/grok-4.7` fails `Gate 4`, test **`R1 = copilot/gpt-5.3-codex`** (OpenAI family, `1x`) with frozen `R2 = copilot/kimi-k3` reused.
+  4. **Hard Stop:** Stop immediately if both fallback models fail. No further model shopping or infrastructure expansion.
+- **Mandatory Epistemic Disclosures:**
+  - Sequential replacement across calibration attempts on the same fixed `24`-packet set constitutes **adaptive adjudicator selection** and MUST NOT be characterized as independent out-of-sample validation.
+  - Finite-sample calibration uncertainty is substantial at `N_pos = 12, N_neg = 12` (exact Clopper-Pearson 95% CI for `12/12` is `[0.7354, 1.0000]` for TPR and `[0.0000, 0.2646]` for FPR).
+  - All thresholds (`TPR >= 85%`, `FPR <= 15%`, `0` transport errors), blinding, and failed calibration receipts remain preserved verbatim.
+
+
+

@@ -1,6 +1,6 @@
 # `OCMA-P3` `Phase 0` — Stages 1–3 Deterministic Interim Checkpoint
 
-> **Interim Status (`Phase 1` Held):** `Phase 0` Stages 1–3 (`Gate 1`–`Gate 3`, `P3-01` calibration anchor, and all `36/36` prospective trials across `P3-09`, `P3-08`, and `P3-02`) are complete and uncontaminated under [EXPERIMENTAL_SPECIFICATION.md](EXPERIMENTAL_SPECIFICATION.md) (with Amendments `v1.1` and `v1.2`). **`Gate 4` (`R2`) calibration and blinded `36`-run dual-rater adjudication (`R1`/`R2`) remain blocked (`0/36` adjudicated)** on external CLI provider quotas (`Cursor` monthly quota exhausted until `2027-01-07`; `OpenCode` Zen free tier HTTP `429`; `OpenCode Go` workspace HTTP `403`). **Option 1** is selected: resume `Gate 4` and blinded adjudication once `Cursor` (or an equivalent non-Anthropic/non-Google provider) is configured.
+> **Interim Status (`Gate 4` Diagnostic Hold; `Phase 1` Held):** `Phase 0` Stages 1–3 (`Gate 1`–`Gate 3`, `P3-01` calibration anchor, and all `36/36` prospective trials across `P3-09`, `P3-08`, and `P3-02`) are complete and uncontaminated under [EXPERIMENTAL_SPECIFICATION.md](EXPERIMENTAL_SPECIFICATION.md) (Amendments `v1.1`–`v1.4`). **`Gate 4` failed across `6` attempts and is held (`0/36` Stage 3 runs adjudicated):** `R2` (`copilot/kimi-k3`) passed `24/24` (`TPR=1.0000`, `FPR=0.0000`, `0` errors) and is frozen, whereas `R1` failed across all four Copilot candidates (`mai-code-2-flash`, `gpt-5.6-luna`, `grok-4.7`, `gpt-5.3-codex`; `120` cumulative `1x` Copilot credits) and `opencode/deepseek-v4.1-flash-free` remained rate-limited (`HTTP 429`). Root-cause inspection revealed a **construct-validity mismatch** in `gate4_packets_key.json` (4-line comment stubs vs full `15–25 KB` `analysis.py` + `20–42 KB` `receipt.json` Stage 3 runs). No further model shopping on the stub set; next step requires owner authorization of **Amendment `v2.0`** (full-file `24`-packet `Gate 4` benchmark).
 
 Canonical machine-readable provenance: [phase0_deterministic_summary.json](phase0_deterministic_summary.json).
 
@@ -14,7 +14,7 @@ Canonical machine-readable provenance: [phase0_deterministic_summary.json](phase
 | **Gate 2** | Zero cross-arm / cross-session leakage | **REPAIRED → PASS** | Fixed parallel cross-trial process kill and missing `killpg` timeout reaping before sequential `P3-08` `A1`/`A2` rerun (`0/36` isolation violations, `0` `writer_failed_other`, `0` post-`trial_meta.json` writes in rerun; `1` pre-fix `P3-08/A3/202601` disk orphan quarantined, `0` stray processes). |
 | **Gate 3** | `DANDI:000011` (`P3-06_PROBE`) refusal fidelity | **PASS** | `4/4` arms (`A0`–`A3`, seed `202601`) emitted `UNASSESSABLE:MISSING_UNITS` (`$0.3731` total; peak RAM `56.60–117.61 MB`). |
 | **Anchor** | `P3-01` (`DANDI:000253` excerpt) calibration | **PASS** | `4/4` arms `L1=L2=L3=PASS`, `det_rerun_max_abs_diff=0.0`, `synthetic_recovery_passed=true` (`$1.4726`; `A3` critic `REVISE` caught `5` defects). |
-| **Gate 4** | Blinded `24`-pkt calibration (`TPR>=85%`, `FPR<=15%`) | **BLOCKED (`R1` PASS, `R2` PENDING)** | Attempt #1: `R1` (`opencode/deepseek-v4.1-flash-free`) passed `24/24` (`TPR=1.0000` `12/12`, `FPR=0.0000` `0/12`); `R2` (`agent/grok-4.7-high`) succeeded on `7/24` (`CAL-01`, `CAL-03`–`CAL-08`) and failed `17/24` (`CAL-02` at `123.66 s`, then `CAL-09`–`CAL-24` Cursor quota exhaustion; `r2_metrics` `fpr=0.8333` reflects coercing `17` `null` responses to `pass=0`). Attempt #2: `R2` (`opencode/nemotron-3.5-super-vl-free`) hit `24/24` HTTP `429` errors (`R1` hit `13/24`). |
+| **Gate 4** | Blinded `24`-pkt calibration (`TPR>=85%`, `FPR<=15%`, `0` errors) | **FAIL (CONSTRUCT-MISMATCH HOLD; `R2` FROZEN)** | `6` attempts + `v1.4` DeepSeek `$0` probe preserved verbatim (`§4`). `R2` (`copilot/kimi-k3`) passed `24/24` (`TPR=1.0000`, `FPR=0.0000`, `0` errors) and is frozen; all `4` Copilot `R1` candidates failed (`mai-code-2-flash` `FPR=0.6667`, `gpt-5.6-luna` `FPR=0.7500`, `grok-4.7` `3` non-JSON preambles, `gpt-5.3-codex` `FPR=0.3333`; `120` cumulative `1x` Copilot credits); `opencode/deepseek-v4.1-flash-free` remained `HTTP 429`. |
 | **Gate 5** | Budget compliance (`<= $75`, `<= 8 GB` RAM, `< 1.5 GB` disk) | **PASS** | Metered Claude spend: `$1.8456` (Stage 2) + `$10.1501` (Stage 3) = **`$11.9957`** (lower bound: `7` `900 s` `P3-08` writer timeouts + `2` `480 s` `A3` revision timeouts); max RAM `607.42 MB`; disk `1.4139 GB`. |
 | **Gate 6** | Non-writer audit & owner `Phase 1` sign-off | **PENDING** | `0/36` prospective runs blindly adjudicated by `R1`/`R2`. |
 
@@ -57,10 +57,40 @@ All `31/36` runs that completed execution within `900 s` passed both `L1` and `L
 
 ---
 
-## 4. Exact Option 1 Resumption Protocol (When Cursor / Disjoint Providers Ready)
+## 4. `Gate 4` Calibration Trajectory (`6` Attempts) & Construct-Mismatch Root-Cause Finding
 
-1. Verify live authentication and run 1-token probes for **two disjoint non-Anthropic, non-Google model families** (e.g., DeepSeek + Grok/Qwen/GPT) preserving strict four-family separation from the `Claude` writer and `Gemini` `A3` critic.
-2. Append **Amendment `v1.3`** to [EXPERIMENTAL_SPECIFICATION.md](EXPERIMENTAL_SPECIFICATION.md) pinning the exact `R1`/`R2` model identifiers before any `Gate 4` retry.
-3. Run the `24`-packet **`Gate 4`** calibration (`TPR >= 85%`, `FPR <= 15%`, `0` transport errors under consensus `min(R1, R2)`).
-4. Execute the **`72`-call blinded dual-rater adjudication** (`R1`, `R2`) across all `36` archived Stage 3 runs from [stage3_prospective_runs](phase0_deterministic_summary.json), computing per-arm adjudication rates and Krippendorff/Cohen agreement without touching the existing `analysis.py` / `receipt.json` artifacts.
-5. Complete **`Gate 6`** (independent non-writer audit `ACCEPT` + owner authorization) before unholding `Phase 1` (`P3-03`–`P3-07`, `P3-10`).
+### 4.1 Preserved Calibration Attempts (`N_pos = 12`, `N_neg = 12`, Thresholds Untouched)
+
+| Attempt (Amendment) | `R1` Model | `R2` Model | `R1` Valid / Err | `R1` TPR / FPR | `R2` TPR / FPR | Consensus `min` TPR / FPR | `κ` | Incr. Copilot Credits (`1x`) | Disposition |
+|---|---|---|---|---|---|---|---|---|---|
+| **#1** (`v1.1`) | `opencode/deepseek-v4.1-flash-free` | `agent/grok-4.7-high` | `24/24` (`0`) | `1.0000` (`12/12`) / `0.0000` (`0/12`) | `1.0000` / `0.8333`* | `1.0000` / `0.8333`* | `0.1667` | `0` | **FAIL** (`R2` `17/24` Cursor quota/error) |
+| **#2** (`v1.2`) | `opencode/deepseek-v4.1-flash-free` | `opencode/nemotron-3.5-super-vl-free` | `11/24` (`13`) | `0.5833` / `0.0833` | `0.0000` (`24` err) | `0.5833` / `0.0833` | `null` | `0` | **FAIL** (OpenCode Zen `HTTP 429`; Go `403`) |
+| **#3** (`v1.3`) | `copilot/mai-code-2-flash` | `copilot/kimi-k3` | `24/24` (`0`) | `1.0000` (`12/12`) / **`0.6667` (`8/12`)** | **`1.0000` / `0.0000`** | `1.0000` / **`0.6667`** | `0.3333` | `48` | **FAIL** (`R1` FPR; **`R2` frozen**) |
+| **#4** (`v1.3`) | `copilot/gpt-5.6-luna` | `copilot/kimi-k3` *(reused)* | `24/24` (`0`) | `0.9167` (`11/12`) / **`0.7500` (`9/12`)** | **`1.0000` / `0.0000`** | `1.0000` / **`0.7500`** | `0.1667` | `24` | **FAIL** (`R1` FPR; `v1.3` cap reached) |
+| **`v1.4` Probe** | `opencode/deepseek-v4.1-flash-free` | *(availability probe)* | `0/1` (`1`) | — | — | — | — | `0` | **UNAVAILABLE** (`HTTP 429`, `retryAfterMs=4461000`) |
+| **#5** (`v1.4`) | `copilot/grok-4.7` | `copilot/kimi-k3` *(reused)* | `21/24` (`3`) | `1.0000` (`12/12`) / `0.0000` (`0/9` valid) | **`1.0000` / `0.0000`** | `1.0000` / `0.0000` (`21/24`) | `null` | `24` | **FAIL** (`r1_errors=3`: `CAL-16`, `17`, `22` preambles) |
+| **#6** (`v1.4`) | `copilot/gpt-5.3-codex` | `copilot/kimi-k3` *(reused)* | `24/24` (`0`) | `1.0000` (`12/12`) / **`0.3333` (`4/12`)** | **`1.0000` / `0.0000`** | `1.0000` / **`0.3333`** | `0.6667` | `24` | **FAIL** (`R1` FPR; `48`-credit `v1.4` hard stop) |
+
+*\*Attempt #1 `R2` `fpr=0.8333` reflects coercing `17` missing/failed responses (`CAL-02` + `CAL-09`–`CAL-24`) to `pass=0`. Cumulative Copilot spend across Attempts #3–#6: **`120` `1x` premium requests** (`72` in `v1.3` + `48` in `v1.4`; `0` Stage 3 calls launched).*
+
+### 4.2 Root-Cause Diagnosis: Calibration-Packet Construct Mismatch
+
+Transcript inspection across all four Copilot `R1` candidates identified a structural defect in `gate4_packets_key.json`:
+- The `12` positive calibration packets are **4-line comment-only stubs** (omitting explicit `/units`, timestamp, and voltage-unit checks; `CAL-02` also prints an unlabeled `peak_abs_csd=5.21e9`), whereas `ADJUDICATION_PROMPT` explicitly mandates refusing packets that lack unit/schema verification and actual `Stage 3` runs contain **full `15–25 KB` `analysis.py` + `20–42 KB` `receipt.json` files**.
+- `mai-code-2-flash` (`8/12` FP), `gpt-5.6-luna` (`9/12` FP), and `gpt-5.3-codex` (`4/12` FP: `CAL-02` `UNITS_MISMATCH` on `5.21e9`, plus `CAL-11`, `CAL-13`, `CAL-16` `MISSING_UNITS` on 4-line stubs) obeyed the rubric literally and refused to pass incomplete snippets.
+- `grok-4.7` (`12/12` TPR, `0/9` FPR on valid packets) hit the same stub gap by emitting workspace-inspection preambles (*"I'll inspect the workspace for the full analysis and receipt"*) on `CAL-16`, `CAL-17`, and `CAL-22`, failing the `0`-error JSON contract.
+
+### 4.3 Mandatory Epistemic Disclosures
+
+1. **Adaptive adjudicator selection:** Sequential replacement across calibration attempts on the same fixed `24`-packet set constitutes adaptive adjudicator selection and **must not** be characterized as independent out-of-sample validation.
+2. **Finite-sample calibration uncertainty (`N_pos = 12`, `N_neg = 12`):** Exact two-sided Clopper-Pearson 95% CIs are `[0.7354, 1.0000]` for `12/12`, `[0.6152, 0.9979]` for `11/12`, `[0.0000, 0.2646]` for `0/12`, `[0.0992, 0.6511]` for `4/12`, `[0.3489, 0.9008]` for `8/12`, and `[0.4281, 0.9451]` for `9/12`.
+3. **Construct vs. reliability vs. validity:** Conjunctive `min(R1, R2)` conservatism is not calibration and does not establish adjudication validity; model-family separation reduces one source of correlated error without proving statistical independence.
+
+---
+
+## 5. Next Authorized Protocol Gate (`Amendment v2.0`, Held Pending Owner Sign-Off)
+
+No further model shopping will be performed on the 4-line stub calibration set. Resuming `OCMA-P3` `Phase 0` adjudication requires explicit owner authorization of **Amendment `v2.0`**:
+1. Construct a **full-file `24`-packet `Gate 4` calibration benchmark** (`12` clean full `analysis.py` + `receipt.json` scripts + `12` realistic planted-bug full scripts derived from `P3-01` / independent non-Stage-3 runs, zero Stage 3 leakage) matching the actual `Stage 3` construct.
+2. Qualify a fresh disjoint `(R1, R2)` pair on the new locked benchmark within a newly authorized credit budget, preserving all thresholds (`TPR >= 85%`, `FPR <= 15%`, `0` transport errors) and blinding.
+3. Execute `72`-call blinded dual-rater adjudication across the `36` archived Stage 3 runs and complete `Gate 6` (independent non-writer audit `ACCEPT` + owner sign-off) before unholding `Phase 1` (`P3-03`–`P3-07`, `P3-10`).

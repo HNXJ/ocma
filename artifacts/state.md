@@ -8,7 +8,7 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 ## Works (with evidence)
 
-- **`OCMA-P3` `Phase 0` Stages 1–3 Interim Checkpoint (`b9a98d1`, `2026-12-17`):** Logged pre-execution Amendments `v1.1`–`v1.2` (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`) and banked sanitized deterministic receipts (`paper/ocma_p3/PHASE0_INTERIM_CHECKPOINT.md`, `paper/ocma_p3/phase0_deterministic_summary.json`): isolated `PyPI jnwb==0.3.1` + `8` SHA-256 pinned NWB assets (`1.4139 GB < 1.5 GB`); `Gate 3` probe `4/4` `UNASSESSABLE:MISSING_UNITS`; `P3-01` anchor `4/4` `L1=L2=L3=PASS`; repaired `Gate 2` parallel cross-trial kill + missing `killpg` timeout reaping (`6` contaminated `P3-08` `A1`/`A2` runs archived separately) and verified clean `36/36` sequential prospective runs (`0` isolation violations; metered lower-bound Claude spend `$11.9957` = `$1.8456` Stage 2 + `$10.1501` Stage 3 with `7` `900 s` `P3-08` writer timeouts + `2` `480 s` `A3` revision timeouts = `9` unmetered Claude calls across `9` runs). Local gates: `check_config.py` clean; `pytest -q -rsx` `166 passed, 2 skipped` (`OCMA_REPO` unset).
+- **`OCMA-P3` `Phase 0` Stages 1–3 + `Gate 4` Diagnostic Record (`2026-12-17`):** Logged Amendments `v1.1`–`v1.4` (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`) and banked sanitized receipts (`paper/ocma_p3/PHASE0_INTERIM_CHECKPOINT.md`, `paper/ocma_p3/phase0_deterministic_summary.json`): isolated `PyPI jnwb==0.3.1` + `8` SHA-256 NWB assets (`1.4139 GB`); `Gate 3` `4/4` `UNASSESSABLE:MISSING_UNITS`; `P3-01` anchor `4/4` `L1=L2=L3=PASS`; repaired `Gate 2` (`0` isolation violations across `36/36` prospective runs; metered lower-bound Claude spend `$11.9957` with `9` unmetered timeouts). `Gate 4` (`6` attempts + `v1.4` DeepSeek `$0` probe `HTTP 429`; `120` cumulative `1x` Copilot credits): `R2` (`copilot/kimi-k3`) passed `24/24` and is frozen; all `4` Copilot `R1` candidates failed (`mai-code-2-flash` `8/12` FP, `gpt-5.6-luna` `9/12` FP, `grok-4.7` `3` non-JSON preambles, `gpt-5.3-codex` `4/12` FP), diagnosing a 4-line stub calibration-packet construct mismatch (`Gate 4 = FAIL/HELD`, `0/36` adjudicated, `Phase 1` held).
 
 - **`ocma-tournament-preegdss` v1 & Seal (`9f810d6`, `2026-12-14`):** Added `formations/ocma-tournament-preegdss/README.md` + `test_formations.py` (`8 passed`), and merged `_temp_jnwb_p52_pree_gdss` (`JNWB_030` `p5.0–p5.2` addendum), `_temp_jnwb_p52_trajectory` (`JNWB_P52_TOURNAMENT_TRAJECTORY_2026-12-14.md`), and `_temp_ocma_draftf_v5_case` (relocated to `jynx` archive on `2026-12-15`) for owner-authorized `dev == main` seal.
 
@@ -19,11 +19,11 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 ## Broken or in flight
 
-- `OCMA-P3` `Phase 0` `Gate 4` (`R2`) & `36`-run blinded dual-rater adjudication (`0/36` adjudicated) paused (Option 1 selected pending disjoint external provider setup; Cursor monthly quota exhausted until `2027-01-07`, OpenCode Zen free tier `429`, OpenCode Go `403`); `Phase 1` held.
+- `OCMA-P3` `Phase 0` `Gate 4` failed across `6` attempts (construct-validity mismatch in 4-line positive calibration stubs; `R2 = copilot/kimi-k3` frozen `24/24`; `0/36` Stage 3 runs adjudicated; `Phase 1` held pending owner authorization of Amendment `v2.0`).
 - Case `jnwb` (OCMA-N24): scaffolding at `cases/jnwb/council/r1/` (`ee22c93`), council not started. Round 4 (`R4-1`) paused (`T-26`).
 - Open: `P-1` (`task-ocma-unified-paper`), `P-5`, `P-4`. R4 backup preserved in private archive.
 
 ## Next action
 
-- `P-1` / `task-ocma-unified-paper`: Resume `OCMA-P3` `Phase 0` Amendment `v1.3` -> `Gate 4` -> `72`-call blinded `R1`/`R2` adjudication -> `Gate 6` once Cursor / two disjoint non-Anthropic, non-Google adjudicator providers are configured (`Phase 1` held); `OCMA-P2` (`paper/ocma_p2/main.pdf`, dual strict gates + `OCMA-RF100`) ready for owner declarations/assessment. `G-3` stays open (`T-22` at `bc5881e`).
+- `P-1` / `task-ocma-unified-paper`: Await owner authorization of `OCMA-P3` Amendment `v2.0` (full-file `24`-packet `Gate 4` benchmark) before resuming paid adjudication (`Phase 1` held); `OCMA-P2` (`paper/ocma_p2/main.pdf`, dual strict gates + `OCMA-RF100`) ready for owner declarations/assessment. `G-3` stays open (`T-22` at `bc5881e`).
 - Follow `Jomission` `H_CL1_T3` Stage 1 & `JNWB` `0.2.20` Wave 3; collect natural tasks/total costs for held `D96`.

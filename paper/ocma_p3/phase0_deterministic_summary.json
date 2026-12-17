@@ -1,14 +1,14 @@
 {
-  "schema_version": "ocma-p3-phase0-interim-v1",
-  "checkpoint_status": "INTERIM_STAGES_1_TO_3_COMPLETE_GATE4_AND_BLINDED_ADJUDICATION_PENDING",
+  "schema_version": "ocma-p3-phase0-interim-v2",
+  "checkpoint_status": "INTERIM_STAGES_1_TO_3_COMPLETE_GATE4_FAILED_CONSTRUCT_MISMATCH_HELD",
   "phase1_authorized": false,
-  "selected_unblock_path": "Option 1 (pending Cursor provider setup for two disjoint non-Anthropic/non-Google adjudicator families)",
+  "selected_unblock_path": "Gate 4 diagnostic hold; next step requires owner authorization of Amendment v2.0 (full-file 24-packet Gate 4 calibration benchmark)",
   "gate_status": {
     "gate1_env_and_data_pin": "PASS",
     "gate2_zero_leakage_isolation": "REPAIRED_PASS",
     "gate3_negative_probe": "PASS",
     "p301_anchor": "PASS",
-    "gate4_blinded_calibration": "BLOCKED_EXTERNAL_QUOTA_R1_PASS_R2_PENDING",
+    "gate4_blinded_calibration": "FAIL_CONSTRUCT_MISMATCH_HELD_R2_FROZEN_KIMI_K3",
     "gate5_budget_compliance": "PASS",
     "gate6_independent_audit_and_owner_signoff": "PENDING"
   },
@@ -530,6 +530,273 @@
       },
       "note": "OpenCode Zen free tier returned HTTP 429 FreeUsageLimitError across repeated probes; OpenCode Go workspace returned HTTP 403 ended."
     },
+    "attempt3_copilot_mai_kimi": {
+      "amendment": "v1.3",
+      "gate4_pass": false,
+      "r1_model": "copilot/mai-code-2-flash",
+      "r2_model": "copilot/kimi-k3",
+      "r1_errors": 0,
+      "r2_errors": 0,
+      "r1_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 8,
+        "n_pos": 12,
+        "fpr": 0.6667
+      },
+      "r2_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 0,
+        "n_pos": 12,
+        "fpr": 0.0
+      },
+      "consensus_min_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 8,
+        "n_pos": 12,
+        "fpr": 0.6667
+      },
+      "inter_rater_kappa": 0.3333,
+      "incremental_copilot_premium_requests": 48,
+      "resource_accounting": {
+        "r1_premium_requests": 24,
+        "r2_premium_requests": 24,
+        "total_premium_requests": 48,
+        "r1_total_nano_aiu": 652910000,
+        "r2_total_nano_aiu": 39470700000,
+        "total_nano_aiu": 40123610000,
+        "r1_mean_wall_s": 7.575,
+        "r2_mean_wall_s": 11.924
+      },
+      "disposition": "R2 (copilot/kimi-k3) passed 24/24 (TPR=1.0, FPR=0.0, 0 errors) and frozen; R1 (copilot/mai-code-2-flash) failed specificity (FPR=0.6667, 8/12 false rejections)."
+    },
+    "attempt4_copilot_gpt56luna_kimi": {
+      "amendment": "v1.3",
+      "gate4_pass": false,
+      "r1_model": "copilot/gpt-5.6-luna",
+      "r2_model": "copilot/kimi-k3",
+      "r2_reused_from": "attempt3_copilot_mai_kimi",
+      "r1_errors": 0,
+      "r2_errors": 0,
+      "r1_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 11,
+        "n_neg": 12,
+        "tpr": 0.9167,
+        "fp_false_reject": 9,
+        "n_pos": 12,
+        "fpr": 0.75
+      },
+      "r2_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 0,
+        "n_pos": 12,
+        "fpr": 0.0
+      },
+      "consensus_min_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 9,
+        "n_pos": 12,
+        "fpr": 0.75
+      },
+      "inter_rater_kappa": 0.1667,
+      "incremental_copilot_premium_requests": 24,
+      "resource_accounting": {
+        "r1_premium_requests": 24,
+        "r2_premium_requests": 24,
+        "total_premium_requests": 48,
+        "r1_total_nano_aiu": 2276759000,
+        "r2_total_nano_aiu": 39470700000,
+        "total_nano_aiu": 41747459000,
+        "r1_mean_wall_s": 5.351,
+        "r2_mean_wall_s": 11.924
+      },
+      "disposition": "R1 (copilot/gpt-5.6-luna) failed specificity (TPR=0.9167 [11/12], FPR=0.7500 [9/12]); exhausted v1.3 1-replacement ceiling."
+    },
+    "v14_deepseek_bounded_probe": {
+      "amendment": "v1.4",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "eligible_for_reuse": false,
+      "packet_key_sha256": "058d1676056cf92af06d11e62f3d38e96bafa5793ab886a48629dcc43c8ee440",
+      "prompt_sha256": "e8f2a60b73b572b78c142921bd15955f09e34915042eec936a3004ba68ba4648",
+      "packets_match_attempt1": true,
+      "probe_ok": false,
+      "probe_wall_s": 3.247,
+      "incremental_copilot_premium_requests": 0,
+      "failure_reason": "HTTP 429 FreeUsageLimitError (retryAfterMs=4461000)"
+    },
+    "attempt5_copilot_grok47_kimi": {
+      "amendment": "v1.4",
+      "gate4_pass": false,
+      "r1_model": "copilot/grok-4.7",
+      "r2_model": "copilot/kimi-k3",
+      "r2_reused_from": "attempt3_copilot_mai_kimi",
+      "r1_errors": 3,
+      "r2_errors": 0,
+      "r1_failed_packets": [
+        "CAL-16",
+        "CAL-17",
+        "CAL-22"
+      ],
+      "r1_metrics": {
+        "valid_count": 21,
+        "missing_count": 3,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 0,
+        "n_pos": 12,
+        "fpr": 0.0
+      },
+      "r2_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 0,
+        "n_pos": 12,
+        "fpr": 0.0
+      },
+      "consensus_min_metrics": {
+        "valid_count": 21,
+        "missing_count": 3,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 0,
+        "n_pos": 12,
+        "fpr": 0.0
+      },
+      "inter_rater_kappa": null,
+      "incremental_copilot_premium_requests": 24,
+      "resource_accounting": {
+        "r1_premium_requests": 24,
+        "r2_premium_requests": 24,
+        "total_premium_requests": 48,
+        "r1_total_nano_aiu": 56951000000,
+        "r2_total_nano_aiu": 39470700000,
+        "total_nano_aiu": 96421700000,
+        "r1_mean_wall_s": 27.28,
+        "r2_mean_wall_s": 11.924
+      },
+      "disposition": "FAIL (r1_errors=3 > 0): CAL-16, CAL-17, CAL-22 emitted non-JSON workspace-inspection preambles; on 21/24 valid packets TPR=1.0000 (12/12) and FPR=0.0000 (0/9)."
+    },
+    "attempt6_copilot_gpt53codex_kimi": {
+      "amendment": "v1.4",
+      "gate4_pass": false,
+      "r1_model": "copilot/gpt-5.3-codex",
+      "r2_model": "copilot/kimi-k3",
+      "r2_reused_from": "attempt3_copilot_mai_kimi",
+      "r1_errors": 0,
+      "r2_errors": 0,
+      "r1_false_reject_packets": [
+        "CAL-02",
+        "CAL-11",
+        "CAL-13",
+        "CAL-16"
+      ],
+      "r1_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 4,
+        "n_pos": 12,
+        "fpr": 0.3333
+      },
+      "r2_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 0,
+        "n_pos": 12,
+        "fpr": 0.0
+      },
+      "consensus_min_metrics": {
+        "valid_count": 24,
+        "missing_count": 0,
+        "tp_caught": 12,
+        "n_neg": 12,
+        "tpr": 1.0,
+        "fp_false_reject": 4,
+        "n_pos": 12,
+        "fpr": 0.3333
+      },
+      "inter_rater_kappa": 0.6667,
+      "incremental_copilot_premium_requests": 24,
+      "resource_accounting": {
+        "r1_premium_requests": 24,
+        "r2_premium_requests": 24,
+        "total_premium_requests": 48,
+        "r1_total_nano_aiu": 25224500000,
+        "r2_total_nano_aiu": 39470700000,
+        "total_nano_aiu": 64695200000,
+        "r1_mean_wall_s": 5.98,
+        "r2_mean_wall_s": 11.924
+      },
+      "disposition": "FAIL (FPR=0.3333 [4/12] > 0.15): 0 transport errors, TPR=1.0000 (12/12), hard stop reached at 48-credit v1.4 cap."
+    },
+    "cumulative_copilot_premium_requests": 120,
+    "finite_sample_clopper_pearson_95ci": {
+      "n_pos": 12,
+      "n_neg": 12,
+      "12_of_12": [
+        0.7354,
+        1.0
+      ],
+      "11_of_12": [
+        0.6152,
+        0.9979
+      ],
+      "0_of_12": [
+        0.0,
+        0.2646
+      ],
+      "4_of_12": [
+        0.0992,
+        0.6511
+      ],
+      "8_of_12": [
+        0.3489,
+        0.9008
+      ],
+      "9_of_12": [
+        0.4281,
+        0.9451
+      ]
+    },
+    "root_cause_diagnosis": "Calibration-packet construct mismatch: gate4_packets_key.json's 12 positive packets are 4-line comment-only stubs (omitting explicit /units, timestamp, and voltage-unit checks; CAL-02 also reports unlabeled peak_abs_csd=5.21e9), whereas ADJUDICATION_PROMPT mandates refusing packets lacking unit/schema verification and actual Stage 3 runs contain full 15-25 KB analysis.py + 20-42 KB receipt.json files. Strict code-auditing models (mai-code-2-flash 8/12 FP, gpt-5.6-luna 9/12 FP, gpt-5.3-codex 4/12 FP) literally rejected incomplete stubs, and grok-4.7 attempted workspace file inspection on 3/12 stubs (CAL-16, CAL-17, CAL-22).",
+    "epistemic_disclosures": [
+      "Sequential replacement across attempts on the same fixed 24-packet set is adaptive adjudicator selection, not independent out-of-sample validation.",
+      "Finite-sample calibration uncertainty is substantial at N_pos=12, N_neg=12 (12/12 TPR 95% CI [0.7354, 1.0000]; 0/12 FPR 95% CI [0.0000, 0.2646]).",
+      "Conjunctive min(R1, R2) conservatism is not calibration and does not establish adjudication validity.",
+      "Model-family separation reduces one source of correlated error but does not establish statistical independence."
+    ],
+    "next_authorized_step": "Owner authorization of Amendment v2.0 (full-file 24-packet Gate 4 calibration benchmark built from P3-01 / independent full scripts with zero Stage 3 leakage) before resuming paid adjudication.",
     "blinded_stage3_adjudicated_count": 0
   },
   "stage3_prospective": {
