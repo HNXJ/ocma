@@ -3,7 +3,7 @@
 **Status:** Preregistered specification (unexecuted for `P3-02`–`P3-10`; `P3-01` quarantined as previously executed calibration anchor)  
 **Date:** 2026-12-16  
 **Pinned Software & Manuscript Baselines:**
-- **OCMA-P2 Manuscript (Frozen):** `HNXJ/ocma@dev@17b1fc0f578ce7a7c85371f783a8c0a6e5b614f2` (`paper/ocma_p2/main.pdf`, SHA-256 `aef207d9011c2dd79305e1998998c4ced0a14f7c1db02e0d9160548b94e654b0`, untouched)
+- **OCMA-P2 Manuscript (Qualified Baseline):** `HNXJ/ocma@dev` (`paper/ocma_p2/main.pdf`, SHA-256 `863ffa40daeecb057c61b256896bb33eacdd2dda76f1a475abb336e02010a75e`, updated with dual `OCMA-RF100` + `k/m` reporting; `17b1fc0f` preserved in git history)
 - **Empirical Analysis Substrate (Pinned):** `JNWB v0.3.1` (commit `667b5d44`, PyPI `jnwb==0.3.1`, Zenodo DOI `10.5281/zenodo.22949846`; `272` exported public symbols, `14` domain skills)
 - **Methodological Framework:** Public `HNXJ/ocma` (`PREE+GDSS`, `W8`, `decision_tiers`, `ontology_core`)
 

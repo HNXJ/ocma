@@ -120,62 +120,106 @@ def make_fig1() -> None:
 
 
 def make_fig2() -> None:
-    """Fig 2: 10-paper computational replication matrix separating API vs scientific validity."""
-    papers = [
-        ("Jansen & Rit (1995)", "NMM column", "GAP (direct fn)", "PASS (5/5 seeds)", 0.25, 1.0),
-        ("Tahvili et al. (2026)", "Laminar AdEx", "PASS (P6 API)", "PASS v7 (lag 6.32–7.22 vs 8.5 ms)", 1.0, 1.0),
-        ("Brunel (2000)", "Sparse LIF", "PASS (API)", "Conditional (8/9 @ dt=0.5 ms)", 1.0, 0.6),
-        ("Izhikevich (2003)", "Spiking + net", "PASS (Fig. 3)", "9/12 v7 (N2 CV=0.40 fail)", 1.0, 0.55),
-        ("Liang et al. (2015)", "PK–NMM", "PASS (4/4 API)", "Mixed (adiabatic PE fail)", 1.0, 0.5),
-        ("Soplata et al. (2017)", "TC propofol", "PASS (HH API)", "Mixed (fresh-seed fail)", 1.0, 0.5),
-        ("Wacongne et al. (2012)", "Oddball MMN", "PASS (3/3 API)", "Mixed (all-seed fail)", 1.0, 0.5),
-        ("Potjans & Diesmann (2014)", "8-pop cortex", "PASS (API)", "Off (L2/3E, L5E, O-IE, CV)", 1.0, 0.25),
-        ("Vogels et al. (2011)", "iSTDP balance", "PASS (API)", "Off (E rate 4.13 vs 3 Hz)", 1.0, 0.25),
-        ("Destexhe (2009)", "AdEx AI state", "PASS (API)", "FAIL (0/5 seeds)", 1.0, 0.0),
-    ]
+    """Fig 2: 10-paper OCMA-RF100 quantitative fidelity decomposition + strict preregistered gates."""
+    import json
 
-    fig, ax = plt.subplots(figsize=(7.6, 4.35))
+    receipt_path = (
+        Path(__file__).resolve().parents[2]
+        / "evidence"
+        / "ocma2_fidelity"
+        / "ocma_rf100_council_2026-12-16.json"
+    )
+    receipt = json.loads(receipt_path.read_text())
+    meta = {
+        "brunel2000": ("Brunel (2000)", "PASS", "Cond. (9/9)", True, "cond"),
+        "caminos": ("Tahvili et al. (2026)", "PASS", "PASS v7 (4/5)", True, "pass"),
+        "liang2015_pknmm": ("Liang et al. (2015)", "PASS", "Mixed (4/5)", True, "cond"),
+        "jansenrit1995": ("Jansen & Rit (1995)", "GAP", "PASS (4/4)", False, "pass"),
+        "izhikevich2003": ("Izhikevich (2003)", "PASS", "9/12 v7", True, "cond"),
+        "vogels2011": ("Vogels et al. (2011)", "PASS", "Off (2/3)", True, "off"),
+        "wacongne2012": ("Wacongne et al. (2012)", "PASS", "Mixed (4/8)", True, "cond"),
+        "potjans2014": ("Potjans & Diesmann (2014)", "PASS", "Off (3/7)", True, "off"),
+        "soplata2017": ("Soplata et al. (2017)", "PASS", "Mixed (1/5)", True, "cond"),
+        "destexhe2009": ("Destexhe (2009)", "PASS", "FAIL (6/16; 0/5s)", True, "fail"),
+    }
+
+    papers = []
+    for row in receipt["papers"]:
+        pid = row["id"]
+        label, api_txt, gate_txt, api_ok, gtier = meta[pid]
+        rs = list(row["raters"].values())
+        a1 = float(np.mean([r["ax1"] for r in rs]))
+        a2 = float(np.mean([r["ax2"] for r in rs]))
+        a3 = float(np.mean([r["ax3"] for r in rs]))
+        a4 = float(row["ax4_deterministic"])
+        papers.append((
+            label, a1, a2, a3, a4,
+            int(row["total_median"]), int(row["total_min"]), int(row["total_max"]),
+            api_txt, gate_txt, api_ok, gtier,
+        ))
+
+    fig, (ax_bar, ax_gate) = plt.subplots(
+        1, 2, figsize=(7.6, 4.55), sharey=True,
+        gridspec_kw={"width_ratios": [1.75, 1.0], "wspace": 0.06},
+    )
     y = np.arange(len(papers))[::-1]
 
-    def color_for(val: float) -> str:
-        if val >= 0.95:
-            return TEAL
-        if val >= 0.45:
-            return GOLD
-        if val >= 0.20:
-            return SKY
-        return ORANGE
+    tier_colors = {"pass": TEAL, "cond": GOLD, "off": SKY, "fail": ORANGE}
 
-    for yi, (name, dom, api_txt, sci_txt, api_v, sci_v) in zip(y, papers):
-        ax.barh(yi, 0.92, left=0.04, height=0.72, color=color_for(api_v), alpha=0.24,
-                edgecolor=color_for(api_v), linewidth=1.1)
-        ax.text(0.50, yi, api_txt, ha="center", va="center", fontsize=7.6, color=DARK, fontweight="bold")
-        ax.barh(yi, 1.56, left=1.08, height=0.72, color=color_for(sci_v), alpha=0.28,
-                edgecolor=color_for(sci_v), linewidth=1.1)
-        ax.text(1.86, yi, sci_txt, ha="center", va="center", fontsize=7.4, color=DARK)
-        ax.text(2.74, yi, dom, ha="left", va="center", fontsize=7.5, color=MUTED)
+    ax1_vals = np.array([p[1] for p in papers])
+    ax2_vals = np.array([p[2] for p in papers])
+    ax3_vals = np.array([p[3] for p in papers])
+    ax4_vals = np.array([p[4] for p in papers])
 
-    ax.set_yticks(y)
-    ax.set_yticklabels([p[0] for p in papers], fontsize=8.0, fontweight="bold")
-    ax.set_xlim(0, 3.42)
-    ax.set_xticks([0.50, 1.86, 2.95])
-    ax.set_xticklabels(["Public-API Execution", "Preregistered Scientific Validity", "Model Class"],
-                       fontsize=8.3, fontweight="bold")
-    ax.xaxis.tick_top()
-    ax.tick_params(axis="both", length=0)
-    for spine in ["left", "bottom", "top", "right"]:
-        ax.spines[spine].set_visible(False)
+    h = 0.64
+    ax_bar.barh(y, ax1_vals, height=h, color=BLUE, alpha=0.88, label="Eq/Params (0–25)", zorder=2)
+    ax_bar.barh(y, ax2_vals, left=ax1_vals, height=h, color=SKY, alpha=0.92, label="API/Num (0–25)", zorder=2)
+    ax_bar.barh(y, ax3_vals, left=ax1_vals + ax2_vals, height=h, color=TEAL, alpha=0.88, label="Qual. Regimes (0–25)", zorder=2)
+    ax_bar.barh(y, ax4_vals, left=ax1_vals + ax2_vals + ax3_vals, height=h, color=GOLD, alpha=0.90, label="Quant. Tol. k/m (0–25)", zorder=2)
 
-    legend_handles = [
-        mpatches.Patch(facecolor=TEAL, alpha=0.35, edgecolor=TEAL, label="Pass"),
-        mpatches.Patch(facecolor=GOLD, alpha=0.35, edgecolor=GOLD, label="Conditional / Mixed"),
-        mpatches.Patch(facecolor=SKY, alpha=0.35, edgecolor=SKY, label="Off target / API gap"),
-        mpatches.Patch(facecolor=ORANGE, alpha=0.35, edgecolor=ORANGE, label="Preserved fail"),
-    ]
-    ax.legend(handles=legend_handles, loc="lower center", bbox_to_anchor=(0.48, -0.14),
-              ncol=4, frameon=False)
-    ax.set_title("JaxFNE v0.5.16 Ten-Paper Suite: Executable Code vs. Scientific Reproduction",
-                 pad=22, loc="center")
+    for yi, (_, a1, a2, a3, a4, med, lo, hi, api_txt, gate_txt, api_ok, gtier) in zip(y, papers):
+        mean_tot = a1 + a2 + a3 + a4
+        ax_bar.plot([lo, hi], [yi, yi], color=DARK, lw=1.35, solid_capstyle="round", zorder=3)
+        ax_bar.plot([lo, lo], [yi - 0.12, yi + 0.12], color=DARK, lw=1.15, zorder=3)
+        ax_bar.plot([hi, hi], [yi - 0.12, yi + 0.12], color=DARK, lw=1.15, zorder=3)
+        ax_bar.plot(med, yi, marker="D", markersize=3.8, markerfacecolor="white",
+                    markeredgecolor=DARK, markeredgewidth=1.0, zorder=4)
+        ax_bar.text(max(hi, mean_tot) + 1.8, yi, f"{med} [{lo}–{hi}]",
+                    ha="left", va="center", fontsize=7.3, fontweight="bold", color=DARK, zorder=5,
+                    bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none", alpha=1.0))
+
+        # Right panel: API badge + Strict Gate badge
+        ac = TEAL if api_ok else SKY
+        ax_gate.barh(yi, 0.72, left=0.04, height=h, color=ac, alpha=0.22, edgecolor=ac, lw=1.1)
+        ax_gate.text(0.40, yi, api_txt, ha="center", va="center", fontsize=7.3, fontweight="bold", color=DARK)
+
+        gc = tier_colors[gtier]
+        ax_gate.barh(yi, 1.54, left=0.86, height=h, color=gc, alpha=0.26, edgecolor=gc, lw=1.1)
+        ax_gate.text(1.63, yi, gate_txt, ha="center", va="center", fontsize=7.2, color=DARK)
+
+    suite_med = float(receipt["suite_summary"]["rf100_median_of_medians"])
+    ax_bar.axvline(suite_med, color=MUTED, ls="--", lw=1.0, zorder=1)
+    ax_bar.text(suite_med, 1.01, f"Med {int(suite_med)}",
+                transform=ax_bar.get_xaxis_transform(), clip_on=False,
+                ha="center", va="bottom", fontsize=7.0, color=MUTED)
+    ax_bar.set_yticks(y)
+    ax_bar.set_yticklabels([p[0] for p in papers], fontsize=7.9, fontweight="bold")
+    ax_bar.set_xlim(0, 118)
+    ax_bar.set_xticks([0, 25, 50, 75, 100])
+    ax_bar.set_xlabel("OCMA-RF100 Fidelity Score (median [min–max], 3 raters)")
+    ax_bar.set_title("A. Decomposed Quantitative Fidelity", loc="left", pad=15, fontsize=9.2)
+    ax_bar.tick_params(axis="y", length=0)
+
+    ax_gate.set_xlim(0, 2.46)
+    ax_gate.set_xticks([0.40, 1.63])
+    ax_gate.set_xticklabels(["API", "Strict Gate (k/m)"], fontsize=7.9, fontweight="bold")
+    ax_gate.xaxis.tick_top()
+    ax_gate.tick_params(axis="both", length=0)
+    ax_gate.set_title("B. Strict Gates", loc="left", pad=22, fontsize=9.2)
+    for sp in ["left", "bottom", "top", "right"]:
+        ax_gate.spines[sp].set_visible(False)
+
+    ax_bar.legend(loc="upper center", bbox_to_anchor=(0.68, -0.15), ncol=4, frameon=False, fontsize=7.3)
     _save(fig, "fig2_ten_paper_matrix")
 
 
