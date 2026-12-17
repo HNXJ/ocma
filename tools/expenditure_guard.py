@@ -110,7 +110,7 @@ class ExpenditureGuard:
                 os.close(fd)
 
     def _append_locked(self, record: dict[str, Any]) -> None:
-        line = json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n"
+        line = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
         fd = os.open(str(self.ledger_path), os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
         try:
             os.write(fd, line.encode("utf-8"))
@@ -200,9 +200,9 @@ class ExpenditureGuard:
         return {
             "authorized_cap": authorized_cap,
             "unit": unit,
-            "committed_billed": round(committed_billed, 6),
-            "in_flight_reserved": round(in_flight_reserved, 6),
-            "remaining_available": round(remaining, 6),
+            "committed_billed": committed_billed,
+            "in_flight_reserved": in_flight_reserved,
+            "remaining_available": remaining,
             "in_flight_ids": sorted(in_flight.keys()),
             "total_reserved_events": total_reserved_events,
             "total_settled_events": total_settled_events,
@@ -340,18 +340,18 @@ class ExpenditureGuard:
         kind: str = "primary",
         metadata: dict[str, Any] | None = None,
     ) -> Iterator[dict[str, Any]]:
-        """Reserve before yielding; auto-settle fail-closed if body raises before explicit settle."""
+        """Reserve before yielding; auto-settle fail-closed if body exits without settling."""
         rid = self.reserve(call_key=call_key, units=units, kind=kind, metadata=metadata)
         handle: dict[str, Any] = {"reservation_id": rid, "settled": False}
         try:
             yield handle
         except BaseException:
-            if not handle["settled"]:
+            if not handle["settled"] and rid in self.summary()["in_flight_ids"]:
                 self.settle(rid, billed_units=None, outcome="exception_fail_closed")
                 handle["settled"] = True
             raise
         else:
-            if not handle["settled"]:
+            if not handle["settled"] and rid in self.summary()["in_flight_ids"]:
                 self.settle(rid, billed_units=None, outcome="unsettled_fail_closed")
                 handle["settled"] = True
 

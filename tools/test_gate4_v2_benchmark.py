@@ -66,3 +66,13 @@ def test_gate4_v2_counterfactual_defects_differ_from_clean_bases() -> None:
             assert pkt["code_sha256"] not in clean_hashes
             assert pkt["paired_diff_line_count"] >= 4
             assert pkt["defect_signature"] in pkt["code"]
+
+
+def test_gate4_v2_fresh_holdout_seed_produces_disjoint_packets() -> None:
+    b1 = build_benchmark(seed=20261217)
+    b2 = build_benchmark(seed=20261218)
+    assert b1["locked_manifest_sha256"] != b2["locked_manifest_sha256"]
+    h1 = {p["code_sha256"] for p in b1["locked_gate4_v2_set"]}
+    h2 = {p["code_sha256"] for p in b2["locked_gate4_v2_set"]}
+    assert h1.isdisjoint(h2)
+

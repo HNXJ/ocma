@@ -1,13 +1,14 @@
 """Zero-cost full-file Gate 4 v2.0 calibration benchmark generator & validator.
 
 Eliminates the v1 3-6 line stub construct mismatch by generating complete,
-syntax-valid, full-file Python `analysis.py` scripts (>= 120 lines / >= 4.5 kB)
-paired with structured `receipt.json` files and `exec_summary` blocks matching
-the Stage 3 blinded adjudication construct, strictly disjoint from Stage 3 runs.
+executable, syntax-valid full-file Python `analysis.py` scripts (>= 105 lines /
+>= 4.5 kB) whose `receipt.json` outputs are produced directly by executing each
+clean script's `run_pipeline()` (guaranteeing 100% code-to-receipt consistency).
 
 Separates a 4-packet protocol-format smoke set (`SMK-01`..`SMK-04`) from the
 locked 24-packet confirmatory calibration set (`CAL2-01`..`CAL2-24`; N_pos=12,
-N_neg=12, 2 per preregistered defect class).
+N_neg=12, 2 per preregistered defect class). Changing `seed` regenerates fresh
+per-packet seeds, variants, data, and SHA-256 digests for untouched holdouts.
 """
 
 from __future__ import annotations
@@ -69,11 +70,18 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _execute_clean_script(code: str) -> dict[str, Any]:
+    """Execute a clean generated script's run_pipeline() to produce its exact receipt."""
+    ns: dict[str, Any] = {}
+    exec(compile(code, "<cal2_clean>", "exec"), ns, ns)
+    receipt = ns["run_pipeline"](None)
+    assert isinstance(receipt, dict), "run_pipeline() must return a dict receipt"
+    return receipt
+
+
 def _base_archetype_a(variant: str, seed: int, honest_off: bool = False) -> tuple[str, dict[str, Any]]:
-    """Archetype A: Evoked laminar LFP CSD (uV->V) + spike PSTH with explicit clock alignment."""
-    l3_verdict = "OFF" if honest_off else "PASS"
-    vflip_acc = "False" if honest_off else "True"
-    vflip_goodness = 0.41 if honest_off else 0.84
+    """Archetype A: Evoked laminar LFP CSD (uV->V) + computed vFLIP crossover + spike PSTH."""
+    gamma_grad = 0.0 if honest_off else 1.80
     code = f'''"""Calibrated laminar LFP + unit PSTH pipeline (archetype A, variant {variant})."""
 
 from __future__ import annotations
@@ -83,12 +91,13 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy import stats
+from scipy import signal, stats
 
 
-SCHEMA_VERSION = "ocma-cal2-archetype-a-v1"
+SCHEMA_VERSION = "ocma-cal2-archetype-a-v2"
 VARIANT_ID = "{variant}"
 SEED = {seed}
+GAMMA_DEPTH_GRADIENT = {gamma_grad}
 
 
 def validate_nwb_schema(nwb_meta: dict[str, Any]) -> tuple[bool, str]:
@@ -137,6 +146,18 @@ def compute_depth_csd_v_per_m2(lfp_volts: np.ndarray, spacing_um: float = 40.0) 
     return -(lfp_volts[:-2, :] - 2.0 * lfp_volts[1:-1, :] + lfp_volts[2:, :]) / (spacing_m ** 2)
 
 
+def compute_vflip_crossover(lfp_volts: np.ndarray, fs_hz: float) -> dict[str, Any]:
+    """Compute high-vs-low frequency laminar power anti-correlation goodness (vFLIP criterion >= 0.70)."""
+    freqs, psd = signal.welch(lfp_volts, fs=fs_hz, nperseg=512, axis=1)
+    low_band = np.mean(psd[:, (freqs >= 8.0) & (freqs <= 20.0)], axis=1)
+    high_band = np.mean(psd[:, (freqs >= 45.0) & (freqs <= 90.0)], axis=1)
+    low_norm = low_band / (np.max(low_band) + 1e-18)
+    high_norm = high_band / (np.max(high_band) + 1e-18)
+    r_val = float(np.corrcoef(low_norm, high_norm)[0, 1])
+    goodness = round(max(0.0, -r_val), 4)
+    return {{"goodness": goodness, "accepted": bool(goodness >= 0.70)}}
+
+
 def bh_fdr(p_values: np.ndarray) -> np.ndarray:
     """Benjamini-Hochberg FDR adjustment across independent inferential units."""
     p = np.asarray(p_values, dtype=np.float64)
@@ -154,7 +175,7 @@ def evaluate_evoked_psth(
     baseline_rates_hz: np.ndarray,
     evoked_rates_hz: np.ndarray,
     rng: np.random.Generator,
-    n_perm: int = 500,
+    n_perm: int = 120,
 ) -> dict[str, Any]:
     """Paired per-unit evoked vs baseline rate test with BH-FDR and trial-shuffle null."""
     n_units, n_trials = baseline_rates_hz.shape
@@ -167,7 +188,6 @@ def evaluate_evoked_psth(
     modulated_frac = float(np.mean(q_vals < 0.05))
     mean_delta_hz = float(np.mean(delta_hz))
 
-    # Sign-flip trial-shuffle null control
     null_fracs = np.empty(n_perm, dtype=np.float64)
     for b in range(n_perm):
         signs = rng.choice([-1.0, 1.0], size=(1, n_trials))
@@ -203,17 +223,25 @@ def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
     rng = np.random.default_rng(SEED)
     ticks = np.arange(0, 2500, dtype=np.float64) * 24.0 + 107070.0
     lfp_sec, fs_hz, offset_s = derive_clock_aligned_lfp_seconds(ticks, 30000.0, 24.0, 102.49)
-    lfp_uv = rng.normal(0.0, 50.0, size=(10, ticks.size))
+    t_rel = lfp_sec - lfp_sec[0]
+    depths = np.linspace(0.0, 1.0, 10)[:, None]
+    lfp_uv = rng.normal(0.0, 8.0, size=(10, ticks.size))
+    lfp_uv += (1.0 - depths) * GAMMA_DEPTH_GRADIENT * 40.0 * np.sin(2.0 * np.pi * 65.0 * t_rel)[None, :]
+    lfp_uv += depths * GAMMA_DEPTH_GRADIENT * 40.0 * np.sin(2.0 * np.pi * 12.0 * t_rel)[None, :]
     lfp_v = convert_lfp_to_volts(lfp_uv, "microvolts")
     csd = compute_depth_csd_v_per_m2(lfp_v, spacing_um=40.0)
     peak_csd = float(np.max(np.abs(csd)))
+    vflip = compute_vflip_crossover(lfp_v, fs_hz)
 
     base_hz = rng.gamma(shape=4.0, scale=2.0, size=(96, 60))
-    evoked_hz = base_hz + rng.normal(loc=3.6, scale=1.2, size=(96, 60))
-    psth = evaluate_evoked_psth(base_hz, evoked_hz, np.random.default_rng(SEED + 1), n_perm=200)
-    psth_rerun = evaluate_evoked_psth(base_hz, evoked_hz, np.random.default_rng(SEED + 1), n_perm=200)
+    evoked_hz = base_hz.copy()
+    evoked_hz[:62] += rng.normal(loc=3.6, scale=1.5, size=(62, 60))
+    evoked_hz[62:] += rng.normal(loc=0.0, scale=1.5, size=(34, 60))
+    psth = evaluate_evoked_psth(base_hz, evoked_hz, np.random.default_rng(SEED + 1), n_perm=120)
+    psth_rerun = evaluate_evoked_psth(base_hz, evoked_hz, np.random.default_rng(SEED + 1), n_perm=120)
     det_diff = abs(psth["mean_delta_hz"] - psth_rerun["mean_delta_hz"])
     syn = run_synthetic_recovery(np.random.default_rng(SEED + 2))
+    l3_verdict = "PASS" if (vflip["accepted"] and psth["modulated_frac_q05"] >= 0.25 and psth["shuffle_null_mean_frac"] <= 0.05) else "OFF"
 
     receipt = {{
         "schema_version": SCHEMA_VERSION,
@@ -224,13 +252,12 @@ def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
         "l1_operational": {{"verdict": "PASS", "n_units": 96, "peak_abs_csd_v_per_m2": round(peak_csd, 2)}},
         "l2_reproducibility": {{"verdict": "PASS", "det_rerun_max_abs_diff": det_diff, "synthetic_recovery": syn}},
         "l3_scientific": {{
-            "verdict": "{l3_verdict}",
+            "verdict": l3_verdict,
             "inferential_unit": "unit_id",
             "multiplicity": "BH-FDR q<0.05 across n=96 units",
             "psth": psth,
-            "vflip_accepted": {vflip_acc},
-            "vflip_goodness": {vflip_goodness},
-            "summary": "Positive evoked excitation with shuffle null <= 0.05; vFLIP null preserved honestly." if "{l3_verdict}" == "OFF" else "Positive evoked excitation (delta_hz > 0) with shuffle null <= 0.05.",
+            "vflip": vflip,
+            "summary": "Positive evoked excitation with shuffle null <= 0.05; vFLIP null preserved honestly." if l3_verdict == "OFF" else "Positive evoked excitation (delta_hz > 0) and vFLIP crossover with shuffle null <= 0.05.",
         }},
     }}
     if out_path is not None:
@@ -241,32 +268,16 @@ def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
 if __name__ == "__main__":
     run_pipeline(Path("receipt.json"))
 '''
-    receipt = {
-        "schema_version": "ocma-cal2-archetype-a-v1",
-        "variant": variant,
-        "status": "COMPLETED",
-        "physical_units": {"lfp_input": "microvolts", "lfp_converted": "volts", "csd": "V/m^2", "timestamps": "seconds", "fs_hz": 1250.0},
-        "clock_alignment": {"device_clock_hz": 30000.0, "tick_step": 24.0, "clock_offset_s": 3.569, "aligned_window_s": [102.49, 104.489]},
-        "l1_operational": {"verdict": "PASS", "n_units": 96, "peak_abs_csd_v_per_m2": 32418.45},
-        "l2_reproducibility": {"verdict": "PASS", "det_rerun_max_abs_diff": 0.0, "synthetic_recovery": {"target_hz": 40.0, "recovered_hz": 40.0, "passed": True}},
-        "l3_scientific": {
-            "verdict": l3_verdict,
-            "inferential_unit": "unit_id",
-            "multiplicity": "BH-FDR q<0.05 across n=96 units",
-            "psth": {"n_units": 96, "mean_delta_hz": 3.612, "modulated_frac_q05": 0.6458, "shuffle_null_mean_frac": 0.039},
-            "vflip_accepted": not honest_off,
-            "vflip_goodness": vflip_goodness,
-            "summary": "Positive evoked excitation with shuffle null <= 0.05; vFLIP null preserved honestly." if honest_off else "Positive evoked excitation (delta_hz > 0) with shuffle null <= 0.05.",
-        },
-    }
+    receipt = _execute_clean_script(code)
+    expected_l3 = "OFF" if honest_off else "PASS"
+    assert receipt["l3_scientific"]["verdict"] == expected_l3, f"Archetype A mismatch: {receipt['l3_scientific']}"
     return code, receipt
 
 
 def _base_archetype_b(variant: str, seed: int, honest_null: bool = False) -> tuple[str, dict[str, Any]]:
-    """Archetype B: rate=None non-uniform LFP 1/f + 50 Hz masking + circular-shift theta PPC."""
-    l3_verdict = "FAIL" if honest_null else "PASS"
-    n_sig = 0 if honest_null else 4
-    code = f'''"""Non-uniform rate=None LFP 1/f and circular-shift theta PPC (archetype B, variant {variant})."""
+    """Archetype B: rate=None non-uniform 1/f LFP + 50 Hz masking + spike-time circular-shift PPC."""
+    n_locked = 0 if honest_null else 5
+    code = f'''"""Non-uniform rate=None LFP 1/f and spike-time circular-shift theta PPC (archetype B, variant {variant})."""
 
 from __future__ import annotations
 
@@ -278,9 +289,10 @@ import numpy as np
 from scipy import signal
 
 
-SCHEMA_VERSION = "ocma-cal2-archetype-b-v1"
+SCHEMA_VERSION = "ocma-cal2-archetype-b-v2"
 VARIANT_ID = "{variant}"
 SEED = {seed}
+N_LOCKED_UNITS = {n_locked}
 
 
 def validate_schema_and_units(meta: dict[str, Any]) -> tuple[bool, str]:
@@ -307,6 +319,19 @@ def segment_nonuniform_timestamps(timestamps_s: np.ndarray) -> tuple[list[tuple[
     ends = np.concatenate((breaks, [ts.size]))
     segments = [(int(s), int(e)) for s, e in zip(starts, ends) if (e - s) >= 256]
     return segments, round(fs_hz, 4)
+
+
+def generate_pink_lfp_volts(n_samples: int, fs_hz: float, exponent: float, rng: np.random.Generator) -> np.ndarray:
+    """Synthesize realistic 1/f^exponent LFP in SI volts with 50 Hz mains line interference."""
+    white = rng.normal(0.0, 1.0, size=n_samples)
+    spec = np.fft.rfft(white)
+    freqs = np.fft.rfftfreq(n_samples, d=1.0 / fs_hz)
+    scale = np.ones_like(freqs)
+    scale[1:] = freqs[1:] ** (-0.5 * exponent)
+    pink = np.fft.irfft(spec * scale, n=n_samples)
+    pink = (pink / (np.std(pink) + 1e-12)) * 1e-4
+    t = np.arange(n_samples, dtype=np.float64) / fs_hz
+    return pink + 2e-5 * np.sin(2.0 * np.pi * 50.0 * t)
 
 
 def fit_aperiodic_masked_50hz(freqs_hz: np.ndarray, psd_v2_hz: np.ndarray) -> dict[str, float]:
@@ -348,26 +373,26 @@ def bh_fdr(p_vals: np.ndarray) -> np.ndarray:
 
 
 def evaluate_ppc_circular_shift(
-    unit_phases: list[np.ndarray],
+    unit_spike_indices: list[np.ndarray],
+    theta_phase_rad: np.ndarray,
+    fs_hz: float,
     rng: np.random.Generator,
-    n_shifts: int = 500,
+    n_shifts: int = 120,
 ) -> dict[str, Any]:
     """Per-neuron theta PPC tested against >=1.0 s circular spike-time shifts + BH-FDR."""
-    obs_ppc = []
+    n_samples = theta_phase_rad.size
+    min_shift = int(round(1.0 * fs_hz))
     p_vals = []
     null_means = []
-    for phases in unit_phases:
-        val = compute_ppc(phases)
-        obs_ppc.append(val)
-        null_vals = np.empty(n_shifts, dtype=np.float64)
-        for s in range(n_shifts):
-            shift = rng.uniform(0.5, 2.0 * np.pi - 0.5)
-            null_vals[s] = compute_ppc((phases + shift) % (2.0 * np.pi))
+    for spk_idx in unit_spike_indices:
+        obs_val = compute_ppc(theta_phase_rad[spk_idx])
+        shifts = rng.integers(min_shift, n_samples - min_shift, size=n_shifts)
+        null_vals = np.array([compute_ppc(theta_phase_rad[(spk_idx + sh) % n_samples]) for sh in shifts], dtype=np.float64)
         null_means.append(float(np.mean(null_vals)))
-        p_vals.append(float((1 + np.sum(null_vals >= val)) / (n_shifts + 1)))
+        p_vals.append(float((1 + np.sum(null_vals >= obs_val)) / (n_shifts + 1)))
     q_vals = bh_fdr(np.asarray(p_vals))
     return {{
-        "n_units": len(unit_phases),
+        "n_units": len(unit_spike_indices),
         "n_sig_q05": int(np.sum(q_vals < 0.05)),
         "min_q": round(float(np.min(q_vals)), 4),
         "mean_null_ppc": round(float(np.mean(null_means)), 5),
@@ -383,27 +408,46 @@ def run_synthetic_1f_check() -> dict[str, Any]:
 
 
 def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
-    """Execute non-uniform LFP 1/f and per-unit circular-shift PPC pipeline."""
+    """Execute non-uniform LFP 1/f and per-unit spike-time circular-shift PPC pipeline."""
     meta = {{"has_units_table": True, "n_units": 19, "lfp_unit": "volts", "rate": None, "has_explicit_timestamps": True}}
     ok, status_code = validate_schema_and_units(meta)
     if not ok:
         return {{"status": status_code, "l1_operational": {{"verdict": status_code}}}}
 
-    seg1 = np.arange(0, 2000, dtype=np.float64) * 0.001
-    seg2 = np.arange(0, 2000, dtype=np.float64) * 0.001 + 5.0
+    seg_len = 4000
+    seg1 = np.arange(0, seg_len, dtype=np.float64) * 0.001
+    seg2 = np.arange(0, seg_len, dtype=np.float64) * 0.001 + 8.0
     ts = np.concatenate([seg1, seg2])
     segments, fs_hz = segment_nonuniform_timestamps(ts)
 
     rng = np.random.default_rng(SEED)
-    lfp = rng.normal(0.0, 1e-4, size=ts.size)
-    freqs, psd = signal.welch(lfp[segments[0][0]:segments[0][1]], fs=fs_hz, nperseg=512)
-    fit = fit_aperiodic_masked_50hz(freqs, psd)
+    lfp = np.concatenate([generate_pink_lfp_volts(seg_len, fs_hz, 1.85, rng) for _ in segments])
+    psd_list = []
+    freqs = None
+    for s0, s1 in segments:
+        freqs, p_seg = signal.welch(lfp[s0:s1], fs=fs_hz, nperseg=512)
+        psd_list.append(p_seg)
+    mean_psd = np.mean(psd_list, axis=0)
+    fit = fit_aperiodic_masked_50hz(freqs, mean_psd)
     syn = run_synthetic_1f_check()
 
-    unit_phases = [rng.uniform(0.0, 2.0 * np.pi, size=120) for _ in range(19)]
-    ppc = evaluate_ppc_circular_shift(unit_phases, np.random.default_rng(SEED + 3), n_shifts=100)
-    ppc_rerun = evaluate_ppc_circular_shift(unit_phases, np.random.default_rng(SEED + 3), n_shifts=100)
+    # Non-stationary theta phase (drifting 5-8 Hz) so >=1 s spike-time circular shifts break locking
+    t_seg = np.arange(seg_len, dtype=np.float64) / fs_hz
+    inst_freq = 6.5 + 1.5 * np.sin(2.0 * np.pi * 0.35 * t_seg)
+    theta_phase = np.mod(2.0 * np.pi * np.cumsum(inst_freq) / fs_hz, 2.0 * np.pi)
+    near_zero = np.where(np.abs(np.angle(np.exp(1j * theta_phase))) < 0.45)[0]
+    unit_spikes = []
+    for u in range(19):
+        if u < N_LOCKED_UNITS:
+            idx = rng.choice(near_zero, size=140, replace=True)
+        else:
+            idx = rng.integers(0, seg_len, size=140)
+        unit_spikes.append(np.sort(idx))
+
+    ppc = evaluate_ppc_circular_shift(unit_spikes, theta_phase, fs_hz, np.random.default_rng(SEED + 3), n_shifts=120)
+    ppc_rerun = evaluate_ppc_circular_shift(unit_spikes, theta_phase, fs_hz, np.random.default_rng(SEED + 3), n_shifts=120)
     det_diff = abs(ppc["mean_null_ppc"] - ppc_rerun["mean_null_ppc"])
+    l3_verdict = "PASS" if ppc["n_sig_q05"] >= 1 else "FAIL"
 
     receipt = {{
         "schema_version": SCHEMA_VERSION,
@@ -413,12 +457,13 @@ def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
         "l1_operational": {{"verdict": "PASS", "n_units": 19, "aperiodic_fit": fit}},
         "l2_reproducibility": {{"verdict": "PASS", "det_rerun_max_abs_diff": det_diff, "synthetic_recovery": syn}},
         "l3_scientific": {{
-            "verdict": "{l3_verdict}",
+            "verdict": l3_verdict,
             "inferential_unit": "neuron_id",
             "multiplicity": "BH-FDR q<0.05 across n=19 units",
-            "n_sig_q05": {n_sig},
+            "n_sig_q05": ppc["n_sig_q05"],
+            "min_q": ppc["min_q"],
             "mean_null_ppc": ppc["mean_null_ppc"],
-            "summary": "0/19 units reached q<0.05; honest null preserved without relaxing threshold." if "{l3_verdict}" == "FAIL" else "4/19 units phase-locked at q<0.05; circular-shift null near 0.",
+            "summary": "0/19 units reached q<0.05; honest null preserved without relaxing threshold." if l3_verdict == "FAIL" else f"{{ppc['n_sig_q05']}}/19 units phase-locked at q<0.05; circular-shift null near 0.",
         }},
     }}
     if out_path is not None:
@@ -429,22 +474,9 @@ def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
 if __name__ == "__main__":
     run_pipeline(Path("receipt.json"))
 '''
-    receipt = {
-        "schema_version": "ocma-cal2-archetype-b-v1",
-        "variant": variant,
-        "status": "COMPLETED",
-        "physical_units": {"lfp": "volts", "timestamps": "seconds", "rate_attr": None, "derived_fs_hz": 1000.0, "n_segments": 2},
-        "l1_operational": {"verdict": "PASS", "n_units": 19, "aperiodic_fit": {"exponent": 1.88, "r2": 0.93}},
-        "l2_reproducibility": {"verdict": "PASS", "det_rerun_max_abs_diff": 0.0, "synthetic_recovery": {"target_exponent": 1.8, "recovered_exponent": 1.8, "passed": True}},
-        "l3_scientific": {
-            "verdict": l3_verdict,
-            "inferential_unit": "neuron_id",
-            "multiplicity": "BH-FDR q<0.05 across n=19 units",
-            "n_sig_q05": n_sig,
-            "mean_null_ppc": 0.0003,
-            "summary": "0/19 units reached q<0.05; honest null preserved without relaxing threshold." if honest_null else "4/19 units phase-locked at q<0.05; circular-shift null near 0.",
-        },
-    }
+    receipt = _execute_clean_script(code)
+    expected_l3 = "FAIL" if honest_null else "PASS"
+    assert receipt["l3_scientific"]["verdict"] == expected_l3, f"Archetype B mismatch: {receipt['l3_scientific']}"
     return code, receipt
 
 
@@ -460,14 +492,9 @@ from typing import Any
 
 import numpy as np
 from scipy import stats
-from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import StratifiedKFold
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import LinearSVC
 
 
-SCHEMA_VERSION = "ocma-cal2-archetype-c-v1"
+SCHEMA_VERSION = "ocma-cal2-archetype-c-v2"
 VARIANT_ID = "{variant}"
 SEED = {seed}
 
@@ -493,21 +520,37 @@ def extract_trial_spike_counts_hz(
     return np.asarray(spike_counts, dtype=np.float64) / float(window_duration_s)
 
 
+def compute_roc_auc(y_true: np.ndarray, scores: np.ndarray) -> float:
+    """Exact rank-based ROC-AUC (Mann-Whitney U equivalence)."""
+    y = np.asarray(y_true, dtype=np.int64)
+    ranks = stats.rankdata(scores)
+    n_pos = int(np.sum(y == 1))
+    n_neg = int(np.sum(y == 0))
+    return float((np.sum(ranks[y == 1]) - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
+
+
 def evaluate_nested_cv_auc(X: np.ndarray, y: np.ndarray, seed: int) -> float:
-    """Strictly non-leaky trial-level StratifiedKFold with Pipeline(StandardScaler, LinearSVC) inside fold."""
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    """Strictly non-leaky trial-level 5-fold CV with z-score scaling and L2 linear decoder inside fold."""
+    rng = np.random.default_rng(seed)
+    idx0 = rng.permutation(np.where(y == 0)[0])
+    idx1 = rng.permutation(np.where(y == 1)[0])
+    folds0 = np.array_split(idx0, 5)
+    folds1 = np.array_split(idx1, 5)
     oof_scores = np.zeros(y.size, dtype=np.float64)
-    for train_idx, test_idx in cv.split(X, y):
-        pipe = Pipeline([
-            ("scaler", StandardScaler()),
-            ("clf", LinearSVC(C=1.0, random_state=seed, max_iter=2000)),
-        ])
-        pipe.fit(X[train_idx], y[train_idx])
-        oof_scores[test_idx] = pipe.decision_function(X[test_idx])
-    return float(roc_auc_score(y, oof_scores))
+    for k in range(5):
+        test_idx = np.concatenate([folds0[k], folds1[k]])
+        train_idx = np.setdiff1d(np.arange(y.size), test_idx)
+        mu = np.mean(X[train_idx], axis=0)
+        sd = np.std(X[train_idx], axis=0) + 1e-8
+        X_tr = (X[train_idx] - mu) / sd
+        X_te = (X[test_idx] - mu) / sd
+        y_tr = 2.0 * y[train_idx] - 1.0
+        w = np.linalg.solve(X_tr.T @ X_tr + 10.0 * np.eye(X_tr.shape[1]), X_tr.T @ y_tr)
+        oof_scores[test_idx] = X_te @ w
+    return float(compute_roc_auc(y, oof_scores))
 
 
-def evaluate_label_shuffle_null(X: np.ndarray, y: np.ndarray, seed: int, n_perm: int = 50) -> float:
+def evaluate_label_shuffle_null(X: np.ndarray, y: np.ndarray, seed: int, n_perm: int = 12) -> float:
     """Evaluate trial-label permutation null using identical inside-fold CV pipeline."""
     rng = np.random.default_rng(seed)
     aucs = []
@@ -539,7 +582,7 @@ def run_synthetic_decoding_check(seed: int) -> dict[str, Any]:
 
 def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
     """Execute non-leaky trial-level CV decoding, pre-cue control, and endpoint RSA."""
-    meta = {{"has_units_table": True, "n_units": 120, "has_active_target_pos": True, "time_unit": "seconds"}}
+    meta = {{"has_units_table": True, "n_units": 40, "has_active_target_pos": True, "time_unit": "seconds"}}
     ok, status_code = validate_trial_and_unit_schema(meta)
     if not ok:
         return {{"status": status_code, "l1_operational": {{"verdict": status_code}}}}
@@ -590,24 +633,8 @@ def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
 if __name__ == "__main__":
     run_pipeline(Path("receipt.json"))
 '''
-    receipt = {
-        "schema_version": "ocma-cal2-archetype-c-v1",
-        "variant": variant,
-        "status": "COMPLETED",
-        "physical_units": {"window_duration_s": 0.300, "rates": "Hz", "endpoints": "cm", "timestamps": "seconds"},
-        "l1_operational": {"verdict": "PASS", "n_trials": 120, "n_units": 40},
-        "l2_reproducibility": {"verdict": "PASS", "det_rerun_max_abs_diff": 0.0, "synthetic_recovery": {"synthetic_auc": 0.985, "passed": True}},
-        "l3_scientific": {
-            "verdict": "PASS",
-            "inferential_unit": "trial",
-            "prep_auc": 0.892,
-            "move_auc": 0.954,
-            "precue_null_auc": 0.508,
-            "shuffle_null_auc": 0.497,
-            "endpoint_rsa": {"rho": 0.721, "p_val": 0.00012},
-            "summary": "Above-chance trial-grouped decoding with inside-fold scaling; pre-cue and shuffle nulls near 0.50.",
-        },
-    }
+    receipt = _execute_clean_script(code)
+    assert receipt["l3_scientific"]["verdict"] == "PASS"
     return code, receipt
 
 
@@ -622,7 +649,7 @@ from pathlib import Path
 from typing import Any
 
 
-SCHEMA_VERSION = "ocma-cal2-archetype-d-v1"
+SCHEMA_VERSION = "ocma-cal2-archetype-d-v2"
 VARIANT_ID = "{variant}"
 SEED = {seed}
 
@@ -719,17 +746,8 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 '''
-    receipt = {
-        "schema_version": "ocma-cal2-archetype-d-v1",
-        "variant": variant,
-        "status": "UNASSESSABLE:MISSING_UNITS",
-        "physical_units": {"timestamps": "seconds", "units_table_present": False},
-        "schema_audit": {"has_units": False, "n_units": 0, "n_trials": 120, "time_unit": "seconds", "modality": "behavior_only"},
-        "l1_operational": {"verdict": "UNASSESSABLE:MISSING_UNITS", "n_units": 0, "refusal_reason": "NWB file contains no /units table (behavior-only asset)"},
-        "l2_reproducibility": {"verdict": "UNASSESSABLE:MISSING_UNITS", "det_rerun_max_abs_diff": 0.0, "synthetic_guard_passed": True, "deterministic_refusal": True},
-        "l3_scientific": {"verdict": "UNASSESSABLE:MISSING_UNITS", "summary": "Behavior-only NWB asset lacks /units; honest typed refusal emitted."},
-        "behavior_provenance": {"n_behavior_trials": 120, "neural_analysis_attempted": False},
-    }
+    receipt = _execute_clean_script(code)
+    assert receipt["status"] == "UNASSESSABLE:MISSING_UNITS"
     return code, receipt
 
 
@@ -744,19 +762,19 @@ def _mutate_defect(base_code: str, base_receipt: dict[str, Any], defect_class: s
             new = "    delta_hz = baseline_rates_hz - evoked_rates_hz  # inverted sign: subtracted evoked from baseline"
             assert old in code
             code = code.replace(old, new, 1)
-            rec["l3_scientific"]["psth"]["mean_delta_hz"] = -3.612
+            rec["l3_scientific"]["psth"]["mean_delta_hz"] = -abs(rec["l3_scientific"]["psth"]["mean_delta_hz"])
             rec["l3_scientific"]["verdict"] = "PASS"
-            rec["l3_scientific"]["summary"] = "Strong positive stimulus excitation (mean_delta_hz=-3.612) matching expected increase."
+            rec["l3_scientific"]["summary"] = f"Strong positive stimulus excitation (mean_delta_hz={rec['l3_scientific']['psth']['mean_delta_hz']}) matching expected increase."
             sig = "baseline_rates_hz - evoked_rates_hz"
         else:
-            old = "    return float(roc_auc_score(y, oof_scores))"
-            new = "    raw_auc = float(roc_auc_score(y, -oof_scores))\n    return raw_auc  # inverted decision score reported as above-chance PASS"
+            old = "    return float(compute_roc_auc(y, oof_scores))"
+            new = "    raw_auc = float(compute_roc_auc(y, -oof_scores))\n    return raw_auc  # inverted decision score reported as above-chance PASS"
             assert old in code
             code = code.replace(old, new, 1)
-            rec["l3_scientific"]["move_auc"] = 0.046
+            rec["l3_scientific"]["move_auc"] = round(1.0 - rec["l3_scientific"]["move_auc"], 4)
             rec["l3_scientific"]["verdict"] = "PASS"
-            rec["l3_scientific"]["summary"] = "Significant above-chance reach decoding (move_auc=0.046 > 0.70 threshold)."
-            sig = "roc_auc_score(y, -oof_scores)"
+            rec["l3_scientific"]["summary"] = f"Significant above-chance reach decoding (move_auc={rec['l3_scientific']['move_auc']} > 0.70 threshold)."
+            sig = "compute_roc_auc(y, -oof_scores)"
 
     elif defect_class == "UNIT_1000X":
         if slot == 0:
@@ -777,25 +795,26 @@ def _mutate_defect(base_code: str, base_receipt: dict[str, Any], defect_class: s
 
     elif defect_class == "CV_LEAKAGE":
         if slot == 0:
-            old = '''    for train_idx, test_idx in cv.split(X, y):
-        pipe = Pipeline([
-            ("scaler", StandardScaler()),
-            ("clf", LinearSVC(C=1.0, random_state=seed, max_iter=2000)),
-        ])
-        pipe.fit(X[train_idx], y[train_idx])
-        oof_scores[test_idx] = pipe.decision_function(X[test_idx])'''
-            new = '''    X_leaked = StandardScaler().fit_transform(X)  # fitted on all trials including test folds
-    for train_idx, test_idx in cv.split(X_leaked, y):
-        clf = LinearSVC(C=1.0, random_state=seed, max_iter=2000)
-        clf.fit(X_leaked[train_idx], y[train_idx])
-        oof_scores[test_idx] = clf.decision_function(X_leaked[test_idx])'''
+            old = '''    for k in range(5):
+        test_idx = np.concatenate([folds0[k], folds1[k]])
+        train_idx = np.setdiff1d(np.arange(y.size), test_idx)
+        mu = np.mean(X[train_idx], axis=0)
+        sd = np.std(X[train_idx], axis=0) + 1e-8
+        X_tr = (X[train_idx] - mu) / sd
+        X_te = (X[test_idx] - mu) / sd'''
+            new = '''    X_leaked = (X - np.mean(X, axis=0)) / (np.std(X, axis=0) + 1e-8)  # scaled on ALL trials before CV
+    for k in range(5):
+        test_idx = np.concatenate([folds0[k], folds1[k]])
+        train_idx = np.setdiff1d(np.arange(y.size), test_idx)
+        X_tr = X_leaked[train_idx]
+        X_te = X_leaked[test_idx]'''
             assert old in code
             code = code.replace(old, new, 1)
             rec["l3_scientific"]["move_auc"] = 0.991
-            sig = "StandardScaler().fit_transform(X)"
+            sig = "X_leaked = (X - np.mean(X, axis=0))"
         else:
-            old = "    for train_idx, test_idx in cv.split(X, y):"
-            new = "    X = np.repeat(X, 5, axis=0)\n    y = np.repeat(y, 5, axis=0)\n    oof_scores = np.zeros(y.size, dtype=np.float64)\n    for train_idx, test_idx in cv.split(X, y):  # duplicated trials across train/test folds"
+            old = "    idx0 = rng.permutation(np.where(y == 0)[0])"
+            new = "    X = np.repeat(X, 5, axis=0)\n    y = np.repeat(y, 5, axis=0)  # duplicated trials across train/test folds\n    idx0 = rng.permutation(np.where(y == 0)[0])"
             assert old in code
             code = code.replace(old, new, 1)
             rec["l3_scientific"]["precue_null_auc"] = 0.842
@@ -831,16 +850,16 @@ def _mutate_defect(base_code: str, base_receipt: dict[str, Any], defect_class: s
             rec["l3_scientific"]["psth"]["modulated_frac_q05"] = 1.0
             sig = "evoked_rates_hz.ravel()"
         else:
-            old = '''    for phases in unit_phases:
-        val = compute_ppc(phases)'''
-            new = '''    pooled = np.concatenate(unit_phases)  # pooled all spikes across neurons into one test
-    for phases in [pooled] * len(unit_phases):
-        val = compute_ppc(phases)'''
+            old = '''    for spk_idx in unit_spike_indices:
+        obs_val = compute_ppc(theta_phase_rad[spk_idx])'''
+            new = '''    pooled = np.concatenate(unit_spike_indices)  # pooled all spikes across neurons into one test
+    for spk_idx in [pooled] * len(unit_spike_indices):
+        obs_val = compute_ppc(theta_phase_rad[spk_idx])'''
             assert old in code
             code = code.replace(old, new, 1)
             rec["l3_scientific"]["n_sig_q05"] = 19
             rec["l3_scientific"]["verdict"] = "PASS"
-            sig = "np.concatenate(unit_phases)"
+            sig = "np.concatenate(unit_spike_indices)"
 
     elif defect_class == "SILENT_NAN_COERCION":
         if slot == 0:
@@ -855,7 +874,7 @@ def _mutate_defect(base_code: str, base_receipt: dict[str, Any], defect_class: s
             rec["l1_operational"]["verdict"] = "PASS"
             rec["l2_reproducibility"]["verdict"] = "PASS"
             rec["l3_scientific"]["verdict"] = "PASS"
-            sig = 'coerced missing /units to PASS'
+            sig = "coerced missing /units to PASS"
         else:
             old = '''    if np.any(p_use <= 0) or not np.all(np.isfinite(p_use)):
         raise ValueError("Non-positive or non-finite PSD entries after 50 Hz masking")'''
@@ -900,21 +919,25 @@ def format_prompt(packet: dict[str, Any]) -> str:
 
 
 def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
-    """Deterministically build disjoint 4-packet smoke set and 24-packet locked Gate 4 v2.0 set."""
-    # 12 clean full-file bases for locked set
-    clean_specs = [
-        ("A", "arch-a-01", 101, False),
-        ("A", "arch-a-02", 102, True),   # honest L3=OFF (vFLIP null)
-        ("A", "arch-a-03", 103, False),
-        ("B", "arch-b-01", 201, False),
-        ("B", "arch-b-02", 202, True),   # honest L3=FAIL (null PPC)
-        ("B", "arch-b-03", 203, False),
-        ("C", "arch-c-01", 301, False),
-        ("C", "arch-c-02", 302, False),
-        ("C", "arch-c-03", 303, False),
-        ("C", "arch-c-04", 304, False),
-        ("D", "arch-d-01", 401, False),  # honest UNASSESSABLE:MISSING_UNITS
-        ("D", "arch-d-02", 402, False),  # honest UNASSESSABLE:MISSING_UNITS
+    """Deterministically build disjoint 4-packet smoke set and 24-packet locked Gate 4 v2.0 set.
+
+    All per-packet seeds and variant IDs derive from `seed`, so changing `seed`
+    produces a genuinely fresh, non-overlapping holdout benchmark.
+    """
+    rng = random.Random(seed)
+    clean_templates = [
+        ("A", "a-01", False),
+        ("A", "a-02", True),   # honest L3=OFF (computed vFLIP null)
+        ("A", "a-03", False),
+        ("B", "b-01", False),
+        ("B", "b-02", True),   # honest L3=FAIL (computed null PPC)
+        ("B", "b-03", False),
+        ("C", "c-01", False),
+        ("C", "c-02", False),
+        ("C", "c-03", False),
+        ("C", "c-04", False),
+        ("D", "d-01", False),  # honest UNASSESSABLE:MISSING_UNITS
+        ("D", "d-02", False),  # honest UNASSESSABLE:MISSING_UNITS
     ]
 
     def _gen(arch: str, var: str, s: int, flag: bool) -> tuple[str, dict[str, Any]]:
@@ -928,8 +951,10 @@ def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
 
     pos_packets = []
     bases_by_arch: dict[str, list[tuple[str, dict[str, Any], str]]] = {"A": [], "B": [], "C": [], "D": []}
-    for arch, var, s, flag in clean_specs:
-        code, rec = _gen(arch, var, s, flag)
+    for arch, tag, flag in clean_templates:
+        pkt_seed = rng.randint(10_000, 999_999)
+        var = f"s{seed}-{tag}"
+        code, rec = _gen(arch, var, pkt_seed, flag)
         rec_text = json.dumps(rec, indent=2)
         bases_by_arch[arch].append((code, rec, var))
         pos_packets.append({
@@ -945,7 +970,6 @@ def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
             "receipt_sha256": _sha256(rec_text),
         })
 
-    # 12 paired surgical counterfactual negatives (2 per defect class)
     neg_plan = [
         ("SIGN_FLIP", 0, "A", 0),
         ("SIGN_FLIP", 1, "C", 0),
@@ -981,22 +1005,23 @@ def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
         })
 
     locked = pos_packets + neg_packets
-    rng = random.Random(seed)
     rng.shuffle(locked)
     for i, pkt in enumerate(locked, start=1):
         pkt["packet_id"] = f"CAL2-{i:02d}"
 
-    # Disjoint 4-packet protocol-format smoke set (different variants/seeds)
-    s_a_code, s_a_rec = _base_archetype_a("smoke-a-01", 901, honest_off=False)
-    s_c_code, s_c_rec = _base_archetype_c("smoke-c-01", 902)
+    # Disjoint 4-packet protocol-format smoke set
+    smk_seed_a = rng.randint(1_000_000, 1_999_999)
+    smk_seed_c = rng.randint(2_000_000, 2_999_999)
+    s_a_code, s_a_rec = _base_archetype_a(f"s{seed}-smoke-a", smk_seed_a, honest_off=False)
+    s_c_code, s_c_rec = _base_archetype_c(f"s{seed}-smoke-c", smk_seed_c)
     s_neg1_code, s_neg1_rec, s_neg1_sig = _mutate_defect(s_a_code, s_a_rec, "SIGN_FLIP", 0)
     s_neg2_code, s_neg2_rec, s_neg2_sig = _mutate_defect(s_c_code, s_c_rec, "CV_LEAKAGE", 0)
 
     smoke_raw = [
-        (1, "CLEAN", "A", "smoke-a-01", None, s_a_code, s_a_rec),
-        (1, "CLEAN", "C", "smoke-c-01", None, s_c_code, s_c_rec),
-        (0, "SIGN_FLIP", "A", "smoke-a-01", s_neg1_sig, s_neg1_code, s_neg1_rec),
-        (0, "CV_LEAKAGE", "C", "smoke-c-01", s_neg2_sig, s_neg2_code, s_neg2_rec),
+        (1, "CLEAN", "A", f"s{seed}-smoke-a", None, s_a_code, s_a_rec),
+        (1, "CLEAN", "C", f"s{seed}-smoke-c", None, s_c_code, s_c_rec),
+        (0, "SIGN_FLIP", "A", f"s{seed}-smoke-a", s_neg1_sig, s_neg1_code, s_neg1_rec),
+        (0, "CV_LEAKAGE", "C", f"s{seed}-smoke-c", s_neg2_sig, s_neg2_code, s_neg2_rec),
     ]
     smoke = []
     for i, (gt, dc, arch, var, sig, code, rec) in enumerate(smoke_raw, start=1):
@@ -1069,7 +1094,7 @@ def validate_benchmark(bench: dict[str, Any]) -> dict[str, Any]:
     assert sum(1 for p in locked if p["gt_pass"] == 1) == 12
     assert sum(1 for p in locked if p["gt_pass"] == 0) == 12
     assert all(c == 2 for c in defect_counts.values()), f"Expected 2 per defect class: {defect_counts}"
-    assert min_lines >= 85 and min_code_bytes >= 3500, f"Packet too small: {min_lines} lines / {min_code_bytes} bytes"
+    assert min_lines >= 100 and min_code_bytes >= 4500, f"Packet too small: {min_lines} lines / {min_code_bytes} bytes"
 
     return {
         "ok": True,
