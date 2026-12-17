@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev · 2026-12-16 (`OCMA-P2` 10-paper computational manuscript drafted & compiled at `paper/ocma_p2/main.pdf` [4 figs] grounded strictly in `JaxFNE v0.5.16`, `OCMA`, and `JNWB v0.3.1`; `OCMA-P3` 10-dataset live-verified DANDI empirical shortlist added at `paper/ocma_p3_shortlist.md`)
+Stamp: ocma@dev · 2026-12-16 (`OCMA-P2` preserved untouched at `17b1fc0f` [`paper/ocma_p2/main.pdf`, SHA-256 `aef207d9...`]; `OCMA-P3` prospective empirical replication specification preregistered at `paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md` with `JNWB v0.3.1` [`667b5d44`] and 10 live-verified DANDI datasets [`P3-01` calibration anchor; `P3-02`–`P3-10` prospective cohort; `Phase 0` subset `P3-09`, `P3-08`, `P3-02`])
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
@@ -27,5 +27,5 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 ## Next action
 
-- `P-1` / `task-ocma-unified-paper` (draft unified public `OCMA-P2` manuscript grounded strictly in `JaxFNE`, `JNWB`, and `OCMA`, excluding personal `Jarness`/`Jynx` infrastructure). `G-3` stays open (`T-22` at `bc5881e`).
+- `P-1` / `task-ocma-unified-paper`: `OCMA-P2` preserved at `17b1fc0f` for owner assessment; `OCMA-P3` prospective protocol (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`) awaiting owner authorization before `Phase 0` execution. `G-3` stays open (`T-22` at `bc5881e`).
 - Follow `Jomission` `H_CL1_T3` Stage 1 & `JNWB` `0.2.20` Wave 3; collect natural tasks/total costs for held `D96`.

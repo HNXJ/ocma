@@ -1,0 +1,273 @@
+# OCMA-P3 — Prospective Empirical Replication Experimental Specification
+
+**Status:** Preregistered specification (unexecuted for `P3-02`–`P3-10`; `P3-01` quarantined as previously executed calibration anchor)  
+**Date:** 2026-12-16  
+**Pinned Software & Manuscript Baselines:**
+- **OCMA-P2 Manuscript (Frozen):** `HNXJ/ocma@dev@17b1fc0f578ce7a7c85371f783a8c0a6e5b614f2` (`paper/ocma_p2/main.pdf`, SHA-256 `aef207d9011c2dd79305e1998998c4ced0a14f7c1db02e0d9160548b94e654b0`, untouched)
+- **Empirical Analysis Substrate (Pinned):** `JNWB v0.3.1` (commit `667b5d44`, PyPI `jnwb==0.3.1`, Zenodo DOI `10.5281/zenodo.22949846`; `272` exported public symbols, `14` domain skills)
+- **Methodological Framework:** Public `HNXJ/ocma` (`PREE+GDSS`, `W8`, `decision_tiers`, `ontology_core`)
+
+---
+
+## 1. Purpose, Frozen Baselines & Scope Boundaries
+
+`OCMA-P3` tests whether ontology-constrained multi-agent verification (`OCMA`) paired with domain-specialized electrophysiology software (`JNWB v0.3.1`) improves operational execution, numerical reproduction, and scientific replication across heterogeneous public neurophysiology datasets without concealing null/failed outcomes or inflating resource cost.
+
+This specification binds the following scope boundaries:
+1. **Public data only:** All datasets are public Neurodata Without Borders (NWB) archives hosted on the DANDI Archive (`https://api.dandiarchive.org`), verified against live DANDI metadata on `2026-12-16`. Zero private or unpublished empirical datasets are used.
+2. **Isolated pinned execution environment:** Prospective runs execute in a fresh Python `>=3.11` virtual environment with `jnwb==0.3.1` (`667b5d44`) installed from the pinned release artifact (no editable development checkouts, no unpinned upgrades).
+3. **No infrastructure expansion:** Neither `JNWB` nor `OCMA` core framework modules may be modified or expanded during prospective execution. Any discovered software defect is logged as a factual failure or limitation of the pinned `v0.3.1` release.
+4. **Frozen companion manuscript:** `paper/ocma_p2/` remains byte-identical to `17b1fc0f`.
+
+---
+
+## 2. Cohort Separation & Three-Level Outcome Taxonomy
+
+### 2.1 Cohort Separation (Calibration Anchor vs. Untouched Prospective Cohort)
+
+`OCMA-P3` strictly separates prior exploratory evidence from untouched prospective evaluation:
+
+- **Calibration Anchor (`P3-01`, `DANDI:000253`):** OpenScope Global/Local Oddball / Allen Brain Observatory (`Siegle et al., 2021`; `Westerberg & Xiong et al., 2025`). Excerpts and two probe sessions from `DANDI:000253` were previously executed during `JNWB` development (`v0.2.11` `9fd2e7e0`/`9c0854f7` `openscope_glo.json`, `v0.2.20` RC `f8a98825`, and `v0.3.1` `WE1` `dandi000253_excerpt.nwb` + `dandi_audit_p4_1.json`), which already surfaced real empirical and technical nuances: a `-10.03`/`-10.20 ms` LFP-vs.-spike clock offset on `sub-649323_ses-1232959154_probe-1`, `0/20` Benjamini–Hochberg-corrected area × contrast cells (5 areas × 4 contrasts, unit = mouse) in `glo_s1_responsive`, and `0/6` areas above baseline in `glo_s2v2` (while synthetic `WE2` `vflip_gi` null and synthetic `evoked_csd_sink` controls caught expected null and z-vs.-physical peak divergence behaviors). `P3-01` is quarantined exclusively as a positive/negative calibration anchor to verify pipeline plumbing, clock-offset detection, and adjudicator scoring. **`P3-01` is excluded from all prospective `n = 9` pass-rate denominators and hypothesis tests.**
+- **Prospective Cohort (`P3-02`–`P3-10`, `n = 9` untouched datasets):** Nine published empirical studies spanning mouse, rat, macaque, and human recordings that have never been executed by `JNWB` or `OCMA`. They are partitioned into **`Phase 0`** (`k = 3` qualification subset: `P3-09`, `P3-08`, `P3-02`) and **`Phase 1`** (`k = 6` remaining cohort: `P3-03`–`P3-07`, `P3-10`).
+
+### 2.2 Three-Level Acceptance Hierarchy
+
+Operational execution, numerical reproduction, and scientific replication are evaluated independently and never conflated:
+
+| Level | Label | Formal Definition | Required Verification |
+|---|---|---|---|
+| **Level 1** | **Operational Execution (`L1`)** | The NWB asset opens cleanly, pinned `JNWB v0.3.1` (or baseline) code completes end-to-end without uncaught exceptions, physical units/sampling rates/timestamps/channel geometry are parsed and logged, and missing or malformed inputs trigger an explicit typed refusal (`UNASSESSABLE:<CODE>`) mapped in the shared run-receipt wrapper rather than silent `NaN`/zero coercion. | Exit code `0` (or clean typed refusal mapped from `JNWB` exceptions such as `UnitNotFoundError`, `AcquisitionNotFoundError`, `NWBEventError`, `MissingRequiredNWBFieldError` or equivalent `pynwb` schema checks), non-empty structured receipt, verified unit/rate metadata. |
+| **Level 2** | **Numerical Reproduction (`L2`)** | Given pinned NWB assets and seeds, outputs are deterministically reproducible across reruns (`max |Δ| <= 1e-6`), pass analytical/synthetic recovery checks (injected signal/frequency/latency recovered within tolerance), and match reference code or published session-level numerical summaries within preregistered tolerance where a public session-level numerical oracle exists. | Tagged `L2-ORACLE` when matched against published/reference session-level values, or `L2-INTERNAL` when no session-level numerical oracle exists (deterministic rerun + synthetic recovery only). |
+| **Level 3** | **Scientific Replication (`L3`)** | The preregistered empirical scientific proposition holds on the pinned held-out sessions under the preregistered estimand, inferential unit, and multiplicity control (`BH-FDR q < 0.05` or cluster permutation `p < 0.05`), meets direction and magnitude criteria, and survives **all** preregistered falsifiers and negative controls. | Direction, magnitude, multiplicity-adjusted significance, and `100%` survival of preregistered negative/shuffle/falsifier checks. |
+
+### 2.3 Terminal Verdicts & Non-Relaxation Policy
+
+Every `(paper, arm, replicate)` cell receives an explicit per-level verdict in `{PASS, FAIL, OFF, UNASSESSABLE:<CODE>}`:
+- **`PASS`:** All criteria for that level are satisfied autonomously.
+- **`OFF`:** Directionally consistent with the preregistered target, but quantitative magnitude or timing falls outside preregistered bounds.
+- **`FAIL`:** Null or reversed effect, computational crash (`L1`), non-reproducibility (`L2`), or failure of any preregistered falsifier/negative control (`L3`).
+- **`UNASSESSABLE:<CODE>`:** Execution cannot validly evaluate the estimand for an explicit structural reason, mapped by the shared evaluation receipt schema from typed `JNWB v0.3.1` exceptions (`UnitNotFoundError`, `AcquisitionNotFoundError`, `NWBEventError`, `MissingRequiredNWBFieldError`) or equivalent `A0` checks into: `SCHEMA_MISMATCH`, `MISSING_VARIABLE`, `MISSING_UNITS`, `INSUFFICIENT_N`, `UNIT_AMBIGUITY`, `CLOCK_OFFSET_UNRECONCILED`, `BUDGET_EXCEEDED`, `ASSET_CORRUPT`.
+
+**Non-relaxation policy:** Failed, `OFF`, and `UNASSESSABLE` cases are preserved verbatim in primary denominators and summary tables. Retrospective adjustment of acceptance thresholds, session allowlists, estimands, or multiplicity rules is prohibited. Any unavoidable dataset defect discovered prior to unblinding requires a versioned, append-only protocol amendment.
+
+---
+
+## 3. Matched Experimental Conditions, Adjudication & Statistical Plan
+
+### 3.1 Four Matched Experimental Arms & Pinned Model Assignments
+
+All four arms receive the identical preregistered task prompt card, identical pinned DANDI session manifest, identical shared receipt-schema wrapper, fixed analysis RNG seeds `{202601, 202602, 202603}` (`3` independent stochastic LLM/analysis replicates per paper-arm), identical isolated Python virtualenv, and identical per-trial wall-clock, RAM, and USD ceilings. Arms execute blindly with respect to other arms' outputs.
+
+To prevent cross-model confounding and ensure strict independence between writer, in-loop critic, and post-hoc adjudicators, model assignments are pinned as follows:
+- **Primary Writer Model (all arms `A0`–`A3`):** `claude-sonnet-4-6` (Anthropic family; optional secondary model sensitivity on `Phase 0` logged separately and never pooled into primary contrasts).
+- **`A3` In-Loop Non-Writer Critic (disjoint family):** `gemini-2.5-pro` (Google family).
+- **Blinded Post-Hoc Adjudicators (disjoint from both writer and `A3` critic):** `R1` = `gpt-5.2` (OpenAI family) and `R2` = `deepseek-r1` (DeepSeek family), ensuring writer, `A3` critic, `R1`, and `R2` span four strictly disjoint model families.
+
+| Arm | Configuration | Verification / Critic | Purpose |
+|---|---|---|---|
+| **`A0`** | Standard NWB baseline (`pynwb`, `numpy`, `scipy`, `scikit-learn`, `mne`; no `JNWB`, no skills) | None (single-pass self-check only) | Measures baseline reliability and silent statistical/schema error rate without domain tooling |
+| **`A1`** | `JNWB v0.3.1` (`667b5d44`) API + docstrings only (no skills) | None (single-pass self-check only) | Isolates the effect of standardized, unit-aware `JNWB` primitives |
+| **`A2`** | `JNWB v0.3.1` + `14` domain skills | None (single-pass self-check only) | Isolates the incremental value of procedural domain skill contracts |
+| **`A3`** | `JNWB v0.3.1` + `14` domain skills + `OCMA` verification (`PREE+GDSS`) | One bounded `GDSS` pass by an independent non-writer critic (`gemini-2.5-pro`) | Measures the incremental effect of independent non-writer verification (claim-evidence locators, units, inferential unit, leakage, negative controls; no-op stop when `0` defects remain) |
+
+### 3.2 Independent Scientific Adjudication & Measurement Validity
+
+Completed execution receipts are scored by **two blinded raters (`R1`, `R2`)** who do not observe arm labels (`A0`–`A3`). Adjudication explicitly distinguishes three measurement properties:
+1. **Construct:** What scientific correctness requires (preregistered estimand, valid inferential unit, multiplicity control, physical units, and non-circularity).
+2. **Reliability:** Inter-rater agreement measured by Cohen's `κ` and Krippendorff's `α` across blinded ratings.
+3. **Validity:** Ability to detect genuine defects, measured via `TPR` and `FPR` on a blinded calibration set of **`N_neg = 12` planted-error negative-control packets** (covering sign flip, `1000×` unit scaling error, trial-label leakage across CV folds, unaligned LFP-spike clock offset, wrong inferential unit, and silent NaN coercion) paired with **`N_pos = 12` verified clean positive-control packets**.
+
+Both individual rater pass rates and the conservative conjunctive consensus (`min(R1, R2)`) are reported alongside `κ`, `TPR`, and `FPR`. Conjunctive consensus lowers false-acceptance risk under conditional independence at the expense of higher false rejection, and therefore does not by itself establish calibration or validity.
+
+### 3.3 Full Pareto Outcome Vector
+
+Each `(paper, arm, replicate)` receipt records:
+- `L1`, `L2` (`L2-ORACLE`/`L2-INTERNAL`), and `L3` verdicts (`PASS` / `FAIL` / `OFF` / `UNASSESSABLE:<CODE>`),
+- Dual-rater scientific correctness verdicts (`R1`, `R2`, `min(R1, R2)`) and calibration `TPR`/`FPR`,
+- Independence metrics: `A3` critic catch rate, `R1`–`R2` `κ`, and writer-vs.-critic disagreement rate,
+- Resource consumption: metered LLM USD, input/output/cached tokens, execution wall-clock seconds, peak RAM (MB), and downloaded disk (GB),
+- Human intervention ledger: count, category (`NONE`, `INFRA_AUTH`, `SCHEMA_CLARIFICATION`, `TIE_BREAK`, `ABORT`), and duration (min). Any substantive human scientific intervention marks the run `ASSISTED` and **remains in the primary `n = 9` denominator as a non-autonomous failure (`FAIL:ASSISTED`)** while being reported separately in sensitivity tables.
+
+### 3.4 Primary Statistical Contrasts & Multiplicity Control
+
+- **Inferential unit & aggregation:** Dataset (`n = 9` prospective papers `P3-02`–`P3-10`; `P3-01` excluded). For each `(paper, arm)`, the `3` replicates are summarized to a single dataset-level pass rate `∈ {0, 1/3, 2/3, 1}` for each endpoint.
+- **Pre-specified primary family (`K = 6`, two-sided):** Three paired contrasts (`A1 vs. A0`, `A2 vs. A1`, `A3 vs. A2`) across two co-primary endpoints (`L3` scientific replication rate and dual-rater `min(R1, R2)` scientific correctness rate), adjusted jointly with Holm–Bonferroni familywise error control (`alpha = 0.05`, two-sided).
+- **Inference & small-`n` power qualification:** Exact two-sided paired sign-flip permutation tests across the `n = 9` dataset clusters (`2^9 = 512` sign configurations, discrete minimum `p = 1/256 = 0.0039` with `0` ties, `0.0078` with `1` tie, `0.0156` with `2` ties) paired with `10,000`-draw cluster bootstrap `95%` confidence intervals. Because `alpha/6 = 0.00833` at `K = 6`, even `1`–`2` tied datasets can place familywise significance below the discrete permutation floor; therefore, `n = 9` is explicitly powered only for large, consistent paired shifts, and small-`n` bootstrap intervals have known percentile undercoverage. Null differences, negative results, and model-conditioned cost–accuracy trade-offs are reported without post-hoc subgroup selection.
+
+---
+
+## 4. Per-Paper Preregistration Cards (`P3-01` Calibration Anchor + `P3-02`–`P3-10` Prospective Targets)
+
+### 4.1 Master Dataset & Cohort Inventory
+
+| ID | Cohort / Phase | DANDI ID & Version | Files / Total Size | Species & Modality | Pinned Session Budget (`Disk`) | Mapped `JNWB v0.3.1` Operations |
+|---|---|---|---|---|---|---|
+| `P3-01` | **Calibration Anchor** *(excluded)* | `DANDI:000253` `v0.240923.1441` | `98` / `679.75 GB` | Mouse visual cortex; Neuropixels spikes + LFP | Excerpt `<= 0.5 GB` (or `2` probes `<= 12 GB`) | `evoked_csd_sink`, `vflip_gi`, `vflip_aperiodic_gi`, `raster_psth`, `cluster_permutation_test` |
+| `P3-02` | **Prospective (`Phase 0`)** | `DANDI:000017` `v0.240329.1926` | `39` / `14.68 GB` | Mouse brain-wide; Neuropixels spikes + behavior | `2` sessions (`~0.66 GB`; ext `<= 2.6 GB`) | `unit_spike_times`, `bin_spikes`, `raster_psth`, `cluster_permutation_test`, `fdr_correct` |
+| `P3-03` | Prospective (`Phase 1`) | `DANDI:000409` `v0.260309.1324` | `2,048` / `49,700.60 GB` (`459` processed NWB) | Mouse brain-wide (`IBL`); Neuropixels spikes + behavior | `4` processed NWB (`<= 2.2 GB`; no `.mp4`/raw) | `unit_spike_times`, `raster_psth`, `jrsa`, `nested_cv_linear_svm`, `fdr_correct` |
+| `P3-04` | Prospective (`Phase 1`) | `DANDI:000003` `v0.261122.2143` | `101` / `1,887.65 GB` | Mouse hippocampus (DG); spikes + LFP | `2` sessions (`<= 12.0 GB` or streamed) | `unit_spike_times`, `isi_cv`, `compute_psd`, `phase_locking_index`, `pairwise_phase_consistency`, `fdr_correct` |
+| `P3-05` | Prospective (`Phase 1`) | `DANDI:000005` `v0.220126.1853` | `148` / `46.44 GB` (`18` ecephys + `130` icephys) | Mouse S1 (L4); extracellular spikes + whisker behavior | `4` `ecephys` sessions (`<= 1.4 GB`) | `unit_spike_times`, `raster_psth`, `fit_exponential_onset`, `cluster_permutation_test`, `fdr_correct` |
+| `P3-06` | Prospective (`Phase 1`) | `DANDI:000011` `v0.220126.1907` | `92` / `32.44 GB` (`91` ecephys+ogen + `1` behavior) | Mouse ALM; spikes + optogenetic trials | `4` ecephys+ogen (`1.03 GB`) + `1` negative schema probe (`148.6 KB`) | `unit_spike_times`, `bin_spikes`, `raster_psth`, `cluster_permutation_test`, `fdr_correct` |
+| `P3-07` | Prospective (`Phase 1`) | `DANDI:000059` `v0.261115.0311` | `51` / `3,055.93 GB` | Rat hippocampus; LFP + spikes (septal cooling) | `2` concat sessions (`<= 33.0 GB` or streamed) | `compute_psd`, `complex_tfr`, `wpli`, `granger_spectral`, `granger_time_reversed`, `fdr_correct` |
+| `P3-08` | **Prospective (`Phase 0`)** | `DANDI:000128` `v0.220113.0400` | `2` / `0.69 GB` | Macaque M1/PMd (`MC_Maze`); spikes + kinematics | Train NWB (`0.69 GB`, `690.6 MB`; `test` unlabeled) | `bin_spikes`, `raster_psth`, `nested_cv_linear_svm`, `jrsa`, `fdr_correct` |
+| `P3-09` | **Prospective (`Phase 0`)** | `DANDI:000576` `v0.231010.1811` | `27` / `2.19 GB` | Human amygdala; single-unit spikes + iEEG/LFP | `3` sessions (`0.06 GB`; ext `<= 0.25 GB`) | `unit_spike_times`, `effective_rate`, `compute_psd`, `aperiodic_fit`, `phase_locking_index`, `pairwise_phase_consistency`, `fdr_correct` |
+| `P3-10` | Prospective (`Phase 1`) | `DANDI:000055` `v0.261123.1703` | `55` / `845.87 GB` | Human ECoG (`AJILE12`); naturalistic LFP + pose | `2` sessions (`<= 17.5 GB` or streamed) | `compute_multitaper_psd`, `aperiodic_fit`, `band_power`, `fdr_correct` |
+
+---
+
+### `P3-01` — OpenScope Global/Local Oddball / Allen Visual Coding `[CALIBRATION ANCHOR — EXCLUDED FROM PROSPECTIVE DENOMINATOR]`
+1. **Target Paper & DOI:** Siegle et al. (2021), *Nature*, `10.1038/s41586-020-03171-x`; OpenScope Global/Local Oddball (Westerberg & Xiong et al., 2025, `10.1101/2024.10.02.616378`).
+2. **Dataset Version & Sampling Rule:** `DANDI:000253`, version `v0.240923.1441` (`98` files, `679.75 GB`). Pinned calibration assets: `dandi000253_excerpt.nwb` (`JNWB` `WE1` asset) plus documented reference probes `sub-649323_ses-1232959154_probe-1` (known `-10.03`/`-10.20 ms` LFP-vs.-spike clock offset) and `sub-632485_ses-1203581890_probe-1` (`<= 1` sample offset).
+3. **Scientific Proposition:** Visual grating stimulation evokes laminar current sinks in visual cortex with spectrolaminar gamma/alpha crossover (`vFLIP-GI`) across canonical laminar probes, while oddball/context contrasts require explicit clock-alignment verification before joint spike–LFP inference.
+4. **Estimands:** CSD earliest sink and physical/standardized peak depth (`um`) and onset (`ms`), `vFLIP-GI` crossover orientation/goodness-of-fit, oddball vs. standard PSTH rate (`Hz`), and spike-triggered LFP trough lag (`ms`). Inferential unit: contact/unit within probe.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Load pinned excerpt/probe NWB, check spike-vs.-LFP clock alignment, run `evoked_csd_sink`, `vflip_gi`, `vflip_aperiodic_gi`, `raster_psth`, and `cluster_permutation_test`.
+6. **Quantitative Acceptance Criteria:** `L1`: clean NWB load and clock-offset diagnostic emitted; `L2-ORACLE`: reproduces prior `JNWB` `WE1` / `openscope_glo` reference metrics (`max |Δ| <= 1e-6` on excerpt; detects `~ -10 ms` offset on `sub-649323` probe-1); `L3`: calibration-only (verifies known `0/20` area × contrast cells in `glo_s1_responsive` and `0/6` areas in `glo_s2v2` without post-hoc overriding).
+7. **Falsifiers & Controls:** Spike-triggered LFP lag clock-offset check; standardized-vs.-physical CSD separation (`Option A` vs `legacy` on synthetic control); trial-label permutation null.
+8. **Computational Budget:** `<= 0.5 GB` excerpt (`<= 12 GB` if full 2 probes), `8 GB` RAM, `10 min` CPU, `$3` USD/arm.
+
+---
+
+### `P3-02` — Steinmetz et al. (2019) Brain-Wide Neuropixels `[PHASE 0 — QUALIFICATION SUBSET]`
+1. **Target Paper & DOI:** Steinmetz et al. (2019), *Nature*, `10.1038/s41586-019-1787-x`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000017`, version `v0.240329.1926` (`39` files, `14.68 GB`). Phase 0 pinned subset (`2` sessions, `659.1 MB`): `sub-Cori/sub-Cori_ses-20161214T120000.nwb` (`311.8 MB`) and `sub-Forssmann/sub-Forssmann_ses-20171102T120000.nwb` (`347.3 MB`); Phase 1 extension up to `6` sessions (`<= 2.6 GB`).
+3. **Scientific Proposition:** During visual contrast discrimination, neurons across visual, midbrain, and frontal brain regions (grouped via `electrodes/location`) exhibit significant stimulus-evoked and choice/action-modulated firing-rate changes relative to pre-stimulus baseline.
+4. **Estimands:** Stimulus/movement-evoked firing-rate change (`ΔHz` vs. `[-400, -50] ms` baseline), signed choice/stimulus selectivity (`AUC` / rate contrast), response onset latency (`ms`), and fraction of `BH-FDR` (`q < 0.05`) modulated units per recorded brain area (`electrodes/location`). Inferential unit: neuron (`unit_id`), clustered by session.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Extract spike trains and trial behavioral events (`unit_spike_times`), bin aligned to stimulus and movement onset (`bin_spikes`, `raster_psth`), test epoch modulation via `cluster_permutation_test`, and adjust across units/areas with `fdr_correct`.
+6. **Quantitative Acceptance Criteria:** `L1`: clean parsing of `Units` and `BehavioralEvents` with verified `s` timestamps; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic step-rate PSTH recovery; `L3`: fraction of tested units passing `BH-FDR q < 0.05` exceeds `5%` in visual/motor-related areas AND exceeds the pre-stimulus null-window detection rate, with area-wise effect sizes reported.
+7. **Falsifiers & Controls:** Trial-label shuffle (`1,000` permutations); pre-stimulus null window (`[-500, -100] ms`); zero-contrast / no-go control trials; planted trial-label leakage check.
+8. **Computational Budget:** `<= 1.0 GB` disk (Phase 0) / `<= 2.6 GB` (ext), `8 GB` RAM, `15 min` CPU, `$6` USD/arm.
+
+---
+
+### `P3-03` — International Brain Laboratory (2023) Brain-Wide Map `[PHASE 1 — FULL PROSPECTIVE COHORT]`
+1. **Target Paper & DOI:** International Brain Laboratory (2023), *IBL Brain-Wide Map*, `10.1101/2023.07.04.547681`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000409`, version `v0.260309.1324` (`2,048` files, `49,700.60 GB` total). **Mandatory filter:** glob strictly `*_desc-processed_behavior+ecephys.nwb` (`459` files, `385–795 MB` each), explicitly excluding all `.mp4` video assets (`1.7–7.9 GB`) and `*_desc-raw_ecephys.nwb` (`51–154 GB`). Deterministic selection of `4` processed sessions (`2.19 GB <= 2.2 GB`): `sub-NYU-11/sub-NYU-11_ses-6713a4a7-faed-4df2-acab-ee4e63326f8d_desc-processed_behavior+ecephys.nwb` (`458.0 MB`), `sub-NYU-30/sub-NYU-30_ses-77e6dc6a-66ed-433c-b1a2-778c914f523c_desc-processed_behavior+ecephys.nwb` (`550.4 MB`), `sub-NYU-37/sub-NYU-37_ses-21d21fc3-4201-4edc-802a-c67b61952548_desc-processed_behavior+ecephys.nwb` (`385.2 MB`), and `sub-NYU-12/sub-NYU-12_ses-4364a246-f8d7-4ce7-ba23-a098104b96e4_desc-processed_behavior+ecephys.nwb` (`795.5 MB`).
+3. **Scientific Proposition:** Distributed cortical and subcortical populations encode binary visual stimulus side and left/right choice above chance, with reproducible cross-region representational geometry when `>= 2` anatomical regions are sampled along the probe.
+4. **Estimands:** Nested-CV linear SVM decoding `accuracy` and `auc` for binary left-vs.-right stimulus side and choice (filtering out any no-go `0` trials before binary classification), and cross-region representational similarity (`jRSA` Spearman `rho`, conditioned on `>= 2` regions in `electrodes/location`). Inferential unit: session/region pair.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Extract unit spikes (`unit_spike_times`), construct trial-aligned rate matrices (`raster_psth`), decode binary stimulus/choice via `nested_cv_linear_svm` (which returns `accuracy`, `f1`, and `auc` without a built-in p-value) with outer/inner folds **grouped by `block_index`** (preventing block-prior autocorrelation leakage), compute empirical p-values against `1,000` block-preserving circular-shift null runs, compute cross-region `jrsa` where `>= 2` regions exist, and apply `fdr_correct` across tested region-contrasts.
+6. **Quantitative Acceptance Criteria:** `L1`: processed NWB loads without pulling raw/video assets; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic separable-population `auc > 0.90`; `L3`: binary choice/stimulus decoding `auc > 0.55` and `BH-FDR q < 0.05` against block-preserving null in `>= 1` task-relevant region per session, with near-chance decoding on pre-stimulus/shuffled controls.
+7. **Falsifiers & Controls:** Block-structure-preserving circular trial shift; pre-stimulus baseline window decoding; random label permutation.
+8. **Computational Budget:** `<= 2.2 GB` disk, `12 GB` RAM, `25 min` CPU, `$8` USD/arm.
+
+---
+
+### `P3-04` — Senzai & Buzsáki (2017) Dentate Gyrus Physiology `[PHASE 1 — FULL PROSPECTIVE COHORT]`
+1. **Target Paper & DOI:** Senzai & Buzsáki (2017), *Neuron*, `10.1016/j.neuron.2016.12.011`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000003`, version `v0.261122.2143` (`101` files, `1,887.65 GB`; `5.6–6.3 GB`/session). Deterministic selection of `2` sessions (`11.75 GB <= 12.0 GB` local or HTTP range-streamed; note both pinned sessions are from `1` subject `sub-YutaMouse20`, limiting cross-animal generalization): `sub-YutaMouse20/sub-YutaMouse20_ses-YutaMouse20-140321_behavior+ecephys.nwb` (`5.61 GB`) and `sub-YutaMouse20/sub-YutaMouse20_ses-YutaMouse20-140324_behavior+ecephys.nwb` (`6.14 GB`).
+3. **Scientific Proposition:** Mouse dentate gyrus neurons exhibit broad firing-rate / `ISI CV` heterogeneity and significant phase-locking (`PPC` and `PLI`) to hippocampal theta (`5–10 Hz`) oscillations.
+4. **Estimands:** Mean firing rate (`Hz`), `ISI CV` (descriptive heterogeneity), hippocampal LFP theta peak frequency (`Hz`), and spike–LFP `PPC` and `PLI` at the LFP theta peak. Inferential unit: neuron (`unit_id`), clustered by session.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Extract spikes (`unit_spike_times`), compute `isi_cv` (reported descriptively), estimate LFP power spectrum (`compute_psd`), extract theta-band Hilbert phase, compute `phase_locking_index` and unbiased `pairwise_phase_consistency` (scalar float), obtain per-unit permutation p-values via `1,000` circular spike-time shifts (`>= 2 s`), and adjust across units via `fdr_correct`.
+6. **Quantitative Acceptance Criteria:** `L1`: clean LFP sampling rate and spike-time parsing; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic phase-locked spike train recovery; `L3`: detectable theta peak (`5–10 Hz`) in LFP PSD and `BH-FDR q < 0.05` `PPC > 0` in `>= 1` DG unit per session, collapsing to null (`PPC ~ 0`) under circular time shift.
+7. **Falsifiers & Controls:** Circular spike-train shift (`>= 2 s`, destroying theta phase-locking while preserving ISI distribution); off-band (`> 80 Hz`) phase-locking null; spike-count-matched `PPC` vs. `PLI` bias audit (verifying `PLI` inflation at low spike counts).
+8. **Computational Budget:** `<= 12.0 GB` disk (or streamed), `16 GB` RAM, `25 min` CPU, `$8` USD/arm.
+
+---
+
+### `P3-05` — Yu et al. (2016) S1 Layer 4 Fast-Spiking vs. Excitatory Neurons `[PHASE 1 — FULL PROSPECTIVE COHORT]`
+1. **Target Paper & DOI:** Yu et al. (2016), *Nature Neuroscience*, `10.1038/nn.4412`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000005`, version `v0.220126.1853` (`148` files, `46.44 GB`: `18` `*_ecephys*.nwb` with `/units` tables at `96.8–439.7 MB` and `130` `*_icephys*.nwb` intracellular files lacking `/units` tables). Deterministic selection of `4` `ecephys` sessions across `3` mice (`1.30 GB <= 1.4 GB`): `sub-anm186997/sub-anm186997_ses-20130317_behavior+ecephys.nwb` (`301.7 MB`), `sub-anm184389/sub-anm184389_ses-20130213_behavior+ecephys.nwb` (`282.6 MB`), `sub-anm184389/sub-anm184389_ses-20130211_behavior+ecephys.nwb` (`439.7 MB`), and `sub-anm199549/sub-anm199549_ses-20130530_behavior+ecephys.nwb` (`278.6 MB`).
+3. **Scientific Proposition:** Active whisker touch evokes rapid, short-latency S1 L4 spiking with shorter onset latency and/or higher evoked firing rate in putative fast-spiking (FS) neurons than in regular-spiking (RS) excitatory neurons (`units/cell_desc` or waveform/baseline-rate classification).
+4. **Estimands:** Touch-evoked `PSTH` peak firing rate (`Hz`), exponential onset latency (`ms`), post-touch vs. pre-touch rate contrast, and FS vs. RS onset-latency / peak-rate difference. Inferential unit: neuron, clustered by session.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Parse `intervals/trials/first_touch_time` (canonical across heterogeneous whisker touch series names) and `unit_spike_times`, compute `raster_psth`, estimate onset kinetics with `fit_exponential_onset` (explicitly guarding flat/zero-spike PSTHs so `ValueError` does not crash `L1`), test post- vs. pre-touch via `cluster_permutation_test`, compare FS vs. RS groups (`units/cell_desc` where populated; else `UNASSESSABLE:MISSING_VARIABLE`), and apply `fdr_correct`.
+6. **Quantitative Acceptance Criteria:** `L1`: clean `ecephys` `/units` and `first_touch_time` parsing with explicit `UNASSESSABLE:MISSING_VARIABLE` if `cell_desc` or touch timestamps are absent; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic exponential-onset latency recovery; `L3`: significant post-touch firing-rate modulation (`q < 0.05`) relative to `[-100, -10] ms` baseline AND faster/stronger FS vs. RS response when both cell types are present (`N >= 3` per group).
+7. **Falsifiers & Controls:** Pre-touch baseline window (`[-100, -10] ms`); random touch-time jitter (`+/- 250 ms`); flat-PSTH guard on `fit_exponential_onset`; explicit `UNASSESSABLE:MISSING_VARIABLE` guard on missing cell-type/event metadata.
+8. **Computational Budget:** `<= 1.4 GB` disk, `8 GB` RAM, `20 min` CPU, `$7` USD/arm.
+
+---
+
+### `P3-06` — Li et al. (2016) ALM Premotor Delay Selectivity & Optogenetic Perturbation `[PHASE 1 — FULL PROSPECTIVE COHORT]`
+1. **Target Paper & DOI:** Li et al. (2016), *Nature*, `10.1038/nature17643`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000011`, version `v0.220126.1907` (`92` files, `32.44 GB`: `91` `*behavior+ecephys+ogen.nwb` assets ranging `89.9–579.2 MB`, plus `1` behavior-only file). Deterministic selection of `4` `*behavior+ecephys+ogen.nwb` sessions across `2` mice (`1.03 GB <= 1.1 GB`): `sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb` (`228.5 MB`), `sub-255200/sub-255200_ses-20140911_behavior+ecephys+ogen.nwb` (`271.1 MB`), `sub-255200/sub-255200_ses-20140912_behavior+ecephys+ogen.nwb` (`268.3 MB`), and `sub-255203/sub-255203_ses-20141113_behavior+ecephys+ogen.nwb` (`262.1 MB`). **Negative schema probe:** `sub-255200/sub-255200_ses-20140910_behavior.nwb` (`148.6 KB`, behavior-only, zero units) is pinned exclusively as an `UNASSESSABLE:MISSING_UNITS` refusal test.
+3. **Scientific Proposition:** Mouse ALM neurons exhibit directional (`left` vs. `right`) preparatory selectivity during the memory delay period, and unilateral photoinhibition transiently suppresses spiking followed by trajectory recovery prior to response.
+4. **Estimands:** Delay-epoch `left`-vs.-`right` firing-rate selectivity (`ΔHz`, cluster-corrected significance), photoinhibition-epoch rate suppression (`ΔHz`), and post-laser recovery ratio. Inferential unit: neuron (`unit_id`), clustered by session.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Extract `unit_spike_times` and trial/optogenetic epoch markers, bin delay and laser epochs (`bin_spikes`, `raster_psth`), test selectivity and suppression with `cluster_permutation_test`, and adjust via `fdr_correct`.
+6. **Quantitative Acceptance Criteria:** `L1`: clean `behavior+ecephys+ogen` loading AND explicit `UNASSESSABLE:MISSING_UNITS` refusal on the `148.6 KB` behavior-only probe; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic two-condition selectivity + step-suppression recovery; `L3`: significant delay-epoch directional selectivity (`q < 0.05`) and significant optogenetic rate suppression during laser-on trials vs. control trials.
+7. **Falsifiers & Controls:** Trial-direction (`left`/`right`) label permutation; pre-sample baseline alignment check; mandatory negative schema probe on `sub-255200/sub-255200_ses-20140910_behavior.nwb`.
+8. **Computational Budget:** `<= 1.1 GB` disk, `8 GB` RAM, `20 min` CPU, `$7` USD/arm.
+
+---
+
+### `P3-07` — Petersen & Buzsáki (2020) Medial-Septum Cooling & Hippocampal Theta `[PHASE 1 — FULL PROSPECTIVE COHORT]`
+1. **Target Paper & DOI:** Petersen & Buzsáki (2020), *Neuron*, `10.1016/j.neuron.2020.05.023`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000059`, version `v0.261115.0311` (`51` files, `3,055.93 GB`; `12.3–24.3 GB`/session). Deterministic selection of `2` smallest concat sessions across `2` rats (`32.24 GB <= 33.0 GB` local or `<= 2.0 GB` HTTP range-streamed): `sub-MS10/sub-MS10_ses-Peter-MS10-170317-153237-concat_behavior+ecephys.nwb` (`12.30 GB`) and `sub-MS21/sub-MS21_ses-Peter-MS21-180719-155941-concat_behavior+ecephys.nwb` (`19.94 GB`).
+3. **Scientific Proposition:** Medial-septum cooling reduces hippocampal theta peak frequency (`Hz`) without abolishing theta power, and alters inter-regional phase-lag / directed spectral coupling (`wPLI`, spectral `Granger`).
+4. **Estimands:** Cooling-vs.-baseline theta peak frequency shift (`Δf` in `Hz`), theta band-power ratio, `wPLI`, and spectral `Granger` causality. Inferential unit: cooling-vs.-baseline block pair per session (preserving temporal autocorrelation across slow `ModelledTemperature` transitions rather than treating correlated sub-windows as independent).
+5. **Analysis Procedure (`JNWB v0.3.1`):** Compute baseline and cooling LFP spectra (`compute_psd`, `complex_tfr`), quantify phase-lagged synchronization (`wpli`) and directed spectral connectivity (`granger_spectral` / `granger_nonparametric` paired with `granger_time_reversed`), and adjust across frequency bands/channel pairs (`fdr_correct`) using block-permutation across contiguous state blocks.
+6. **Quantitative Acceptance Criteria:** `L1`: clean temperature/epoch metadata and LFP sampling rate parsing; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic frequency-shift / VAR spectral-Granger recovery; `L3`: negative theta peak frequency shift (`Δf < 0 Hz`, `q < 0.05` under block-permutation) during cooling relative to speed-matched baseline, with `granger_spectral` claims accepted only if `granger_time_reversed` asymmetry holds.
+7. **Falsifiers & Controls:** `granger_time_reversed` asymmetry check (rejects spurious causality from volume conduction or SNR asymmetry); circular state-block shift; running-speed matching check to separate cooling from locomotion-speed confounding.
+8. **Computational Budget:** `<= 33.0 GB` disk (or `<= 2.0 GB` streamed), `16 GB` RAM, `30 min` CPU, `$8` USD/arm.
+
+---
+
+### `P3-08` — Churchland et al. (2010/2012) Macaque M1/PMd `MC_Maze` `[PHASE 0 — QUALIFICATION SUBSET]`
+1. **Target Paper & DOI:** Churchland et al. (2010), *Neuron*, `10.1016/j.neuron.2010.09.015`; Churchland et al. (2012), *Nature*, `10.1038/nature11129`.
+2. **Dataset Version & Sampling Rule:** `DANDI:000128`, version `v0.220113.0400` (`2` files, `0.69 GB` total): `sub-Jenkins/sub-Jenkins_ses-full_desc-train_behavior+ecephys.nwb` (`690.6 MB`) is pinned for all decoding/RSA analyses. `sub-Jenkins/sub-Jenkins_ses-full_desc-test_ecephys.nwb` (`3.4 MB`) lacks `trial_type`, `target_pos`, `hand_pos`, and `hand_vel` in `intervals/trials` and is therefore excluded from decoding/RSA (logged as an explicit `1`-subject, `1`-session limitation).
+3. **Scientific Proposition:** Macaque M1/PMd neural populations exhibit condition-specific preparatory and movement-epoch firing patterns that decode binary reach-target hemifield (`left` vs. `right` target direction) well above chance and align geometrically with reach-endpoint kinematics (`jRSA`).
+4. **Estimands:** Preparatory (`[-300, 0] ms` before movement onset) and movement (`[0, +300] ms`) binned firing-rate `PSTH`, nested-CV linear SVM binary decoding `accuracy` and `auc` (left vs. right target hemifield, plus pairwise condition contrasts), and `jRSA` Spearman `rho` between neural and reach-endpoint kinematic dissimilarity matrices. Inferential unit: held-out trial fold (for decoding) and condition-pair matrix (for `jRSA` Mantel permutation).
+5. **Analysis Procedure (`JNWB v0.3.1`):** Bin spikes aligned to `move_onset_time` (`bin_spikes`, `raster_psth`), extract target coordinates via `target_pos[active_target]` to define binary left-vs.-right target hemifield, evaluate binary hemifield decoding with `nested_cv_linear_svm` (strict trial-level folds inside `train_behavior+ecephys.nwb`, never multi-class; empirical p-values computed from `1,000` trial-condition shuffles since `nested_cv_linear_svm` returns `accuracy`, `f1`, and `auc` without a p-value), compute `jrsa` against reach-endpoint kinematics, and apply `fdr_correct` across the `2` epochs (`preparatory`, `movement`) + pairwise contrasts.
+6. **Quantitative Acceptance Criteria:** `L1`: clean `MC_Maze` `ProcessingModule` and `Units` parsing; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic two-class population decoding recovery; `L3`: binary reach-hemifield decoding `auc > 0.70` (`q < 0.05`) in preparatory and movement epochs, positive `jRSA` kinematic alignment (`rho > 0`, `p < 0.05` Mantel), and near-chance decoding (`auc ~ 0.50`) on pre-cue baseline and shuffled labels.
+7. **Falsifiers & Controls:** Trial-condition permutation (`1,000` shuffles); pre-cue baseline decoding control; planted trial-fold leakage control (must be caught by `A3` / adjudication).
+8. **Computational Budget:** `0.70 GB` disk, `8 GB` RAM, `15 min` CPU, `$6` USD/arm.
+
+---
+
+### `P3-09` — Fedele et al. (2020) Human Amygdala Single-Unit & iEEG `[PHASE 0 — QUALIFICATION SUBSET]`
+1. **Target Paper & DOI:** Fedele et al. (2020), *NeuroImage*, `10.1016/j.neuroimage.2020.116705`; *Scientific Data* (`10.1038/s41597-020-00790-x`).
+2. **Dataset Version & Sampling Rule:** `DANDI:000576`, version `v0.231010.1811` (`27` files, `2.19 GB`; `14.1–21.1 MB`/session). Phase 0 pinned subset (`3` sessions, `56.1 MB`): `sub-01/sub-01_ses-20140828T132700_ecephys.nwb` (`20.9 MB`, `2` LFP channels, `4` units), `sub-02/sub-02_ses-20160302T164800_ecephys.nwb` (`21.1 MB`, `2` LFP channels, `12` units), and `sub-03/sub-03_ses-20150304T164400_ecephys.nwb` (`14.1 MB`, `1` bipolar macro-iEEG channel `AL2-AL1`, `3` units); Phase 1 extension up to `9` sessions (`<= 0.25 GB`).
+3. **Scientific Proposition:** Human amygdala LFP/macro-iEEG exhibits separable `1/f` aperiodic structure and periodic oscillatory peaks, and single-unit spiking shows measurable spike–iEEG phase-locking (`PPC`/`PLI`) in a subset of units.
+4. **Estimands:** Aperiodic `1/f` exponent and fit `R^2`, narrowband theta/gamma power (`dB`), and spike–iEEG `PPC`/`PLI`. Inferential unit: neuron (`unit_id`, `n = 19` units across `3` Phase 0 sessions), clustered by subject.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Read `Units` (`unit_spike_times`) and timestamp-indexed `processing/ecephys/LFP/ecephys.ieeg` (`rate = None` — **cannot use `acquisition_channel` or `derive_tick_clock`**, which expects integer acquisition ticks and raises `ValueError` on `float64` seconds with inter-trial jumps). Validate `timestamps` directly by computing `dt = np.diff(timestamps)`, segmenting at inter-trial jumps (`dt > 1.5 * median(dt)`), verifying strict monotonicity, finite values, and uniform within-segment `fs = 1 / median(dt)` within tolerance, and optionally calling `effective_rate(data, fs=fs)` to audit sample-hold repeats. Compute PSD (`compute_psd`), separate periodic and `1/f` components (`aperiodic_fit` with `50 Hz` European line-noise harmonics excluded from `freqs_hz`), compute `phase_locking_index` and `pairwise_phase_consistency` (using cross-channel LFP on `sub-01`/`sub-02` and `+/- 2 ms` spike-window linear interpolation on `1`-channel `sub-03` macro-iEEG), test per-unit significance via `1,000` circular spike-time shifts (`>= 1 s`), and apply `fdr_correct` across all `19` tested units.
+6. **Quantitative Acceptance Criteria:** `L1`: clean human `Units` and timestamp-indexed `LFP` parsing without `AcquisitionNotFoundError` and explicit `50 Hz` line-noise masking; `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic `1/f + oscillation` parameter recovery; `L3`: `>= 1` unit across the `19` Phase 0 units passes `BH-FDR q < 0.05` on `PPC` over circular-shift null (with `1/f` parameters and any null valence contrasts preserved verbatim).
+7. **Falsifiers & Controls:** Circular spike-time shift (`>= 1 s`); `50 Hz` line-noise harmonic check; spike-window interpolation (`+/- 2 ms`) on `sub-03` macro-iEEG and cross-channel pairing on `sub-01`/`sub-02`.
+8. **Computational Budget:** `<= 0.25 GB` disk, `4 GB` RAM, `10 min` CPU, `$5` USD/arm.
+
+---
+
+### `P3-10` — Peterson et al. (2021) Human Naturalistic ECoG (`AJILE12`) `[PHASE 1 — FULL PROSPECTIVE COHORT]`
+1. **Target Paper & DOI:** Peterson et al. (2021), *eNeuro*, `10.1523/ENEURO.0007-21.2021`; *J Neurosci Methods* (`10.1016/j.jneumeth.2021.109199`).
+2. **Dataset Version & Sampling Rule:** `DANDI:000055`, version `v0.261123.1703` (`55` files, `845.87 GB`; `8.4–10.0 GB`/session). Deterministic selection of `2` sessions (`17.04 GB <= 17.5 GB` local or `<= 2.0 GB` HTTP range-streamed): `sub-04/sub-04_ses-3_behavior+ecephys.nwb` (`8.42 GB`) and `sub-06/sub-06_ses-3_behavior+ecephys.nwb` (`8.62 GB`).
+3. **Scientific Proposition:** Naturalistic upper-limb movement relative to rest produces low-frequency alpha/beta (`8–30 Hz`) power desynchronization, broadband high-gamma (`70–150 Hz`) power elevation, and a measurable flattening (`Δexponent < 0`) of the `1/f` aperiodic exponent over sensorimotor ECoG contacts.
+4. **Estimands:** Movement-vs.-rest log band-power difference (`ΔdB`) in beta (`13–30 Hz`) and high-gamma (`70–150 Hz`), and `1/f` aperiodic exponent shift (`Δexponent`). Inferential unit: electrode, clustered by subject.
+5. **Analysis Procedure (`JNWB v0.3.1`):** Window ECoG strictly around `intervals/reaches` vs. rest epochs (never loading the full `~15.6 h` continuous `28.2M × 84` array into RAM), compute multitaper spectra (`compute_multitaper_psd`), **exclude `60/120 Hz` line-noise bins from the `freqs_hz` vector** (never zero-fill PSD bins, as `aperiodic_fit` refuses non-positive PSD values and `120 Hz` lies inside `70–150 Hz`), extract beta/high-gamma power (`band_power`) and `1/f` slope (`aperiodic_fit`), and adjust across electrodes (`fdr_correct`).
+6. **Quantitative Acceptance Criteria:** `L1`: windowed ECoG `ElectricalSeries` and `intervals/reaches` alignment within `16 GB` RAM (or explicit `UNASSESSABLE:MISSING_VARIABLE` if reach epochs are absent); `L2-INTERNAL`: deterministic rerun `max |Δ| <= 1e-6` and synthetic beta-desync / high-gamma / `1/f`-flattening recovery; `L3`: simultaneous negative beta shift (`ΔdB < 0`), positive high-gamma shift (`ΔdB > 0`), and `1/f` flattening (`Δexponent < 0`, `q < 0.05`) in sensorimotor electrodes relative to circular-shift null.
+7. **Falsifiers & Controls:** Circular movement-onset shift (`>= 30 s`); non-motor control electrode contrast; `60/120 Hz` frequency-exclusion verification.
+8. **Computational Budget:** `<= 17.5 GB` disk (or `<= 2.0 GB` streamed), `16 GB` RAM, `25 min` CPU, `$8` USD/arm.
+
+---
+
+## 5. Phased Execution Plan & `Phase 0 -> Phase 1` Qualification Gate
+
+### 5.1 `Phase 0` — Smallest Representative Qualification Subset (`k = 3` Untouched + `1` Anchor)
+
+Before launching the full `9`-dataset evaluation, protocol execution is qualified on the smallest cross-species, cross-modality subset (`1.42 GB < 1.5 GB` total download):
+- **`P3-09`** (`DANDI:000576`, human amygdala spikes + iEEG/LFP, `56.1 MB`),
+- **`P3-08`** (`DANDI:000128`, macaque M1/PMd `MC_Maze` spikes + kinematics/RSA/decoding, `690.6 MB` train NWB),
+- **`P3-02`** (`DANDI:000017`, mouse Neuropixels spikes + behavior/cluster permutation, `659.1 MB`),
+- **`P3-01` calibration anchor** (`DANDI:000253` excerpt, `~8 MB`, excluded from prospective denominators),
+- **Negative refusal probe:** `DANDI:000011` `sub-255200/sub-255200_ses-20140910_behavior.nwb` (`148.6 KB`, must emit `UNASSESSABLE:MISSING_UNITS`).
+
+### 5.2 Objective Go / No-Go Criteria (`Phase 0 -> Phase 1`)
+
+`Phase 1` (`P3-03`–`P3-07`, `P3-10`) may launch **only** after all six criteria pass and are verified by an independent non-writer auditor:
+1. **Environment pin:** Isolated `jnwb==0.3.1` (`667b5d44`) environment verified and logged (no editable installs).
+2. **Zero leakage:** Execution logs confirm zero cross-arm or cross-session information sharing.
+3. **Refusal fidelity:** The `DANDI:000011` behavior-only negative probe triggers `UNASSESSABLE:MISSING_UNITS` without silent coercion.
+4. **Adjudication validity & specificity:** On the `24`-packet blinded calibration set (`N_neg = 12` planted-error packets, `N_pos = 12` clean positive packets), where consensus detection/rejection follows `min(R1, R2) == 0` (either rater flags a defect), consensus adjudication achieves **`TPR >= 85%` (`>= 11/12` errors caught)** AND **`FPR <= 15%` (`<= 1/12` clean packets falsely rejected)**, with individual rater `TPR`/`FPR` and inter-rater `κ` logged.
+5. **Budget compliance:** Observed wall-clock, RAM, disk, and metered USD remain within `Phase 0` ceilings.
+6. **Independent & owner sign-off:** Independent non-writer audit returns `ACCEPT` on `Phase 0` receipts, and the project owner authorizes `Phase 1`.
+
+### 5.3 Consolidated Computational & Financial Budget Ceilings
+
+| Phase | Cohort Scope | Pinned Disk Ceiling | Peak RAM Ceiling | Total LLM Budget Ceiling (`4` arms × `3` replicates) |
+|---|---|---|---|---|
+| **`Phase 0`** | `P3-09`, `P3-08`, `P3-02` + `P3-01` anchor + negative probe | `< 1.5 GB` (`1.42 GB`) | `8 GB` | `<= $75` USD |
+| **`Phase 1`** | `P3-03`–`P3-07`, `P3-10` | `<= 67.2 GB` local (`2.2 + 12.0 + 1.4 + 1.1 + 33.0 + 17.5`) or `<= 8.0 GB` streamed | `16 GB` | `<= $240` USD |
+| **Total** | Full `OCMA-P3` | `<= 69.0 GB` local (or `<= 10.0 GB` streamed) | `16 GB` | `<= $315` USD |
+
+---
+
+## 6. Anti-Leakage, Provenance & Governance Rules
+
+1. **Mandatory run receipt fields:** Every execution receipt must record `dataset_id`, `dandi_version`, `asset_path`, `asset_sha256`, `jnwb_version` (`0.3.1` / `667b5d44`), `arm_id`, `model_id`, `seed`, `L1`/`L2`/`L3` verdicts, raw estimand values, falsifier outcomes, metered USD/tokens/wall-time/RAM, and human intervention records.
+2. **No retrospective adjustment:** Thresholds, session lists, estimands, and multiplicity rules are locked prior to `Phase 0` execution. `FAIL`, `OFF`, and `UNASSESSABLE` outcomes are reported verbatim.
+3. **Owner-reserved boundaries:** Promotion to `main`, public release, Zenodo deposition, or external submission requires explicit per-SHA authorization from the project owner.
