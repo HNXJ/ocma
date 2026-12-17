@@ -271,3 +271,22 @@ Before launching the full `9`-dataset evaluation, protocol execution is qualifie
 1. **Mandatory run receipt fields:** Every execution receipt must record `dataset_id`, `dandi_version`, `asset_path`, `asset_sha256`, `jnwb_version` (`0.3.1` / `667b5d44`), `arm_id`, `model_id`, `seed`, `L1`/`L2`/`L3` verdicts, raw estimand values, falsifier outcomes, metered USD/tokens/wall-time/RAM, and human intervention records.
 2. **No retrospective adjustment:** Thresholds, session lists, estimands, and multiplicity rules are locked prior to `Phase 0` execution. `FAIL`, `OFF`, and `UNASSESSABLE` outcomes are reported verbatim.
 3. **Owner-reserved boundaries:** Promotion to `main`, public release, Zenodo deposition, or external submission requires explicit per-SHA authorization from the project owner.
+
+---
+
+## 7. Append-Only Pre-Execution Protocol Amendments
+
+### Amendment `v1.1` (2026-12-16, Pre-Execution Model Roster Pin)
+Logged strictly prior to any `Phase 0` execution trial (`§2.3`, `§3.1`) to pin the exact live-authenticated, four-family CLI model identifiers available in the execution environment while preserving strict cross-family disjointness across all four roles (following pre-flight CLI quota checks showing Cursor Pro Student API quota exhaustion on `gpt-5.2` and `gemini-4-neon-high`):
+- **Primary Writer (`A0`–`A3`):** `claude` CLI (`claude-sonnet-5-5`, Anthropic family; exact metered `costUSD` + tokens logged)
+- **`A3` In-Loop Non-Writer Critic:** `agy` CLI (`gemini-4-neon-high`, Google Gemini family; `--sandbox --mode plan`, exact tokens logged)
+- **Blinded Adjudicator `R1`:** `opencode` CLI (`opencode/deepseek-v4.1-flash-free`, DeepSeek family; `$0` free tier, exact tokens logged)
+- **Blinded Adjudicator `R2`:** `agent` CLI (`grok-4.7-high`, xAI Grok family; `--sandbox enabled`, exact tokens logged)
+- **Disaggregated Cost Accounting:** Exact metered USD is reported from `claude` (`costBasis: list`), `cost: 0` from `opencode` free tier, and exact token counts (`input`, `output`, `cache_read`, `reasoning/thinking`) are logged across all four roles with explicit `cost_basis` tagging (no fabricated USD estimates for subscription-covered backends).
+
+### Amendment `v1.2` (2026-12-16, Pre-Prospective `Gate 4` Adjudicator & Critic Hardening)
+Logged prior to any prospective (`P3-09`, `P3-08`, `P3-02`) trial (`§2.3`, `§3.1`) after initial `Stage 2` calibration attempt #1:
+- **Cursor `agent` (`grok-4.7-high`) quota exhaustion:** Preserved verbatim (`8/24` Gate 4 packets succeeded; `16/24` failed with account quota exhaustion -> `Gate 4` attempt #1 failed and blocked `Phase 0` prospective launch until repaired).
+- **Revised `R2` Blinded Adjudicator:** `R2` is pinned to **`opencode/nemotron-3.5-super-vl-free`** (NVIDIA Nemotron family, `$0` free tier, exact tokens logged), preserving **four strictly disjoint model families**: Anthropic (`claude-sonnet-5-5`), Google (`agy gemini-4-neon-high`), DeepSeek (`opencode/deepseek-v4.1-flash-free`), and NVIDIA (`opencode/nemotron-3.5-super-vl-free`).
+- **`agy` `A3` Critic Invocation:** Runs headless with `--sandbox --disable-slash-commands` and full `analysis.py` + `receipt.json` inline text evaluation (tool calls explicitly forbidden in prompt so headless auto-denials do not occur). Transport/quota failures (`ok=False`) trigger bounded retries or explicit `ABORT` rather than silent coercion to `pass=0`.
+
