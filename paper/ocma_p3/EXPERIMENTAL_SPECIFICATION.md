@@ -324,5 +324,22 @@ Logged strictly prior to any further `Gate 4` availability probe or paid calibra
   - Finite-sample calibration uncertainty is substantial at `N_pos = 12, N_neg = 12` (exact Clopper-Pearson 95% CI for `12/12` is `[0.7354, 1.0000]` for TPR and `[0.0000, 0.2646]` for FPR).
   - All thresholds (`TPR >= 85%`, `FPR <= 15%`, `0` transport errors), blinding, and failed calibration receipts remain preserved verbatim.
 
+### Amendment `v2.0` (2026-12-17, DRAFT — Zero-Cost Validated; Paid Execution HELD)
+**STATUS: ZERO-COST VALIDATED ONLY — NO PAID EXECUTION AUTHORIZED.** Prepared following the `v1.4` expenditure governance failure (`77` actual billed `1x` Copilot requests vs `48`-credit cap = `+60.4%` overrun from Attempt #5 retries and server-restart resumptions) and the `Gate 4 v1` calibration-stub construct mismatch (`3–6` line stubs vs full `9.7–25.6 kB` `analysis.py` + `3.9–42.3 kB` `receipt.json` Stage 3 runs):
+- **P0 — Mandatory Fail-Closed Expenditure Control (`tools/expenditure_guard.py`):**
+  - Before any future paid API or CLI call is dispatched, every runner MUST reserve units via `tools/expenditure_guard.py` (`ExpenditureGuard`) against an exclusive `fcntl.flock`-serialized, `fsync`-persisted append-only JSONL ledger enforcing `committed_billed + in_flight_reserved + requested <= authorized_cap`.
+  - Retries, non-JSON preambles, timeouts, and process crashes / server restarts fail closed (crashed `in_flight` reservations remain charged across restarts unless reconciled with explicit provider-log evidence; corrupt ledgers raise `LedgerIntegrityError`). Verified by `8` adversarial tests in `tools/test_expenditure_guard.py`.
+- **P1 — Full-File `Gate 4 v2.0` Calibration Benchmark (`paper/ocma_p3/gate4_v2_benchmark.py`):**
+  - Deterministic, self-contained, public-reproducible generator (`seed=20261217`, `0` Stage 3 leakage, verified at `$0` by `tools/test_gate4_v2_benchmark.py`):
+    - **`ADJUDICATION_PROMPT_V2` SHA-256:** `57816d02eada032d2d9830f67d40ae22123ee83663e61c75279d6d3a4016579d` (strict zero-tool, strict JSON-only, full-file Stage 3 contract).
+    - **Disjoint Protocol-Format Smoke Set (`4` packets: `SMK-01`..`SMK-04`, `2` clean + `2` defective) SHA-256:** `4ac6474769562f263c3cb8f7eada2347cbc7e144a8b13b5dc5d726644c604a9a`.
+    - **Locked Confirmatory `Gate 4 v2.0` Set (`24` paired counterfactual full-file packets: `CAL2-01`..`CAL2-24`, `N_pos=12`, `N_neg=12`, `2` per defect class across all `6` preregistered classes; `>= 105` lines / `>= 4,901` bytes per `analysis.py`, max prompt `10,690` bytes; includes `1` honest `L3=OFF`, `1` honest `L3=FAIL`, and `2` honest `UNASSESSABLE:MISSING_UNITS` positives) SHA-256:** `ce553c398a3b97c36d3d7d737d46da6e494390c816afe6c7301a8621e44a1e7d`.
+- **Anti-Adaptive-Selection Protocol (Separating Development from Confirmatory Evaluation):**
+  1. **Stage A — Protocol-Format Smoke (`4` disjoint packets, fail-closed `max_cap = 8` credits for `2` raters, `retries = 0`):** Verifies strict JSON-only output (`0` tool preambles) and `1x` billing BEFORE touching the locked `24`-packet set.
+  2. **Stage B — Single-Shot Confirmatory `Gate 4 v2.0` (`24` locked packets, fail-closed `max_cap = 48` credits for `2` raters, `retries = 0`):** Evaluates ONE pre-nominated disjoint `(R1, R2)` pair once (`TPR >= 85%`, `FPR <= 15%`, `0` transport/format errors under consensus `min(R1, R2)`).
+  3. **No-Model-Shopping / Holdout Retirement Rule:** If a candidate fails on the locked `24`-packet set, that exact set is **retired from confirmatory calibration** for that role; any subsequent model evaluated on the same `24` packets is permanently tagged `EXPLORATORY_ADAPTIVE` (never confirmatory) unless a fresh untouched holdout seed is generated.
+- **Proposed Paid Budget Envelope (HELD Pending Explicit Owner Authorization):** `8` smoke + `48` locked `Gate 4 v2.0` = `56` max calibration credits strictly enforced by `ExpenditureGuard`. Paid `Gate 4` execution (`P3`) and `Phase 1` (`P4`) remain **HELD**.
+
+
 
 

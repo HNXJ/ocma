@@ -1,0 +1,209 @@
+"""Adversarial regression tests for tools/expenditure_guard.py."""
+
+from __future__ import annotations
+
+import math
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+
+from tools.expenditure_guard import (
+    BudgetExhaustedError,
+    ExpenditureGuard,
+    LedgerIntegrityError,
+)
+
+
+def test_attempt5_overrun_replay_hard_stops_at_48(tmp_path: Path) -> None:
+    """Replay the v1.4 Attempt #5/#6 overrun (retries + server-restart crashes + Attempt #6): 0 overrun."""
+    ledger = tmp_path / "v14_cap48.jsonl"
+    guard_batch1 = ExpenditureGuard(ledger, authorized_cap=48, unit="credits", run_id="batch1")
+
+    # Simulate 20 calls in Batch 1: 18 settle at 1 credit, 2 are left in-flight when server restarts
+    for i in range(18):
+        rid = guard_batch1.reserve(f"CAL-{i+1:02d}", units=1, kind="primary")
+        guard_batch1.settle(rid, billed_units=1, outcome="ok")
+    guard_batch1.reserve("CAL-19", units=1, kind="primary")  # crashed mid-flight
+    guard_batch1.reserve("CAL-20", units=1, kind="primary")  # crashed mid-flight
+
+    # Fresh instance after server restart MUST count the 2 crashed reservations (20/48 used)
+    guard_batch2 = ExpenditureGuard(ledger, authorized_cap=48, unit="credits", run_id="batch2")
+    s = guard_batch2.summary()
+    assert s["committed_billed"] == 18.0
+    assert s["in_flight_reserved"] == 2.0
+    assert s["remaining_available"] == 28.0
+
+    # Simulate 6 packets with non-JSON preamble retries (each retry billed 1) + Attempt #6
+    dispatched = 0
+    denied = 0
+    for j in range(40):
+        kind = "retry" if j % 3 == 1 else "primary"
+        try:
+            rid = guard_batch2.reserve(f"CALL-{j:02d}", units=1, kind=kind)
+            dispatched += 1
+            guard_batch2.settle(rid, billed_units=1, outcome="preamble_error" if kind == "retry" else "ok")
+        except BudgetExhaustedError:
+            denied += 1
+
+    assert dispatched == 28
+    assert denied == 12
+    final = guard_batch2.summary()
+    assert final["committed_billed"] + final["in_flight_reserved"] == 48.0
+    assert final["remaining_available"] == 0.0
+    assert final["cap_exceeded"] is False
+    assert final["total_denied_events"] == 12
+
+
+def test_non_json_preamble_retry_permanently_charges_all_attempts(tmp_path: Path) -> None:
+    """Failed preamble attempts (billed=1 or billed=None fail-closed) are never erased by retries."""
+    ledger = tmp_path / "preamble.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=3, unit="credits")
+
+    r1 = guard.reserve("CAL-16", units=1, kind="primary")
+    guard.settle(r1, billed_units=1, outcome="non_json_preamble")
+
+    r2 = guard.reserve("CAL-16", units=1, kind="retry")
+    guard.settle(r2, billed_units=None, outcome="timeout_unknown_billing")  # fails closed to 1
+
+    r3 = guard.reserve("CAL-16", units=1, kind="retry")
+    guard.settle(r3, billed_units=1, outcome="ok")
+
+    with pytest.raises(BudgetExhaustedError):
+        guard.reserve("CAL-17", units=1, kind="primary")
+
+    s = guard.summary()
+    assert s["committed_billed"] == 3.0
+    assert s["retry_events"] == 2
+    assert s["preamble_or_error_events"] == 2
+
+
+def test_crash_resumption_fails_closed_and_requires_evidence_to_reconcile(tmp_path: Path) -> None:
+    """Crashed in-flight reservations stay charged across restarts until explicitly reconciled."""
+    ledger = tmp_path / "crash.jsonl"
+    g1 = ExpenditureGuard(ledger, authorized_cap=2, unit="credits")
+    rid1 = g1.reserve("CAL-13", units=1, kind="primary")
+    rid2 = g1.reserve("CAL-14", units=1, kind="primary")
+    g1.settle(rid2, billed_units=1, outcome="ok")
+    # rid1 left unsettled (simulated SIGKILL)
+
+    g2 = ExpenditureGuard(ledger, authorized_cap=2, unit="credits")
+    with pytest.raises(BudgetExhaustedError):
+        g2.reserve("CAL-15", units=1, kind="primary")
+
+    with pytest.raises(ValueError):
+        g2.reconcile_crashed(rid1, verified_billed_units=0, evidence="   ")
+
+    # Verified provider telemetry proves aborted call billed 0 -> frees 1 credit
+    g2.reconcile_crashed(rid1, verified_billed_units=0, evidence="provider_log:session_abc:premiumRequests=0")
+    s = g2.summary()
+    assert s["committed_billed"] == 1.0
+    assert s["in_flight_reserved"] == 0.0
+    assert s["remaining_available"] == 1.0
+
+    rid3 = g2.reserve("CAL-15", units=1, kind="primary")
+    g2.settle(rid3, billed_units=1, outcome="ok")
+    assert g2.summary()["remaining_available"] == 0.0
+
+
+def test_concurrent_threads_strictly_respect_cap(tmp_path: Path) -> None:
+    """8 threads racing for the last 3 credits: exactly 3 succeed, 5 denied, 0 overrun."""
+    ledger = tmp_path / "race.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=10, unit="credits")
+    for i in range(7):
+        rid = guard.reserve(f"INIT-{i}", units=1)
+        guard.settle(rid, billed_units=1)
+
+    def _worker(idx: int) -> bool:
+        try:
+            rid = guard.reserve(f"RACE-{idx}", units=1)
+            guard.settle(rid, billed_units=1)
+            return True
+        except BudgetExhaustedError:
+            return False
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        results = list(ex.map(_worker, range(8)))
+
+    assert sum(results) == 3
+    assert results.count(False) == 5
+    s = guard.summary()
+    assert s["committed_billed"] == 10.0
+    assert s["in_flight_reserved"] == 0.0
+    assert s["total_denied_events"] == 5
+
+
+def test_corrupt_or_truncated_ledger_fails_closed(tmp_path: Path) -> None:
+    """A corrupt/truncated JSONL line raises LedgerIntegrityError instead of resetting to 0."""
+    ledger = tmp_path / "corrupt.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=5, unit="credits")
+    rid = guard.reserve("P1", units=1)
+    guard.settle(rid, billed_units=1)
+
+    with ledger.open("a", encoding="utf-8") as fh:
+        fh.write('{"type":"reserve","reservation_id":"truncated\n')
+
+    with pytest.raises(LedgerIntegrityError):
+        guard.reserve("P2", units=1)
+    with pytest.raises(LedgerIntegrityError):
+        ExpenditureGuard(ledger, authorized_cap=5, unit="credits")
+
+
+def test_unexpected_higher_billing_multiplier_tightens_cap(tmp_path: Path) -> None:
+    """If provider unexpectedly bills 2x on a 1x reservation, committed_billed reflects 2x."""
+    ledger = tmp_path / "mult.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=3, unit="credits")
+
+    r1 = guard.reserve("P1", units=1)
+    guard.settle(r1, billed_units=2, outcome="ok")  # unexpected 2x billing
+
+    r2 = guard.reserve("P2", units=1)
+    guard.settle(r2, billed_units=1, outcome="ok")
+
+    with pytest.raises(BudgetExhaustedError):
+        guard.reserve("P3", units=1)
+    assert guard.summary()["committed_billed"] == 3.0
+
+
+def test_invalid_inputs_and_cap_tampering_rejected(tmp_path: Path) -> None:
+    """Reject <=0, NaN, inf, and attempts to raise authorized_cap on an existing ledger."""
+    ledger = tmp_path / "invalid.jsonl"
+    for bad in (0, -5, math.nan, math.inf, True):
+        with pytest.raises(ValueError):
+            ExpenditureGuard(ledger, authorized_cap=bad)  # type: ignore[arg-type]
+
+    guard = ExpenditureGuard(ledger, authorized_cap=4, unit="credits")
+    for bad in (0, -1, math.nan, math.inf):
+        with pytest.raises(ValueError):
+            guard.reserve("P1", units=bad)
+
+    with pytest.raises(LedgerIntegrityError):
+        ExpenditureGuard(ledger, authorized_cap=10, unit="credits")
+
+
+def test_context_manager_and_mock_subprocess_never_dispatch_past_cap(tmp_path: Path) -> None:
+    """guard_call settles fail-closed on exception and prevents subprocess dispatch past cap."""
+    ledger = tmp_path / "ctx.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=2, unit="credits")
+    popen_calls = 0
+
+    def _mock_dispatch(call_key: str, fail_mid_call: bool = False) -> bool:
+        nonlocal popen_calls
+        with guard.guard_call(call_key, units=1) as handle:
+            popen_calls += 1
+            if fail_mid_call:
+                raise RuntimeError("simulated subprocess crash")
+            guard.settle(handle["reservation_id"], billed_units=1, outcome="ok")
+            handle["settled"] = True
+        return True
+
+    assert _mock_dispatch("C1") is True
+    with pytest.raises(RuntimeError):
+        _mock_dispatch("C2", fail_mid_call=True)
+
+    # Cap is now 2/2 (1 ok + 1 fail-closed exception); C3 must NEVER reach popen_calls
+    with pytest.raises(BudgetExhaustedError):
+        _mock_dispatch("C3")
+
+    assert popen_calls == 2
+    assert guard.summary()["committed_billed"] == 2.0

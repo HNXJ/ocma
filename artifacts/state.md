@@ -8,7 +8,7 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 ## Works (with evidence)
 
-- **`OCMA-P3` `Phase 0` Stages 1–3 + `Gate 4` Diagnostic Record (`2026-12-17`):** Logged Amendments `v1.1`–`v1.4` (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`) and banked sanitized receipts (`paper/ocma_p3/PHASE0_INTERIM_CHECKPOINT.md`, `paper/ocma_p3/phase0_deterministic_summary.json`): isolated `PyPI jnwb==0.3.1` + `8` SHA-256 NWB assets (`1.4139 GB`); `Gate 3` `4/4` `UNASSESSABLE:MISSING_UNITS`; `P3-01` anchor `4/4` `L1=L2=L3=PASS`; repaired `Gate 2` (`0` isolation violations across `36/36` prospective runs; metered lower-bound Claude spend `$11.9957` with `9` unmetered timeouts). `Gate 4` (`6` attempts + `v1.4` DeepSeek `$0` probe `HTTP 429`; `149` actual billed `1x` Copilot credits [`152` incl. `3` smoke probes; `v1.4` billed `77`, `+29` over `48`-credit cap from Attempt #5 retries/resumptions]): `R2` (`copilot/kimi-k3`) passed `24/24` and is frozen; all `4` Copilot `R1` candidates failed (`mai-code-2-flash` `8/12` FP, `gpt-5.6-luna` `9/12` FP, `grok-4.7` `3` non-JSON preambles, `gpt-5.3-codex` `4/12` FP), diagnosing a `3–6` line stub calibration-packet construct mismatch (`Gate 4 = FAIL/HELD`, `0/36` adjudicated, `Phase 1` held). Full `pytest -q -rsx`: `166 passed, 2 skipped`.
+- **`OCMA-P3` P0 Expenditure Guard & P1 Amendment `v2.0` Zero-Cost Prep (`2026-12-17`):** Implemented fail-closed `tools/expenditure_guard.py` (`fcntl.flock` + `fsync` JSONL ledger; `8` adversarial tests in `tools/test_expenditure_guard.py`) preventing retry/preamble/crash/concurrency cap overruns, and built zero-cost validated full-file `Gate 4 v2.0` benchmark (`paper/ocma_p3/gate4_v2_benchmark.py`, `tools/test_gate4_v2_benchmark.py`: `4` disjoint smoke + `24` locked paired-counterfactual full-file packets, SHA-256 pinned in `EXPERIMENTAL_SPECIFICATION.md` Amendment `v2.0`). Zero paid calls executed; `P3` paid `v2.0` calibration and `P4` `Phase 1` remain HELD.
 
 - **`ocma-tournament-preegdss` v1 & Seal (`9f810d6`, `2026-12-14`):** Added `formations/ocma-tournament-preegdss/README.md` + `test_formations.py` (`8 passed`), and merged `_temp_jnwb_p52_pree_gdss` (`JNWB_030` `p5.0–p5.2` addendum), `_temp_jnwb_p52_trajectory` (`JNWB_P52_TOURNAMENT_TRAJECTORY_2026-12-14.md`), and `_temp_ocma_draftf_v5_case` (relocated to `jynx` archive on `2026-12-15`) for owner-authorized `dev == main` seal.
 
@@ -19,7 +19,7 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 ## Broken or in flight
 
-- `OCMA-P3` `Phase 0` `Gate 4` failed across `6` attempts (construct-validity mismatch in 4-line positive calibration stubs; `R2 = copilot/kimi-k3` frozen `24/24`; `0/36` Stage 3 runs adjudicated; `Phase 1` held pending owner authorization of Amendment `v2.0`).
+- `OCMA-P3` `Phase 0` `Gate 4` failed across `6` `v1` attempts (`3–6` line stub construct mismatch; `R2 = copilot/kimi-k3` frozen `24/24`; `0/36` Stage 3 runs adjudicated); P0 expenditure guard & P1 Amendment `v2.0` zero-cost validated; paid `v2.0` (`P3`) and `Phase 1` (`P4`) HELD pending owner authorization.
 - Case `jnwb` (OCMA-N24): scaffolding at `cases/jnwb/council/r1/` (`ee22c93`), council not started. Round 4 (`R4-1`) paused (`T-26`).
 - Open: `P-1` (`task-ocma-unified-paper`), `P-5`, `P-4`. R4 backup preserved in private archive.
 

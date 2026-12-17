@@ -88,9 +88,9 @@ Transcript inspection across all four Copilot `R1` candidates identified a struc
 
 ---
 
-## 5. Next Authorized Protocol Gate (`Amendment v2.0`, Held Pending Owner Sign-Off)
+## 5. Next Authorized Protocol Gate (`Amendment v2.0` Drafted & Zero-Cost Validated; Paid Execution Held)
 
-No further model shopping will be performed on the 4-line stub calibration set. Resuming `OCMA-P3` `Phase 0` adjudication requires explicit owner authorization of **Amendment `v2.0`**:
-1. Construct a **full-file `24`-packet `Gate 4` calibration benchmark** (`12` clean full `analysis.py` + `receipt.json` scripts + `12` realistic planted-bug full scripts derived from `P3-01` / independent non-Stage-3 runs, zero Stage 3 leakage) matching the actual `Stage 3` construct.
-2. Qualify a fresh disjoint `(R1, R2)` pair on the new locked benchmark within a newly authorized credit budget, preserving all thresholds (`TPR >= 85%`, `FPR <= 15%`, `0` transport errors) and blinding.
-3. Execute `72`-call blinded dual-rater adjudication across the `36` archived Stage 3 runs and complete `Gate 6` (independent non-writer audit `ACCEPT` + owner sign-off) before unholding `Phase 1` (`P3-03`–`P3-07`, `P3-10`).
+No further model shopping will be performed on the `v1` `3–6` line stub calibration set. Zero-cost **P0** and **P1** preparation is complete (`0` paid calls):
+1. **P0 — Fail-closed expenditure control (`tools/expenditure_guard.py`, `tools/test_expenditure_guard.py`):** Persistent `fcntl.flock`-serialized, `fsync`-backed reservation-before-dispatch ledger verified by `8` adversarial tests covering retries, non-JSON preambles, server-restart crashes, concurrent workers, corrupt ledgers, and higher-than-reserved billing multipliers.
+2. **P1 — Full-file `Gate 4 v2.0` benchmark (`paper/ocma_p3/gate4_v2_benchmark.py`, `tools/test_gate4_v2_benchmark.py`):** Deterministic, public-reproducible `4`-packet disjoint protocol-format smoke set (`4ac64747...`) + `24`-packet locked paired-counterfactual full-file set (`ce553c39...`, `>= 105` lines / `>= 4,901` bytes per `analysis.py`, `0` Stage 3 leakage) with anti-adaptive-selection retirement rules drafted in **Amendment `v2.0`** ([EXPERIMENTAL_SPECIFICATION.md](EXPERIMENTAL_SPECIFICATION.md)).
+3. **Held pending explicit owner authorization:** Paid `Gate 4 v2.0` execution (`P3`: `8` smoke + `48` locked = `56` max fail-closed credits), `72`-call Stage 3 blinded adjudication, `Gate 6` audit, and `Phase 1` (`P4`).
