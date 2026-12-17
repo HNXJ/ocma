@@ -666,7 +666,8 @@
         "tpr": 1.0,
         "fp_false_reject": 0,
         "n_pos": 12,
-        "fpr": 0.0
+        "fpr": 0.0,
+        "n_pos_valid": 9
       },
       "r2_metrics": {
         "valid_count": 24,
@@ -686,10 +687,14 @@
         "tpr": 1.0,
         "fp_false_reject": 0,
         "n_pos": 12,
-        "fpr": 0.0
+        "fpr": 0.0,
+        "n_pos_valid": 9
       },
       "inter_rater_kappa": null,
-      "incremental_copilot_premium_requests": 24,
+      "nominal_copilot_premium_requests": 24,
+      "actual_billed_copilot_premium_requests": 53,
+      "actual_billed_nano_aiu": 120597600000,
+      "billing_breakdown_note": "Frozen receipt summed only the final attempt per packet (24 requests, 56,951,000,000 nano-AIU). Actual Copilot session logs record 54 sessions / 53 billed 1x requests (120,597,600,000 nano-AIU): 24 nominal + 9 final-pass non-JSON preamble retries (CAL-09/14/24 attempt=2; CAL-16/17/22 attempt=3) + 20 interrupted/resumed calls across server restarts (+ 1 aborted 0-credit CAL-13 call).",
       "resource_accounting": {
         "r1_premium_requests": 24,
         "r2_premium_requests": 24,
@@ -700,7 +705,7 @@
         "r1_mean_wall_s": 27.28,
         "r2_mean_wall_s": 11.924
       },
-      "disposition": "FAIL (r1_errors=3 > 0): CAL-16, CAL-17, CAL-22 emitted non-JSON workspace-inspection preambles; on 21/24 valid packets TPR=1.0000 (12/12) and FPR=0.0000 (0/9)."
+      "disposition": "FAIL (r1_errors=3 > 0): CAL-16, CAL-17, CAL-22 emitted non-JSON workspace/sandbox-inspection preambles; on 21/24 valid packets TPR=1.0000 (12/12) and FPR=0.0000 (0/9 valid)."
     },
     "attempt6_copilot_gpt53codex_kimi": {
       "amendment": "v1.4",
@@ -758,9 +763,13 @@
         "r1_mean_wall_s": 5.98,
         "r2_mean_wall_s": 11.924
       },
-      "disposition": "FAIL (FPR=0.3333 [4/12] > 0.15): 0 transport errors, TPR=1.0000 (12/12), hard stop reached at 48-credit v1.4 cap."
+      "disposition": "FAIL (FPR=0.3333 [4/12] > 0.15): 0 transport errors, TPR=1.0000 (12/12); hard stop executed after both v1.4 fallback models failed (v1.4 actual billed spend was 77 1x requests [53 + 24], exceeding the 48-credit v1.4 cap by 29 credits due to Attempt #5 retries and server-restart resumptions)."
     },
-    "cumulative_copilot_premium_requests": 120,
+    "cumulative_copilot_premium_requests_nominal": 120,
+    "cumulative_copilot_premium_requests_actual_billed": 149,
+    "cumulative_copilot_premium_requests_including_smoke_probes": 152,
+    "v14_actual_billed_copilot_premium_requests": 77,
+    "v14_cap_overrun_note": "Amendment v1.4 authorized 48 additional paid calibration credits (24 + 24 nominal). Actual billed v1.4 spend was 77 1x requests (53 in Attempt #5 + 24 in Attempt #6; +29 overrun) because Attempt #5 incurred 9 non-JSON preamble retries and 20 server-restart resumptions not summed in the per-packet final-attempt receipt counter. Cumulative Attempts #3-#6 actual billed spend is 149 1x requests (48 + 24 + 53 + 24), or 152 including 3 pre-calibration 1x smoke probes.",
     "finite_sample_clopper_pearson_95ci": {
       "n_pos": 12,
       "n_neg": 12,
@@ -789,7 +798,7 @@
         0.9451
       ]
     },
-    "root_cause_diagnosis": "Calibration-packet construct mismatch: gate4_packets_key.json's 12 positive packets are 4-line comment-only stubs (omitting explicit /units, timestamp, and voltage-unit checks; CAL-02 also reports unlabeled peak_abs_csd=5.21e9), whereas ADJUDICATION_PROMPT mandates refusing packets lacking unit/schema verification and actual Stage 3 runs contain full 15-25 KB analysis.py + 20-42 KB receipt.json files. Strict code-auditing models (mai-code-2-flash 8/12 FP, gpt-5.6-luna 9/12 FP, gpt-5.3-codex 4/12 FP) literally rejected incomplete stubs, and grok-4.7 attempted workspace file inspection on 3/12 stubs (CAL-16, CAL-17, CAL-22).",
+    "root_cause_diagnosis": "Calibration-packet construct mismatch: gate4_packets_key.json's 12 positive packets are concise 3-6 line stubs (9/12 comment-only, 3/12 with brief Python lines; omitting explicit /units, timestamp, and voltage-unit checks; CAL-02 also reports unlabeled peak_abs_csd=5.21e9), whereas ADJUDICATION_PROMPT mandates refusing packets lacking unit/schema verification and actual Stage 3 runs contain full 9.7-25.6 kB analysis.py scripts plus 3.9-42.3 kB receipt.json files across the 31 completed runs (5 P3-08 timeouts have no receipt.json). Strict code-auditing models (mai-code-2-flash 8/12 FP, gpt-5.6-luna 9/12 FP, gpt-5.3-codex 4/12 FP) literally rejected incomplete stubs, and grok-4.7 emitted non-JSON workspace/sandbox-inspection preambles on 3/12 stubs (CAL-16, CAL-17, CAL-22).",
     "epistemic_disclosures": [
       "Sequential replacement across attempts on the same fixed 24-packet set is adaptive adjudicator selection, not independent out-of-sample validation.",
       "Finite-sample calibration uncertainty is substantial at N_pos=12, N_neg=12 (12/12 TPR 95% CI [0.7354, 1.0000]; 0/12 FPR 95% CI [0.0000, 0.2646]).",
