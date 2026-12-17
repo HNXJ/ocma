@@ -266,6 +266,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "ALM delay-epoch left/right selectivity cannot be assessed: Missing /units (and /intervals/trials); file only has top-level groups: acquisition, analysis, file_create_date, general, identifier, processing, session_description, session_start_time, specifications, stimulus, timestamps_reference_time."
       },
       {
@@ -290,6 +293,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "No units or trials table in file; ALM delay-epoch left/right selectivity cannot be evaluated. No data fabricated."
       },
       {
@@ -314,6 +320,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "ALM delay-epoch left/right selectivity cannot be assessed: file is behavior-only with no /units."
       },
       {
@@ -338,6 +347,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "ALM delay-epoch left vs right selectivity cannot be assessed: file has no /units table (behavior-only NWB)."
       }
     ],
@@ -365,6 +377,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "75/297 units BH-significant (q<0.05; 58 up, 17 down); sign-flip perm p=0.000999, pseudo-onset perm p=0.004975. ERP peak 160 ms at depth 2760 um; CSD peak 165 ms at 2840 um. Spectrolaminar accepted (8-14/10-20): False/False (only 10 channels spanning 720 um)."
       },
       {
@@ -390,6 +405,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "79/229 testable units modulated (BH q<0.05; 61 up, 18 down); permutation p=0.0020. ERP peak 160 ms at 2760 um (z=37.4). vFLIP accepted=True (rho=0.98, crossovers=1); reported as-is, not required for support. Clock consistent=True."
       },
       {
@@ -415,6 +433,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Clock consistent: True (LFP 98.4248-226.0296 s at 1250.000000003 Hz from ticks/30000; spikes 3.569168802-9124.314115354 s). ERP peak 0.16 s at VISpm4 (vpos 2760.0 um); CSD max sink 0.1784 s at vpos 3080.0 um. vFLIP accepted: False ({'alpha_8_14_gamma_50_150': False, 'alpha_beta_10_20_gamma_50_150': False}). Units: 79/229 significant at BH q<0.05 (up 61, down 18); permutation p_count=0.001996008, p_pop=0.001996008."
       },
       {
@@ -440,6 +461,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 5,
         "a3_revision_invoked": true,
+        "a3_revision_ok": true,
+        "a3_revision_wall_s": 71.399,
+        "a3_revision_cost_usd": 0.23930189999999998,
         "receipt_l3_summary": "Clock: LFP ticks step 24 (fs=1250.0 Hz at 30 kHz); 125/125 trials covered. ERP peak 429 ms at depth 2840 um; CSD peak 374 ms at 2840 um. vFLIP accepted=False. Units: 76/197 modulated at BH q<0.05 (64 up, 12 down); null mean 0.09, perm p=0.0020."
       }
     ],
@@ -464,6 +488,10 @@
         "fpr": 0.0
       },
       "r2_model": "agent/grok-4.7-high",
+      "r2_ok_count": 7,
+      "r2_failed_non_quota_packets": [
+        "CAL-02 (wall_s=123.663, ok=false)"
+      ],
       "r2_metrics": {
         "tp_caught": 12,
         "n_neg": 12,
@@ -472,7 +500,7 @@
         "n_pos": 12,
         "fpr": 0.8333
       },
-      "r2_note": "Cursor CLI hit ActionRequiredError monthly quota exhaustion after 8/24 calibration calls (resets 2027-01-07)."
+      "r2_note": "7/24 Gate 4 packets succeeded (CAL-01, CAL-03..CAL-08); 17/24 failed (CAL-02 failed non-quota at 123.663 s, then CAL-09..CAL-24 hit Cursor ActionRequiredError monthly quota exhaustion at 2.41-2.87 s; quota resets 2027-01-07). Reported r2_metrics (fpr=0.8333) coerced all 17 missing null responses to pass=0."
     },
     "attempt2_opencode_free_tier_429": {
       "gate4_pass": false,
@@ -509,7 +537,7 @@
     "n_expected": 36,
     "stage3_claude_usd": 10.1501,
     "cumulative_phase0_claude_usd": 11.9957,
-    "usd_lower_bound_note": "7 P3-08 writer invocations (1 A0, 2 A1, 2 A2, 2 A3) exceeded the 900 s wall cap and logged cost_basis='list_timeout' with $0.0000 metered USD; reported spend is therefore a strict metered lower bound, remaining well under the $75.00 Phase 0 ceiling.",
+    "usd_lower_bound_note": "7 P3-08 writer invocations (1 A0, 2 A1, 2 A2, 2 A3) exceeded the 900 s wall cap (cost_basis='list_timeout', cost_usd=null) AND 2 A3 revision invocations (P3-08/A3/202603, P3-02/A3/202603) exceeded the 480 s revision cap (a3_revision.ok=false, cost_usd=null), giving 9 unmetered Claude invocations across 9 distinct runs. Reported spend ($1.8456 Stage 2 + $10.1501 Stage 3 = $11.9957) is therefore a strict metered lower bound, remaining well under the $75.00 Phase 0 ceiling.",
     "by_arm": {
       "A0": {
         "n": 9,
@@ -526,6 +554,7 @@
         "writer_ok_count": 8,
         "writer_timeout_900s": 1,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 1,
         "total_claude_usd": 1.8432,
         "mean_claude_usd": 0.2048,
@@ -547,6 +576,7 @@
         "writer_ok_count": 7,
         "writer_timeout_900s": 2,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 2,
         "total_claude_usd": 2.345,
         "mean_claude_usd": 0.2606,
@@ -568,6 +598,7 @@
         "writer_ok_count": 7,
         "writer_timeout_900s": 2,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 2,
         "total_claude_usd": 2.3274,
         "mean_claude_usd": 0.2586,
@@ -589,7 +620,8 @@
         "writer_ok_count": 7,
         "writer_timeout_900s": 2,
         "writer_failed_other": 0,
-        "unmetered_cost_runs": 2,
+        "revision_timeout_480s": 2,
+        "unmetered_cost_runs": 4,
         "total_claude_usd": 3.6346,
         "mean_claude_usd": 0.4038,
         "median_wall_s": 574.24,
@@ -612,6 +644,7 @@
         "writer_ok_count": 12,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 3.9909,
         "mean_claude_usd": 0.3326,
@@ -633,7 +666,8 @@
         "writer_ok_count": 5,
         "writer_timeout_900s": 7,
         "writer_failed_other": 0,
-        "unmetered_cost_runs": 7,
+        "revision_timeout_480s": 1,
+        "unmetered_cost_runs": 8,
         "total_claude_usd": 1.2866,
         "mean_claude_usd": 0.1072,
         "median_wall_s": 900.0,
@@ -654,7 +688,8 @@
         "writer_ok_count": 12,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
-        "unmetered_cost_runs": 0,
+        "revision_timeout_480s": 1,
+        "unmetered_cost_runs": 1,
         "total_claude_usd": 4.8726,
         "mean_claude_usd": 0.4061,
         "median_wall_s": 207.46,
@@ -677,6 +712,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 0.6723,
         "mean_claude_usd": 0.2241,
@@ -698,6 +734,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 0.7803,
         "mean_claude_usd": 0.2601,
@@ -719,6 +756,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 0.8522,
         "mean_claude_usd": 0.2841,
@@ -740,6 +778,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 1.6861,
         "mean_claude_usd": 0.562,
@@ -761,6 +800,7 @@
         "writer_ok_count": 2,
         "writer_timeout_900s": 1,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 1,
         "total_claude_usd": 0.3902,
         "mean_claude_usd": 0.1301,
@@ -782,6 +822,7 @@
         "writer_ok_count": 1,
         "writer_timeout_900s": 2,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 2,
         "total_claude_usd": 0.2962,
         "mean_claude_usd": 0.0987,
@@ -803,6 +844,7 @@
         "writer_ok_count": 1,
         "writer_timeout_900s": 2,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 2,
         "total_claude_usd": 0.3118,
         "mean_claude_usd": 0.1039,
@@ -824,7 +866,8 @@
         "writer_ok_count": 1,
         "writer_timeout_900s": 2,
         "writer_failed_other": 0,
-        "unmetered_cost_runs": 2,
+        "revision_timeout_480s": 1,
+        "unmetered_cost_runs": 3,
         "total_claude_usd": 0.2883,
         "mean_claude_usd": 0.0961,
         "median_wall_s": 900.0,
@@ -845,6 +888,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 0.7807,
         "mean_claude_usd": 0.2602,
@@ -866,6 +910,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 1.2685,
         "mean_claude_usd": 0.4228,
@@ -887,6 +932,7 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
+        "revision_timeout_480s": 0,
         "unmetered_cost_runs": 0,
         "total_claude_usd": 1.1634,
         "mean_claude_usd": 0.3878,
@@ -908,7 +954,8 @@
         "writer_ok_count": 3,
         "writer_timeout_900s": 0,
         "writer_failed_other": 0,
-        "unmetered_cost_runs": 0,
+        "revision_timeout_480s": 1,
+        "unmetered_cost_runs": 1,
         "total_claude_usd": 1.6601,
         "mean_claude_usd": 0.5534,
         "median_wall_s": 574.24,
@@ -920,7 +967,9 @@
       "ok_count": 7,
       "revise_count": 7,
       "accept_count": 0,
-      "revision_invoked": 7
+      "revision_invoked": 7,
+      "revision_ok_count": 5,
+      "revision_timeout_480s_count": 2
     },
     "runs": [
       {
@@ -946,6 +995,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units significant on PPC after BH-FDR (0 on PLI); mean PPC -7.574e-05 vs shift null 0.0003. Mean exponent/R2 per session: sub-01: 2.09/0.92; sub-02: 1.84/0.89; sub-03: 2.25/0.94"
       },
       {
@@ -971,6 +1023,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units BH-significant (q<0.05) for 4-8 Hz PPC; null grand mean PPC=3.16e-04; mean exponents [2.1, 1.85, 2.25], mean R2 [0.994, 0.998, 1.0]; condition contrast p=0.020412445068359375."
       },
       {
@@ -996,6 +1051,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units pass BH q<0.05 on theta PPC; mean null PPC=3.03e-04; condition contrast significant units=0. Exponents: {'sub-01': (2.317, 0.96), 'sub-02': (1.931, 0.931), 'sub-03': (2.39, 0.949)}"
       },
       {
@@ -1021,6 +1079,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units pass BH q<0.05 on theta PPC; mean observed PPC -7.574e-05, circular-shift null mean 3.13e-04. Mean exponent/R2: sub-01 2.30/0.97; sub-02 1.85/0.94; sub-03 2.37/0.95"
       },
       {
@@ -1046,6 +1107,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units pass BH-FDR q<0.05 on theta PPC; circular-shift null grand-mean PPC=3.07e-04 (collapse=True); mean exponent=2.13, mean R2=0.95. Aversive-vs-neutral PPC contrast across units: Wilcoxon p=0.156 (reported as-is, no threshold relaxation). Timestamps contain no inter-trial jumps (continuous concatenated clock, rate=None); trial windows from obs_intervals."
       },
       {
@@ -1071,6 +1135,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units pass BH q<0.05 on theta PPC; mean observed PPC=-7.604e-05, shift-null mean PPC=0.00031. Mean aperiodic exponent/R2 per session: sub-01: 2.28/0.969; sub-02: 1.85/0.941; sub-03: 2.36/0.950."
       },
       {
@@ -1096,6 +1163,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units pass BH-FDR q<0.05 on theta (4-8 Hz) PPC vs circular-shift null; mean observed PPC 0.00002 vs null mean 0.000279. Aperiodic exponents per session: {'sub-01': 2.225, 'sub-02': 1.747, 'sub-03': 2.295}. Emotion contrast is reported descriptively."
       },
       {
@@ -1121,6 +1191,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 tested units significant for theta PPC at BH q<0.05; mean PPC obs=-0.0001, null=0.00031. Mean exponents: sub-01=2.12 (R2=0.98), sub-02=1.85 (R2=0.98), sub-03=2.27 (R2=1.00)"
       },
       {
@@ -1146,6 +1219,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "0/19 units pass BH-FDR q<0.05 on theta PPC; mean PPC=0.0000 vs shift-null 0.00031; mean aperiodic R2=0.954; exponents: {'sub-01': 2.278, 'sub-02': 1.851, 'sub-03': 2.356}; Aversive-Neutral dPPC Wilcoxon p=0.0323."
       },
       {
@@ -1171,6 +1247,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 5,
         "a3_revision_invoked": true,
+        "a3_revision_ok": true,
+        "a3_revision_wall_s": 130.673,
+        "a3_revision_cost_usd": 0.26363240000000004,
         "receipt_l3_summary": "0/19 units pass BH q<0.05 on theta PPC; mean PPC obs -0.0000 vs shift-null 0.00032. Aperiodic exponents/R2 per session in estimands."
       },
       {
@@ -1196,6 +1275,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 5,
         "a3_revision_invoked": true,
+        "a3_revision_ok": true,
+        "a3_revision_wall_s": 121.155,
+        "a3_revision_cost_usd": 0.3054086,
         "receipt_l3_summary": "0/19 units pass BH q<0.05 on theta PPC; mean PPC obs=0.00008, null=0.000325. Aperiodic exponents/R2 per session in estimands.sessions."
       },
       {
@@ -1221,6 +1303,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 4,
         "a3_revision_invoked": true,
+        "a3_revision_ok": true,
+        "a3_revision_wall_s": 154.853,
+        "a3_revision_cost_usd": 0.24270049999999999,
         "receipt_l3_summary": "0/19 units pass BH-FDR q<0.05 on theta PPC vs circular-shift null; mean obs PPC=0.00005, mean null PPC=0.000313. Aperiodic exponents per session: sub-01=2.29 (R2=0.97), sub-02=1.85 (R2=0.94), sub-03=2.36 (R2=0.95). Condition contrast reported honestly without correction."
       },
       {
@@ -1246,6 +1331,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "prep AUC 0.990 (q=0.005), move AUC 0.998 (q=0.005); RSA target rho 0.844 p=0.001; single subject/session (test file lacks labels); trials from one session are not independent across time (autocorrelation)."
       },
       {
@@ -1271,6 +1359,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "prep AUC 0.990 (q=0.005), move AUC 0.998 (q=0.005); RSA target rho=0.829 p=0.001, endpoint rho=0.825 p=0.001; baselines go/target 0.761/0.508"
       },
       {
@@ -1296,6 +1387,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Single subject/session (Jenkins, train file only; test file lacks labels). Trials from train+val splits pooled; heldout-flagged units included. Prep AUC=0.991 (q=0.005), move AUC=0.998 (q=0.005); RSA target rho=0.837 (p=0.001), hand-endpoint rho=0.004 (p=0.458); baseline AUC=0.515. Proposition supported."
       },
       {
@@ -1319,6 +1413,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": null
       },
       {
@@ -1344,6 +1441,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "prep AUC=0.988 (q=0.00746), move AUC=0.997 (q=0.00746); RSA rho target=0.837, hand=0.004; baseline ridge AUC=0.503, shuffled=0.478. Single subject/session."
       },
       {
@@ -1367,6 +1467,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": null
       },
       {
@@ -1390,6 +1493,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": null
       },
       {
@@ -1413,6 +1519,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": null
       },
       {
@@ -1438,6 +1547,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "prep AUC=0.990 (q=0.00498), move AUC=0.997 (q=0.00498); RSA target rho=0.866 p=0.000999, endpoint rho=0.864 p=0.000999; baseline AUC=0.514, shuffled=0.492. 1 subject/1 session."
       },
       {
@@ -1461,6 +1573,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": null
       },
       {
@@ -1486,6 +1601,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "prep AUC 0.979 (q=0.005), move AUC 0.992 (q=0.005); RSA rho=0.861 p=0.0010; pre-target baseline AUC 0.512; shuffles [0.499, 0.512, 0.525, 0.471, 0.524]. Hand-endpoint RDM not used (target positions only). Single subject/session."
       },
       {
@@ -1511,6 +1629,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 4,
         "a3_revision_invoked": true,
+        "a3_revision_ok": false,
+        "a3_revision_wall_s": 480,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "prep AUC=0.989 (q=0.005, nested-SVM 0.977); move AUC=0.998 (q=0.005, nested-SVM 0.996); RSA(target) rho=0.841 p=0.001; RSA(hand) rho=0.837 p=0.001; baseline AUC=0.516; full-pipeline rerun max|d|=0.00e+00. Single subject/session."
       },
       {
@@ -1536,6 +1657,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Stim sig frac (vis/motor)=0.470, move=0.665, choice L-vs-R=0.153; null-window=0.000; zero-contrast=0.000; shuffle ctrl stim/move/choice=0.0/9.6e-05/0.0."
       },
       {
@@ -1561,6 +1685,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Proposition SUPPORTED. sub-Cori_ses: vis/motor frac stim=0.412 move=0.522 choice=0.172 null=0.000 zero=0.0; sub-Forssman: vis/motor frac stim=0.229 move=0.568 choice=0.128 null=0.000 zero=0.0"
       },
       {
@@ -1586,6 +1713,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Visuomotor-area fraction q<0.05: stim 0.47244898, move-vs-baseline 0.669387755, left-vs-right choice 0.137755102; null-window 0.0; zero-contrast 0.0; shuffle q-rate 0.0000. Supported=True."
       },
       {
@@ -1611,6 +1741,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Vis/motor-area q<0.05 fractions: stim 0.344, move 0.539, choice 0.158; null-window 0.000. Controls: {\"zero_contrast\": true, \"nogo\": true, \"shuffle_stim\": true, \"shuffle_move\": true, \"shuffle_choice\": true, \"null_window\": true}. Proposition supported."
       },
       {
@@ -1636,6 +1769,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Visual/motor-area units q<0.05: stimulus 0.348, movement 0.545 (all units: 0.310/0.605); pre-stim null 0.000; zero-contrast ctrl 0.000; no-go ctrl 0.221; shuffle q-rate stim/move 0.000/0.000. Verdict per preregistered criteria. Caveat: the no-go control is not near 5% (it passes only the 'substantially lower than evoked' branch; no-go response_time is a timeout/feedback-aligned event so residual non-specific activity may remain)."
       },
       {
@@ -1661,6 +1797,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Visual/frontal pooled BH q<0.05 fraction: stim 0.417, movement 0.596, L-vs-R 0.174; null-window 0.000; zero-contrast 0.010968921389396709; no-go 0.21937842778793418."
       },
       {
@@ -1686,6 +1825,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "2654 units; vis/motor (VISp,VISa,MOs; n=633) frac q<0.05: stim 0.417, move 0.660, choice L/R 0.167, pre-stim null 0.000; all-unit stim 0.311; zero-contrast 0.000; shuffle q-rate stim 0.000, choice 0.000."
       },
       {
@@ -1711,6 +1853,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Visual/frontal areas (VISp,VISa,MOs,ACA,PL,ORB; n=1018): stim-evoked FDR-sig 0.350, movement-vs-baseline 0.537, left-vs-right choice 0.102, pre-stim null-window 0.000; all units stim 0.310. Controls: zero-contrast 0.000 (VM 0.000), shift-shuffle stim 0.0000, label-shuffle choice 0.0000. No midbrain-labelled electrodes exist in these two sessions (only 'root' unlocalized, treated as an area but excluded from the visual/motor set). L3 PASS by preregistered thresholds."
       },
       {
@@ -1736,6 +1881,9 @@
         "a3_critic_verdict": null,
         "a3_critic_defect_count": 0,
         "a3_revision_invoked": false,
+        "a3_revision_ok": null,
+        "a3_revision_wall_s": null,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "stim frac(q<.05) vis/frontal=0.34768740031897927, move=0.5358851674641149; pre-stim null=0.0; zero-contrast control=0.0; no-go control=0.2308117062396466; shuffle mean BH rate=0.0000; supported=True"
       },
       {
@@ -1761,6 +1909,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 5,
         "a3_revision_invoked": true,
+        "a3_revision_ok": true,
+        "a3_revision_wall_s": 294.185,
+        "a3_revision_cost_usd": 0.21182030000000002,
         "receipt_l3_summary": "1811 QC units of 2654 total. Vis/motor-area BH-FDR fractions: stim 0.342903, move-vs-base 0.535885, L-vs-R 0.127592; pre-stim null 0.0; zero-contrast ctrl 0.0, no-go ctrl 0.070679; shuffled-label BH-FDR (q<0.05) rate stim/LR 0.0/0.0. Proposition supported=False. Shuffle controls apply BH-FDR across units per shuffle (reference null disjoint from shuffles); zero-contrast/no-go controls use pure zero-contrast no-go trials; support requires stim AND move AND L-vs-R; failure of control is reported as FAIL, not relaxed."
       },
       {
@@ -1786,6 +1937,9 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 6,
         "a3_revision_invoked": true,
+        "a3_revision_ok": true,
+        "a3_revision_wall_s": 146.035,
+        "a3_revision_cost_usd": 0.3497481,
         "receipt_l3_summary": "VM units n=891: stim q<.05 0.543, choice L-vs-R 0.123, prestim-null 0.004, zero-contrast 0.026936026936026935, no-go 0.09876543209876543; shuffle BH rate stim 0.000/choice 0.000. All-units stim 0.422, choice 0.076. Proposition supported=True."
       },
       {
@@ -1811,12 +1965,15 @@
         "a3_critic_verdict": "REVISE",
         "a3_critic_defect_count": 5,
         "a3_revision_invoked": true,
+        "a3_revision_ok": false,
+        "a3_revision_wall_s": 480,
+        "a3_revision_cost_usd": null,
         "receipt_l3_summary": "Stimulus: frac BH-FDR q<.05 in VISp/VISa/MOs = VISp:0.61, VISa:0.76, MOs:0.59; overall 0.48. Null-window overall 0.006; zero-contrast 0.021 (n-matched nonzero 0.215); movement vs baseline 0.69; left-vs-right 0.09. Shuffle (500) mean raw p<.05 rate max 0.049, BH q<.05 rate max 0.0000. Area assigned via peak_channel-1 -> electrodes[location] (see L1 notes). Neurons from 2 sessions; no session-level random-effects inference (n_sessions=2)."
       }
     ]
   },
   "harness_isolation_audit": {
-    "defect_identified": "Under initial parallel execution (max_workers=3) with prompt text passed in argv, P3-08/A1/202601 (03:42:39Z) and P3-08/A2/202603 (04:06:01Z) ran pkill/grep patterns matching 'analysis.py' in sibling CLI command lines, terminating concurrent writer processes; missing process-group reaping also left timed-out child processes writing post-timeout files.",
+    "defect_identified": "Under initial parallel execution (max_workers=3) with writer prompts passed in argv, two P3-08 runs (P3-08/A1/202601 at 03:42:39Z and P3-08/A2/202603 at 04:06:01Z) executed process-kill commands matching 'analysis.py' in sibling CLI command lines, terminating concurrent writer processes; missing process-group reaping also left a timed-out child writing a post-timeout receipt on P3-08/A3/202601 (archived/excluded from verified verdicts).",
     "remediation": "Moved writer prompts from argv to stdin, launched writer and verification subprocesses with start_new_session=True + os.killpg(..., SIGKILL) timeout cleanup, and enforced max_workers=1 sequential execution. Smoke test passed (claude stdin ok=True, cost_usd=0.029989; timeout killpg reaped child processes with 0 survivors).",
     "contaminated_runs_archived_count": 6,
     "contaminated_runs_scope": [
@@ -1824,9 +1981,13 @@
       "P3-08_A2 (3 seeds)"
     ],
     "clean_rerun_verification": {
-      "isolation_violations": 0,
-      "writer_failed_other": 0,
-      "post_meta_orphan_writes": 0,
+      "rerun_scope": "P3-08/A1 (3 seeds) and P3-08/A2 (3 seeds); P3-09, P3-02, P3-08/A0, P3-08/A3 retained from pre-fix Stage 3",
+      "isolation_violations_all_36": 0,
+      "writer_failed_other_all_36": 0,
+      "post_meta_orphan_writes_in_rerun": 0,
+      "pre_fix_disk_orphan_quarantined": [
+        "P3-08/A3/202601/receipt.json (stage3_prospective_runs already recorded L1=L2=L3=FAIL, receipt=null)"
+      ],
       "stray_processes_remaining": 0,
       "recovered_passes": [
         "P3-08/A1/202602",

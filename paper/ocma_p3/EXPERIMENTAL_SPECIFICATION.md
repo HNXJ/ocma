@@ -286,7 +286,7 @@ Logged strictly prior to any `Phase 0` execution trial (`§2.3`, `§3.1`) to pin
 
 ### Amendment `v1.2` (2026-12-16, Pre-Prospective `Gate 4` Adjudicator & Critic Hardening)
 Logged prior to any prospective (`P3-09`, `P3-08`, `P3-02`) trial (`§2.3`, `§3.1`) after initial `Stage 2` calibration attempt #1:
-- **Cursor `agent` (`grok-4.7-high`) quota exhaustion:** Preserved verbatim (`8/24` Gate 4 packets succeeded; `16/24` failed with account quota exhaustion -> `Gate 4` attempt #1 failed and blocked `Phase 0` prospective launch until repaired).
+- **Cursor `agent` (`grok-4.7-high`) quota exhaustion:** Preserved verbatim (`7/24` Gate 4 packets succeeded [`CAL-01`, `CAL-03`–`CAL-08`]; `17/24` failed: `CAL-02` non-quota error at `123.66 s` plus `16/24` `CAL-09`–`CAL-24` with account quota exhaustion -> `Gate 4` attempt #1 failed and blocked `Phase 0` prospective launch until repaired).
 - **Revised `R2` Blinded Adjudicator:** `R2` is pinned to **`opencode/nemotron-3.5-super-vl-free`** (NVIDIA Nemotron family, `$0` free tier, exact tokens logged), preserving **four strictly disjoint model families**: Anthropic (`claude-sonnet-5-5`), Google (`agy gemini-4-neon-high`), DeepSeek (`opencode/deepseek-v4.1-flash-free`), and NVIDIA (`opencode/nemotron-3.5-super-vl-free`).
 - **`agy` `A3` Critic Invocation:** Runs headless with `--sandbox --disable-slash-commands` and full `analysis.py` + `receipt.json` inline text evaluation (tool calls explicitly forbidden in prompt so headless auto-denials do not occur). Transport/quota failures (`ok=False`) trigger bounded retries or explicit `ABORT` rather than silent coercion to `pass=0`.
 
