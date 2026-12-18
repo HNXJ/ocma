@@ -70,6 +70,7 @@ Harness conventions: bind lightweight/small-footprint workers to extended contex
   version (J24 -> J24.1) and the earlier run is kept (`method/ontology_core.md` Versioning).
 - Remote pushes to `main`, publication, and submission require project owner authorization. Case data under a local-only rule stays out of public manuscripts.
 - **HN Attribution & Draft Authorship Rule:** Refer to the project owner as **HN** in commits, messages, and repo notes. For publication authorship, always use initials **HN** with email unless explicitly instructed to add final author names; never place full author names on un-arXived or unpublished drafts.
+- **Git & `jstack` discipline:** Control stacks under `artifacts/` form the `jstack`. Every commit follows `commit -> (pull/fetch if needed) -> push`; `seal` checkpoints a stable state (recoverable from remote + local data; repo media restricted to necessary docs/samples/tutorials, larger media in public read-only Drive or local), with an immediate handout if open items prevent a `perfect seal`.
 
 ## Working state
 
