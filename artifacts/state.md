@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@4de5ee3 · 2026-12-17 (`OCMA-P2` updated with dual strict-gate + `OCMA-RF100` [`77/100` median, `46/74` criteria, judge $\alpha=0.9336$] at `paper/ocma_p2/main.pdf` [`863ffa40...`]; `OCMA-P3` `Phase 0` P0 fail-closed `tools/expenditure_guard.py` + P1 zero-cost validated `Gate 4 v2.0` full-file benchmark & Amendment `v2.0` draft banked; `P3` paid `v2.0` and `P4` `Phase 1` HELD)
+Stamp: ocma@dev@33dcd1f · 2026-12-18 (`tools/` validation fixes + `tools/test_*.py` `90 passed`, `artifacts_check` ACCEPT, `B5_SEAL` verified; `OCMA-P2` at `863ffa40...`; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
@@ -21,9 +21,9 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 - `OCMA-P3` `Phase 0` `Gate 4` failed across `6` `v1` attempts (`3–6` line stub construct mismatch; `R2 = copilot/kimi-k3` frozen `24/24`; `0/36` Stage 3 runs adjudicated); P0 expenditure guard & P1 Amendment `v2.0` zero-cost validated; paid `v2.0` (`P3`) and `Phase 1` (`P4`) HELD pending owner authorization.
 - Case `jnwb` (OCMA-N24): scaffolding at `cases/jnwb/council/r1/` (`ee22c93`), council not started. Round 4 (`R4-1`) paused (`T-26`).
-- Open: `P-1` (`task-ocma-unified-paper`), `P-5`, `P-4`. R4 backup preserved in private archive.
+- Open: `P-1` (`task-ocma-paper`), `P-5`, `P-4`. R4 backup preserved in private archive.
 
 ## Next action
 
-- `P-1` / `task-ocma-unified-paper`: Await owner authorization of `OCMA-P3` Amendment `v2.0` (full-file `24`-packet `Gate 4` benchmark) before resuming paid adjudication (`Phase 1` held); `OCMA-P2` (`paper/ocma_p2/main.pdf`, dual strict gates + `OCMA-RF100`) ready for owner declarations/assessment. `G-3` stays open (`T-22` at `bc5881e`).
+- `P-1` / `task-ocma-paper`: Await owner authorization of `OCMA-P3` Amendment `v2.0` (full-file `24`-packet `Gate 4` benchmark) before resuming paid adjudication (`Phase 1` held); `OCMA-P2` (`paper/ocma_p2/main.pdf`, dual strict gates + `OCMA-RF100`) ready for owner declarations/assessment. `G-3` stays open (`T-22` at `bc5881e`).
 - Follow `Jomission` `H_CL1_T3` Stage 1 & `JNWB` `0.2.20` Wave 3; collect natural tasks/total costs for held `D96`.
