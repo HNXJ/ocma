@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@5e87f4c · 2026-12-18 (cleaned `todo_stack.md` & `open_stack.md` separating owner-blocked, externally blocked, and agent-eligible items; `artifacts_check` ACCEPT, `B5_SEAL` verified; `OCMA-P2` at `863ffa40...`; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
+Stamp: ocma@dev@d273113 · 2026-12-18 (added portable 4-tier role/context-weight alignment in `formations/README.md` and HN attribution/draft authorship rule in `artifacts/agents.md` & `paper/main.md`; `artifacts_check` ACCEPT, `B5_SEAL` verified, `test_formations.py` & `test_references.py` pass; `OCMA-P2` at `863ffa40...`; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
