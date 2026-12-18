@@ -42,7 +42,7 @@ At every block boundary, standard agent roles carry distinct responsibilities:
 3. **`orchestrator` (evaluation checkpoint):** Selects the next formation (`PREE` or `GDSS`), lowest sufficient block reasoning effort, and next focus + rationale, or declares a terminal state (`COMPLETE`, `BLOCKED`, `DEFERRED_TO_OWNER`).
 
 ### 4-Tier Role & Context-Weight Alignment
-Configurable alignment of standard roles to context-weight profiles and model/effort tiers (keeps model mappings configurable and adds no permanent governance authority):
+Configurable alignment of standard roles to context-weight profiles and model/effort tiers (keeps model mappings configurable and adds no permanent governance authority). Harness weight (`light` / `normal` / `heavy`), task-specific knowledge context, and reasoning effort are **independently adaptive quantities**; external model benchmarks and default model/effort rows below are **routing priors, not established task-specific capability equivalence** (verify on actual task checks; escalate or switch on observed failure):
 
 | Role | Context-Weight Profile | Responsibility | Default Model / Effort Tier |
 |---|---|---|---|
