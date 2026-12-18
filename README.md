@@ -49,7 +49,32 @@ OCMA defines clean, optional interfaces for an external agent harness, a persist
 2. [AGENTS.md](AGENTS.md) -> [artifacts/agents.md](artifacts/agents.md) (invariants, layout, gates, stop conditions).
 3. [artifacts/open_stack.md](artifacts/open_stack.md), [artifacts/goal_stack.md](artifacts/goal_stack.md), and [artifacts/todo_stack.md](artifacts/todo_stack.md).
 
-## Citation & Licensing
+## How to Cite
 
-- **Citation:** See [CITATION.cff](CITATION.cff) (OCMA software authorship) and `paper/references.bib` (related publications, including OCMA-P1).
-- **License:** Original software code and tooling are licensed under [Apache-2.0](LICENSE); original documentation, ontologies, and methodological materials are licensed under [CC BY 4.0](LICENSE-DOCS). See [NOTICE](NOTICE) for attribution and third-party notices.
+If you use OCMA's software, ontologies, formations, or benchmarks, please cite this repository (see [CITATION.cff](CITATION.cff)):
+
+```bibtex
+@software{nejat2026ocma,
+  author  = {Nejat, Hamed},
+  title   = {OCMA: Ontology-Constrained Multi-Agent Research},
+  year    = {2026},
+  url     = {https://github.com/HNXJ/ocma},
+  license = {Apache-2.0}
+}
+```
+
+For the published predictive-processing literature scoring study (`OCMA-P1`), please cite:
+
+```bibtex
+@article{nejat2026ocma0,
+  author  = {Nejat, Hamed and Westerberg, Jacob A. and Maier, Alexander and Spencer-Smith, Jesse and Bastos, Andr{\'e} M.},
+  title   = {Ontology-constrained multi-LLM scoring of hypothesis support in the predictive processing literature},
+  journal = {Scientific Reports},
+  year    = {2026},
+  doi     = {10.1038/s41598-026-77038-y}
+}
+```
+
+## Licensing
+
+- Original software code and tooling are licensed under [Apache-2.0](LICENSE); original documentation, ontologies, and methodological materials are licensed under [CC BY 4.0](LICENSE-DOCS). See [NOTICE](NOTICE) for attribution and third-party notices.
