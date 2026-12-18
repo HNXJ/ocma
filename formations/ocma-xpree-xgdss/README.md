@@ -72,7 +72,7 @@ Because hydrogen-class models have smaller working capacity for implicit convent
 
 ## 7. `OCMA-1` Experimental and Ablation Design
 
-[EVAL_PROTOCOL.md](EVAL_PROTOCOL.md) specifies the preregistered, matched-gate comparative evaluation protocol (`PROPOSED / NOT_RUN`). `ocma-xpree-xgdss` supplies the experimental framework for the `OCMA-1` manuscript by separating **organizational structure** from **model-scale stratification** under matched executable gates:
+[EVAL_PROTOCOL.md](EVAL_PROTOCOL.md) specifies the preregistered, matched-gate comparative evaluation protocol (`CONFIRMATORY_COMPLETE at c4d6198`). `ocma-xpree-xgdss` supplies the experimental framework for the `OCMA-1` manuscript by separating **organizational structure** from **model-scale stratification** under matched executable gates:
 
 - **Primary hypothesis ($H_1$):** Under identical executable gates and uniform hydrogen-class models, adding ontology constraints (`W8` + `ontology_core.md`), Role × Mindset specialization, `extended` context scaffolding, and adaptive `xPREE`/`xGDSS` blocks changes verified task completion, defect detection, and cost per verified advance relative to single-agent and unconditioned-swarm baselines.
 - **Controlled 5-arm ablation design:**

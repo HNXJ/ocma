@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -529,7 +530,7 @@ def evaluate_report(
     versions = (
         current_versions
         if current_versions is not None
-        else graph.get("current_versions", {p["id"]: p["version"] for p in graph["propositions"]})
+        else graph.get("current_versions", {p["id"]: p.get("version", "v1") for p in graph["propositions"]})
     )
     vc = graph.get("version_changes", {})
     ext_cur = graph.get("current_external_versions", {})
@@ -570,7 +571,11 @@ def main() -> None:
     )
     args = parser.parse_args()
     data = json.loads(args.graph.read_text(encoding="utf-8"))
-    report = evaluate_report(data, args.repo_root)
+    try:
+        report = evaluate_report(data, args.repo_root)
+    except OntologyGraphError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
     print(json.dumps(report, indent=2))
 
 

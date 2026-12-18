@@ -24,7 +24,7 @@ Harness conventions: bind lightweight/small-footprint workers to extended contex
 - `match-code-style`: Python and JS in `cases/*/tools/`, `tools/`, `method/council.js`.
 - `match-visual-style`: figures and visual artifacts for the unified manuscript.
 - `match-workspace-hygiene`: the stacks in `artifacts/` and `scripts/artifacts_check.py` of that skill.
-- `match-cleanup`: stale paths, `_temp_` branches and worktrees (todo T-28); never the frozen files.
+- `match-cleanup`: stale paths, `_temp_` branches and worktrees; never the frozen files.
 - `delegate-cli`: CLI-worker dispatch for council rounds (todo T-26); `method/council.js` holds the workflow.
 
 ## Layout

@@ -5,6 +5,7 @@ Exit codes: 0 every config is clean, 1 a config has a problem (one line each), 2
 Paths in the config are relative to the ocma repository root (the parent of tools/).
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -58,7 +59,7 @@ def problems(path: Path) -> list[str]:
     if missing:
         out.append(f"modes missing {missing}")
     s = c["agreement"].get("shuffles", 0)
-    if not isinstance(s, (int, float)) or s < 1000:
+    if isinstance(s, bool) or not isinstance(s, (int, float)) or not math.isfinite(s) or s < 1000:
         out.append("agreement.shuffles below 1000 or not a number")
     if c["tooling_outside_rated_tree"] is not True:
         out.append("tooling must sit outside the rated tree (case 1 method finding)")
@@ -78,7 +79,8 @@ def runner_problems(r: dict, agents_max) -> list[str]:
         out.append("runner.keys empty or duplicated")
     groups = r.get("groups", {})
     if not isinstance(groups, dict) or not all(
-            isinstance(g, list) and len(g) == 2 and all(isinstance(i, int) for i in g) for g in groups.values()):
+            isinstance(g, list) and len(g) == 2 and all(isinstance(i, int) and not isinstance(i, bool) for i in g) and g[0] <= g[1]
+            for g in groups.values()):
         out.append("runner.groups must map each group to a [lo, hi] list")
     else:
         covered = sorted(i for lo, hi in groups.values() for i in range(lo, hi + 1))
@@ -90,9 +92,10 @@ def runner_problems(r: dict, agents_max) -> list[str]:
     elif not set(paper_ok) <= set(keys):
         out.append("runner.paper_ok names a factor outside runner.keys")
     n = r.get("raters_per_unit")
-    if not (isinstance(n, int) and isinstance(agents_max, int) and 1 <= n <= agents_max):
+    if not (isinstance(n, int) and not isinstance(n, bool) and isinstance(agents_max, int) and not isinstance(agents_max, bool) and 1 <= n <= agents_max):
         out.append(f"runner.raters_per_unit {n!r} outside 1..round.agents_max")
-    if not (isinstance(r.get("units_per_packet"), int) and r["units_per_packet"] >= 1):
+    upp = r.get("units_per_packet")
+    if not (isinstance(upp, int) and not isinstance(upp, bool) and upp >= 1):
         out.append("runner.units_per_packet must be a positive integer")
     for k in ("rated_tree", "excluded"):
         if not isinstance(r.get(k), list) or not all(isinstance(x, str) for x in r[k]):

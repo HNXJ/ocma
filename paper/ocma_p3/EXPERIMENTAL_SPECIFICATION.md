@@ -17,7 +17,7 @@ This specification binds the following scope boundaries:
 1. **Public data only:** All datasets are public Neurodata Without Borders (NWB) archives hosted on the DANDI Archive (`https://api.dandiarchive.org`), verified against live DANDI metadata on `2026-12-16`. Zero private or unpublished empirical datasets are used.
 2. **Isolated pinned execution environment:** Prospective runs execute in a fresh Python `>=3.11` virtual environment with `jnwb==0.3.1` (`667b5d44`) installed from the pinned release artifact (no editable development checkouts, no unpinned upgrades).
 3. **No infrastructure expansion:** Neither `JNWB` nor `OCMA` core framework modules may be modified or expanded during prospective execution. Any discovered software defect is logged as a factual failure or limitation of the pinned `v0.3.1` release.
-4. **Frozen companion manuscript:** `paper/ocma_p2/` remains byte-identical to `17b1fc0f`.
+4. **Frozen companion manuscript:** `paper/ocma_p2/` remains pinned to the qualified `OCMA-P2` checkpoint (`863ffa40...` updated from `17b1fc0f`).
 
 ---
 
@@ -328,7 +328,7 @@ Logged strictly prior to any further `Gate 4` availability probe or paid calibra
 **STATUS: ZERO-COST VALIDATED ONLY — NO PAID EXECUTION AUTHORIZED.** Prepared following the `v1.4` expenditure governance failure (`77` actual billed `1x` Copilot requests vs `48`-credit cap = `+60.4%` overrun from Attempt #5 retries and server-restart resumptions) and the `Gate 4 v1` calibration-stub construct mismatch (`3–6` line stubs vs full `9.7–25.6 kB` `analysis.py` + `3.9–42.3 kB` `receipt.json` Stage 3 runs):
 - **P0 — Mandatory Fail-Closed Expenditure Control (`tools/expenditure_guard.py`):**
   - Before any future paid API or CLI call is dispatched, every runner MUST reserve units via `tools/expenditure_guard.py` (`ExpenditureGuard`) against an exclusive `fcntl.flock`-serialized, `fsync`-persisted append-only JSONL ledger enforcing three distinct accounting channels: **request budget** (`authorized_cap` dispatched calls), **provider-metered credit budget** (`credit_cap`, calibrated empirically against Dec 1–17 Copilot billing as `1 credit = 1e9 nano-AIU ≈ $0.01` included allowance value), and **monetary overage budget** (`monetary_overage_cap_usd`, additional charges beyond included allowance; `$0.00` observed across all `v1.3`–`v1.4` runs).
-  - Retries, non-JSON preambles, timeouts, and process crashes / server restarts fail closed (crashed `in_flight` reservations remain charged across restarts unless reconciled with explicit provider-log evidence; corrupt ledgers raise `LedgerIntegrityError`). Verified by `10` adversarial tests in `tools/test_expenditure_guard.py`.
+  - Retries, non-JSON preambles, timeouts, and process crashes / server restarts fail closed (crashed `in_flight` reservations remain charged across restarts unless reconciled with explicit provider-log evidence; corrupt ledgers raise `LedgerIntegrityError`). Verified by `11` adversarial tests in `tools/test_expenditure_guard.py`.
 - **P1 — Full-File `Gate 4 v2.0` Calibration Benchmark (`paper/ocma_p3/gate4_v2_benchmark.py`):**
   - Deterministic, self-contained, public-reproducible generator (`seed=20261217`, `0` Stage 3 leakage, verified at `$0` by `tools/test_gate4_v2_benchmark.py`):
     - **`ADJUDICATION_PROMPT_V2` SHA-256:** `57816d02eada032d2d9830f67d40ae22123ee83663e61c75279d6d3a4016579d` (strict zero-tool, strict JSON-only, full-file Stage 3 contract).

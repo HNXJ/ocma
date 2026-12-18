@@ -138,6 +138,10 @@ def next_ready_task(
     if deps_done and budget_remaining is not None:
         return ("RESOURCES_EXHAUSTED", None)
 
+    invalid_cost = [t for t in deps_done if not math.isfinite(t.estimated_cost) or t.estimated_cost < 0]
+    if invalid_cost:
+        raise ValueError(f"Invalid estimated_cost on ready task {invalid_cost[0].task_id!r}: {invalid_cost[0].estimated_cost!r}")
+
     return ("ALL_REMAINING_OWNER_BLOCKED", None)
 
 
