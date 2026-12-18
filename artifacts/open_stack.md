@@ -1,7 +1,8 @@
 # open stack
 
-Everything open, most urgent first. Target: empty. Reconciled 2026-11-22 against git and the manuscript tree;
-nothing closed without evidence. Former rows R4-Q (ruled R4-1 by project owner 2026-11-10, `732f81d`; now paused) and
+Everything open, most urgent first. Target: empty. Reconciled 2026-12-18 against git and `artifacts/todo_stack.md`;
+all three remaining rows (`P-1`, `P-5`, `P-4`) are waiting on project owner rulings/declarations (`## Waiting on project owner` in `artifacts/todo_stack.md`).
+Former rows R4-Q (ruled R4-1 by project owner 2026-11-10, `732f81d`; now paused under `T-26`) and
 the glossary item moved to the todo stack as work (T-25, T-26). Closed: P-3 (2026-11-23), P-6 (`bdd0502`), P-7 (`fe03e0b`).
 
 | ID | Severity | Symptom | Evidence | Fix item |
