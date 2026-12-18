@@ -1,10 +1,14 @@
 # Contributing
 
-For researchers, research software engineers, and autonomous agents. Maintainer: Hamed Nejat (`HNXJ`). Agent rules: `artifacts/agents.md`.
+OCMA welcomes contributions from researchers, research software engineers, and autonomous agents.
 
-1. **Orient.** Follow the onboarding order in `README.md`.
-2. **Claim one bounded task.** Take a todo item, or propose one: scope, closing command, and blockers.
-3. **Keep frozen things frozen.** Do not alter a frozen glossary, prompt, signed criterion, council output, recorded result, or frozen manuscript baseline. Extending a frozen ontology creates a new version while preserving the prior run.
-4. **Work with provenance.** Every number cites the file and commit it came from; nothing from memory. A bug fix includes a test that fails before the fix and passes after.
-5. **Submit a reviewable change.** Use a temporary branch (`_temp_<name>`), small focused commits explaining what and why, and include the verification command and its output.
-6. **Independent review.** Someone other than the writer verifies the change before integration into `dev`. Default-branch (`main`) pushes, releases, and publication decisions remain with the project owner.
+- **Standalone harness:** [method/public_harness.md](method/public_harness.md)
+- **Repository rules & gates:** [artifacts/agents.md](artifacts/agents.md)
+
+## Workflow
+
+1. **Claim one bounded task** with a clear closing check.
+2. **Keep frozen baselines frozen** (glossaries, signed criteria, council outputs, historical results). Extend an ontology by creating a new version.
+3. **Preserve provenance.** Every number cites its source file or receipt; bug fixes include a regression test.
+4. **Submit reviewable changes** on a temporary branch (`_temp_<name>`) with small commits and verification output.
+5. **Independent review** is required before integration into `dev`; `main` pushes and releases remain with the maintainer (`HNXJ`).

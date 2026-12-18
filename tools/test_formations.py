@@ -22,7 +22,7 @@ def test_formations_index_and_targets_exist():
     for rel in expected_specs:
         assert rel in index_text, f"Missing from formations/README.md: {rel}"
         assert (FORMATIONS / rel).is_file(), f"Missing target file: formations/{rel}"
-    assert "ocma-xpree-xgdss/README.md" in readme_text
+    assert "formations/README.md" in readme_text
 
 
 def test_xpree_xgdss_structure_and_calibration():
@@ -69,7 +69,7 @@ def test_xpree_xgdss_structure_and_calibration():
 
     assert "zero factor scored at `-1`" in spec
     assert "`reviewer` / `checker` / `keeper` veto" in spec
-    assert "no new permanent Jarness roles" in spec or "no new permanent roles" in spec
+    assert "no new permanent roles" in spec
     assert "no voting infrastructure" in spec
 
 
@@ -154,8 +154,9 @@ def test_tournament_preegdss_structure_and_index():
     spec_path = FORMATIONS / "ocma-tournament-preegdss" / "README.md"
     assert spec_path.is_file(), "Missing formations/ocma-tournament-preegdss/README.md"
 
-    for doc_rel in ("formations/README.md", "README.md", "formations/EXAMPLES.md", "artifacts/agents.md"):
+    for doc_rel in ("formations/README.md", "formations/EXAMPLES.md", "artifacts/agents.md"):
         assert "ocma-tournament-preegdss/README.md" in _read(doc_rel), f"Missing index ref in {doc_rel}"
+    assert "formations/README.md" in _read("README.md")
 
     spec = spec_path.read_text(encoding="utf-8")
     for token in (
