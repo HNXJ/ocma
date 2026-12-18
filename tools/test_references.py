@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 BIB_PATH = ROOT / "paper" / "references.bib"
 CITED_DOCS = (
     ROOT / "paper" / "main.md",
-    ROOT / "paper" / "ocma_p2" / "main.tex",
     ROOT / "evidence" / "ocma1_cross_project" / "OCMA1_SECOND_ORDER_COLLECTIVE_LEARNING_2026-12-08.md",
 )
 
