@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@8f91603 · 2026-12-18 (added visible `## How to Cite` BibTeX blocks matching `CITATION.cff` and `## Licensing` summary to root `README.md`; `artifacts_check` ACCEPT, `B5_SEAL` verified, `test_formations.py` + `test_references.py` passed; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
+Stamp: ocma@dev@53379d3 · 2026-12-18 (frontend hygiene pass: tightened `README.md` & `CONTRIBUTING.md`, added standalone harness `method/public_harness.md`, removed `Jarness`/`Jynx` leaks from `tools/test_formations.py` & `artifacts/agents.md`; Helium High revised; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
