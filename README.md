@@ -21,7 +21,7 @@ PYTHONPATH=. python3 -B -m pytest -p no:cacheprovider -q -rsx
 
 | Layer | Purpose | Key Paths |
 |---|---|---|
-| **Frontend** | Human-facing manuscripts, documentation, and bibliography | `README.md`, `CONTRIBUTING.md`, `paper/main.md`, `paper/ocma_p2/`, `paper/ocma_p3/`, `paper/ocma_p3_shortlist.md`, `paper/references.bib` |
+| **Frontend** | Human-facing manuscripts, documentation, and bibliography | `README.md`, `CONTRIBUTING.md`, `paper/main.md`, `paper/ocma-p1/`, `paper/ocma-p2/`, `paper/ocma_p3/`, `paper/ocma_p3_shortlist.md`, `paper/references.bib` |
 | **Midend** | Reusable ontologies, agent formations, decision tiers, work scrolls, and validators | `method/`, `formations/`, `configs/`, `tools/`, `artifacts/` |
 | **Backend** | Reproducible benchmarks, experimental receipts, and case studies | `cases/`, `evidence/` |
 
@@ -34,10 +34,10 @@ PYTHONPATH=. python3 -B -m pytest -p no:cacheprovider -q -rsx
 
 | | OCMA-P1 (formerly OCMA-0) | OCMA-P2 (unified manuscript) | OCMA-P3/P4 (evidence & benchmarks) |
 |---|---|---|---|
-| **Status** | Published: Nejat et al., *Sci Rep* 2026, `doi:10.1038/s41598-026-77038-y` | Drafted (`paper/ocma_p2/main.pdf`, 4 figs, dual `OCMA-RF100` + strict gates; pending owner declarations) | Preregistered (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`, `Phase 0` ready) + `JNWB v0.3.1` (`378` trials) |
+| **Status** | Published: Nejat et al., *Sci Rep* 2026, `doi:10.1038/s41598-026-77038-y` | In preparation (`paper/ocma-p2/README.md` placeholder; dual `OCMA-RF100` + strict gates) | Preregistered (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`, `Phase 0` ready) + `JNWB v0.3.1` (`378` trials) |
 | **Contribution** | Ontology-constrained multi-LLM scoring of literature | 10-paper computational verification in `JaxFNE v0.5.16` + `OCMA` council & controlled benchmarks | 10-paper empirical electrophysiology verification in `JNWB v0.3.1` + DANDI |
 | **Evidence** | 31 predictive-coding oddball studies | 10 `JaxFNE` models, `J24.1` (`88` papers), `OCMA-1/2/3` (`1,614` trials) | `JNWB v0.3.1` (`378` trials), `DANDI:000253` anchor + `9` untouched DANDI datasets |
-| **Record** | Code and data in `HNXJ/mllm-public` | `paper/ocma_p2/main.pdf`, `paper/main.md`, `cases/jaxfne/`, `evidence/ocma{1,2,3}_*/` | `paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`, `paper/ocma_p3_shortlist.md`, `cases/jnwb/`, `HNXJ/jnwb` |
+| **Record** | `paper/ocma-p1/README.md` (`HNXJ/mllm-public`) | `paper/ocma-p2/README.md`, `paper/main.md`, `cases/jaxfne/`, `evidence/ocma{1,2,3}_*/` | `paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`, `paper/ocma_p3_shortlist.md`, `cases/jnwb/`, `HNXJ/jnwb` |
 
 ## Optional External Integrations
 
