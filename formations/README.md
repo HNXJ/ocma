@@ -41,6 +41,16 @@ At every block boundary, standard agent roles carry distinct responsibilities:
 2. **`keeper`:** Reconciles control stacks (merges duplicates, closes verified items, preserves history) and records the minimal block receipt in `artifacts/state.md` or `evidence/`.
 3. **`orchestrator` (evaluation checkpoint):** Selects the next formation (`PREE` or `GDSS`), lowest sufficient block reasoning effort, and next focus + rationale, or declares a terminal state (`COMPLETE`, `BLOCKED`, `DEFERRED_TO_OWNER`).
 
+### 4-Tier Role & Context-Weight Alignment
+Configurable alignment of standard roles to context-weight profiles and model/effort tiers (keeps model mappings configurable and adds no permanent governance authority):
+
+| Role | Context-Weight Profile | Responsibility | Default Model / Effort Tier |
+|---|---|---|---|
+| `orchestrator` | `light` (`compact`) | Strategic planning, block-boundary evaluation, arbitration | Neon High–Xhigh or Opus |
+| `conductor` (alias `keeper`) | `normal` (`standard`) | Manages team/swarm, stack reconciliation, receipts | Gemini Helium Xhigh or Sonnet |
+| `performer` | `normal` (optional `heavy`) | Concise, focused high worker | Gemini Helium High or Sonnet |
+| `worker` | `heavy` (`extended`) | Iterative heavy execution, audits, tests, and checks | Gemini Helium Medium or Haiku (`Helium Low` only for scripted mechanical sweeps under strict `Accept:` gates) |
+
 ### Evidenced GDSS nominations and endorsements
 - Any agent may nominate or endorse a `GDSS` candidate tied to its canonical `artifacts/open_stack.md` or `artifacts/todo_stack.md` item with concrete evidence.
 - Roles without stack write scope report nominations/endorsements to the `keeper` or dispatcher for canonical recording.

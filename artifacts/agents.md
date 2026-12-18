@@ -69,6 +69,7 @@ Harness conventions: bind lightweight/small-footprint workers to extended contex
 - Glossary and prompt are frozen before the council run they score; a change after seeing outputs is a new
   version (J24 -> J24.1) and the earlier run is kept (`method/ontology_core.md` Versioning).
 - Remote pushes to `main`, publication, and submission require project owner authorization. Case data under a local-only rule stays out of public manuscripts.
+- **HN Attribution & Draft Authorship Rule:** Refer to the project owner as **HN** in commits, messages, and repo notes. For publication authorship, always use initials **HN** with email unless explicitly instructed to add final author names; never place full author names on un-arXived or unpublished drafts.
 
 ## Working state
 

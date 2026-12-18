@@ -6,6 +6,7 @@
 - **One-sentence message:** Ontology-constrained verification separates runnable neural simulation code from scientifically valid biophysics across 10 published computational models, enables reproducible repository-scale auditing, and exposes the cost and transfer limits of multi-agent verification.
 - **Series context:** `OCMA-P1` (`nejat2026ocma0`, *Sci Rep* 2026, `doi:10.1038/s41598-026-77038-y`) evaluated ontology-constrained LLM scoring on 31 published predictive-processing papers; `OCMA-P2` (this manuscript) evaluates 10 published computational neuroscience models in `JaxFNE` (`v0.5.16`) alongside `OCMA` verification benchmarks; `OCMA-P3` (`paper/ocma_p3_shortlist.md`) targets 10 published empirical electrophysiology datasets in `JNWB` (`v0.3.1`) + DANDI.
 - **Strict public-only scope:** Grounded exclusively in public `HNXJ/jaxfne` (`v0.5.16`), `HNXJ/ocma`, `HNXJ/mllm-public`, and `HNXJ/jnwb` (`v0.3.1`). Zero personal (`Jarness`, `Jynx`) or unpublished (`Omission`) material.
+- **HN Attribution & Draft Authorship Rule:** Refer to the project owner as **HN** in commits, messages, and repo notes. For publication authorship, always use initials **HN** with email unless explicitly instructed to add final author names; never place full author names on un-arXived or unpublished drafts.
 
 ## Shared Manuscript Context
 - **Central scientific question:** Why has neuroscience not yet unified circuit mechanisms with laboratory observables, and how can AI coding agents accelerate that loop without introducing silent unit, integrator, or circular-testing errors?
