@@ -79,3 +79,8 @@ Observed in a consumer repository, not constructed (consumer baseline withheld u
   2. *Diagnose & Simplify (`GDSS`):* Independent read-only diagnostics flagged a fail-open `git diff` error in a push gate/secret scanner, an unsourced count in the manuscript, stale index/handoff pointers, and a misplaced archived brief.
   3. *Execute & Verify (`PREE`):* Applied red-first tests + fail-closed fixes, rebuilt the 5-page PDF, archived the superseded brief, preserved `OWNER_HELD` `fact_stack.md`/`goal_stack.md`, and passed all local gates (`367 + 86` passed, `PASS`).
 - **Quality-calibrated convergence:** An already-clean figure source file received `0` edits (`No-op stop rule`).
+
+## 7. `ocma-research` Bounded Empirical Loop ([ocma-research/README.md](ocma-research/README.md))
+- **Setup:** Non-NWB dataset $D$ + metadata $M$ + literature $L$ -> `jnwb_convert(D, M)` -> $S_0 = (D_{\mathrm{explore}}, D_{\mathrm{confirm}}, M, L, C, H)$.
+- **Round 0:** $R_0 = f(S_0)$ passes deterministic L1/L2 checks; package $P_0$ sent to $n = 3$ independent reviewers -> $E_0 = (\text{ACCEPT}, \text{REVISE}, \text{ACCEPT})$.
+- **Update & gate:** $S_1 = U(S_0, R_0, P_0, E_0)$ addresses the missing shuffle control while preserving a null secondary hypothesis -> Round 1 yields unanimous `ACCEPT` (or hits $t = T_{\max}$ and escalates with dissent) -> Step 9 human review of compact frontend digest and decision letter.

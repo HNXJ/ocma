@@ -180,3 +180,24 @@ def test_tournament_preegdss_structure_and_index():
     ):
         assert token in spec, f"Missing required token in tournament spec: {token}"
 
+
+def test_ocma_research_structure_and_index():
+    spec_path = FORMATIONS / "ocma-research" / "README.md"
+    assert spec_path.is_file(), "Missing formations/ocma-research/README.md"
+
+    for doc_rel in ("formations/README.md", "formations/EXAMPLES.md", "artifacts/agents.md"):
+        assert "ocma-research/README.md" in _read(doc_rel), f"Missing index ref in {doc_rel}"
+
+    spec = spec_path.read_text(encoding="utf-8")
+    for token in (
+        "ocma-research",
+        "jnwb_convert",
+        "S_0",
+        "D_{\\mathrm{explore}}",
+        "D_{\\mathrm{confirm}}",
+        "T_{\\max}",
+        "prospective",
+        "unvalidated",
+    ):
+        assert token in spec, f"Missing required token in ocma-research spec: {token}"
+

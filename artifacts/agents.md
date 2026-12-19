@@ -29,7 +29,7 @@ Harness conventions: bind lightweight/small-footprint workers to extended contex
 
 ## Layout
 
-- `formations/`: standard formations and adaptive block contract (`README.md`, `ocma-pree/README.md`, `ocma-gdss/README.md`, `ocma-xpree-xgdss/README.md` — uniform hydrogen swarm basis, `ocma-tournament-preegdss/README.md` — circular `root -> leaves` sweep macro-formation, `EXAMPLES.md`).
+- `formations/`: standard formations and adaptive block contract (`README.md`, `ocma-pree/README.md`, `ocma-gdss/README.md`, `ocma-xpree-xgdss/README.md` — uniform hydrogen swarm basis, `ocma-tournament-preegdss/README.md` — circular `root -> leaves` sweep macro-formation, `ocma-research/README.md` — 9-step empirical research workflow, `EXAMPLES.md`).
 - `paper/`: unified `OCMA-P2` manuscript plan (`paper/main.md`, grounded in `JaxFNE`, `JNWB`, and `OCMA`) and canonical bibliography (`paper/references.bib`). Earlier split drafts (`paper/ocma1/`, `paper/ocma1_integrated/`) are retired and archived privately.
 - `configs/ocma-<subject>.json`: one config per subject (team), read by its maintainer; `python tools/check_config.py
   configs/*.json` checks it. A round is 8 to 16 lightweight agents (owner 2026-11-08), in `rate` mode (a council
