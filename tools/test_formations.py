@@ -191,7 +191,7 @@ def test_ocma_research_structure_and_index():
     spec = spec_path.read_text(encoding="utf-8")
     for token in (
         "ocma-research",
-        "jnwb_convert",
+        "jnwb\\_convert",
         "S_0",
         "D_{\\mathrm{explore}}",
         "D_{\\mathrm{confirm}}",
