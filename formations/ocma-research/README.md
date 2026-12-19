@@ -20,7 +20,7 @@ Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
    $$P_t = (\text{Main}, \text{Supplement}, \text{Appendix}, \text{Letter to Reviewers}).$$
 6. **Independent internal peer review.** $n$ independent non-writer reviewer agents (e.g., $n = 3$) return structured evaluations
    $$E_t = (e_1, \dots, e_n)$$
-   anchored to ontology criteria and verifiable evidence locators.
+   anchored to ontology criteria, verifiable evidence locators, and the calibrated `/100` rubric ([../../method/review_rubric.md](../../method/review_rubric.md)).
 7. **State update.** Update the research state from the evaluation, draft, and verified progress:
    $$S_{t+1} = U(S_t, R_t, P_t, E_t),$$
    preserving all failed, null, and superseded hypotheses together with iteration history.
