@@ -198,6 +198,13 @@ def test_ocma_research_structure_and_index():
         "T_{\\max}",
         "prospective",
         "unvalidated",
+        "UNASSESSABLE",
+        "L1",
+        "L2",
+        "L3",
+        "review_rubric.md",
+        "Scope-Split",
+        "Methodological feedback",
     ):
         assert token in spec, f"Missing required token in ocma-research spec: {token}"
 
