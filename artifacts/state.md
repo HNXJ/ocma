@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@c1f29e1 · 2026-12-19 (updated unsigned `OCMA-P3` Amendment `v2.1` with exact `n = 6` sign-flip multiplicity attainability proof separating Tier 1 confirmatory `M3 − M0` from Tier 2 estimation-oriented component contrasts, and wired `Gate 4 v2.0` single-shot dry-run/fail-closed `56`-credit execution readiness in `paper/ocma_p3/gate4_v2_benchmark.py`; `95 passed`, `artifacts_check` `ACCEPT`; paid `Gate 4 v2.0`, `Phase 0`, and `Phase 1` separately gated and HELD)
+Stamp: ocma@dev@4918842 · 2026-12-19 (`Gate 4 v2.0` single-shot halted fail-closed at Stage A: `R2 = copilot/kimi-k3` unavailable `4/4` and `R1 = copilot/gpt-5.3-codex` caught Archetype-C BH-FDR rubric mismatch on `SMK-02`; `4` actual / `8.0` reserved of `56` requests, `$0.00` overage, `0` retries, `24` locked packets untouched; Lane B stopped and `Phase 0`/`Phase 1` BLOCKED pending owner ruling on `R2` replacement and Archetype C alignment)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
