@@ -20,6 +20,7 @@ from paper.ocma_p3.gate4_v2_benchmark import (
     build_benchmark,
     clopper_pearson_ci,
     format_prompt,
+    parse_copilot_ndjson,
     parse_strict_adjudication_output,
     run_gate4_v2_single_shot,
     validate_benchmark,
@@ -246,5 +247,62 @@ def test_gate4_v2_single_shot_dry_run_and_fail_closed_guards(tmp_path: Path) -> 
         run_gate4_v2_single_shot("claude-sonnet-5-5", "copilot/kimi-k3", tmp_path / "f1.jsonl", dispatcher=good_dispatch)
     with pytest.raises(PermissionError, match="authorize_paid"):
         run_gate4_v2_single_shot("copilot/gpt-5.3-codex", "copilot/kimi-k3", tmp_path / "f2.jsonl", authorize_paid=False)
+
+
+def test_parse_copilot_ndjson_and_tool_request_halt(tmp_path: Path) -> None:
+    ndjson_ok = "\n".join(
+        [
+            json.dumps(
+                {
+                    "type": "assistant.message",
+                    "data": {
+                        "content": '{"packet_id":"SMK-01","pass":1,"defect_class":"NONE","reason":"ok"}',
+                        "toolRequests": [],
+                    },
+                }
+            ),
+            json.dumps({"type": "session.usage_checkpoint", "data": {"totalNanoAiu": 1250000000, "totalPremiumRequests": 1}}),
+            json.dumps({"type": "result", "exitCode": 0, "usage": {"premiumRequests": 1, "totalApiDurationMs": 2100}}),
+        ]
+    )
+    ev = parse_copilot_ndjson(ndjson_ok)
+    assert ev["tool_requests_count"] == 0
+    assert ev["total_nano_aiu"] == 1250000000
+    assert ev["premium_requests"] == 1
+    assert ev["result_exit_code"] == 0
+    assert ev["error"] is None
+
+    ndjson_err = json.dumps({"type": "session.error", "data": {"message": "429 quota exceeded"}})
+    ev_err = parse_copilot_ndjson(ndjson_err)
+    assert ev_err["error"] == "429 quota exceeded"
+
+    ndjson_tool = json.dumps(
+        {"type": "assistant.message", "data": {"content": "inspecting", "toolRequests": [{"name": "bash"}]}}
+    )
+    ev_tool = parse_copilot_ndjson(ndjson_tool)
+    assert ev_tool["tool_requests_count"] == 1
+
+    bench = build_benchmark()
+    by_prompt = {format_prompt(p): p for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]}
+
+    def tool_dispatch(_model: str, prompt: str) -> dict:
+        pkt = by_prompt[prompt]
+        return {
+            "transport_error": False,
+            "error": None,
+            "raw_output": json.dumps({"packet_id": pkt["packet_id"], "pass": pkt["gt_pass"], "defect_class": "NONE", "reason": "ok"}),
+            "stderr": "",
+            "billed_credits": 1.25,
+            "billed_requests": 1.0,
+            "tool_requests_count": 1 if pkt["packet_id"] == "SMK-01" else 0,
+            "elapsed_s": 0.0,
+        }
+
+    rec = run_gate4_v2_single_shot("copilot/gpt-5.3-codex", "copilot/kimi-k3", tmp_path / "tool.jsonl", dispatcher=tool_dispatch)
+    assert rec["stage_a_passed"] is False
+    assert rec["stage_b_executed"] is False
+    assert rec["expenditure_summary"]["committed_billed"] == 8.0
+    assert rec["stage_a_rows"]["r1"][0]["invalid_reason"] == "tool_requests_attempted:1"
+
 
 

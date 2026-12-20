@@ -22,6 +22,7 @@ import math
 import os
 import random
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -1402,14 +1403,70 @@ def _check_disjoint_models(r1_model: str, r2_model: str) -> None:
                 raise ValueError(f"{role} model {model!r} overlaps writer/critic family token {tok!r}")
 
 
+def parse_copilot_ndjson(stdout: str) -> dict[str, Any]:
+    """Parse GitHub Copilot CLI `--output-format json` NDJSON event stream."""
+    texts: list[str] = []
+    tool_requests_count = 0
+    total_nano_aiu = 0
+    premium_requests = 0
+    api_duration_ms = 0
+    result_exit_code: int | None = None
+    err_msg: str | None = None
+
+    for raw_line in stdout.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        ev_type = ev.get("type")
+        data = ev.get("data") or {}
+        if ev_type == "assistant.message":
+            content = data.get("content")
+            if isinstance(content, str) and content:
+                texts.append(content)
+            treqs = data.get("toolRequests") or []
+            if isinstance(treqs, list):
+                tool_requests_count += len(treqs)
+        elif ev_type == "session.usage_checkpoint":
+            if data.get("totalNanoAiu") is not None:
+                total_nano_aiu = int(data.get("totalNanoAiu") or 0)
+            if data.get("totalPremiumRequests") is not None:
+                premium_requests = int(data.get("totalPremiumRequests") or 0)
+        elif ev_type == "result":
+            result_exit_code = ev.get("exitCode")
+            usage = ev.get("usage") or {}
+            if usage.get("premiumRequests") is not None:
+                premium_requests = int(usage.get("premiumRequests") or 0)
+            if usage.get("totalApiDurationMs") is not None:
+                api_duration_ms = int(usage.get("totalApiDurationMs") or 0)
+        elif ev_type in ("error", "session.error"):
+            err_msg = str(data.get("message") or ev.get("error") or ev)
+
+    return {
+        "content": "\n".join(texts).strip(),
+        "tool_requests_count": tool_requests_count,
+        "total_nano_aiu": total_nano_aiu,
+        "premium_requests": premium_requests,
+        "api_duration_ms": api_duration_ms,
+        "result_exit_code": result_exit_code,
+        "error": err_msg,
+    }
+
+
 def _copilot_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 180) -> dict[str, Any]:
     """Single-shot isolated Copilot CLI dispatcher (retries=0, empty sandbox dir, process-group kill)."""
     cli_model = model_id.split("/", 1)[1] if model_id.startswith("copilot/") else model_id
+    copilot_bin = shutil.which("copilot") or str(Path.home() / ".local" / "bin" / "copilot")
     with tempfile.TemporaryDirectory(prefix="ocma_gate4_v2_") as tmp_dir:
         t0 = time.time()
         proc = subprocess.Popen(
             [
-                "copilot",
+                copilot_bin,
                 "--model",
                 cli_model,
                 "--disable-builtin-mcps",
@@ -1431,36 +1488,29 @@ def _copilot_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 180) -
         try:
             stdout, stderr = proc.communicate(timeout=timeout_s)
             elapsed = round(time.time() - t0, 3)
-            if proc.returncode != 0:
-                return {
-                    "transport_error": True,
-                    "error": f"exit_code={proc.returncode}",
-                    "raw_output": stdout,
-                    "stderr": stderr,
-                    "billed_credits": None,
-                    "elapsed_s": elapsed,
-                }
-            # Extract text content and nano-AIU if present in Copilot JSON envelope
-            raw_reply = stdout.strip()
-            billed_credits: float | None = None
-            try:
-                env_obj = json.loads(raw_reply)
-                if isinstance(env_obj, dict):
-                    if isinstance(env_obj.get("response"), str):
-                        raw_reply = env_obj["response"]
-                    elif isinstance(env_obj.get("content"), str):
-                        raw_reply = env_obj["content"]
-                    nano_aiu = env_obj.get("totalNanoAiu") or env_obj.get("total_nano_aiu")
-                    if isinstance(nano_aiu, (int, float)):
-                        billed_credits = nano_aiu_to_credits(nano_aiu)
-            except Exception:
-                pass
+            ev = parse_copilot_ndjson(stdout)
+            billed_credits = nano_aiu_to_credits(ev["total_nano_aiu"]) if ev["total_nano_aiu"] > 0 else None
+            billed_requests = float(ev["premium_requests"]) if ev["premium_requests"] > 0 else 1.0
+            transport_err = (
+                proc.returncode != 0
+                or ev["result_exit_code"] not in (None, 0)
+                or ev["error"] is not None
+            )
+            err_str = ev["error"]
+            if transport_err and not err_str:
+                err_str = f"exit_code={proc.returncode},result_exit_code={ev['result_exit_code']}"
             return {
-                "transport_error": False,
-                "error": None,
-                "raw_output": raw_reply,
+                "transport_error": transport_err,
+                "error": err_str,
+                "raw_output": ev["content"],
+                "raw_stdout": stdout,
                 "stderr": stderr,
                 "billed_credits": billed_credits,
+                "billed_requests": billed_requests,
+                "total_nano_aiu": ev["total_nano_aiu"],
+                "premium_requests": ev["premium_requests"],
+                "tool_requests_count": ev["tool_requests_count"],
+                "api_duration_ms": ev["api_duration_ms"],
                 "elapsed_s": elapsed,
             }
         except subprocess.TimeoutExpired:
@@ -1473,8 +1523,14 @@ def _copilot_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 180) -
                 "transport_error": True,
                 "error": f"timeout_{timeout_s}s",
                 "raw_output": stdout or "",
+                "raw_stdout": stdout or "",
                 "stderr": stderr or "",
                 "billed_credits": None,
+                "billed_requests": 1.0,
+                "total_nano_aiu": 0,
+                "premium_requests": 0,
+                "tool_requests_count": 0,
+                "api_duration_ms": 0,
                 "elapsed_s": round(time.time() - t0, 3),
             }
 
@@ -1489,8 +1545,9 @@ def run_gate4_v2_single_shot(
     dispatcher: Callable[[str, str], dict[str, Any]] | None = None,
     seed: int = LOCKED_SEED,
     max_budget: int = GATE4_MAX_BUDGET_CREDITS,
+    max_aiu_cap: float = 500.0,
 ) -> dict[str, Any]:
-    """Fail-closed single-shot Gate 4 v2.0 runner (8 smoke + 48 locked <= 56 credits, retries=0)."""
+    """Fail-closed single-shot Gate 4 v2.0 runner (8 smoke + 48 locked <= 56 requests, retries=0)."""
     _check_disjoint_models(r1_model, r2_model)
     if dispatcher is None and not authorize_paid:
         raise PermissionError("Refusing live paid Gate 4 v2.0 dispatch without explicit authorize_paid=True")
@@ -1507,10 +1564,11 @@ def run_gate4_v2_single_shot(
         authorized_cap=float(max_budget),
         unit="requests",
         run_id=f"gate4-v2-{seed}",
-        credit_cap=float(max_budget),
+        credit_cap=float(max_aiu_cap),
         monetary_overage_cap_usd=0.0,
     )
     call_fn = dispatcher if dispatcher is not None else _copilot_live_dispatcher
+    ckpt_path = Path(ledger_path).with_suffix(".ckpt.json")
 
     def _run_stage(stage_name: str, packets: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         r1_out: list[dict[str, Any]] = []
@@ -1529,7 +1587,9 @@ def run_gate4_v2_single_shot(
                 ) as handle:
                     resp = call_fn(model_id, prompt)
                     billed_credits = resp.get("billed_credits")
+                    billed_requests = float(resp.get("billed_requests") or 1.0)
                     transport_err = bool(resp.get("transport_error"))
+                    tool_reqs = int(resp.get("tool_requests_count") or 0)
                     raw_text = resp.get("raw_output", "")
                     if transport_err:
                         parsed = {
@@ -1541,30 +1601,58 @@ def run_gate4_v2_single_shot(
                             "raw_output": raw_text,
                         }
                         outcome = "transport_error"
+                    elif tool_reqs > 0:
+                        parsed = {
+                            "status": "INVALID_TEST",
+                            "pass": None,
+                            "defect_class": None,
+                            "reason": None,
+                            "invalid_reason": f"tool_requests_attempted:{tool_reqs}",
+                            "raw_output": raw_text,
+                        }
+                        outcome = f"invalid:tool_requests_attempted:{tool_reqs}"
                     else:
                         parsed = parse_strict_adjudication_output(raw_text, pkt["packet_id"])
                         outcome = "ok" if parsed["status"] == "VALID" else f"invalid:{parsed['invalid_reason']}"
                     guard.settle(
                         handle["reservation_id"],
-                        billed_units=1.0,
+                        billed_units=billed_requests,
                         outcome=outcome,
                         billed_credits=billed_credits,
                         billed_overage_usd=0.0,
                     )
                     handle["settled"] = True
-                bucket.append(
-                    {
-                        "packet_id": pkt["packet_id"],
-                        "role": role,
-                        "model": model_id,
-                        "gt_pass": pkt["gt_pass"],
-                        "gt_defect_class": pkt["defect_class"],
-                        "transport_error": transport_err,
-                        "error": resp.get("error"),
-                        "stderr": resp.get("stderr", ""),
-                        "elapsed_s": resp.get("elapsed_s", 0.0),
-                        **parsed,
-                    }
+                row = {
+                    "packet_id": pkt["packet_id"],
+                    "role": role,
+                    "model": model_id,
+                    "gt_pass": pkt["gt_pass"],
+                    "gt_defect_class": pkt["defect_class"],
+                    "transport_error": transport_err,
+                    "error": resp.get("error"),
+                    "stderr": resp.get("stderr", ""),
+                    "total_nano_aiu": int(resp.get("total_nano_aiu") or 0),
+                    "premium_requests": int(resp.get("premium_requests") or 0),
+                    "tool_requests_count": tool_reqs,
+                    "api_duration_ms": int(resp.get("api_duration_ms") or 0),
+                    "elapsed_s": resp.get("elapsed_s", 0.0),
+                    **parsed,
+                }
+                bucket.append(row)
+                ckpt_path.write_text(
+                    json.dumps(
+                        {
+                            "stage": stage_name,
+                            "r1_count": len(r1_out),
+                            "r2_count": len(r2_out),
+                            "last_call_key": call_key,
+                            "last_status": row["status"],
+                            "expenditure_summary": guard.summary(),
+                        },
+                        indent=2,
+                    )
+                    + "\n",
+                    encoding="utf-8",
                 )
         return r1_out, r2_out
 
