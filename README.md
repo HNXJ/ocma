@@ -1,6 +1,6 @@
 # OCMA
 
-**OCMA** (Ontology-Constrained Multi-Agent Research) is an open methodological and computational framework for organizing human–AI scientific research and software engineering.
+**OCMA** (Ontology-Constrained Multi-Agent Research Workflows) is an open methodological and computational framework for organizing human–AI scientific research and software engineering.
 
 An expert ontology—hypothesis-grouped factors, a signed scale, and a `null` distinction for unaddressed claims—constrains both execution and independent review.
 
@@ -42,7 +42,8 @@ To cite OCMA's software, ontologies, formations, or benchmarks (see [CITATION.cf
 ```bibtex
 @software{nejat2026ocma,
   author  = {Nejat, Hamed},
-  title   = {OCMA: Ontology-Constrained Multi-Agent Research},
+  title   = {OCMA: Ontology-Constrained Multi-Agent Research Workflows},
+  version = {0.1.0},
   year    = {2026},
   url     = {https://github.com/HNXJ/ocma},
   license = {Apache-2.0}

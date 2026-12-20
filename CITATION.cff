@@ -1,12 +1,23 @@
 cff-version: 1.2.0
-title: "OCMA: Ontology-Constrained Multi-Agent Research"
+title: "OCMA: Ontology-Constrained Multi-Agent Research Workflows"
+version: "0.1.0"
+date-released: "2026-12-20"
 message: "If you use OCMA's software, ontologies, formations, or benchmarks, please cite this repository. For the predictive processing literature scoring study (OCMA-P1), cite the article listed under references."
+abstract: "OCMA is an open framework for autonomous scientific research workflows, providing methodological foundations, adaptive multi-agent formations, scientific evaluation protocols, and structured mechanisms for independent criticism and iterative discovery. It emphasizes scientific validity, evidential strength, reproducibility, resource efficiency, and evaluation integrity in human-AI and multi-agent research."
 type: software
 license: Apache-2.0
 authors:
   - family-names: Nejat
     given-names: Hamed
 repository-code: "https://github.com/HNXJ/ocma"
+keywords:
+  - "multi-agent systems"
+  - "autonomous scientific research"
+  - "scientific epistemology"
+  - "ontology"
+  - "verification"
+  - "research workflows"
+  - "evaluation integrity"
 references:
   - type: article
     title: "Ontology-constrained multi-LLM scoring of hypothesis support in the predictive processing literature"

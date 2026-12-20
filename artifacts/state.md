@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@043c350 · 2026-12-20 (`OCMA-P3` `Gate 4 v2.2b` single-shot **VERIFIED `PASS`**: `8/8` smoke + `24/24` locked, `TPR=1.0000`, `FPR=0.0000`, `kappa=1.0000`, `0` invalid/errors, `56/56` `agy` requests, `$0.00` overage; `Phase 0` `M0–M3` qualification `<= $55.00` unblocked)
+Stamp: ocma@dev@c8f6324 · 2026-12-20 (`v0.1.0` Zenodo release metadata candidate prepared on `dev`: title `"OCMA: Ontology-Constrained Multi-Agent Research Workflows"`, `CITATION.cff`/`.zenodo.json`/`README.md`/`NOTICE` aligned; awaiting exact-SHA owner authorization for `main` promotion + GitHub Release `v0.1.0`; `OCMA-P3` `Phase 0` running independently)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 

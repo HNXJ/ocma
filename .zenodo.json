@@ -1,6 +1,7 @@
 {
-  "title": "OCMA: Ontology-Constrained Multi-Agent Research",
-  "description": "Ontology-Constrained Multi-Agent (OCMA) research repository: ontologies, adaptive formations (PREE/GDSS/AutoFleet/Tournament), verification benchmarks, and scientific case studies.",
+  "title": "OCMA: Ontology-Constrained Multi-Agent Research Workflows",
+  "version": "0.1.0",
+  "description": "OCMA is an open framework for autonomous scientific research workflows, providing methodological foundations, adaptive multi-agent formations, scientific evaluation protocols, and structured mechanisms for independent criticism and iterative discovery. It emphasizes scientific validity, evidential strength, reproducibility, resource efficiency, and evaluation integrity in human-AI and multi-agent research.",
   "upload_type": "software",
   "license": "Apache-2.0",
   "creators": [
@@ -10,10 +11,12 @@
   ],
   "keywords": [
     "multi-agent systems",
+    "autonomous scientific research",
     "scientific epistemology",
     "ontology",
     "verification",
-    "research software engineering"
+    "research workflows",
+    "evaluation integrity"
   ],
   "related_identifiers": [
     {
