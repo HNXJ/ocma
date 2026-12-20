@@ -1,12 +1,14 @@
 # state
 
-Stamp: ocma@dev@b63ed9a · 2026-12-20 (`OCMA-P3` `Amendment v2.2b` frozen pre-dispatch: 200-seed `CAL2-01` adjudication confirmed `6.57×` `v2.0` circular-shift null defect + `1`-vs-`2`-segment disconnect; repaired `generator_version="v2.2b"` calibrated `P(p=1/201)=0.0043`, `honest_null` `0/200`; fresh disjoint holdout `seed=20261220` locked [`6aeeb026...` / `837aebd1...`, `0` overlap with retired `20261217`], `420 s` timeout, `56` requests, `0` retries, `$0.00` overage; LIVE dispatch HELD pending explicit authorization)
+Stamp: ocma@dev@043c350 · 2026-12-20 (`OCMA-P3` `Gate 4 v2.2b` single-shot **VERIFIED `PASS`**: `8/8` smoke + `24/24` locked, `TPR=1.0000`, `FPR=0.0000`, `kappa=1.0000`, `0` invalid/errors, `56/56` `agy` requests, `$0.00` overage; `Phase 0` `M0–M3` qualification `<= $55.00` unblocked)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
 CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite + independent review.
 
 ## Works (with evidence)
+
+- **`OCMA-P3` `Gate 4 v2.2b` Single-Shot `PASS` (`ocma@dev@043c350`, `2026-12-20`):** Executed frozen single-shot protocol (`seed=20261220`, `ADJUDICATION_PROMPT_V2_2` `e954e4ad...`, `smoke=6aeeb026...`, `locked=837aebd1...`, `timeout_s=420`, `retries=0`, `R1=agy/gemini-helium-high`, `R2=agy/gemini-4-neon-high`). Stage A `8/8` valid; Stage B `24/24` valid with `TPR=1.0000` (`12/12`, 95% CI `[0.7354, 1.0000]`, `2/2` all 6 defect classes), `FPR=0.0000` (`0/12`, 95% CI `[0.0000, 0.2646]`), `kappa=1.0000`, `both_right=24`, `both_wrong=0`, `0` invalid/transport errors, `56/56` `agy` requests settled, `$0.00` overage (`PHASE0_INTERIM_CHECKPOINT.md` §8). `Phase 0` unblocked.
 
 - **`OCMA-P3` P0 Expenditure Guard & P1 Amendment `v2.0` Zero-Cost Prep (`2026-12-17`):** Implemented fail-closed 3-channel `tools/expenditure_guard.py` (`requests` / `AIU credits = nano_aiu/1e9` / `USD overage`; `11` adversarial tests in `tools/test_expenditure_guard.py`) empirically calibrated against Dec 1–17 Copilot billing (`188.98` included AIU credits `≈$1.89`, `$0.00` overage; `77 vs 48` overrun preserved as request-count defect), built zero-cost validated full-file `Gate 4 v2.0` benchmark (`paper/ocma_p3/gate4_v2_benchmark.py`, `tools/test_gate4_v2_benchmark.py`: `4` disjoint smoke + `24` locked paired-counterfactual full-file packets, SHA-256 pinned in `EXPERIMENTAL_SPECIFICATION.md` Amendment `v2.0`), and added the canonical 9-anchor **Epistemic Mindset Space (EMS)** spec (`method/epistemic_mindset_space.md`). Zero paid calls executed; `P3` paid `v2.0` calibration and `P4` `Phase 1` remain HELD.
 
@@ -19,11 +21,11 @@ CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite
 
 ## Broken or in flight
 
-- `OCMA-P3` `Phase 0` `Gate 4` failed across `6` `v1` attempts (`3–6` line stub construct mismatch; `R2 = copilot/kimi-k3` frozen `24/24`; `0/36` Stage 3 runs adjudicated); P0 expenditure guard & P1 Amendment `v2.0` zero-cost validated; paid `v2.0` (`P3`) and `Phase 1` (`P4`) HELD pending owner authorization.
+- `OCMA-P3` `Phase 0` (`M0–M3`, `<= $55.00` Claude USD) in flight following `Gate 4 v2.2b` `PASS` (`24/24`); `Phase 1` (`<= $240.00`, `n=6`) remains gated on `Phase 0` Go/No-Go + independent `ACCEPT`. Legacy `v1` `6` failed attempts and retired `v2.0`/`v2.2` (`seed=20261217`) preserved verbatim.
 - Case `jnwb` (OCMA-N24): scaffolding at `cases/jnwb/council/r1/` (`ee22c93`), council not started. Round 4 (`R4-1`) paused (`T-26`).
 - Open: `P-1` (`task-ocma-paper`), `P-5`, `P-4`. R4 backup preserved in private archive.
 
 ## Next action
 
-- `P-1` / `task-ocma-paper`: Await owner authorization of `OCMA-P3` Amendment `v2.0` (full-file `24`-packet `Gate 4` benchmark) before resuming paid adjudication (`Phase 1` held); `OCMA-P2` (`paper/ocma-p2/README.md` placeholder, dual strict gates + `OCMA-RF100`) ready for owner declarations/assessment. `G-3` stays open (`T-22` at `bc5881e`).
+- `P-1` / `task-ocma-paper`: Execute `OCMA-P3` `Phase 0` (`M0–M3`, `<= $55.00`) and independent `Gate 6` audit before proceeding to `Phase 1` (`n=6`, `<= $240.00`); `OCMA-P2` (`paper/ocma-p2/README.md` placeholder, dual strict gates + `OCMA-RF100`) ready for owner declarations/assessment. `G-3` stays open (`T-22` at `bc5881e`).
 - Follow `Jomission` `H_CL1_T3` Stage 1 & `JNWB` `0.2.20` Wave 3; collect natural tasks/total costs for held `D96`.

@@ -422,8 +422,8 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
 
 ---
 
-### Amendment `v2.2b` (2026-12-20, FROZEN PRE-DISPATCH — Evidenced Archetype B Repair, Fresh Disjoint Holdout `seed=20261220` & `420 s` Timeout; LIVE EXECUTION HELD PENDING EXPLICIT AUTHORIZATION)
-**STATUS: FROZEN PRE-DISPATCH — ZERO LIVE CALLS EXECUTED.** Prepared after independent adjudication of `CAL2-01` (`s20261217-b-03`, `SEED = 66041`, `N_LOCKED_UNITS = 5`) from retired `Gate 4 v2.2` (`seed = 20261217`, `0e3dd1ae...`):
+### Amendment `v2.2b` (2026-12-20, EXECUTED 2026-12-20 -> VERIFIED `PASS`: `24/24` locked, `8/8` smoke, `0` invalid/errors, `$0.00` overage; `Phase 0` unblocked)
+**STATUS: EXECUTED `2026-12-20` -> VERIFIED `PASS` (`PHASE0_INTERIM_CHECKPOINT.md` §8).** Prepared after independent adjudication of `CAL2-01` (`s20261217-b-03`, `SEED = 66041`, `N_LOCKED_UNITS = 5`) from retired `Gate 4 v2.2` (`seed = 20261217`, `0e3dd1ae...`):
 
 1. **Independent `CAL2-01` Three-Way Adjudication (200-Seed Numerical Verification):**
    - **Operational timeout (CONFIRMED):** `R2` (`agy/gemini-4-neon-high`) hit `240 s` `--print-timeout` (`DEADLINE_EXCEEDED`) solely on `CAL2-01` (all other `23` `R2` calls took `<= 53.8 s`); `R1` (`agy/gemini-helium-high`) took `119.6 s` / `37,361` thinking tokens (all other `23` `R1` calls took `<= 35.1 s`).
