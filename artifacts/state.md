@@ -1,12 +1,14 @@
 # state
 
-Stamp: ocma@dev@c8f6324 · 2026-12-20 (`v0.1.0` Zenodo release metadata candidate prepared on `dev`: title `"OCMA: Ontology-Constrained Multi-Agent Research Workflows"`, `CITATION.cff`/`.zenodo.json`/`README.md`/`NOTICE` aligned; awaiting exact-SHA owner authorization for `main` promotion + GitHub Release `v0.1.0`; `OCMA-P3` `Phase 0` running independently)
+Stamp: ocma@dev@df006a1 · 2026-12-20 (`v0.1.0` Zenodo release metadata candidate prepared on `dev` at `7d80a25`: title `"OCMA: Ontology-Constrained Multi-Agent Research Workflows"`, `CITATION.cff`/`.zenodo.json`/`README.md`/`NOTICE` aligned; awaiting exact-SHA owner authorization for `main` promotion + GitHub Release `v0.1.0`; `OCMA-P3` `Phase 0` running independently)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
 CI: none (`gh api .../actions/workflows` total_count 0); push gate = local suite + independent review.
 
 ## Works (with evidence)
+
+- **Prospective Multidimensional Evaluation Amendment (`ocma@dev@df006a1`, `2026-12-20`):** Established `method/review_rubric.md` as the single canonical home for orthogonal $\mathcal{Q}=(V,E,C)$ + Communication (uncalibrated, no new numerical thresholds; preserves `20-20-20-20-20` rubric, historical scores, and frozen `OCMA-P3` endpoints), updated `formations/ocma-research/README.md` (Steps 6, 8, 10: claim-narrowing inflation tracking & corrective/evidential/scientific advancement), and passed `check_config.py`, `tools/` pytest (`100 passed in 28.31s`), and independent non-writer `OCMA & Jarness Consistency Auditor` (`VERDICT: ACCEPT`).
 
 - **`OCMA-P3` `Gate 4 v2.2b` Single-Shot `PASS` (`ocma@dev@043c350`, `2026-12-20`):** Executed frozen single-shot protocol (`seed=20261220`, `ADJUDICATION_PROMPT_V2_2` `e954e4ad...`, `smoke=6aeeb026...`, `locked=837aebd1...`, `timeout_s=420`, `retries=0`, `R1=agy/gemini-helium-high`, `R2=agy/gemini-4-neon-high`). Stage A `8/8` valid; Stage B `24/24` valid with `TPR=1.0000` (`12/12`, 95% CI `[0.7354, 1.0000]`, `2/2` all 6 defect classes), `FPR=0.0000` (`0/12`, 95% CI `[0.0000, 0.2646]`), `kappa=1.0000`, `both_right=24`, `both_wrong=0`, `0` invalid/transport errors, `56/56` `agy` requests settled, `$0.00` overage (`PHASE0_INTERIM_CHECKPOINT.md` §8). `Phase 0` unblocked.
 
