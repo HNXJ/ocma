@@ -42,7 +42,7 @@ Across the six independent collective-learning submissions (`jaxfne`, `jchat`, `
 
 ## 3. Non-Claims & Prospective Separation (`OCMA-1` vs. `OCMA-2`)
 
-- **No comparative superiority claim in `OCMA-1`:** The seven first-order natural cases and the second-order Collective Learning Chapter (`OCMA1_SECOND_ORDER_COLLECTIVE_LEARNING_2026-12-08.md`) demonstrate operational capability in authentic research workflows (separating *proposed*, *implemented*, *verified operational*, and *not-yet-demonstrated productivity* claims); controlled ablations of harness, formation, and verification-tier interventions remain strictly separate under `OCMA-2` (`EXP_D_PROSPECTIVE_PROTOCOL_2026-12-07.md`, `MSEC_EVAL_1_PREREGISTRATION_2026-12-07.md`, and `AG-ODR` in `formations/ADAPTIVE_HORIZON.md` §7, all **`HELD — DO_NOT_EXECUTE`**).
+- **No comparative superiority claim in `OCMA-1`:** The natural cases demonstrate operational capability in authentic research workflows (separating *proposed*, *implemented*, *verified operational*, and *not-yet-demonstrated productivity* claims); controlled ablations of harness, formation, and verification-tier interventions remain strictly separate under `OCMA-2` (`EXP_D_PROSPECTIVE_PROTOCOL_2026-12-07.md` and `AG-ODR` in `formations/ADAPTIVE_HORIZON.md` §7, **`HELD — DO_NOT_EXECUTE`**).
 
 ---
 

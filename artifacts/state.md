@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@d742558 · 2026-12-20 (`v0.1.0` Zenodo pre-release remediation on `dev`: migrated private-repo/telemetry evidence, fixed `pyproject.toml`, `.zenodo.json`, `CITATION.cff`, `paper/references.bib`, `paper/main.md`, `artifacts/`, `evidence/` links, and `PHASE0_INTERIM_CHECKPOINT.md` contradictions; `Q=(V,E,C)` amendment `df006a1` preserved)
+Stamp: ocma@dev@31f6332 · 2026-12-20 (`v0.1.0` Zenodo RC remediation complete; restored SHA-256-sealed `formations/ocma-adaptive-routing/EVAL_PROTOCOL.md` verbatim for `B5_SEAL_MANIFEST.json`, cleaned 2 dangling filenames in `evidence/`, awaiting exact-SHA owner authorization for `main` promotion + GitHub Release `v0.1.0`; `OCMA-P3` `Phase 0` running independently)
 
 Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-20`): public `HNXJ/ocma` `v0.1.0` release candidate preparation; `OCMA-P3` `Phase 0` running independently.
 

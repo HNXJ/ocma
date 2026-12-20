@@ -84,7 +84,7 @@ Evaluated across the last `25` non-state commits (`10` commits with co-changed t
   - Post-audit targeted runs (`a9b783e6`): `184 s` / `552 s`.
   - `impact` AST selector across `10` commits: `27.10 s` (`~2.71 s/call`).
 - **Human Interventions:** `1` parallel side-task prompt (`gh-pages` dashboard refresh); `0` avoidable approval requests during autonomous Cycle 2 execution.
-- **Per-Cycle Token / USD Cost:** **`UNKNOWN` / `NOT_RECORDED`** (host Antigravity logs in `HOST_TELEMETRY_RECOVERY_2026-12-08.md` record multi-cycle `jaxfne` aggregates with `USD = NOT_RECORDED`).
+- **Per-Cycle Token / USD Cost:** **`UNKNOWN` / `NOT_RECORDED`** (archived externally; `USD = NOT_RECORDED`).
 
 ---
 
