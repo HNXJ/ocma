@@ -40,3 +40,34 @@ Calibrated across `n = 63` strict PDF-only high-effort reviews on 6 published ne
 - **`>= 90 / 100`:** Airtight methodology parity (e.g., `Kriegeskorte 2009`: `91 / 90 / 91`).
 - **`86–90 / 100`:** Landmark parity under strict PDF-only review.
 - **`< 75 / 100`:** Material revision or flawed work (negative control: `16 / 12 / 14`).
+
+## Prospective Multidimensional Diagnostic Evaluation (Uncalibrated)
+
+This file is the **single canonical home** for OCMA's orthogonal multidimensional evaluation vector $\mathcal{Q} = (V, E, C)$ alongside publication-facing **Communication**.
+
+*Validity determines admissibility. Evidence determines confidence. Contribution determines scientific value. Communication determines accessibility.*
+
+| Dimension | Question | Evaluation |
+|---|---|---|
+| **Scientific validity ($V$)** | Are the claims defensible given the evidence? | `ACCEPT / REVISE / REJECT` (noncompensatory admissibility gate) |
+| **Evidential strength ($E$)** | How decisively does the evidence discriminate competing propositions? | Prospective diagnostic `/100` (uncalibrated) |
+| **Established scientific contribution ($C$)** | How consequential is the established knowledge? | Prospective diagnostic `/100` (uncalibrated) |
+| **Communication** | How clearly and faithfully is the work presented for human readers? | Separate publication-facing quality dimension |
+
+Proposed diagnostic weights (**prospective and uncalibrated**; not yet canonical acceptance criteria):
+
+| Evidential strength ($E$) | Weight | Established scientific contribution ($C$) | Weight |
+|---|---:|---|---:|
+| Discriminative power | 25 | Importance of scientific question | 20 |
+| Precision and uncertainty | 20 | Originality relative to literature | 20 |
+| Independent replication | 20 | Explanatory or theoretical advancement | 25 |
+| Robustness and controls | 20 | Consequences for existing knowledge | 25 |
+| Generalizability | 15 | Transferability and future utility | 10 |
+| **Total** | **100** | **Total** | **100** |
+
+### Evaluation Rules & Guardrails
+
+1. **Potential vs. established contribution:** Separate the promise or importance of a scientific question (*potential contribution*) from what the current evidence actually establishes ($C$). Unestablished claims do not inherit potential significance.
+2. **Noncompensatory validity & claim-narrowing guard:** Invalid work ($V \neq \text{ACCEPT}$) cannot be compensated by high $E$ or $C$. Conversely, narrowing an unsupported claim repairs validity ($V$) without automatically raising $E$ or $C$; correcting an overclaim is corrective repair, not automatically scientific discovery.
+3. **Decisive negatives vs. inconclusive findings:** A decisive negative result that discriminates and rules out competing hypotheses can score highly on both $E$ and $C$. An inconclusive or underpowered result remains low on $E$ and modest on $C$ even when transparently bounded at $V = \text{ACCEPT}$.
+4. **Calibration & freeze boundary:** Introduce **no new universal numerical acceptance thresholds** before empirical calibration against landmark discoveries, decisive negative studies, and technically sound incremental papers. Preserve the existing `20-20-20-20-20` rubric, historical scores, and frozen experimental criteria (including active `OCMA-P3` endpoints); perform no retrospective portfolio rescoring.
