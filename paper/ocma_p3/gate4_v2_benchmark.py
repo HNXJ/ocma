@@ -13,13 +13,37 @@ per-packet seeds, variants, data, and SHA-256 digests for untouched holdouts.
 
 from __future__ import annotations
 
+import argparse
 import ast
 import difflib
 import hashlib
 import json
+import math
+import os
 import random
 import re
-from typing import Any
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools.expenditure_guard import ExpenditureGuard, nano_aiu_to_credits
+
+LOCKED_SEED = 20261217
+LOCKED_PROMPT_SHA256 = "57816d02eada032d2d9830f67d40ae22123ee83663e61c75279d6d3a4016579d"
+LOCKED_SMOKE_MANIFEST_SHA256 = "ac9d2cad88cdd385e776f4f5a3074a0fed1f7d575c98bb45cdabab20201d2b5a"
+LOCKED_GATE4_MANIFEST_SHA256 = "0e3dd1aeb05af80e6af186f682d3941114201680dea47cb97ba9914d8aed16e0"
+GATE4_MAX_BUDGET_CREDITS = 56
+GATE4_MIN_TPR = 0.85
+GATE4_MAX_FPR = 0.15
+_DISALLOWED_FAMILY_TOKENS = ("claude", "anthropic", "gemini", "google")
 
 DEFECT_CLASSES = (
     "SIGN_FLIP",
@@ -1110,5 +1134,551 @@ def validate_benchmark(bench: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Exact two-sided Clopper-Pearson confidence interval via pure-stdlib binomial tail bisection."""
+    if n <= 0 or k < 0 or k > n:
+        raise ValueError(f"Invalid binomial parameters: k={k}, n={n}")
+
+    def _binom_cdf(upper: int, trials: int, p: float) -> float:
+        return sum(math.comb(trials, i) * (p**i) * ((1.0 - p) ** (trials - i)) for i in range(upper + 1))
+
+    def _binom_sf(lower: int, trials: int, p: float) -> float:
+        return sum(math.comb(trials, i) * (p**i) * ((1.0 - p) ** (trials - i)) for i in range(lower, trials + 1))
+
+    half = alpha / 2.0
+    if k == 0:
+        lo = 0.0
+    else:
+        a, b = 0.0, 1.0
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            if _binom_sf(k, n, mid) < half:
+                a = mid
+            else:
+                b = mid
+        lo = 0.5 * (a + b)
+
+    if k == n:
+        hi = 1.0
+    else:
+        a, b = 0.0, 1.0
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            if _binom_cdf(k, n, mid) < half:
+                b = mid
+            else:
+                a = mid
+        hi = 0.5 * (a + b)
+    return (round(lo, 4), round(hi, 4))
+
+
+def parse_strict_adjudication_output(raw_text: str, expected_packet_id: str) -> dict[str, Any]:
+    """Strict JSON-only parser; preserves raw output verbatim and marks any violation INVALID_TEST."""
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": "empty_output",
+            "raw_output": raw_text if isinstance(raw_text, str) else "",
+        }
+    stripped = raw_text.strip()
+    if stripped.startswith("```") or "```" in stripped:
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": "markdown_fence_or_preamble",
+            "raw_output": raw_text,
+        }
+    if not (stripped.startswith("{") and stripped.endswith("}")):
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": "non_json_preamble_or_suffix",
+            "raw_output": raw_text,
+        }
+    try:
+        obj = json.loads(stripped)
+    except Exception as exc:
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": f"json_decode_error:{exc}",
+            "raw_output": raw_text,
+        }
+    if not isinstance(obj, dict):
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": "non_object_json",
+            "raw_output": raw_text,
+        }
+    if obj.get("packet_id") != expected_packet_id:
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": f"packet_id_mismatch:{obj.get('packet_id')!r}",
+            "raw_output": raw_text,
+        }
+    pred = obj.get("pass")
+    if isinstance(pred, bool) or pred not in (0, 1):
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": f"invalid_pass_value:{pred!r}",
+            "raw_output": raw_text,
+        }
+    defect_class = obj.get("defect_class")
+    reason = obj.get("reason")
+    if not isinstance(defect_class, str) or not defect_class.strip() or not isinstance(reason, str) or not reason.strip():
+        return {
+            "status": "INVALID_TEST",
+            "pass": None,
+            "defect_class": None,
+            "reason": None,
+            "invalid_reason": "missing_defect_class_or_reason",
+            "raw_output": raw_text,
+        }
+    return {
+        "status": "VALID",
+        "pass": int(pred),
+        "defect_class": defect_class.strip(),
+        "reason": reason.strip(),
+        "invalid_reason": None,
+        "raw_output": raw_text,
+    }
+
+
+def _cohen_kappa(y1: list[int], y2: list[int]) -> float | None:
+    if not y1 or len(y1) != len(y2):
+        return None
+    n = len(y1)
+    po = sum(1 for a, b in zip(y1, y2) if a == b) / n
+    p1_1 = sum(y1) / n
+    p2_1 = sum(y2) / n
+    pe = p1_1 * p2_1 + (1.0 - p1_1) * (1.0 - p2_1)
+    if abs(1.0 - pe) < 1e-12:
+        return 1.0 if abs(1.0 - po) < 1e-12 else 0.0
+    return round((po - pe) / (1.0 - pe), 4)
+
+
+def score_gate4_v2_run(
+    packets: list[dict[str, Any]],
+    r1_rows: list[dict[str, Any]],
+    r2_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Score Gate 4 v2.0 keeping every INVALID_TEST / malformed output in the exact denominators."""
+    r1_by_id = {r["packet_id"]: r for r in r1_rows}
+    r2_by_id = {r["packet_id"]: r for r in r2_rows}
+    n_pos = sum(1 for p in packets if p["gt_pass"] == 1)
+    n_neg = sum(1 for p in packets if p["gt_pass"] == 0)
+
+    def _rater_metrics(by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+        tp = fp = valid = invalid = transport_err = 0
+        per_class: dict[str, dict[str, Any]] = {d: {"caught": 0, "total": 0} for d in DEFECT_CLASSES}
+        for pkt in packets:
+            row = by_id.get(pkt["packet_id"])
+            if pkt["gt_pass"] == 0 and pkt["defect_class"] in per_class:
+                per_class[pkt["defect_class"]]["total"] += 1
+            if row is None or row.get("transport_error"):
+                transport_err += 1
+                invalid += 1
+                continue
+            if row.get("status") != "VALID" or row.get("pass") not in (0, 1):
+                invalid += 1
+                continue
+            valid += 1
+            pred = int(row["pass"])
+            if pkt["gt_pass"] == 0 and pred == 0:
+                tp += 1
+                if pkt["defect_class"] in per_class:
+                    per_class[pkt["defect_class"]]["caught"] += 1
+            elif pkt["gt_pass"] == 1 and pred == 0:
+                fp += 1
+        tpr = round(tp / n_neg, 4) if n_neg else 0.0
+        fpr = round(fp / n_pos, 4) if n_pos else 0.0
+        for d, stats_d in per_class.items():
+            tot = stats_d["total"]
+            stats_d["ci95"] = list(clopper_pearson_ci(stats_d["caught"], tot)) if tot else [0.0, 1.0]
+        return {
+            "n_pos": n_pos,
+            "n_neg": n_neg,
+            "valid_count": valid,
+            "invalid_count": invalid,
+            "transport_error_count": transport_err,
+            "tp_caught": tp,
+            "tpr": tpr,
+            "tpr_ci95": list(clopper_pearson_ci(tp, n_neg)) if n_neg else [0.0, 1.0],
+            "fp_false_reject": fp,
+            "fpr": fpr,
+            "fpr_ci95": list(clopper_pearson_ci(fp, n_pos)) if n_pos else [0.0, 1.0],
+            "per_class": per_class,
+        }
+
+    r1_m = _rater_metrics(r1_by_id)
+    r2_m = _rater_metrics(r2_by_id)
+
+    cons_tp = cons_fp = cons_valid = cons_invalid = 0
+    y1_valid: list[int] = []
+    y2_valid: list[int] = []
+    for pkt in packets:
+        row1 = r1_by_id.get(pkt["packet_id"])
+        row2 = r2_by_id.get(pkt["packet_id"])
+        ok1 = row1 is not None and not row1.get("transport_error") and row1.get("status") == "VALID"
+        ok2 = row2 is not None and not row2.get("transport_error") and row2.get("status") == "VALID"
+        if not (ok1 and ok2):
+            cons_invalid += 1
+            continue
+        cons_valid += 1
+        p1, p2 = int(row1["pass"]), int(row2["pass"])
+        y1_valid.append(p1)
+        y2_valid.append(p2)
+        c_pred = min(p1, p2)
+        if pkt["gt_pass"] == 0 and c_pred == 0:
+            cons_tp += 1
+        elif pkt["gt_pass"] == 1 and c_pred == 0:
+            cons_fp += 1
+
+    cons_tpr = round(cons_tp / n_neg, 4) if n_neg else 0.0
+    cons_fpr = round(cons_fp / n_pos, 4) if n_pos else 0.0
+    gate4_pass = (
+        cons_tpr >= GATE4_MIN_TPR
+        and cons_fpr <= GATE4_MAX_FPR
+        and r1_m["invalid_count"] == 0
+        and r2_m["invalid_count"] == 0
+        and r1_m["transport_error_count"] == 0
+        and r2_m["transport_error_count"] == 0
+    )
+    return {
+        "gate4_pass": gate4_pass,
+        "criteria": {
+            "min_tpr": GATE4_MIN_TPR,
+            "max_fpr": GATE4_MAX_FPR,
+            "max_invalid": 0,
+            "max_transport_errors": 0,
+            "retries": 0,
+        },
+        "r1_metrics": r1_m,
+        "r2_metrics": r2_m,
+        "consensus_min_metrics": {
+            "n_pos": n_pos,
+            "n_neg": n_neg,
+            "valid_count": cons_valid,
+            "invalid_count": cons_invalid,
+            "tp_caught": cons_tp,
+            "tpr": cons_tpr,
+            "tpr_ci95": list(clopper_pearson_ci(cons_tp, n_neg)) if n_neg else [0.0, 1.0],
+            "fp_false_reject": cons_fp,
+            "fpr": cons_fpr,
+            "fpr_ci95": list(clopper_pearson_ci(cons_fp, n_pos)) if n_pos else [0.0, 1.0],
+        },
+        "inter_rater_kappa": _cohen_kappa(y1_valid, y2_valid),
+        "valid_pair_count": len(y1_valid),
+    }
+
+
+def _check_disjoint_models(r1_model: str, r2_model: str) -> None:
+    if not r1_model or not r2_model:
+        raise ValueError("Both r1_model and r2_model must be non-empty")
+    if r1_model.strip().lower() == r2_model.strip().lower():
+        raise ValueError(f"R1 and R2 must be distinct models, got {r1_model!r}")
+    for role, model in (("R1", r1_model), ("R2", r2_model)):
+        low = model.lower()
+        for tok in _DISALLOWED_FAMILY_TOKENS:
+            if tok in low:
+                raise ValueError(f"{role} model {model!r} overlaps writer/critic family token {tok!r}")
+
+
+def _copilot_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 180) -> dict[str, Any]:
+    """Single-shot isolated Copilot CLI dispatcher (retries=0, empty sandbox dir, process-group kill)."""
+    cli_model = model_id.split("/", 1)[1] if model_id.startswith("copilot/") else model_id
+    with tempfile.TemporaryDirectory(prefix="ocma_gate4_v2_") as tmp_dir:
+        t0 = time.time()
+        proc = subprocess.Popen(
+            [
+                "copilot",
+                "--model",
+                cli_model,
+                "--disable-builtin-mcps",
+                "--no-custom-instructions",
+                "--available-tools",
+                "",
+                "--output-format",
+                "json",
+                "-p",
+                prompt,
+            ],
+            cwd=tmp_dir,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout_s)
+            elapsed = round(time.time() - t0, 3)
+            if proc.returncode != 0:
+                return {
+                    "transport_error": True,
+                    "error": f"exit_code={proc.returncode}",
+                    "raw_output": stdout,
+                    "stderr": stderr,
+                    "billed_credits": None,
+                    "elapsed_s": elapsed,
+                }
+            # Extract text content and nano-AIU if present in Copilot JSON envelope
+            raw_reply = stdout.strip()
+            billed_credits: float | None = None
+            try:
+                env_obj = json.loads(raw_reply)
+                if isinstance(env_obj, dict):
+                    if isinstance(env_obj.get("response"), str):
+                        raw_reply = env_obj["response"]
+                    elif isinstance(env_obj.get("content"), str):
+                        raw_reply = env_obj["content"]
+                    nano_aiu = env_obj.get("totalNanoAiu") or env_obj.get("total_nano_aiu")
+                    if isinstance(nano_aiu, (int, float)):
+                        billed_credits = nano_aiu_to_credits(nano_aiu)
+            except Exception:
+                pass
+            return {
+                "transport_error": False,
+                "error": None,
+                "raw_output": raw_reply,
+                "stderr": stderr,
+                "billed_credits": billed_credits,
+                "elapsed_s": elapsed,
+            }
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            stdout, stderr = proc.communicate()
+            return {
+                "transport_error": True,
+                "error": f"timeout_{timeout_s}s",
+                "raw_output": stdout or "",
+                "stderr": stderr or "",
+                "billed_credits": None,
+                "elapsed_s": round(time.time() - t0, 3),
+            }
+
+
+def run_gate4_v2_single_shot(
+    r1_model: str,
+    r2_model: str,
+    ledger_path: Path | str,
+    out_path: Path | str | None = None,
+    *,
+    authorize_paid: bool = False,
+    dispatcher: Callable[[str, str], dict[str, Any]] | None = None,
+    seed: int = LOCKED_SEED,
+    max_budget: int = GATE4_MAX_BUDGET_CREDITS,
+) -> dict[str, Any]:
+    """Fail-closed single-shot Gate 4 v2.0 runner (8 smoke + 48 locked <= 56 credits, retries=0)."""
+    _check_disjoint_models(r1_model, r2_model)
+    if dispatcher is None and not authorize_paid:
+        raise PermissionError("Refusing live paid Gate 4 v2.0 dispatch without explicit authorize_paid=True")
+
+    bench = build_benchmark(seed=seed)
+    val = validate_benchmark(bench)
+    if seed == LOCKED_SEED:
+        assert bench["prompt_sha256"] == LOCKED_PROMPT_SHA256, "Prompt SHA-256 mismatch"
+        assert bench["smoke_manifest_sha256"] == LOCKED_SMOKE_MANIFEST_SHA256, "Smoke manifest SHA-256 mismatch"
+        assert bench["locked_manifest_sha256"] == LOCKED_GATE4_MANIFEST_SHA256, "Locked manifest SHA-256 mismatch"
+
+    guard = ExpenditureGuard(
+        ledger_path=ledger_path,
+        authorized_cap=float(max_budget),
+        unit="requests",
+        run_id=f"gate4-v2-{seed}",
+        credit_cap=float(max_budget),
+        monetary_overage_cap_usd=0.0,
+    )
+    call_fn = dispatcher if dispatcher is not None else _copilot_live_dispatcher
+
+    def _run_stage(stage_name: str, packets: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        r1_out: list[dict[str, Any]] = []
+        r2_out: list[dict[str, Any]] = []
+        for role, model_id, bucket in (("R1", r1_model, r1_out), ("R2", r2_model, r2_out)):
+            for pkt in packets:
+                prompt = format_prompt(pkt)
+                call_key = f"{stage_name}:{role}:{pkt['packet_id']}"
+                with guard.guard_call(
+                    call_key=call_key,
+                    units=1.0,
+                    kind="primary",
+                    reserved_credits=1.0,
+                    reserved_overage_usd=0.0,
+                    metadata={"stage": stage_name, "role": role, "model": model_id, "packet_id": pkt["packet_id"]},
+                ) as handle:
+                    resp = call_fn(model_id, prompt)
+                    billed_credits = resp.get("billed_credits")
+                    transport_err = bool(resp.get("transport_error"))
+                    raw_text = resp.get("raw_output", "")
+                    if transport_err:
+                        parsed = {
+                            "status": "INVALID_TEST",
+                            "pass": None,
+                            "defect_class": None,
+                            "reason": None,
+                            "invalid_reason": f"transport_error:{resp.get('error')}",
+                            "raw_output": raw_text,
+                        }
+                        outcome = "transport_error"
+                    else:
+                        parsed = parse_strict_adjudication_output(raw_text, pkt["packet_id"])
+                        outcome = "ok" if parsed["status"] == "VALID" else f"invalid:{parsed['invalid_reason']}"
+                    guard.settle(
+                        handle["reservation_id"],
+                        billed_units=1.0,
+                        outcome=outcome,
+                        billed_credits=billed_credits,
+                        billed_overage_usd=0.0,
+                    )
+                    handle["settled"] = True
+                bucket.append(
+                    {
+                        "packet_id": pkt["packet_id"],
+                        "role": role,
+                        "model": model_id,
+                        "gt_pass": pkt["gt_pass"],
+                        "gt_defect_class": pkt["defect_class"],
+                        "transport_error": transport_err,
+                        "error": resp.get("error"),
+                        "stderr": resp.get("stderr", ""),
+                        "elapsed_s": resp.get("elapsed_s", 0.0),
+                        **parsed,
+                    }
+                )
+        return r1_out, r2_out
+
+    smoke_r1, smoke_r2 = _run_stage("stage_a_smoke", bench["smoke_format_set"])
+    smoke_invalid = sum(1 for r in smoke_r1 + smoke_r2 if r["status"] != "VALID" or r["transport_error"])
+    stage_a_passed = smoke_invalid == 0
+
+    locked_r1: list[dict[str, Any]] = []
+    locked_r2: list[dict[str, Any]] = []
+    stage_b_executed = False
+    locked_scores: dict[str, Any] | None = None
+    if stage_a_passed:
+        stage_b_executed = True
+        locked_r1, locked_r2 = _run_stage("stage_b_locked", bench["locked_gate4_v2_set"])
+        locked_scores = score_gate4_v2_run(bench["locked_gate4_v2_set"], locked_r1, locked_r2)
+
+    receipt = {
+        "schema_version": "ocma-p3-gate4-v2.0-single-shot",
+        "mode": "live_paid" if dispatcher is None else "dry_run",
+        "seed": seed,
+        "r1_model": r1_model,
+        "r2_model": r2_model,
+        "prompt_sha256": bench["prompt_sha256"],
+        "smoke_manifest_sha256": bench["smoke_manifest_sha256"],
+        "locked_manifest_sha256": bench["locked_manifest_sha256"],
+        "validation": val,
+        "stage_a_passed": stage_a_passed,
+        "stage_a_invalid_count": smoke_invalid,
+        "stage_b_executed": stage_b_executed,
+        "gate4_pass": bool(stage_a_passed and locked_scores and locked_scores["gate4_pass"]),
+        "locked_scores": locked_scores,
+        "expenditure_summary": guard.summary(),
+        "stage_a_rows": {"r1": smoke_r1, "r2": smoke_r2},
+        "stage_b_rows": {"r1": locked_r1, "r2": locked_r2},
+    }
+    if out_path is not None:
+        out_p = Path(out_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    return receipt
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Gate 4 v2.0 benchmark validator and single-shot runner.")
+    ap.add_argument("--mode", choices=("validate", "dry-run", "single-shot"), default="validate")
+    ap.add_argument("--r1", default="copilot/gpt-5.3-codex")
+    ap.add_argument("--r2", default="copilot/kimi-k3")
+    ap.add_argument("--ledger", type=Path, default=None)
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--authorize-paid", action="store_true", help="Required for live paid single-shot execution.")
+    args = ap.parse_args(argv)
+
+    if args.mode == "validate":
+        print(json.dumps(validate_benchmark(build_benchmark()), indent=2))
+        return 0
+
+    if args.mode == "dry-run":
+        bench = build_benchmark(seed=LOCKED_SEED)
+        by_prompt = {format_prompt(p): p for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]}
+
+        def _mock_dispatch(_model: str, prompt: str) -> dict[str, Any]:
+            pkt = by_prompt[prompt]
+            payload = {
+                "packet_id": pkt["packet_id"],
+                "pass": pkt["gt_pass"],
+                "defect_class": "NONE" if pkt["gt_pass"] == 1 else pkt["defect_class"],
+                "reason": "dry-run mock exact ground truth",
+            }
+            return {
+                "transport_error": False,
+                "error": None,
+                "raw_output": json.dumps(payload),
+                "stderr": "",
+                "billed_credits": 1.0,
+                "elapsed_s": 0.0,
+            }
+
+        with tempfile.TemporaryDirectory(prefix="ocma_gate4_v2_dryrun_") as tmp_dir:
+            ledger = args.ledger or (Path(tmp_dir) / "dryrun_ledger.jsonl")
+            receipt = run_gate4_v2_single_shot(
+                args.r1,
+                args.r2,
+                ledger,
+                args.out,
+                authorize_paid=False,
+                dispatcher=_mock_dispatch,
+            )
+        print(
+            json.dumps(
+                {
+                    "mode": receipt["mode"],
+                    "prompt_sha256": receipt["prompt_sha256"],
+                    "smoke_manifest_sha256": receipt["smoke_manifest_sha256"],
+                    "locked_manifest_sha256": receipt["locked_manifest_sha256"],
+                    "stage_a_passed": receipt["stage_a_passed"],
+                    "stage_b_executed": receipt["stage_b_executed"],
+                    "gate4_pass": receipt["gate4_pass"],
+                    "committed_billed": receipt["expenditure_summary"]["committed_billed"],
+                    "authorized_cap": receipt["expenditure_summary"]["authorized_cap"],
+                    "cap_exceeded": receipt["expenditure_summary"]["cap_exceeded"],
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    if not args.authorize_paid:
+        raise SystemExit("Refusing live single-shot execution without explicit --authorize-paid flag.")
+    if args.ledger is None or args.out is None:
+        raise SystemExit("--ledger and --out are required for --mode single-shot.")
+    receipt = run_gate4_v2_single_shot(args.r1, args.r2, args.ledger, args.out, authorize_paid=True)
+    print(json.dumps({"gate4_pass": receipt["gate4_pass"], "expenditure_summary": receipt["expenditure_summary"]}, indent=2))
+    return 0
+
+
 if __name__ == "__main__":
-    print(json.dumps(validate_benchmark(build_benchmark()), indent=2))
+    raise SystemExit(main())

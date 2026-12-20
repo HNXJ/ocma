@@ -3,14 +3,25 @@
 from __future__ import annotations
 
 import ast
+import itertools
 import json
+from pathlib import Path
+
+import pytest
 
 from paper.ocma_p3.gate4_v2_benchmark import (
     DEFECT_CLASSES,
     FORBIDDEN_RE,
+    GATE4_MAX_BUDGET_CREDITS,
+    LOCKED_GATE4_MANIFEST_SHA256,
+    LOCKED_PROMPT_SHA256,
+    LOCKED_SMOKE_MANIFEST_SHA256,
     STAGE3_LEAK_RE,
     build_benchmark,
+    clopper_pearson_ci,
     format_prompt,
+    parse_strict_adjudication_output,
+    run_gate4_v2_single_shot,
     validate_benchmark,
 )
 
@@ -75,4 +86,165 @@ def test_gate4_v2_fresh_holdout_seed_produces_disjoint_packets() -> None:
     h1 = {p["code_sha256"] for p in b1["locked_gate4_v2_set"]}
     h2 = {p["code_sha256"] for p in b2["locked_gate4_v2_set"]}
     assert h1.isdisjoint(h2)
+
+
+def test_p3_v21_n6_sign_flip_attainability_and_holm_unattainability() -> None:
+    """Verify exact two-sided sign-flip attainability for n=6 across k0 zeros and 5+/1- splits."""
+
+    def exact_two_sided_p(diffs: list[float]) -> float:
+        obs = abs(sum(diffs))
+        extreme = 0
+        total = 1 << len(diffs)
+        for signs in itertools.product((-1, 1), repeat=len(diffs)):
+            val = abs(sum(s * d for s, d in zip(signs, diffs)))
+            if val >= obs - 1e-12:
+                extreme += 1
+        return extreme / total
+
+    # k0 = 0, 6/6 unanimous -> 2/64 = 0.03125 <= 0.05 (Tier 1 attainable, Holm K=3 alpha/3=0.01667 UNATTAINABLE)
+    p_k0 = exact_two_sided_p([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+    assert p_k0 == pytest.approx(2 / 64)
+    assert p_k0 <= 0.05
+    assert p_k0 > 0.05 / 3 and p_k0 > 0.05 / 2
+
+    # k0 = 0, 5+ / 1- (even with smallest possible negative magnitude) -> >= 4/64 = 0.0625 > 0.05
+    p_5pos_1neg = exact_two_sided_p([1.0, 1.0, 1.0, 1.0, 1.0, -1 / 3])
+    assert p_5pos_1neg >= 4 / 64 - 1e-12
+    assert p_5pos_1neg > 0.05
+
+    # k0 = 1 zero difference -> min two-sided p = 2/32 = 0.0625 > 0.05 (Tier 1 unattainable)
+    assert exact_two_sided_p([1.0, 1.0, 1.0, 1.0, 1.0, 0.0]) == pytest.approx(2 / 32)
+    # k0 = 2 zero differences -> min two-sided p = 2/16 = 0.125 > 0.05
+    assert exact_two_sided_p([1.0, 1.0, 1.0, 1.0, 0.0, 0.0]) == pytest.approx(2 / 16)
+    # n_nz = 7 strictly non-zero -> 2/128 = 0.015625 <= 0.05/3 (Holm K=3 attainable)
+    assert exact_two_sided_p([1.0] * 7) == pytest.approx(2 / 128)
+    assert exact_two_sided_p([1.0] * 7) <= 0.05 / 3
+
+
+def test_clopper_pearson_ci_exact_reference_bounds() -> None:
+    assert clopper_pearson_ci(12, 12) == (0.7354, 1.0)
+    assert clopper_pearson_ci(11, 12) == (0.6152, 0.9979)
+    assert clopper_pearson_ci(0, 12) == (0.0, 0.2646)
+    assert clopper_pearson_ci(2, 2) == (0.1581, 1.0)
+
+
+def test_strict_adjudication_parser_preserves_malformed_as_invalid_test() -> None:
+    valid_raw = json.dumps({"packet_id": "CAL2-01", "pass": 1, "defect_class": "NONE", "reason": "All invariants pass."})
+    ok = parse_strict_adjudication_output(valid_raw, "CAL2-01")
+    assert ok["status"] == "VALID" and ok["pass"] == 1
+
+    for bad_raw in (
+        f"Let me inspect the files.\n{valid_raw}",
+        f"```json\n{valid_raw}\n```",
+        json.dumps({"packet_id": "CAL2-02", "pass": 1, "defect_class": "NONE", "reason": "wrong id"}),
+        json.dumps({"packet_id": "CAL2-01", "pass": True, "defect_class": "NONE", "reason": "bool pass"}),
+        "",
+    ):
+        res = parse_strict_adjudication_output(bad_raw, "CAL2-01")
+        assert res["status"] == "INVALID_TEST"
+        assert res["pass"] is None
+        assert res["raw_output"] == bad_raw
+
+
+def test_gate4_v2_single_shot_dry_run_and_fail_closed_guards(tmp_path: Path) -> None:
+    bench = build_benchmark()
+    assert bench["prompt_sha256"] == LOCKED_PROMPT_SHA256
+    assert bench["smoke_manifest_sha256"] == LOCKED_SMOKE_MANIFEST_SHA256
+    assert bench["locked_manifest_sha256"] == LOCKED_GATE4_MANIFEST_SHA256
+    by_prompt = {format_prompt(p): p for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]}
+
+    def good_dispatch(_model: str, prompt: str) -> dict:
+        pkt = by_prompt[prompt]
+        return {
+            "transport_error": False,
+            "error": None,
+            "raw_output": json.dumps(
+                {
+                    "packet_id": pkt["packet_id"],
+                    "pass": pkt["gt_pass"],
+                    "defect_class": "NONE" if pkt["gt_pass"] == 1 else pkt["defect_class"],
+                    "reason": "verified",
+                }
+            ),
+            "stderr": "",
+            "billed_credits": 1.0,
+            "elapsed_s": 0.0,
+        }
+
+    # 1. Passing single-shot dry-run uses exactly 8 + 48 = 56 credits
+    out_pass = tmp_path / "pass_receipt.json"
+    rec = run_gate4_v2_single_shot(
+        "copilot/gpt-5.3-codex",
+        "copilot/kimi-k3",
+        tmp_path / "pass.jsonl",
+        out_pass,
+        dispatcher=good_dispatch,
+    )
+    assert rec["stage_a_passed"] is True
+    assert rec["stage_b_executed"] is True
+    assert rec["gate4_pass"] is True
+    assert rec["expenditure_summary"]["committed_billed"] == GATE4_MAX_BUDGET_CREDITS
+    assert rec["expenditure_summary"]["cap_exceeded"] is False
+    assert out_pass.is_file()
+
+    # 2. Malformed Stage A output halts BEFORE Stage B (<= 8 credits spent, raw preserved)
+    def bad_stage_a(model: str, prompt: str) -> dict:
+        pkt = by_prompt[prompt]
+        if pkt["packet_id"] == "SMK-02":
+            return {
+                "transport_error": False,
+                "error": None,
+                "raw_output": "Let me inspect the workspace first.",
+                "stderr": "",
+                "billed_credits": 1.0,
+                "elapsed_s": 0.0,
+            }
+        return good_dispatch(model, prompt)
+
+    rec_halt = run_gate4_v2_single_shot(
+        "copilot/gpt-5.3-codex",
+        "copilot/kimi-k3",
+        tmp_path / "halt.jsonl",
+        dispatcher=bad_stage_a,
+    )
+    assert rec_halt["stage_a_passed"] is False
+    assert rec_halt["stage_b_executed"] is False
+    assert rec_halt["gate4_pass"] is False
+    assert rec_halt["expenditure_summary"]["committed_billed"] == 8.0
+    smk02 = [r for r in rec_halt["stage_a_rows"]["r1"] if r["packet_id"] == "SMK-02"][0]
+    assert smk02["status"] == "INVALID_TEST"
+    assert smk02["raw_output"] == "Let me inspect the workspace first."
+
+    # 3. Malformed Stage B output stays in denominator and fails gate4_pass
+    def bad_stage_b(model: str, prompt: str) -> dict:
+        pkt = by_prompt[prompt]
+        if model == "copilot/gpt-5.3-codex" and pkt["packet_id"] == "CAL2-01":
+            return {
+                "transport_error": False,
+                "error": None,
+                "raw_output": "```json\n{}\n```",
+                "stderr": "",
+                "billed_credits": 1.0,
+                "elapsed_s": 0.0,
+            }
+        return good_dispatch(model, prompt)
+
+    rec_bad_b = run_gate4_v2_single_shot(
+        "copilot/gpt-5.3-codex",
+        "copilot/kimi-k3",
+        tmp_path / "bad_b.jsonl",
+        dispatcher=bad_stage_b,
+    )
+    assert rec_bad_b["stage_a_passed"] is True
+    assert rec_bad_b["stage_b_executed"] is True
+    assert rec_bad_b["gate4_pass"] is False
+    assert rec_bad_b["locked_scores"]["r1_metrics"]["invalid_count"] == 1
+    assert rec_bad_b["locked_scores"]["consensus_min_metrics"]["invalid_count"] == 1
+
+    # 4. Writer-family overlap and missing authorize_paid fail closed with 0 calls
+    with pytest.raises(ValueError, match="overlaps writer/critic family"):
+        run_gate4_v2_single_shot("claude-sonnet-5-5", "copilot/kimi-k3", tmp_path / "f1.jsonl", dispatcher=good_dispatch)
+    with pytest.raises(PermissionError, match="authorize_paid"):
+        run_gate4_v2_single_shot("copilot/gpt-5.3-codex", "copilot/kimi-k3", tmp_path / "f2.jsonl", authorize_paid=False)
+
 
