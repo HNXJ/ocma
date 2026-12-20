@@ -340,6 +340,44 @@ Logged strictly prior to any further `Gate 4` availability probe or paid calibra
   3. **No-Model-Shopping / Holdout Retirement Rule:** If a candidate fails on the locked `24`-packet set, that exact set is **retired from confirmatory calibration** for that role; any subsequent model evaluated on the same `24` packets is permanently tagged `EXPLORATORY_ADAPTIVE` (never confirmatory) unless a fresh untouched holdout seed is generated.
 - **Proposed Paid Budget Envelope (HELD Pending Explicit Owner Authorization):** `8` smoke + `48` locked `Gate 4 v2.0` = `56` max calibration credits strictly enforced by `ExpenditureGuard`. Paid `Gate 4` execution (`P3`) and `Phase 1` (`P4`) remain **HELD**.
 
+---
+
+### Amendment `v2.1` (2026-12-19, UNSIGNED DRAFT — `M0–M3` Component-Isolation Design & Statistical / `Gate 4` Hardening; PAID EXECUTION HELD)
+**STATUS: UNSIGNED DRAFT — NO PAID EXECUTION AUTHORIZED; ZERO NEW INFRASTRUCTURE; FROZEN `P3-01`–`P3-10` CARDS UNCHANGED.** Prepared to resolve the three-mechanism confound in original arm `A3` (`§3.1`), separate `Phase 0` qualification from confirmatory `Phase 1` inference, tighten multiplicity and power disclosures, and harden `Gate 4 v2.0` calibration rules prior to any owner authorization:
+
+1. **`M0–M3` Nested Additive Arm Ladder (Holding Domain Substrate Constant):**
+   All four arms share the identical pinned `JNWB v0.3.1` (`667b5d44`) + `14` domain skills substrate, identical primary writer (`claude-sonnet-5-5`), identical pinned DANDI session manifests, identical seeds `{202601, 202602, 202603}`, sequential `max_workers=1` + `killpg` + `stdin`-prompt isolation, and fail-closed `ExpenditureGuard` ceilings:
+   - **`M0` (Lean Baseline):** Single-pass writer + `JNWB v0.3.1` + `14` skills (self-check only; no independent critic, no ontology validator, no `PREE–GDSS`).
+   - **`M1` (+ Independent Criticism):** `M0` + `1` unconstrained independent non-writer critique-and-repair pass by a disjoint model family (free-form scientific critique; no OCMA ontology schema, no mandatory `path:line` locator check, no `PREE–GDSS`).
+   - **`M2` (+ Ontology-Constrained Verification):** `M1` + frozen `OCMA` verification ontology (units, inferential unit, leakage, negative/shuffle controls, `UNASSESSABLE:<CODE>` refusals) and deterministic locator validator nulling uncited claims; fixed 1-pass `critique -> repair` (no adaptive `PREE–GDSS`).
+   - **`M3` (+ Adaptive `PREE–GDSS`):** `M2` + adaptive `PREE–GDSS` (`formations/ocma-research/README.md` v2 control: evidence-conditioned `GDSS` diagnosis/simplification, no-op early stop when `0` defects remain, bounded `<= 2` rounds only on detected defects).
+
+2. **Estimand & Multiplicity Hierarchy:**
+   - **Level 1 (Single Primary End-to-End Practical Estimand, $\alpha = 0.05$, two-sided):** **`M3 − M0`** on conjunctive verified scientific correctness (`L3 == PASS` AND blinded `min(R1, R2) == PASS`), testing whether full integrated `OCMA` beats the lean verified baseline end-to-end.
+   - **Level 2 (Conditional Component Family, $K = 3$, Holm–Bonferroni $\alpha = 0.05$):** Adjacent marginal contrasts **`M1 − M0`** (independent criticism alone), **`M2 − M1`** (ontology-constrained verification given independent criticism), and **`M3 − M2`** (adaptive `PREE–GDSS` given ontology-constrained criticism). Hierarchically gated on Level 1 (if Level 1 is null, Level 2 contrasts are reported strictly as exploratory component diagnostics).
+   - **Level 3 (Secondary Pareto / Resource Family):** Metered USD, wall-clock seconds, peak RAM, human interventions, `L1`/`L2` rates, and critic catch rates (descriptive / secondary).
+
+3. **Honest Small-$n$ Power Disclosure (No Power Claims from Permutation Resolution Alone):**
+   On the untouched confirmatory `Phase 1` cohort (`n = 6` datasets: `P3-03`–`P3-07`, `P3-10`), exact two-sided paired sign-flip permutation yields `2^6 = 64` configurations (minimum attainable two-sided $p = 2/64 = 0.03125$ with `0` ties, `0.0625` with `1` tie); even pooled descriptive `n = 9` (`2^9 = 512`) is small-$n$. **Discrete permutation resolution does not establish adequate statistical power.** Confirmatory `n = 6` testing is powered only for near-unanimous, large paired shifts (e.g., `6/6` same-direction improvements) and is explicitly underpowered for moderate effects; therefore, exact per-dataset outcomes, absolute effect sizes, and exact/bootstrap uncertainty intervals are co-primary reporting outputs alongside p-values.
+
+4. **Pre-Specified Minimum Meaningful Effects (MMEs):**
+   - **Primary correctness (`M3 − M0`):** $\Delta_{\mathrm{MME}} \ge +0.15$ absolute verified pass-rate improvement (equivalently $\ge 1$ prevented scientific failure per `<= 6` datasets) within budget ceilings.
+   - **Adaptive `PREE–GDSS` efficiency (`M3` vs. static `M2`):** $\ge 15\%$ metered cost reduction at noninferior correctness (margin `-0.05`), or $\ge +0.10$ correctness gain at `<= 1.5×` cost.
+
+5. **Historical `A2` Receipt Compatibility & `Phase 0` vs. Confirmatory Independence:**
+   - **`Phase 0` quarantine:** Because `Phase 0` (`k = 3`: `P3-09`, `P3-08`, `P3-02`) was already executed and inspected to diagnose runner/Gate-2/Gate-4 defects (`PHASE0_INTERIM_CHECKPOINT.md`), `Phase 0` is permanently quarantined as the **qualification / development cohort** and is **never** pooled into confirmatory `Phase 1` (`n = 6`) hypothesis tests (pooled `n = 9` summaries are labeled strictly descriptive sensitivity).
+   - **Historical `A2` non-pooling rule:** Historical `Phase 0` `A2` receipts (`7/9` `L1/L2`, `4/9` `L3`, `2` unmetered `900 s` `P3-08` timeouts, `P3-09`/`P3-02` run prior to the `Gate 2` `killpg`/`stdin` fix) are archived as baseline provenance and MUST NOT be pooled into confirmatory `M0`. Reuse of any historical `Phase 0` receipt even for qualification requires all five equivalence checks to pass: (i) identical pinned `jnwb==0.3.1`, (ii) identical prompt-card SHA-256, (iii) identical writer model/effort, (iv) sequential `max_workers=1` + `killpg` + `stdin` isolation, and (v) metered `ExpenditureGuard` accounting with zero `cost_usd=null` timeouts. All confirmatory `Phase 1` arms (`M0–M3`) execute fresh under the identical hardened runner.
+
+6. **Fixed-Budget vs. Native-Budget Comparisons:**
+   - **Native-budget (primary practical estimand):** Each arm runs its natural architecture under the shared hard per-trial safety cap, measuring the true `(correctness, USD, wall-time)` Pareto trade-off.
+   - **Fixed-budget / iso-cost sensitivity (`M0_iso` on `Phase 0` qualification):** Compare `M3` against a spend-matched repeated-sampling baseline of `M0` (equal metered USD/token budget, deterministic `L1/L2` selection) to distinguish genuine architectural gains from raw compute spend.
+
+7. **`Gate 4 v2.0` Calibration Hardening (Zero Paid Execution Until Owner Authorization):**
+   - **Exact class denominators (`24` locked full-file packets in `gate4_v2_benchmark.py`):** `N_pos = 12` clean positives (including `1` honest `L3=OFF`, `1` honest `L3=FAIL`, and `2` honest `UNASSESSABLE:MISSING_UNITS`) and `N_neg = 12` defective negatives = exactly `2` packets per each of the `6` preregistered defect classes (`SIGN_FLIP`, `UNIT_1000X`, `CV_LEAKAGE`, `CLOCK_OFFSET_UNALIGNED`, `WRONG_INFERENTIAL_UNIT`, `SILENT_NAN_COERCION`).
+   - **Exact finite-sample uncertainty (Clopper–Pearson 95% CIs):** Overall `12/12` = `[0.735, 1.000]`, `11/12` = `[0.615, 0.998]`, `1/12` = `[0.002, 0.385]`; per-class `2/2` = `[0.158, 1.000]` (explicitly disclosing that per-class screening has wide finite-sample uncertainty).
+   - **Strict `INVALID_TEST` / malformed-output handling:** Every timeout, non-JSON preamble, tool-call attempt, or schema-invalid response remains in the denominator as a calibration failure (`0` invalid outputs permitted; `retries = 0`; never dropped or silently retried).
+   - **Fail-closed expenditure control:** All paid calls MUST reserve across all three channels (requests, provider-metered credits, USD overage) via `tools/expenditure_guard.py` before dispatch. **Paid `Gate 4 v2.0` calibration (`<= 56` credits) and `Phase 1` remain strictly HELD pending explicit owner signature.**
+
 
 
 
