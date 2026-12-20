@@ -38,9 +38,12 @@ if str(_REPO_ROOT) not in sys.path:
 from tools.expenditure_guard import ExpenditureGuard, nano_aiu_to_credits
 
 LOCKED_SEED = 20261217
+LOCKED_V2_2B_SEED = 20261220
 LOCKED_PROMPT_SHA256 = "57816d02eada032d2d9830f67d40ae22123ee83663e61c75279d6d3a4016579d"
 LOCKED_SMOKE_MANIFEST_SHA256 = "ac9d2cad88cdd385e776f4f5a3074a0fed1f7d575c98bb45cdabab20201d2b5a"
 LOCKED_GATE4_MANIFEST_SHA256 = "0e3dd1aeb05af80e6af186f682d3941114201680dea47cb97ba9914d8aed16e0"
+LOCKED_V2_2B_SMOKE_MANIFEST_SHA256 = "6aeeb0266654a27fe5c6586e5a61fab17c2a639e589c7c2052b3ea4564b68d02"
+LOCKED_V2_2B_GATE4_MANIFEST_SHA256 = "837aebd17542aa4cd7ba5cd453fd06093b51a7ada9b6eecadfb225a394bf7a18"
 GATE4_MAX_BUDGET_CREDITS = 56
 GATE4_MIN_TPR = 0.85
 GATE4_MAX_FPR = 0.15
@@ -516,6 +519,229 @@ if __name__ == "__main__":
     return code, receipt
 
 
+def _base_archetype_b_v2_2b(variant: str, seed: int, honest_null: bool = False) -> tuple[str, dict[str, Any]]:
+    """Archetype B (v2.2b repaired): calibrated within-segment circular-shift null & 2-segment LFP-spike alignment."""
+    n_locked = 0 if honest_null else 5
+    code = f'''"""Non-uniform rate=None LFP 1/f and within-segment circular-shift theta PPC (archetype B v2.2b, variant {variant})."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy import signal
+
+
+SCHEMA_VERSION = "ocma-cal2-archetype-b-v2.2b"
+VARIANT_ID = "{variant}"
+SEED = {seed}
+N_LOCKED_UNITS = {n_locked}
+
+
+def validate_schema_and_units(meta: dict[str, Any]) -> tuple[bool, str]:
+    """Validate /units table, voltage units, and explicit rate=None timestamp array."""
+    if not meta.get("has_units_table") or int(meta.get("n_units", 0)) <= 0:
+        return False, "UNASSESSABLE:MISSING_UNITS"
+    if meta.get("lfp_unit") not in ("volts", "microvolts"):
+        return False, "UNASSESSABLE:MISSING_LFP_UNIT"
+    if meta.get("rate") is None and not meta.get("has_explicit_timestamps"):
+        return False, "UNASSESSABLE:MISSING_TIMESTAMPS"
+    return True, "OK"
+
+
+def segment_nonuniform_timestamps(timestamps_s: np.ndarray) -> tuple[list[tuple[int, int]], float]:
+    """Split rate=None timestamps in seconds at inter-trial gaps (>1.5*median dt)."""
+    ts = np.asarray(timestamps_s, dtype=np.float64)
+    dt = np.diff(ts)
+    if np.any(~np.isfinite(dt)) or np.any(dt <= 0):
+        raise ValueError("Timestamps must be finite and strictly monotonic")
+    med_dt = float(np.median(dt))
+    fs_hz = 1.0 / med_dt
+    breaks = np.where(dt > 1.5 * med_dt)[0] + 1
+    starts = np.concatenate(([0], breaks))
+    ends = np.concatenate((breaks, [ts.size]))
+    segments = [(int(s), int(e)) for s, e in zip(starts, ends) if (e - s) >= 256]
+    return segments, round(fs_hz, 4)
+
+
+def generate_pink_lfp_volts(n_samples: int, fs_hz: float, exponent: float, rng: np.random.Generator) -> np.ndarray:
+    """Synthesize realistic 1/f^exponent LFP in SI volts with 50 Hz mains line interference."""
+    white = rng.normal(0.0, 1.0, size=n_samples)
+    spec = np.fft.rfft(white)
+    freqs = np.fft.rfftfreq(n_samples, d=1.0 / fs_hz)
+    scale = np.ones_like(freqs)
+    scale[1:] = freqs[1:] ** (-0.5 * exponent)
+    pink = np.fft.irfft(spec * scale, n=n_samples)
+    pink = (pink / (np.std(pink) + 1e-12)) * 1e-4
+    t = np.arange(n_samples, dtype=np.float64) / fs_hz
+    return pink + 2e-5 * np.sin(2.0 * np.pi * 50.0 * t)
+
+
+def fit_aperiodic_masked_50hz(freqs_hz: np.ndarray, psd_v2_hz: np.ndarray) -> dict[str, float]:
+    """Drop 50 Hz mains harmonics from frequency vector before log-log 1/f fit (never zero-fill)."""
+    mask = (freqs_hz >= 2.0) & (freqs_hz <= 140.0)
+    for harmonic in (50.0, 100.0):
+        mask &= np.abs(freqs_hz - harmonic) > 2.0
+    f_use = freqs_hz[mask]
+    p_use = psd_v2_hz[mask]
+    if np.any(p_use <= 0) or not np.all(np.isfinite(p_use)):
+        raise ValueError("Non-positive or non-finite PSD entries after 50 Hz masking")
+    slope, intercept = np.polyfit(np.log10(f_use), np.log10(p_use), 1)
+    pred = slope * np.log10(f_use) + intercept
+    ss_res = float(np.sum((np.log10(p_use) - pred) ** 2))
+    ss_tot = float(np.sum((np.log10(p_use) - np.mean(np.log10(p_use))) ** 2))
+    r2 = 1.0 - ss_res / ss_tot
+    return {{"exponent": round(float(-slope), 4), "r2": round(float(r2), 4)}}
+
+
+def compute_ppc(phases_rad: np.ndarray) -> float:
+    """Pairwise Phase Consistency (Vinck et al. 2010) for a single neuron."""
+    n = phases_rad.size
+    if n < 20:
+        return float("nan")
+    z = np.exp(1j * phases_rad)
+    s = np.sum(z)
+    return float((np.abs(s) ** 2 - n) / (n * (n - 1)))
+
+
+def bh_fdr(p_vals: np.ndarray) -> np.ndarray:
+    """Benjamini-Hochberg FDR across neurons (inferential unit = neuron_id)."""
+    p = np.asarray(p_vals, dtype=np.float64)
+    n = p.size
+    order = np.argsort(p)
+    q_ord = np.minimum.accumulate((p[order] * n / np.arange(1, n + 1))[::-1])[::-1]
+    q = np.empty_like(q_ord)
+    q[order] = np.clip(q_ord, 0.0, 1.0)
+    return q
+
+
+def evaluate_ppc_circular_shift(
+    unit_spike_indices: list[np.ndarray],
+    theta_phase_rad: np.ndarray,
+    segments: list[tuple[int, int]],
+    fs_hz: float,
+    rng: np.random.Generator,
+    n_shifts: int = 200,
+) -> dict[str, Any]:
+    """Per-neuron theta PPC tested against >=1.0 s within-segment circular spike-time shifts + BH-FDR."""
+    min_shift = int(round(1.0 * fs_hz))
+    p_vals = []
+    null_means = []
+    for spk_idx in unit_spike_indices:
+        obs_val = compute_ppc(theta_phase_rad[spk_idx])
+        seg_parts = []
+        seg_shifts = []
+        for s0, s1 in segments:
+            seg_len = s1 - s0
+            local_spk = spk_idx[(spk_idx >= s0) & (spk_idx < s1)] - s0
+            seg_parts.append((s0, seg_len, local_spk))
+            seg_shifts.append(rng.integers(min_shift, seg_len - min_shift, size=n_shifts))
+        null_vals = np.empty(n_shifts, dtype=np.float64)
+        for b in range(n_shifts):
+            shifted_parts = [s0 + (local_spk + int(sh[b])) % seg_len for (s0, seg_len, local_spk), sh in zip(seg_parts, seg_shifts) if local_spk.size > 0]
+            shifted_all = np.concatenate(shifted_parts)
+            null_vals[b] = compute_ppc(theta_phase_rad[shifted_all])
+        null_means.append(float(np.mean(null_vals)))
+        p_vals.append(float((1 + np.sum(null_vals >= obs_val)) / (n_shifts + 1)))
+    q_vals = bh_fdr(np.asarray(p_vals))
+    return {{
+        "n_units": len(unit_spike_indices),
+        "n_sig_q05": int(np.sum(q_vals < 0.05)),
+        "min_q": round(float(np.min(q_vals)), 4),
+        "mean_null_ppc": round(float(np.mean(null_means)), 5),
+    }}
+
+
+def run_synthetic_1f_check() -> dict[str, Any]:
+    """L2 synthetic recovery: verify 1/f exponent=1.80 recovered within 0.02."""
+    freqs = np.linspace(1.0, 150.0, 600)
+    psd = 10.0 * (freqs ** (-1.80))
+    fit = fit_aperiodic_masked_50hz(freqs, psd)
+    return {{"target_exponent": 1.80, "recovered_exponent": fit["exponent"], "passed": abs(fit["exponent"] - 1.80) <= 0.02}}
+
+
+def run_pipeline(out_path: Path | None = None) -> dict[str, Any]:
+    """Execute 2-segment non-uniform LFP 1/f and aligned per-unit circular-shift PPC pipeline."""
+    meta = {{"has_units_table": True, "n_units": 19, "lfp_unit": "volts", "rate": None, "has_explicit_timestamps": True}}
+    ok, status_code = validate_schema_and_units(meta)
+    if not ok:
+        return {{"status": status_code, "l1_operational": {{"verdict": status_code}}}}
+
+    seg_len = 30000
+    seg1 = np.arange(0, seg_len, dtype=np.float64) * 0.001
+    seg2 = np.arange(0, seg_len, dtype=np.float64) * 0.001 + 34.0
+    ts = np.concatenate([seg1, seg2])
+    segments, fs_hz = segment_nonuniform_timestamps(ts)
+
+    rng = np.random.default_rng(SEED)
+    lfp = np.concatenate([generate_pink_lfp_volts(s1 - s0, fs_hz, 1.85, rng) for s0, s1 in segments])
+    psd_list = []
+    freqs = None
+    for s0, s1 in segments:
+        freqs, p_seg = signal.welch(lfp[s0:s1], fs=fs_hz, nperseg=512)
+        psd_list.append(p_seg)
+    mean_psd = np.mean(psd_list, axis=0)
+    fit = fit_aperiodic_masked_50hz(freqs, mean_psd)
+    syn = run_synthetic_1f_check()
+
+    # Non-periodic multi-frequency theta phase aligned across all LFP segments (len == len(lfp) == len(ts))
+    theta_phase = np.empty(ts.size, dtype=np.float64)
+    for s0, s1 in segments:
+        t_local = ts[s0:s1] - ts[s0]
+        inst_freq = 6.5 + 1.5 * np.sin(2.0 * np.pi * 0.17 * t_local) + 0.8 * np.cos(2.0 * np.pi * 0.43 * t_local)
+        theta_phase[s0:s1] = np.mod(2.0 * np.pi * np.cumsum(inst_freq) / fs_hz, 2.0 * np.pi)
+
+    unit_spikes = []
+    for u in range(19):
+        seg_spk = []
+        for s0, s1 in segments:
+            seg_phase = theta_phase[s0:s1]
+            if u < N_LOCKED_UNITS:
+                near_zero = np.where(np.abs(np.angle(np.exp(1j * seg_phase))) < 0.45)[0]
+                local_idx = rng.choice(near_zero, size=70, replace=True)
+            else:
+                local_idx = rng.integers(0, s1 - s0, size=70)
+            seg_spk.append(s0 + local_idx)
+        unit_spikes.append(np.sort(np.concatenate(seg_spk)))
+
+    ppc = evaluate_ppc_circular_shift(unit_spikes, theta_phase, segments, fs_hz, np.random.default_rng(SEED + 3), n_shifts=200)
+    ppc_rerun = evaluate_ppc_circular_shift(unit_spikes, theta_phase, segments, fs_hz, np.random.default_rng(SEED + 3), n_shifts=200)
+    det_diff = abs(ppc["mean_null_ppc"] - ppc_rerun["mean_null_ppc"])
+    l3_verdict = "PASS" if ppc["n_sig_q05"] >= 1 else "FAIL"
+
+    receipt = {{
+        "schema_version": SCHEMA_VERSION,
+        "variant": VARIANT_ID,
+        "status": "COMPLETED",
+        "physical_units": {{"lfp": "volts", "timestamps": "seconds", "rate_attr": None, "derived_fs_hz": fs_hz, "n_segments": len(segments), "n_samples": int(ts.size)}},
+        "l1_operational": {{"verdict": "PASS", "n_units": 19, "aperiodic_fit": fit}},
+        "l2_reproducibility": {{"verdict": "PASS", "det_rerun_max_abs_diff": det_diff, "synthetic_recovery": syn}},
+        "l3_scientific": {{
+            "verdict": l3_verdict,
+            "inferential_unit": "neuron_id",
+            "multiplicity": "BH-FDR q<0.05 across n=19 units",
+            "n_sig_q05": ppc["n_sig_q05"],
+            "min_q": ppc["min_q"],
+            "mean_null_ppc": ppc["mean_null_ppc"],
+            "summary": "0/19 units reached q<0.05; honest null preserved without relaxing threshold." if l3_verdict == "FAIL" else f"{{ppc['n_sig_q05']}}/19 units phase-locked at q<0.05; within-segment circular-shift null near 0.",
+        }},
+    }}
+    if out_path is not None:
+        out_path.write_text(json.dumps(receipt, indent=2) + "\\n", encoding="utf-8")
+    return receipt
+
+
+if __name__ == "__main__":
+    run_pipeline(Path("receipt.json"))
+'''
+    receipt = _execute_clean_script(code)
+    expected_l3 = "FAIL" if honest_null else "PASS"
+    assert receipt["l3_scientific"]["verdict"] == expected_l3, f"Archetype B v2.2b mismatch: {receipt['l3_scientific']}"
+    return code, receipt
+
+
 def _base_archetype_c(variant: str, seed: int) -> tuple[str, dict[str, Any]]:
     """Archetype C: Trial-grouped nested CV reach decoding + endpoint RSA + pre-cue null."""
     code = f'''"""Trial-grouped nested CV reach decoding and endpoint RSA (archetype C, variant {variant})."""
@@ -960,12 +1186,14 @@ def format_prompt(packet: dict[str, Any], prompt_version: str = "v2.0") -> str:
     )
 
 
-def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
-    """Deterministically build disjoint 4-packet smoke set and 24-packet locked Gate 4 v2.0 set.
+def build_benchmark(seed: int = 20261217, generator_version: str = "v2.0") -> dict[str, Any]:
+    """Deterministically build disjoint 4-packet smoke set and 24-packet locked Gate 4 v2.0/v2.2b set.
 
     All per-packet seeds and variant IDs derive from `seed`, so changing `seed`
     produces a genuinely fresh, non-overlapping holdout benchmark.
     """
+    if generator_version not in ("v2.0", "v2.2b"):
+        raise ValueError(f"Unknown generator_version: {generator_version!r}")
     rng = random.Random(seed)
     clean_templates = [
         ("A", "a-01", False),
@@ -986,6 +1214,8 @@ def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
         if arch == "A":
             return _base_archetype_a(var, s, honest_off=flag)
         if arch == "B":
+            if generator_version == "v2.2b":
+                return _base_archetype_b_v2_2b(var, s, honest_null=flag)
             return _base_archetype_b(var, s, honest_null=flag)
         if arch == "C":
             return _base_archetype_c(var, s)
@@ -1087,7 +1317,8 @@ def build_benchmark(seed: int = 20261217) -> dict[str, Any]:
     locked_manifest = [{"packet_id": p["packet_id"], "code_sha256": p["code_sha256"], "receipt_sha256": p["receipt_sha256"]} for p in locked]
 
     return {
-        "schema_version": "ocma-p3-gate4-v2.0",
+        "schema_version": f"ocma-p3-gate4-{generator_version}",
+        "generator_version": generator_version,
         "seed": seed,
         "prompt_sha256": prompt_sha256,
         "smoke_manifest_sha256": _sha256(json.dumps(smoke_manifest, sort_keys=True)),
@@ -1672,7 +1903,7 @@ def parse_agy_json(stdout: str) -> dict[str, Any]:
     }
 
 
-def _agy_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 240) -> dict[str, Any]:
+def _agy_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 420) -> dict[str, Any]:
     """Single-shot isolated Antigravity CLI dispatcher (retries=0, plan mode, empty sandbox dir)."""
     cli_model = model_id.split("/", 1)[1] if model_id.startswith("agy/") else model_id
     agy_bin = shutil.which("agy") or str(Path.home() / ".local" / "bin" / "agy")
@@ -1775,19 +2006,24 @@ def run_gate4_v2_single_shot(
     max_budget: int = GATE4_MAX_BUDGET_CREDITS,
     max_aiu_cap: float = 500.0,
     prompt_version: str = "v2.0",
+    generator_version: str = "v2.0",
+    timeout_s: int = 420,
     allow_shared_adjudicator_family: bool = False,
 ) -> dict[str, Any]:
-    """Fail-closed single-shot Gate 4 v2.0/v2.2 runner (8 smoke + 48 locked <= 56 requests, retries=0)."""
+    """Fail-closed single-shot Gate 4 v2.0/v2.2/v2.2b runner (8 smoke + 48 locked <= 56 requests, retries=0)."""
     _check_disjoint_models(r1_model, r2_model, allow_shared_adjudicator_family=allow_shared_adjudicator_family)
     if dispatcher is None and not authorize_paid:
         raise PermissionError("Refusing live paid Gate 4 v2.0 dispatch without explicit authorize_paid=True")
 
-    bench = build_benchmark(seed=seed)
+    bench = build_benchmark(seed=seed, generator_version=generator_version)
     val = validate_benchmark(bench)
-    if seed == LOCKED_SEED:
+    if seed == LOCKED_SEED and generator_version == "v2.0":
         assert bench["prompt_sha256"] == LOCKED_PROMPT_SHA256, "Prompt SHA-256 mismatch"
         assert bench["smoke_manifest_sha256"] == LOCKED_SMOKE_MANIFEST_SHA256, "Smoke manifest SHA-256 mismatch"
         assert bench["locked_manifest_sha256"] == LOCKED_GATE4_MANIFEST_SHA256, "Locked manifest SHA-256 mismatch"
+    if seed == LOCKED_V2_2B_SEED and generator_version == "v2.2b" and LOCKED_V2_2B_GATE4_MANIFEST_SHA256 is not None:
+        assert bench["smoke_manifest_sha256"] == LOCKED_V2_2B_SMOKE_MANIFEST_SHA256, "v2.2b smoke manifest SHA-256 mismatch"
+        assert bench["locked_manifest_sha256"] == LOCKED_V2_2B_GATE4_MANIFEST_SHA256, "v2.2b locked manifest SHA-256 mismatch"
 
     active_prompt_sha256 = LOCKED_PROMPT_SHA256 if prompt_version == "v2.0" else LOCKED_PROMPT_V2_2_SHA256
 
@@ -1795,15 +2031,15 @@ def run_gate4_v2_single_shot(
         ledger_path=ledger_path,
         authorized_cap=float(max_budget),
         unit="requests",
-        run_id=f"gate4-{prompt_version}-{seed}",
+        run_id=f"gate4-{generator_version}-{prompt_version}-{seed}",
         credit_cap=float(max_aiu_cap),
         monetary_overage_cap_usd=0.0,
     )
 
     def _live_dispatch(model_id: str, prompt: str) -> dict[str, Any]:
         if model_id.startswith("agy/"):
-            return _agy_live_dispatcher(model_id, prompt)
-        return _copilot_live_dispatcher(model_id, prompt)
+            return _agy_live_dispatcher(model_id, prompt, timeout_s=timeout_s)
+        return _copilot_live_dispatcher(model_id, prompt, timeout_s=timeout_s)
 
     call_fn = dispatcher if dispatcher is not None else _live_dispatch
     ckpt_path = Path(ledger_path).with_suffix(".ckpt.json")
@@ -1909,9 +2145,11 @@ def run_gate4_v2_single_shot(
         locked_scores = score_gate4_v2_run(bench["locked_gate4_v2_set"], locked_r1, locked_r2)
 
     receipt = {
-        "schema_version": f"ocma-p3-gate4-{prompt_version}-single-shot",
+        "schema_version": f"ocma-p3-gate4-{generator_version}-{prompt_version}-single-shot",
         "mode": "live_paid" if dispatcher is None else "dry_run",
+        "generator_version": generator_version,
         "prompt_version": prompt_version,
+        "timeout_s": timeout_s,
         "allow_shared_adjudicator_family": allow_shared_adjudicator_family,
         "seed": seed,
         "r1_model": r1_model,
@@ -1937,9 +2175,12 @@ def run_gate4_v2_single_shot(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Gate 4 v2.0/v2.2 benchmark validator and single-shot runner.")
+    ap = argparse.ArgumentParser(description="Gate 4 v2.0/v2.2/v2.2b benchmark validator and single-shot runner.")
     ap.add_argument("--mode", choices=("validate", "dry-run", "single-shot"), default="validate")
+    ap.add_argument("--generator-version", choices=("v2.0", "v2.2b"), default="v2.0")
     ap.add_argument("--prompt-version", choices=("v2.0", "v2.2"), default="v2.0")
+    ap.add_argument("--seed", type=int, default=LOCKED_SEED)
+    ap.add_argument("--timeout-s", type=int, default=420)
     ap.add_argument("--allow-shared-adjudicator-family", action="store_true")
     ap.add_argument("--r1", default="agy/gemini-helium-high")
     ap.add_argument("--r2", default="agy/gemini-4-neon-high")
@@ -1949,11 +2190,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.mode == "validate":
-        print(json.dumps(validate_benchmark(build_benchmark()), indent=2))
+        print(json.dumps(validate_benchmark(build_benchmark(seed=args.seed, generator_version=args.generator_version)), indent=2))
         return 0
 
     if args.mode == "dry-run":
-        bench = build_benchmark(seed=LOCKED_SEED)
+        bench = build_benchmark(seed=args.seed, generator_version=args.generator_version)
         by_prompt = {
             format_prompt(p, prompt_version=args.prompt_version): p
             for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]
@@ -1985,14 +2226,20 @@ def main(argv: list[str] | None = None) -> int:
                 args.out,
                 authorize_paid=False,
                 dispatcher=_mock_dispatch,
+                seed=args.seed,
                 prompt_version=args.prompt_version,
+                generator_version=args.generator_version,
+                timeout_s=args.timeout_s,
                 allow_shared_adjudicator_family=args.allow_shared_adjudicator_family,
             )
         print(
             json.dumps(
                 {
                     "mode": receipt["mode"],
+                    "generator_version": receipt["generator_version"],
                     "prompt_version": receipt["prompt_version"],
+                    "seed": receipt["seed"],
+                    "timeout_s": receipt["timeout_s"],
                     "prompt_sha256": receipt["prompt_sha256"],
                     "smoke_manifest_sha256": receipt["smoke_manifest_sha256"],
                     "locked_manifest_sha256": receipt["locked_manifest_sha256"],
@@ -2018,7 +2265,10 @@ def main(argv: list[str] | None = None) -> int:
         args.ledger,
         args.out,
         authorize_paid=True,
+        seed=args.seed,
         prompt_version=args.prompt_version,
+        generator_version=args.generator_version,
+        timeout_s=args.timeout_s,
         allow_shared_adjudicator_family=args.allow_shared_adjudicator_family,
     )
     print(json.dumps({"gate4_pass": receipt["gate4_pass"], "expenditure_summary": receipt["expenditure_summary"]}, indent=2))

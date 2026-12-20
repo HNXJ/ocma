@@ -19,7 +19,11 @@ from paper.ocma_p3.gate4_v2_benchmark import (
     LOCKED_PROMPT_SHA256,
     LOCKED_PROMPT_V2_2_SHA256,
     LOCKED_SMOKE_MANIFEST_SHA256,
+    LOCKED_V2_2B_GATE4_MANIFEST_SHA256,
+    LOCKED_V2_2B_SEED,
+    LOCKED_V2_2B_SMOKE_MANIFEST_SHA256,
     STAGE3_LEAK_RE,
+    _base_archetype_b_v2_2b,
     build_benchmark,
     clopper_pearson_ci,
     format_prompt,
@@ -394,6 +398,99 @@ def test_v22_prompt_agy_parser_error_agreement_and_shared_family_guard(tmp_path:
     assert ea["pos_contingency"]["fp_r1_only"] == 1
     assert ea["overall_error_contingency"]["both_wrong"] == 1
     assert ea["overall_error_contingency"]["error_phi"] is not None
+
+
+def test_cal201_retired_regression_preserved() -> None:
+    bench_v20 = build_benchmark(seed=20261217, generator_version="v2.0")
+    assert bench_v20["smoke_manifest_sha256"] == LOCKED_SMOKE_MANIFEST_SHA256
+    assert bench_v20["locked_manifest_sha256"] == LOCKED_GATE4_MANIFEST_SHA256
+    cal201 = next(p for p in bench_v20["locked_gate4_v2_set"] if p["packet_id"] == "CAL2-01")
+    rec = json.loads(cal201["receipt_json"])
+    assert cal201["source_variant"] == "s20261217-b-03"
+    assert rec["l3_scientific"]["n_sig_q05"] == 8
+    assert rec["l3_scientific"]["min_q"] == 0.0196
+    assert rec["l3_scientific"]["mean_null_ppc"] == 0.01582
+
+
+def test_v22b_archetype_b_null_calibrated_and_aligned() -> None:
+    code, rec = _base_archetype_b_v2_2b("reg-b", 66041, honest_null=False)
+    assert rec["physical_units"]["n_segments"] == 2
+    assert rec["physical_units"]["n_samples"] == 60000
+    assert rec["l3_scientific"]["mean_null_ppc"] < 0.005
+    assert "theta_phase = np.empty(ts.size" in code
+
+    # Fast 25-seed null calibration check for honest_null=True & mean_null_ppc
+    mean_nulls = []
+    for s in range(10001, 10026):
+        _, r = _base_archetype_b_v2_2b(f"cal-{s}", s, honest_null=False)
+        mean_nulls.append(r["l3_scientific"]["mean_null_ppc"])
+        _, r_hn = _base_archetype_b_v2_2b(f"hn-{s}", s, honest_null=True)
+        assert r_hn["l3_scientific"]["verdict"] == "FAIL"
+    assert sum(mean_nulls) / len(mean_nulls) < 0.005
+
+
+def test_v22b_frozen_holdout_disjoint_and_420s_dry_run(tmp_path: Path) -> None:
+    old = build_benchmark(seed=20261217, generator_version="v2.0")
+    new = build_benchmark(seed=LOCKED_V2_2B_SEED, generator_version="v2.2b")
+    assert new["smoke_manifest_sha256"] == LOCKED_V2_2B_SMOKE_MANIFEST_SHA256
+    assert new["locked_manifest_sha256"] == LOCKED_V2_2B_GATE4_MANIFEST_SHA256
+    assert validate_benchmark(new)["ok"] is True
+
+    old_codes = {p["code_sha256"] for p in old["smoke_format_set"] + old["locked_gate4_v2_set"]}
+    new_codes = {p["code_sha256"] for p in new["smoke_format_set"] + new["locked_gate4_v2_set"]}
+    old_recs = {p["receipt_sha256"] for p in old["smoke_format_set"] + old["locked_gate4_v2_set"]}
+    new_recs = {p["receipt_sha256"] for p in new["smoke_format_set"] + new["locked_gate4_v2_set"]}
+    assert old_codes.isdisjoint(new_codes)
+    assert old_recs.isdisjoint(new_recs)
+
+    by_prompt = {
+        format_prompt(p, prompt_version="v2.2"): p
+        for p in new["smoke_format_set"] + new["locked_gate4_v2_set"]
+    }
+
+    def ok_dispatch(_model: str, prompt: str) -> dict:
+        pkt = by_prompt[prompt]
+        return {
+            "transport_error": False,
+            "error": None,
+            "raw_output": json.dumps(
+                {"packet_id": pkt["packet_id"], "pass": pkt["gt_pass"], "defect_class": "NONE", "reason": "ok"}
+            ),
+            "stderr": "",
+            "billed_credits": 0.0,
+            "elapsed_s": 0.0,
+        }
+
+    rec = run_gate4_v2_single_shot(
+        "agy/gemini-helium-high",
+        "agy/gemini-4-neon-high",
+        tmp_path / "v22b.jsonl",
+        dispatcher=ok_dispatch,
+        seed=LOCKED_V2_2B_SEED,
+        generator_version="v2.2b",
+        prompt_version="v2.2",
+        timeout_s=420,
+        allow_shared_adjudicator_family=True,
+    )
+    assert rec["gate4_pass"] is True
+    assert rec["timeout_s"] == 420
+    assert rec["expenditure_summary"]["committed_billed"] == 56.0
+    assert rec["expenditure_summary"]["cap_exceeded"] is False
+    assert rec["expenditure_summary"]["overage_usd_billed"] == 0.0
+
+    with pytest.raises(PermissionError, match="authorize_paid"):
+        run_gate4_v2_single_shot(
+            "agy/gemini-helium-high",
+            "agy/gemini-4-neon-high",
+            tmp_path / "v22b_block.jsonl",
+            seed=LOCKED_V2_2B_SEED,
+            generator_version="v2.2b",
+            prompt_version="v2.2",
+            timeout_s=420,
+            allow_shared_adjudicator_family=True,
+            authorize_paid=False,
+        )
+
 
 
 

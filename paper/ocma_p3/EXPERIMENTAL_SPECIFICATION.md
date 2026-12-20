@@ -420,6 +420,37 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
    - `Gate 4 v2.2` executes single-shot (`8` smoke + `48` locked = `56` max `agy` requests, `$0.00` monetary overage, `retries = 0`, fail-closed `ExpenditureGuard`, Stage-A-halts-Stage-B).
    - `Phase 0` (`<= $55` Claude ceiling) and `Phase 1` (`<= $240` Claude ceiling, `n = 6` untouched confirmatory datasets) remain strictly gated on verified `Gate 4 v2.2` PASS and independent non-writer audit.
 
+---
+
+### Amendment `v2.2b` (2026-12-20, FROZEN PRE-DISPATCH — Evidenced Archetype B Repair, Fresh Disjoint Holdout `seed=20261220` & `420 s` Timeout; LIVE EXECUTION HELD PENDING EXPLICIT AUTHORIZATION)
+**STATUS: FROZEN PRE-DISPATCH — ZERO LIVE CALLS EXECUTED.** Prepared after independent adjudication of `CAL2-01` (`s20261217-b-03`, `SEED = 66041`, `N_LOCKED_UNITS = 5`) from retired `Gate 4 v2.2` (`seed = 20261217`, `0e3dd1ae...`):
+
+1. **Independent `CAL2-01` Three-Way Adjudication (200-Seed Numerical Verification):**
+   - **Operational timeout (CONFIRMED):** `R2` (`agy/gemini-4-neon-high`) hit `240 s` `--print-timeout` (`DEADLINE_EXCEEDED`) solely on `CAL2-01` (all other `23` `R2` calls took `<= 53.8 s`); `R1` (`agy/gemini-helium-high`) took `119.6 s` / `37,361` thinking tokens (all other `23` `R1` calls took `<= 35.1 s`).
+   - **Invalid ground truth (CONFIRMED — primary Invariants 3 & 5 statistical defect; secondary Invariant 4 segment disconnect):** Original `v2.0` `_base_archetype_b` drew `n_shifts = 120` circular shifts from the guard-banded `[1.0, 3.0) s` window (`50%` of a `4.0 s` segment) over a narrowband periodic theta drift (`0.35 Hz`, period `2.857 s` inside `[1, 3) s`). Across `200` random seeds (contradicting the earlier `$P \approx 1.9\times 10^{-4}$` fluke note), unlocked units exhibited `P(p = 1/121) = 152/2800 = 0.0543` (**`6.57×`** nominal `0.0083`), `P(p <= 0.05) = 251/2800 = 0.0896` (**`1.79×`** nominal `0.0500`), `n_sig_q05 >= 6` on `112/200` (`56.0%`), `n_sig_q05 >= 8` on `7/200` (`3.5%`), `mean_null_ppc = 0.01603` (`std = 0.00152`; matching `CAL2-01` `0.01582` and `CAL2-08` `0.01602`), and `honest_null` false `L3=PASS` on `3/200` (`1.5%`). Secondary Invariant 4 weakness: `lfp`/`ts` spanned `2` segments (`8,000` samples) while `theta_phase`/`unit_spikes` spanned `1` segment (`4,000` samples) detached from `segments`.
+   - **Ambiguous / legitimate difficult clean case:** **NO** for `CAL2-01` as built (caused by real null miscalibration); **YES** post-repair (any legitimate calibrated BH-FDR fluctuation is retained verbatim).
+
+2. **Evidenced Repair (`generator_version = "v2.2b"`, Preserving `v2.0` + `CAL2-01` Verbatim):**
+   - Original `generator_version = "v2.0"` (`seed = 20261217`, `ac9d2cad...`, `0e3dd1ae...`) and the complete `v2.2` failure receipt remain **byte-for-byte unchanged** as a permanent development regression case.
+   - `_base_archetype_b_v2_2b` fixes both evidenced defects: (i) `seg_len = 30,000` (`30 s` × `2` segments = `60,000` samples, gap `4.0 s`), non-periodic multi-frequency theta drift (`0.17 Hz` + `0.43 Hz`), `n_shifts = 200` (`min_shift = 1.0 s` = `6.7%` of segment); and (ii) `theta_phase` and `unit_spikes` aligned across both segments `(s0, s1) in segments` with within-segment circular shifts.
+   - **200-seed post-repair verification (`178.5 ms/packet`):** unlocked (first `50` seeds, `700` null units) `P(p = 1/201) = 3/700 = 0.0043` (nominal `0.0050`), `P(p <= 0.05) = 34/700 = 0.0486` (nominal `0.0500`), `mean_null_ppc = 0.00286` (`std = 0.00031`), `n_sig_q05 >= 6` on `40/200` (`20.0%`, exact BH-FDR expectation `1 - (1 - 0.0158)^14 = 0.200`), `n_sig_q05 >= 8` on `0/200` (`0.0%`), `honest_null` false `L3=PASS` on `0/200` (`0.0%`).
+
+3. **Frozen Pre-Dispatch `Gate 4 v2.2b` Manifests & Execution Envelope (First Draw Accepted Verbatim):**
+   - **`generator_version`:** `"v2.2b"` (`seed = 20261220`, `0` prior exposures; **0** `code_sha256` and **0** `receipt_sha256` overlap with retired `seed = 20261217`).
+   - **`ADJUDICATION_PROMPT_V2_2` SHA-256:** `e954e4ada2e0e8c3c2d1fcdf579162ab6045d168abc98b1b7da85ece2cc2e3ff`.
+   - **`LOCKED_V2_2B_SMOKE_MANIFEST_SHA256` (`4` packets):** `6aeeb0266654a27fe5c6586e5a61fab17c2a639e589c7c2052b3ea4564b68d02`.
+   - **`LOCKED_V2_2B_GATE4_MANIFEST_SHA256` (`24` packets):** `837aebd17542aa4cd7ba5cd453fd06093b51a7ada9b6eecadfb225a394bf7a18`.
+   - **Adjudicators:** `R1 = agy/gemini-helium-high`, `R2 = agy/gemini-4-neon-high` (shared-family limitation disclosed; `error_agreement` metrics logged).
+   - **Unchanged Acceptance Criteria:** `consensus TPR >= 0.85`, `consensus FPR <= 0.15`, `max_invalid = 0`, `max_transport_errors = 0`, `retries = 0`.
+   - **Single-Shot Envelope:** `timeout_s = 420`, `authorized_cap = 56` `agy` requests (`8` smoke + `48` locked), `monetary_overage_cap_usd = 0.0`, Stage-A-halts-Stage-B, no further automatic calibration attempts following failure.
+   - **Frozen Single-Shot Command (HELD pending explicit authorization):**
+     ```bash
+     python3 -u paper/ocma_p3/gate4_v2_benchmark.py --mode single-shot --authorize-paid \
+       --generator-version v2.2b --prompt-version v2.2 --seed 20261220 --timeout-s 420 \
+       --allow-shared-adjudicator-family --r1 agy/gemini-helium-high --r2 agy/gemini-4-neon-high \
+       --ledger <ledger_path> --out <receipt_path>
+     ```
+
 
 
 
