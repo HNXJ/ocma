@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@9f3d267 · 2026-12-19 (added `OCMA-P3` Amendment `v2.2` + `ocma-research` block-end evaluation-integrity record & dynamic-yet-slow adaptation policy in `formations/ocma-research/README.md`; single-shot `Gate 4 v2.2` [`agy/gemini-helium-high` + `agy/gemini-4-neon-high`] running)
+Stamp: ocma@dev@cdef8e3 · 2026-12-19 (`Gate 4 v2.2` [`agy/gemini-helium-high` + `agy/gemini-4-neon-high`] completed `56/56` calls [`$0.00` overage, `0` retries, `92%->92%` weekly / `93%->89%` 5h quota]: `R1` `24/24` PASS [`TPR=1.00`, `FPR=0.0833`], `R2` `23/23` perfect + `1` `240s` `print_timeout` on `CAL2-01`, `kappa=1.00`, `0` shared FN/FP -> strict `FAIL` on `max_invalid=0`; `seed=20261217` retired; `Phase 0`/`Phase 1` BLOCKED pending owner authorization of fresh untouched holdout `seed=20261220` with `420s` timeout)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
