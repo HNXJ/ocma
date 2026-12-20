@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@2ca42f1 · 2026-12-19 (added canonical 9-step `formations/ocma-research/README.md` with holdout/bounded-loop/prospective safeguards, indexed in `formations/{README,EXAMPLES}.md` + `artifacts/agents.md` + `tools/test_formations.py`, updated `paper/main.md`; Helium High `ACCEPT`; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
+Stamp: ocma@dev@6117fd6 · 2026-12-19 (added canonical 9-step `formations/ocma-research/README.md` with holdout/bounded-loop/prospective safeguards, indexed in `formations/{README,EXAMPLES}.md` + `artifacts/agents.md` + `tools/test_formations.py`, updated `paper/main.md`; Helium High `ACCEPT`; `OCMA-P3` `P3` paid `v2.0` and `P4` `Phase 1` HELD)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 
