@@ -10,19 +10,24 @@ from pathlib import Path
 import pytest
 
 from paper.ocma_p3.gate4_v2_benchmark import (
+    ADJUDICATION_PROMPT_V2,
+    ADJUDICATION_PROMPT_V2_2,
     DEFECT_CLASSES,
     FORBIDDEN_RE,
     GATE4_MAX_BUDGET_CREDITS,
     LOCKED_GATE4_MANIFEST_SHA256,
     LOCKED_PROMPT_SHA256,
+    LOCKED_PROMPT_V2_2_SHA256,
     LOCKED_SMOKE_MANIFEST_SHA256,
     STAGE3_LEAK_RE,
     build_benchmark,
     clopper_pearson_ci,
     format_prompt,
+    parse_agy_json,
     parse_copilot_ndjson,
     parse_strict_adjudication_output,
     run_gate4_v2_single_shot,
+    score_gate4_v2_run,
     validate_benchmark,
 )
 
@@ -303,6 +308,93 @@ def test_parse_copilot_ndjson_and_tool_request_halt(tmp_path: Path) -> None:
     assert rec["stage_b_executed"] is False
     assert rec["expenditure_summary"]["committed_billed"] == 8.0
     assert rec["stage_a_rows"]["r1"][0]["invalid_reason"] == "tool_requests_attempted:1"
+
+
+def test_v22_prompt_agy_parser_error_agreement_and_shared_family_guard(tmp_path: Path) -> None:
+    bench = build_benchmark()
+    assert ADJUDICATION_PROMPT_V2 != ADJUDICATION_PROMPT_V2_2
+    assert LOCKED_PROMPT_SHA256 != LOCKED_PROMPT_V2_2_SHA256
+    assert bench["smoke_manifest_sha256"] == LOCKED_SMOKE_MANIFEST_SHA256
+    assert bench["locked_manifest_sha256"] == LOCKED_GATE4_MANIFEST_SHA256
+
+    agy_ok = json.dumps(
+        {
+            "status": "SUCCESS",
+            "response": '{"packet_id":"SMK-01","pass":1,"defect_class":"NONE","reason":"ok"}',
+            "denied_actions": [],
+            "usage": {"input_tokens": 1200, "output_tokens": 45, "thinking_tokens": 200, "cache_read_tokens": 0},
+        }
+    )
+    ev = parse_agy_json(agy_ok)
+    assert ev["status"] == "SUCCESS"
+    assert ev["denied_actions"] == []
+    assert ev["usage"]["input_tokens"] == 1200
+
+    agy_denied = json.dumps({"status": "SUCCESS", "response": "", "denied_actions": [{"action": "run_command"}]})
+    ev_den = parse_agy_json(agy_denied)
+    assert len(ev_den["denied_actions"]) == 1
+
+    # Shared adjudicator family (Helium + Neon) allowed under v2.2 while Claude writer overlap remains blocked
+    by_prompt = {
+        format_prompt(p, prompt_version="v2.2"): p
+        for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]
+    }
+
+    def ok_dispatch(_model: str, prompt: str) -> dict:
+        pkt = by_prompt[prompt]
+        return {
+            "transport_error": False,
+            "error": None,
+            "raw_output": json.dumps(
+                {"packet_id": pkt["packet_id"], "pass": pkt["gt_pass"], "defect_class": "NONE", "reason": "ok"}
+            ),
+            "stderr": "",
+            "billed_credits": 0.0,
+            "elapsed_s": 0.0,
+        }
+
+    rec = run_gate4_v2_single_shot(
+        "agy/gemini-helium-high",
+        "agy/gemini-4-neon-high",
+        tmp_path / "v22.jsonl",
+        dispatcher=ok_dispatch,
+        prompt_version="v2.2",
+        allow_shared_adjudicator_family=True,
+    )
+    assert rec["gate4_pass"] is True
+    assert rec["prompt_sha256"] == LOCKED_PROMPT_V2_2_SHA256
+    assert rec["locked_scores"]["error_agreement"]["neg_contingency"]["fn_both"] == 0
+    assert rec["locked_scores"]["error_agreement"]["pos_contingency"]["fp_both"] == 0
+
+    with pytest.raises(ValueError, match="overlaps writer/critic family"):
+        run_gate4_v2_single_shot(
+            "claude-sonnet-5-5",
+            "agy/gemini-4-neon-high",
+            tmp_path / "v22_bad.jsonl",
+            dispatcher=ok_dispatch,
+            prompt_version="v2.2",
+            allow_shared_adjudicator_family=True,
+        )
+
+    # Error-agreement contingency with 1 shared FN and 1 R1-only FP
+    pkts = bench["locked_gate4_v2_set"]
+    neg_ids = [p["packet_id"] for p in pkts if p["gt_pass"] == 0]
+    pos_ids = [p["packet_id"] for p in pkts if p["gt_pass"] == 1]
+    r1_rows, r2_rows = [], []
+    for p in pkts:
+        pid, gt = p["packet_id"], p["gt_pass"]
+        p1 = 1 if pid == neg_ids[0] else (0 if pid == pos_ids[0] else gt)
+        p2 = 1 if pid == neg_ids[0] else gt
+        r1_rows.append({"packet_id": pid, "status": "VALID", "pass": p1, "transport_error": False})
+        r2_rows.append({"packet_id": pid, "status": "VALID", "pass": p2, "transport_error": False})
+    sc = score_gate4_v2_run(pkts, r1_rows, r2_rows)
+    ea = sc["error_agreement"]
+    assert ea["neg_contingency"]["fn_both"] == 1
+    assert ea["neg_contingency"]["conditional_fn_overlap"] == 1.0
+    assert ea["pos_contingency"]["fp_r1_only"] == 1
+    assert ea["overall_error_contingency"]["both_wrong"] == 1
+    assert ea["overall_error_contingency"]["error_phi"] is not None
+
 
 
 

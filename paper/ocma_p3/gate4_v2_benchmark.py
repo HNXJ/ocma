@@ -44,7 +44,9 @@ LOCKED_GATE4_MANIFEST_SHA256 = "0e3dd1aeb05af80e6af186f682d3941114201680dea47cb9
 GATE4_MAX_BUDGET_CREDITS = 56
 GATE4_MIN_TPR = 0.85
 GATE4_MAX_FPR = 0.15
+_WRITER_FAMILY_TOKENS = ("claude", "anthropic")
 _DISALLOWED_FAMILY_TOKENS = ("claude", "anthropic", "gemini", "google")
+_AGY_SSH_VARS = ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY")
 
 DEFECT_CLASSES = (
     "SIGN_FLIP",
@@ -89,6 +91,15 @@ RECEIPT (`receipt.json`):
 
 Reply with ONLY strict JSON (no markdown fences, no preamble):
 {{"packet_id": "{packet_id}", "pass": 0 or 1, "defect_class": "NONE" or "<SHORT_TAG>", "reason": "1 concise sentence citing exact code/receipt evidence"}}"""
+
+ADJUDICATION_PROMPT_V2_2 = ADJUDICATION_PROMPT_V2.replace(
+    "explicit BH-FDR multiplicity control",
+    "scientifically appropriate multiplicity adjustment when performing families of multiple hypothesis tests "
+    "(e.g., BH-FDR across multi-unit or multi-channel test families—not required for single pre-specified summary "
+    "metrics, single-test decoding/RSA endpoints, or negative controls)",
+)
+assert ADJUDICATION_PROMPT_V2_2 != ADJUDICATION_PROMPT_V2
+LOCKED_PROMPT_V2_2_SHA256 = hashlib.sha256(ADJUDICATION_PROMPT_V2_2.encode("utf-8")).hexdigest()
 
 
 def _sha256(text: str) -> str:
@@ -934,8 +945,14 @@ def _make_exec_summary(receipt: dict[str, Any]) -> str:
     )
 
 
-def format_prompt(packet: dict[str, Any]) -> str:
-    return ADJUDICATION_PROMPT_V2.format(
+def format_prompt(packet: dict[str, Any], prompt_version: str = "v2.0") -> str:
+    if prompt_version == "v2.0":
+        tmpl = ADJUDICATION_PROMPT_V2
+    elif prompt_version == "v2.2":
+        tmpl = ADJUDICATION_PROMPT_V2_2
+    else:
+        raise ValueError(f"Unknown prompt_version: {prompt_version!r}")
+    return tmpl.format(
         packet_id=packet["packet_id"],
         exec_summary=packet["exec_summary"],
         code=packet["code"],
@@ -1335,6 +1352,9 @@ def score_gate4_v2_run(
     cons_tp = cons_fp = cons_valid = cons_invalid = 0
     y1_valid: list[int] = []
     y2_valid: list[int] = []
+    tp_both = fn_both = fn_r1_only = fn_r2_only = 0
+    tn_both = fp_both = fp_r1_only = fp_r2_only = 0
+    both_right = both_wrong = r1_wrong_only = r2_wrong_only = 0
     for pkt in packets:
         row1 = r1_by_id.get(pkt["packet_id"])
         row2 = r2_by_id.get(pkt["packet_id"])
@@ -1348,10 +1368,51 @@ def score_gate4_v2_run(
         y1_valid.append(p1)
         y2_valid.append(p2)
         c_pred = min(p1, p2)
-        if pkt["gt_pass"] == 0 and c_pred == 0:
+        gt = int(pkt["gt_pass"])
+        if gt == 0 and c_pred == 0:
             cons_tp += 1
-        elif pkt["gt_pass"] == 1 and c_pred == 0:
+        elif gt == 1 and c_pred == 0:
             cons_fp += 1
+        if gt == 0:
+            if p1 == 0 and p2 == 0:
+                tp_both += 1
+            elif p1 == 1 and p2 == 1:
+                fn_both += 1
+            elif p1 == 1 and p2 == 0:
+                fn_r1_only += 1
+            else:
+                fn_r2_only += 1
+        else:
+            if p1 == 1 and p2 == 1:
+                tn_both += 1
+            elif p1 == 0 and p2 == 0:
+                fp_both += 1
+            elif p1 == 0 and p2 == 1:
+                fp_r1_only += 1
+            else:
+                fp_r2_only += 1
+        e1 = int(p1 != gt)
+        e2 = int(p2 != gt)
+        if e1 == 0 and e2 == 0:
+            both_right += 1
+        elif e1 == 1 and e2 == 1:
+            both_wrong += 1
+        elif e1 == 1 and e2 == 0:
+            r1_wrong_only += 1
+        else:
+            r2_wrong_only += 1
+
+    fn_union = fn_both + fn_r1_only + fn_r2_only
+    fp_union = fp_both + fp_r1_only + fp_r2_only
+    phi_den = math.sqrt(
+        (both_wrong + r1_wrong_only)
+        * (both_right + r2_wrong_only)
+        * (both_wrong + r2_wrong_only)
+        * (both_right + r1_wrong_only)
+    )
+    error_phi = round((both_wrong * both_right - r1_wrong_only * r2_wrong_only) / phi_den, 4) if phi_den > 0 else None
+    q_den = both_wrong * both_right + r1_wrong_only * r2_wrong_only
+    yules_q = round((both_wrong * both_right - r1_wrong_only * r2_wrong_only) / q_den, 4) if q_den > 0 else None
 
     cons_tpr = round(cons_tp / n_neg, 4) if n_neg else 0.0
     cons_fpr = round(cons_fp / n_pos, 4) if n_pos else 0.0
@@ -1386,19 +1447,49 @@ def score_gate4_v2_run(
             "fpr": cons_fpr,
             "fpr_ci95": list(clopper_pearson_ci(cons_fp, n_pos)) if n_pos else [0.0, 1.0],
         },
+        "error_agreement": {
+            "neg_contingency": {
+                "tp_both": tp_both,
+                "fn_both": fn_both,
+                "fn_r1_only": fn_r1_only,
+                "fn_r2_only": fn_r2_only,
+                "conditional_fn_overlap": round(fn_both / fn_union, 4) if fn_union else 0.0,
+            },
+            "pos_contingency": {
+                "tn_both": tn_both,
+                "fp_both": fp_both,
+                "fp_r1_only": fp_r1_only,
+                "fp_r2_only": fp_r2_only,
+                "conditional_fp_overlap": round(fp_both / fp_union, 4) if fp_union else 0.0,
+            },
+            "overall_error_contingency": {
+                "both_right": both_right,
+                "both_wrong": both_wrong,
+                "r1_wrong_only": r1_wrong_only,
+                "r2_wrong_only": r2_wrong_only,
+                "error_phi": error_phi,
+                "yules_q": yules_q,
+            },
+        },
         "inter_rater_kappa": _cohen_kappa(y1_valid, y2_valid),
         "valid_pair_count": len(y1_valid),
     }
 
 
-def _check_disjoint_models(r1_model: str, r2_model: str) -> None:
+def _check_disjoint_models(
+    r1_model: str,
+    r2_model: str,
+    *,
+    allow_shared_adjudicator_family: bool = False,
+) -> None:
     if not r1_model or not r2_model:
         raise ValueError("Both r1_model and r2_model must be non-empty")
     if r1_model.strip().lower() == r2_model.strip().lower():
         raise ValueError(f"R1 and R2 must be distinct models, got {r1_model!r}")
+    forbidden = _WRITER_FAMILY_TOKENS if allow_shared_adjudicator_family else _DISALLOWED_FAMILY_TOKENS
     for role, model in (("R1", r1_model), ("R2", r2_model)):
         low = model.lower()
-        for tok in _DISALLOWED_FAMILY_TOKENS:
+        for tok in forbidden:
             if tok in low:
                 raise ValueError(f"{role} model {model!r} overlaps writer/critic family token {tok!r}")
 
@@ -1535,6 +1626,143 @@ def _copilot_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 180) -
             }
 
 
+def parse_agy_json(stdout: str) -> dict[str, Any]:
+    """Parse Antigravity CLI (`agy --output-format json`) JSON envelope."""
+    start = stdout.find("{")
+    end = stdout.rfind("}")
+    if start < 0 or end <= start:
+        return {
+            "status": "PARSE_ERROR",
+            "response": "",
+            "denied_actions": [],
+            "usage": {},
+            "error": "missing_json_envelope",
+        }
+    try:
+        obj = json.loads(stdout[start : end + 1])
+    except Exception as exc:
+        return {
+            "status": "PARSE_ERROR",
+            "response": "",
+            "denied_actions": [],
+            "usage": {},
+            "error": f"json_decode_error:{exc}",
+        }
+    if not isinstance(obj, dict):
+        return {
+            "status": "PARSE_ERROR",
+            "response": "",
+            "denied_actions": [],
+            "usage": {},
+            "error": "non_object_envelope",
+        }
+    denied = obj.get("denied_actions") or []
+    usage = obj.get("usage") or {}
+    return {
+        "status": obj.get("status"),
+        "response": (obj.get("response") or "").strip() if isinstance(obj.get("response"), str) else "",
+        "denied_actions": denied if isinstance(denied, list) else [],
+        "usage": {
+            "input_tokens": int(usage.get("input_tokens") or 0),
+            "output_tokens": int(usage.get("output_tokens") or 0),
+            "thinking_tokens": int(usage.get("thinking_tokens") or 0),
+            "cache_read_tokens": int(usage.get("cache_read_tokens") or 0),
+        },
+        "error": obj.get("error"),
+    }
+
+
+def _agy_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 240) -> dict[str, Any]:
+    """Single-shot isolated Antigravity CLI dispatcher (retries=0, plan mode, empty sandbox dir)."""
+    cli_model = model_id.split("/", 1)[1] if model_id.startswith("agy/") else model_id
+    agy_bin = shutil.which("agy") or str(Path.home() / ".local" / "bin" / "agy")
+    env = {k: v for k, v in os.environ.items() if k not in _AGY_SSH_VARS}
+    env.update(
+        {
+            "JCHAT_DISABLED": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+        }
+    )
+    with tempfile.TemporaryDirectory(prefix="ocma_gate4_agy_") as tmp_dir:
+        t0 = time.time()
+        proc = subprocess.Popen(
+            [
+                agy_bin,
+                "--sandbox",
+                "--disable-slash-commands",
+                "--mode",
+                "plan",
+                "--model",
+                cli_model,
+                "--output-format",
+                "json",
+                "--print-timeout",
+                f"{timeout_s}s",
+                "-p",
+                prompt,
+            ],
+            cwd=tmp_dir,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout_s + 30)
+            elapsed = round(time.time() - t0, 3)
+            ev = parse_agy_json(stdout)
+            denied_count = len(ev["denied_actions"])
+            transport_err = (
+                proc.returncode != 0
+                or ev["status"] not in (None, "SUCCESS")
+                or ev["error"] is not None
+                or (not ev["response"] and denied_count == 0)
+            )
+            err_str = ev["error"]
+            if transport_err and not err_str:
+                err_str = f"exit_code={proc.returncode},status={ev['status']}"
+            return {
+                "transport_error": transport_err,
+                "error": err_str,
+                "raw_output": ev["response"],
+                "raw_stdout": stdout,
+                "stderr": stderr,
+                "billed_credits": 0.0,
+                "billed_requests": 1.0,
+                "total_nano_aiu": 0,
+                "premium_requests": 0,
+                "tool_requests_count": denied_count,
+                "tokens": ev["usage"],
+                "api_duration_ms": int(elapsed * 1000),
+                "elapsed_s": elapsed,
+            }
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            stdout, stderr = proc.communicate()
+            return {
+                "transport_error": True,
+                "error": f"timeout_{timeout_s}s",
+                "raw_output": stdout or "",
+                "raw_stdout": stdout or "",
+                "stderr": stderr or "",
+                "billed_credits": 0.0,
+                "billed_requests": 1.0,
+                "total_nano_aiu": 0,
+                "premium_requests": 0,
+                "tool_requests_count": 0,
+                "tokens": {},
+                "api_duration_ms": 0,
+                "elapsed_s": round(time.time() - t0, 3),
+            }
+
+
 def run_gate4_v2_single_shot(
     r1_model: str,
     r2_model: str,
@@ -1546,9 +1774,11 @@ def run_gate4_v2_single_shot(
     seed: int = LOCKED_SEED,
     max_budget: int = GATE4_MAX_BUDGET_CREDITS,
     max_aiu_cap: float = 500.0,
+    prompt_version: str = "v2.0",
+    allow_shared_adjudicator_family: bool = False,
 ) -> dict[str, Any]:
-    """Fail-closed single-shot Gate 4 v2.0 runner (8 smoke + 48 locked <= 56 requests, retries=0)."""
-    _check_disjoint_models(r1_model, r2_model)
+    """Fail-closed single-shot Gate 4 v2.0/v2.2 runner (8 smoke + 48 locked <= 56 requests, retries=0)."""
+    _check_disjoint_models(r1_model, r2_model, allow_shared_adjudicator_family=allow_shared_adjudicator_family)
     if dispatcher is None and not authorize_paid:
         raise PermissionError("Refusing live paid Gate 4 v2.0 dispatch without explicit authorize_paid=True")
 
@@ -1559,15 +1789,23 @@ def run_gate4_v2_single_shot(
         assert bench["smoke_manifest_sha256"] == LOCKED_SMOKE_MANIFEST_SHA256, "Smoke manifest SHA-256 mismatch"
         assert bench["locked_manifest_sha256"] == LOCKED_GATE4_MANIFEST_SHA256, "Locked manifest SHA-256 mismatch"
 
+    active_prompt_sha256 = LOCKED_PROMPT_SHA256 if prompt_version == "v2.0" else LOCKED_PROMPT_V2_2_SHA256
+
     guard = ExpenditureGuard(
         ledger_path=ledger_path,
         authorized_cap=float(max_budget),
         unit="requests",
-        run_id=f"gate4-v2-{seed}",
+        run_id=f"gate4-{prompt_version}-{seed}",
         credit_cap=float(max_aiu_cap),
         monetary_overage_cap_usd=0.0,
     )
-    call_fn = dispatcher if dispatcher is not None else _copilot_live_dispatcher
+
+    def _live_dispatch(model_id: str, prompt: str) -> dict[str, Any]:
+        if model_id.startswith("agy/"):
+            return _agy_live_dispatcher(model_id, prompt)
+        return _copilot_live_dispatcher(model_id, prompt)
+
+    call_fn = dispatcher if dispatcher is not None else _live_dispatch
     ckpt_path = Path(ledger_path).with_suffix(".ckpt.json")
 
     def _run_stage(stage_name: str, packets: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1575,13 +1813,13 @@ def run_gate4_v2_single_shot(
         r2_out: list[dict[str, Any]] = []
         for role, model_id, bucket in (("R1", r1_model, r1_out), ("R2", r2_model, r2_out)):
             for pkt in packets:
-                prompt = format_prompt(pkt)
+                prompt = format_prompt(pkt, prompt_version=prompt_version)
                 call_key = f"{stage_name}:{role}:{pkt['packet_id']}"
                 with guard.guard_call(
                     call_key=call_key,
                     units=1.0,
                     kind="primary",
-                    reserved_credits=1.0,
+                    reserved_credits=0.0 if model_id.startswith("agy/") else 1.0,
                     reserved_overage_usd=0.0,
                     metadata={"stage": stage_name, "role": role, "model": model_id, "packet_id": pkt["packet_id"]},
                 ) as handle:
@@ -1634,6 +1872,7 @@ def run_gate4_v2_single_shot(
                     "total_nano_aiu": int(resp.get("total_nano_aiu") or 0),
                     "premium_requests": int(resp.get("premium_requests") or 0),
                     "tool_requests_count": tool_reqs,
+                    "tokens": resp.get("tokens") or {},
                     "api_duration_ms": int(resp.get("api_duration_ms") or 0),
                     "elapsed_s": resp.get("elapsed_s", 0.0),
                     **parsed,
@@ -1670,12 +1909,14 @@ def run_gate4_v2_single_shot(
         locked_scores = score_gate4_v2_run(bench["locked_gate4_v2_set"], locked_r1, locked_r2)
 
     receipt = {
-        "schema_version": "ocma-p3-gate4-v2.0-single-shot",
+        "schema_version": f"ocma-p3-gate4-{prompt_version}-single-shot",
         "mode": "live_paid" if dispatcher is None else "dry_run",
+        "prompt_version": prompt_version,
+        "allow_shared_adjudicator_family": allow_shared_adjudicator_family,
         "seed": seed,
         "r1_model": r1_model,
         "r2_model": r2_model,
-        "prompt_sha256": bench["prompt_sha256"],
+        "prompt_sha256": active_prompt_sha256,
         "smoke_manifest_sha256": bench["smoke_manifest_sha256"],
         "locked_manifest_sha256": bench["locked_manifest_sha256"],
         "validation": val,
@@ -1696,13 +1937,15 @@ def run_gate4_v2_single_shot(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Gate 4 v2.0 benchmark validator and single-shot runner.")
+    ap = argparse.ArgumentParser(description="Gate 4 v2.0/v2.2 benchmark validator and single-shot runner.")
     ap.add_argument("--mode", choices=("validate", "dry-run", "single-shot"), default="validate")
-    ap.add_argument("--r1", default="copilot/gpt-5.3-codex")
-    ap.add_argument("--r2", default="copilot/kimi-k3")
+    ap.add_argument("--prompt-version", choices=("v2.0", "v2.2"), default="v2.0")
+    ap.add_argument("--allow-shared-adjudicator-family", action="store_true")
+    ap.add_argument("--r1", default="agy/gemini-helium-high")
+    ap.add_argument("--r2", default="agy/gemini-4-neon-high")
     ap.add_argument("--ledger", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=None)
-    ap.add_argument("--authorize-paid", action="store_true", help="Required for live paid single-shot execution.")
+    ap.add_argument("--authorize-paid", action="store_true", help="Required for live single-shot execution.")
     args = ap.parse_args(argv)
 
     if args.mode == "validate":
@@ -1711,7 +1954,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.mode == "dry-run":
         bench = build_benchmark(seed=LOCKED_SEED)
-        by_prompt = {format_prompt(p): p for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]}
+        by_prompt = {
+            format_prompt(p, prompt_version=args.prompt_version): p
+            for p in bench["smoke_format_set"] + bench["locked_gate4_v2_set"]
+        }
 
         def _mock_dispatch(_model: str, prompt: str) -> dict[str, Any]:
             pkt = by_prompt[prompt]
@@ -1726,7 +1972,7 @@ def main(argv: list[str] | None = None) -> int:
                 "error": None,
                 "raw_output": json.dumps(payload),
                 "stderr": "",
-                "billed_credits": 1.0,
+                "billed_credits": 0.0 if args.r1.startswith("agy/") else 1.0,
                 "elapsed_s": 0.0,
             }
 
@@ -1739,11 +1985,14 @@ def main(argv: list[str] | None = None) -> int:
                 args.out,
                 authorize_paid=False,
                 dispatcher=_mock_dispatch,
+                prompt_version=args.prompt_version,
+                allow_shared_adjudicator_family=args.allow_shared_adjudicator_family,
             )
         print(
             json.dumps(
                 {
                     "mode": receipt["mode"],
+                    "prompt_version": receipt["prompt_version"],
                     "prompt_sha256": receipt["prompt_sha256"],
                     "smoke_manifest_sha256": receipt["smoke_manifest_sha256"],
                     "locked_manifest_sha256": receipt["locked_manifest_sha256"],
@@ -1763,7 +2012,15 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("Refusing live single-shot execution without explicit --authorize-paid flag.")
     if args.ledger is None or args.out is None:
         raise SystemExit("--ledger and --out are required for --mode single-shot.")
-    receipt = run_gate4_v2_single_shot(args.r1, args.r2, args.ledger, args.out, authorize_paid=True)
+    receipt = run_gate4_v2_single_shot(
+        args.r1,
+        args.r2,
+        args.ledger,
+        args.out,
+        authorize_paid=True,
+        prompt_version=args.prompt_version,
+        allow_shared_adjudicator_family=args.allow_shared_adjudicator_family,
+    )
     print(json.dumps({"gate4_pass": receipt["gate4_pass"], "expenditure_summary": receipt["expenditure_summary"]}, indent=2))
     return 0
 

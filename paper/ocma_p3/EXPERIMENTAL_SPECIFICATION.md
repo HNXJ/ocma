@@ -391,6 +391,35 @@ Logged strictly prior to any further `Gate 4` availability probe or paid calibra
    - **Single-shot fail-closed execution & `56`-credit ceiling (`tools/expenditure_guard.py`):** `run_gate4_v2_single_shot()` enforces `authorized_cap = 56` (`8` Stage A smoke + `48` Stage B locked, `credit_cap = 56.0`, `monetary_overage_cap_usd = 0.0`, `retries = 0`), writer/critic family disjointness, and an automatic Stage-A-halts-Stage-B gate (any Stage A `INVALID_TEST` or transport error halts immediately with `0` Stage B credits spent). Default CLI mode is `--mode validate` / `--mode dry-run` (`$0`); live dispatch requires explicit `--authorize-paid`.
    - **Separate independent gates (ALL HELD):** (a) Paid `Gate 4 v2.0` single-shot calibration (`<= 56` credits), (b) `Phase 0` qualification execution, and (c) `Phase 1` confirmatory execution (`n = 6`) are separately gated and remain **HELD** pending explicit owner authorization.
 
+---
+
+### Amendment `v2.2` (2026-12-19, Claude Writer/Critic + Gemini Helium/Neon Adjudicators, Multiplicity Invariant Correction & Error-Agreement Calibration)
+Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` §6: `copilot/kimi-k3` unavailable `4/4` and `copilot/gpt-5.3-codex` flagging Archetype C's absence of unconditional BH-FDR on `SMK-02`) and owner directive discontinuing routine dependence on Copilot, Cursor, and OpenCode endpoints in favor of available Claude and Gemini models:
+
+1. **Verified Live Claude–Gemini Model Roster & Resource Costs (Pre-Execution Check):**
+   - **Primary Writer (`M0`–`M3`):** `claude-sonnet-5-5` (Anthropic Claude via `claude` CLI `2.1.349`, exact metered `cost_usd`).
+   - **In-Loop Non-Writer Critic (`M1`–`M3`):** `claude-opus-5-5` (Anthropic Claude, fresh isolated non-writer session, exact metered `cost_usd`; zero family overlap with post-hoc Gemini adjudicators).
+   - **Blinded Post-Hoc Adjudicators (`R1`, `R2`):**
+     - **`R1`:** `agy/gemini-helium-high` (Google Gemini Helium High via `agy` CLI `1.6.1`).
+     - **`R2`:** `agy/gemini-4-neon-high` (Google Gemini Neon High via `agy` CLI `1.6.1`).
+   - **Live Availability & Cost Verification:** Verified via `agy models` and `agy usage` (`Gemini Models`: `92%` weekly / `94%` five-hour quota remaining; Google Antigravity subscription-covered, `$0.00` monetary overage, `0` Copilot credits; exact `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, and wall-clock seconds logged per call).
+
+2. **Transparent Revision of Independence Requirement & Shared-Family Disclosure:**
+   - **Preserved cross-family boundary:** Production arms (`M0`–`M3`: Anthropic Claude writer + critic) and post-hoc blinded adjudication (`R1`/`R2`: Google Gemini Helium/Neon) remain **100% cross-family separated**.
+   - **Disclosed shared-family limitation:** Within the adjudication panel, `R1` (`gemini-helium-high`) and `R2` (`gemini-4-neon-high`) share the Google Gemini model family (differing in capacity/architecture tier rather than provider), and within `M1`–`M3`, writer (`Sonnet 5.5`) and critic (`Opus 5.5`) share the Anthropic Claude family. **Conditional independence of adjudicator errors is NOT assumed.** Conjunctive `min(R1, R2)` agreement cannot be interpreted as independent provider confirmation without measuring actual error correlation.
+
+3. **Corrected Multiplicity Invariant (`ADJUDICATION_PROMPT_V2_2`) & Provenance Preservation:**
+   - Original `ADJUDICATION_PROMPT_V2` (`57816d02...`), the failed `v2.0` Stage A receipt, the `4`-packet smoke manifest (`ac9d2cad...`), and the untouched `24`-packet locked calibration set (`0e3dd1ae...`, `seed = 20261217`) are **preserved verbatim**.
+   - **`ADJUDICATION_PROMPT_V2_2` SHA-256:** `e954e4ada2e0e8c3c2d1fcdf579162ab6045d168abc98b1b7da85ece2cc2e3ff`. Updates Invariant 3 from unconditional `"explicit BH-FDR multiplicity control"` to *"scientifically appropriate multiplicity adjustment when performing families of multiple hypothesis tests (e.g., BH-FDR across multi-unit or multi-channel test families—not required for single pre-specified summary metrics, single-test decoding/RSA endpoints, or negative controls)"*.
+
+4. **Calibrated Error-Agreement, Sensitivity & Specificity (`Gate 4 v2.2`):**
+   - Frozen `Gate 4` acceptance thresholds remain unchanged (`consensus TPR >= 0.85`, `consensus FPR <= 0.15`, `0` `INVALID_TEST`, `0` transport errors, `retries = 0`, exact Clopper–Pearson 95% CIs, per-class `2/2` catch counts).
+   - `score_gate4_v2_run()` additionally reports empirical shared-family error agreement: defect-class contingency (`tp_both`, `fn_both`, `fn_r1_only`, `fn_r2_only`, `conditional_fn_overlap`), clean-class contingency (`tn_both`, `fp_both`, `fp_r1_only`, `fp_r2_only`, `conditional_fp_overlap`), overall error contingency (`both_right`, `both_wrong`, `r1_wrong_only`, `r2_wrong_only`, exact Pearson `error_phi`, `yules_q`), and individual `R1`/`R2` `TPR`/`FPR` alongside conjunctive `min(R1, R2)` and Cohen's `κ`.
+
+5. **Single-Shot Execution Envelope & Downstream Gating:**
+   - `Gate 4 v2.2` executes single-shot (`8` smoke + `48` locked = `56` max `agy` requests, `$0.00` monetary overage, `retries = 0`, fail-closed `ExpenditureGuard`, Stage-A-halts-Stage-B).
+   - `Phase 0` (`<= $55` Claude ceiling) and `Phase 1` (`<= $240` Claude ceiling, `n = 6` untouched confirmatory datasets) remain strictly gated on verified `Gate 4 v2.2` PASS and independent non-writer audit.
+
 
 
 
