@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 BIB_PATH = ROOT / "paper" / "references.bib"
 CITED_DOCS = (
     ROOT / "paper" / "main.md",
-    ROOT / "evidence" / "ocma1_cross_project" / "OCMA1_SECOND_ORDER_COLLECTIVE_LEARNING_2026-12-08.md",
 )
 
 ENTRY_HEAD_RE = re.compile(r"@([A-Za-z]+)\s*\{\s*([^,\s]+)\s*,")

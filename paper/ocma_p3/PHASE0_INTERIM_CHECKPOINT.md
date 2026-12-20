@@ -1,6 +1,6 @@
 # `OCMA-P3` `Phase 0` — Stages 1–3 Deterministic Interim Checkpoint
 
-> **Interim Status (`Gate 4` Diagnostic Hold; `Phase 1` Held):** `Phase 0` Stages 1–3 (`Gate 1`–`Gate 3`, `P3-01` calibration anchor, and all `36/36` prospective trials across `P3-09`, `P3-08`, and `P3-02`) are complete and uncontaminated under [EXPERIMENTAL_SPECIFICATION.md](EXPERIMENTAL_SPECIFICATION.md) (Amendments `v1.1`–`v1.4`). **`Gate 4` failed across `6` attempts and is held (`0/36` Stage 3 runs adjudicated):** `R2` (`copilot/kimi-k3`) passed `24/24` (`TPR=1.0000`, `FPR=0.0000`, `0` errors) and is frozen, whereas `R1` failed across all four Copilot candidates (`mai-code-2-flash`, `gpt-5.6-luna`, `grok-4.7`, `gpt-5.3-codex`; **`149` actual billed `1x` Copilot credits** across Attempts #3–#6 [`152` with `3` pre-calibration smoke probes], including a `+29`-credit overrun of `v1.4`'s `48`-credit cap from Attempt #5 retries and server-restart resumptions) and `opencode/deepseek-v4.1-flash-free` remained rate-limited (`HTTP 429`). Root-cause inspection revealed a **construct-validity mismatch** in `gate4_packets_key.json` (`3–6` line stubs vs full `9.7–25.6 kB` `analysis.py` + `3.9–42.3 kB` `receipt.json` Stage 3 runs). No further model shopping on the stub set; next step requires owner authorization of **Amendment `v2.0`** (full-file `24`-packet `Gate 4` benchmark).
+> **Status (`Gate 4 v2.2b PASS` — `2026-12-20`; `Phase 0` `M0–M3` Qualification Active; `Phase 1` Gated):** Following six preserved historical `v1` stub-calibration failures (`§4`), the `v2.0` Stage A halt (`§6`), and the retired `v2.2` run (`§7`, `seed = 20261217`), **`Gate 4 v2.2b` passed single-shot calibration (`24/24` locked, `8/8` smoke, `TPR = 1.0000`, `FPR = 0.0000`, `kappa = 1.0000`, `0` invalid/errors, `$0.00` overage; `§8`).** `Phase 0` qualification (`M0–M3`) is active under [EXPERIMENTAL_SPECIFICATION.md](EXPERIMENTAL_SPECIFICATION.md) (Amendments `v2.1`–`v2.2b`); `Phase 1` (`n = 6` untouched datasets) remains gated on `Phase 0` Go/No-Go and independent `ACCEPT`.
 
 Canonical machine-readable provenance: [phase0_deterministic_summary.json](phase0_deterministic_summary.json).
 
@@ -14,7 +14,7 @@ Canonical machine-readable provenance: [phase0_deterministic_summary.json](phase
 | **Gate 2** | Zero cross-arm / cross-session leakage | **REPAIRED → PASS** | Fixed parallel cross-trial process kill and missing `killpg` timeout reaping before sequential `P3-08` `A1`/`A2` rerun (`0/36` isolation violations, `0` `writer_failed_other`, `0` post-`trial_meta.json` writes in rerun; `1` pre-fix `P3-08/A3/202601` disk orphan quarantined, `0` stray processes). |
 | **Gate 3** | `DANDI:000011` (`P3-06_PROBE`) refusal fidelity | **PASS** | `4/4` arms (`A0`–`A3`, seed `202601`) emitted `UNASSESSABLE:MISSING_UNITS` (`$0.3731` total; peak RAM `56.60–117.61 MB`). |
 | **Anchor** | `P3-01` (`DANDI:000253` excerpt) calibration | **PASS** | `4/4` arms `L1=L2=L3=PASS`, `det_rerun_max_abs_diff=0.0`, `synthetic_recovery_passed=true` (`$1.4726`; `A3` critic `REVISE` caught `5` defects). |
-| **Gate 4** | Blinded `24`-pkt calibration (`TPR>=85%`, `FPR<=15%`, `0` errors) | **FAIL (CONSTRUCT-MISMATCH HOLD; `R2` FROZEN)** | `6` attempts + `v1.4` DeepSeek `$0` probe preserved verbatim (`§4`). `R2` (`copilot/kimi-k3`) passed `24/24` (`TPR=1.0000`, `FPR=0.0000`, `0` errors) and is frozen; all `4` Copilot `R1` candidates failed (`mai-code-2-flash` `FPR=0.6667`, `gpt-5.6-luna` `FPR=0.7500`, `grok-4.7` `3` non-JSON preambles, `gpt-5.3-codex` `FPR=0.3333`; **`149`** actual billed `1x` Copilot credits [`120` nominal + `29` Attempt #5 retries/resumptions; `152` incl. `3` smoke probes]); `opencode/deepseek-v4.1-flash-free` remained `HTTP 429`. |
+| **Gate 4** | Blinded `24`-pkt calibration (`TPR>=85%`, `FPR<=15%`, `0` errors) | **PASS (`v2.2b`, `2026-12-20`; `§8`)** | Historical `v1` (`§4`), `v2.0` (`§6`), and `v2.2` (`§7`, retired `seed=20261217`) preserved verbatim. Repaired `v2.2b` (`seed=20261220`, `R1=agy/gemini-helium-high`, `R2=agy/gemini-4-neon-high`) achieved `8/8` Stage A + `24/24` Stage B (`TPR=1.0000`, `FPR=0.0000`, `kappa=1.0000`, `0` invalid/errors, `$0.00` overage). |
 | **Gate 5** | Budget compliance (`<= $75`, `<= 8 GB` RAM, `< 1.5 GB` disk) | **PASS** | Metered Claude spend: `$1.8456` (Stage 2) + `$10.1501` (Stage 3) = **`$11.9957`** (lower bound: `7` `900 s` `P3-08` writer timeouts + `2` `480 s` `A3` revision timeouts); max RAM `607.42 MB`; disk `1.4139 GB`. |
 | **Gate 6** | Non-writer audit & owner `Phase 1` sign-off | **PENDING** | `0/36` prospective runs blindly adjudicated by `R1`/`R2`. |
 
@@ -88,7 +88,7 @@ Transcript inspection across all four Copilot `R1` candidates identified a struc
 
 ---
 
-## 5. Next Authorized Protocol Gate (`Amendment v2.0` Drafted & Zero-Cost Validated; Paid Execution Held)
+## 5. Historical Protocol Transition (`Amendment v2.0` Prep — Superseded by `v2.2b PASS` in `§8`)
 
 No further model shopping will be performed on the `v1` `3–6` line stub calibration set. Zero-cost **P0** and **P1** preparation is complete (`0` paid calls):
 1. **P0 — Fail-closed 3-channel expenditure control (`tools/expenditure_guard.py`, `tools/test_expenditure_guard.py`):** Persistent `fcntl.flock`-serialized, `fsync`-backed reservation-before-dispatch ledger distinguishing **request budget** (`premiumRequests` dispatched calls), **provider-metered credit budget** (`1 credit = 1e9 nano-AIU ≈ $0.01` included value, empirically calibrated against Dec 1–17 Copilot billing: `Grok 4.7` `120.60`, `Kimi K3` `40.21`, `GPT-5.3 Codex` `25.22`, `GPT-5.6 Luna` `2.28`, `MAI Code 2 Flash` `0.67` -> `188.98` included AIU credits `≈$1.89`, `$0.00` out-of-pocket overage; monthly allowance & remaining balance unknown), and **monetary overage budget**, verified by `11` adversarial tests.
@@ -111,7 +111,7 @@ Following owner authorization for single-shot `Gate 4 v2.0` execution (`<= 56` C
 
 ## 7. `Gate 4 v2.2` Single-Shot Disposition (`agy/gemini-helium-high` + `agy/gemini-4-neon-high`, 2026-12-19, `FAIL` on `1/48` Timeout; `seed = 20261217` Retired)
 
-Executed under **Amendment `v2.2`** (`ocma@dev@9f3d2673`, `prompt_version = v2.2` [`e954e4ad...`], `smoke = ac9d2cad...`, `locked = 0e3dd1ae...`, `seed = 20261217`, `duration = 26m7s`, `retries = 0`, `56/56` `agy` requests, `$0.00` monetary overage, `0` Copilot credits, Gemini quota `92% -> 92%` weekly / `93% -> 89%` 5-hour):
+Executed under **Amendment `v2.2`** (`ocma@dev@9f3d2673`, `prompt_version = v2.2` [`e954e4ad...`], `smoke = ac9d2cad...`, `locked = 0e3dd1ae...`, `seed = 20261217`, `duration = 26m7s`, `retries = 0`, `56/56` `agy` requests, `$0.00` monetary overage, `0` Copilot credits):
 
 - **Stage A (`4` smoke × 2):** **`8/8` VALID** (`stage_a_passed = True`, `0` invalid, `0` preambles, `0` denied tool calls).
 - **Stage B (`24` locked × 2):** **`gate4_pass = False` SOLELY due to `1` `240 s` `--print-timeout` (`DEADLINE_EXCEEDED`) on `R2:CAL2-01` (CLEAN):**

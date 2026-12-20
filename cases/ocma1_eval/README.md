@@ -12,7 +12,7 @@ Reproducible execution, blinding, and statistical analysis harness for [EVAL_PRO
 ## Disjoint Task Inventory
 
 - `tasks_pilot.json`: `3` pilot tasks (`P1_bugfix`, `P2_drift`, `P3_invariant`), excluded from confirmatory inference.
-- `tasks_confirmatory.json`: `18` frozen confirmatory tasks (`C01`–`C18`, `6` per stratum), status `SEALED (c4d6198c); confirmatory runs (A2, D0, D2, C, B) completed` (see `paper/ocma1_integrated/` for `A2` vs `C` substrate confounding and substrate-matched `D2` vs `A2` `0.139x` cost ratio).
+- `tasks_confirmatory.json`: `18` frozen confirmatory tasks (`C01`–`C18`, `6` per stratum), status `SEALED (c4d6198c); confirmatory runs (A2, D0, D2, C, B) completed` (see `evidence/ocma1_eval/confirmatory_report_2026-12-03.md` for `A2` vs `C` substrate confounding and substrate-matched `D2` vs `A2` `0.139x` cost ratio).
 
 ## Commands
 

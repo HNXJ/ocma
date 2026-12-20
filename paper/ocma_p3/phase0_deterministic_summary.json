@@ -1,14 +1,14 @@
 {
   "schema_version": "ocma-p3-phase0-interim-v2",
-  "checkpoint_status": "INTERIM_STAGES_1_TO_3_COMPLETE_GATE4_FAILED_CONSTRUCT_MISMATCH_HELD",
+  "checkpoint_status": "HISTORICAL_STAGES_1_TO_3_SNAPSHOT_GATE4_V2_2B_PASS_SEE_SECTION_8",
   "phase1_authorized": false,
-  "selected_unblock_path": "Gate 4 diagnostic hold; next step requires owner authorization of Amendment v2.0 (full-file 24-packet Gate 4 calibration benchmark)",
+  "selected_unblock_path": "Gate 4 v2.2b verified PASS (24/24 locked, 8/8 smoke, 2026-12-20; see PHASE0_INTERIM_CHECKPOINT.md section 8). Fresh Phase 0 M0-M3 qualification active; Phase 1 gated on Phase 0 Go/No-Go and independent ACCEPT.",
   "gate_status": {
     "gate1_env_and_data_pin": "PASS",
     "gate2_zero_leakage_isolation": "REPAIRED_PASS",
     "gate3_negative_probe": "PASS",
     "p301_anchor": "PASS",
-    "gate4_blinded_calibration": "FAIL_CONSTRUCT_MISMATCH_HELD_R2_FROZEN_KIMI_K3",
+    "gate4_blinded_calibration": "PASS_V2_2B_20261220_24_OF_24",
     "gate5_budget_compliance": "PASS",
     "gate6_independent_audit_and_owner_signoff": "PENDING"
   },

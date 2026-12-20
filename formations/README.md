@@ -11,7 +11,7 @@ Canonical agent formations for Ontology-Constrained Multi-Agent research (OCMA).
 | [ocma-xpree-xgdss/README.md](ocma-xpree-xgdss/README.md) | **xPREE–xGDSS:** Uniform-substrate ("hydrogen") swarm realization of `PREE`/`GDSS` via Role × Mindset + `W8` (`OCMA-1` basis) | Canonical variant, v1 |
 | [ocma-tournament-preegdss/README.md](ocma-tournament-preegdss/README.md) | **Tournament PREE–GDSS:** Circular `root -> leaves` deep review, simplification, 3-layer ordering (`backend`/`midend`/`frontend`), & improvement sweep | Canonical macro-formation, v1 |
 | [ocma-research/README.md](ocma-research/README.md) | **OCMA Research (v2):** 10-step closed-loop empirical workflow ($D, M, L \to \text{NWB/invariants} \to S_0 \to \text{L1/L2/L3 } R_t \to P_t \to E_t \to \text{human gate} \to \text{Step 10 feedback}$) | Canonical workflow formation, v2 (prospective) |
-| [ocma-adaptive-routing/README.md](ocma-adaptive-routing/README.md) | **OCMA-2 Adaptive Routing:** Calibrated canonical `W8` + prospective complexity routing (`R_adapt` vs `A2`, `D0`, `D2*`, `OCMA-2` / `G-5` basis) | Completed B6 (`FALSIFIED_QUALITY`; archived) |
+| [ocma-adaptive-routing/README.md](ocma-adaptive-routing/README.md) | **OCMA-2 Adaptive Routing:** Calibrated canonical `W8` + prospective complexity routing (`R_adapt` vs `A2`, `D0`, `D2*`, `OCMA-2` basis) | Completed B6 (`FALSIFIED_QUALITY`; archived) |
 | [ocma-evidence-escalation/README.md](ocma-evidence-escalation/README.md) | **OCMA-3 Evidence-Conditioned Escalation:** `A2` default + deterministic verification + targeted `Critique -> repair -> verify` vs `A2` and `A2_retry_k` | `PROPOSED_PRE_QUALIFICATION / DO_NOT_EXECUTE` (`Probe v6`, `Exp A/B`, `Exp C` completed; `Exp D` held) |
 | [ADAPTIVE_HORIZON.md](ADAPTIVE_HORIZON.md) | **Adaptive Execution Horizons:** Temporal extension of `PREE+GDSS` ($\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$) for continuous authorized execution | Canonical extension, v1 (standalone prototype) |
 | [WORK_SCROLL.md](WORK_SCROLL.md) | **Interoperable Work Scroll:** Minimal append-only JSONL contract (`tools/work_scroll.py`) reusing existing block receipts without a parallel tracker | Canonical contract, v1 |
@@ -47,10 +47,10 @@ Configurable alignment of standard roles to context-weight profiles and model/ef
 
 | Role | Context-Weight Profile | Responsibility | Default Model / Effort Tier |
 |---|---|---|---|
-| `orchestrator` | `light` (`compact`) | Strategic planning, block-boundary evaluation, arbitration | Neon High–Xhigh or Opus |
-| `conductor` (alias `keeper`) | `normal` (`standard`) | Manages team/swarm, stack reconciliation, receipts | Gemini Helium Xhigh or Sonnet |
-| `performer` | `normal` (optional `heavy`) | Concise, focused high worker | Gemini Helium High or Sonnet |
-| `worker` | `heavy` (`extended`) | Iterative heavy execution, audits, tests, and checks | Gemini Helium Medium or Haiku (`Helium Low` only for scripted mechanical sweeps under strict `Accept:` gates) |
+| `orchestrator` | `light` (`compact`) | Strategic planning, block-boundary evaluation, arbitration | Frontier reasoning (high effort) |
+| `conductor` (alias `keeper`) | `normal` (`standard`) | Manages team/swarm, stack reconciliation, receipts | Mid-to-high reasoning tier |
+| `performer` | `normal` (optional `heavy`) | Concise, focused high worker | Mid-tier reasoning (focused execution) |
+| `worker` | `heavy` (`extended`) | Iterative heavy execution, audits, tests, and checks | Fast / lightweight execution tier (strict `Accept:` gates for lowest tier) |
 
 ### Evidenced GDSS nominations and endorsements
 - Any agent may nominate or endorse a `GDSS` candidate tied to its canonical `artifacts/open_stack.md` or `artifacts/todo_stack.md` item with concrete evidence.

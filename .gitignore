@@ -9,6 +9,10 @@
 *.synctex.gz
 # Python
 __pycache__/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
 # scratch files by convention
 _temp_*
 .claude/

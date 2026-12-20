@@ -1,8 +1,8 @@
 # OCMA-2 Prospective Evaluation Protocol (`ocma-adaptive-routing`, Option B Locked)
 
-- **Goal:** `G-5` (`artifacts/goal_stack.md`)
-- **Formation under test:** [ocma-adaptive-routing](README.md) (`jarness@4884101` aligned)
-- **Status:** `OPTION_B_PRE_SEAL_READY / AWAITING_B5_OWNER_SEAL` (C2 confirmed on disjoint `U01`–`U24`; C5 `108`-task bank built & qualified `108/108`; B6 execution HELD pending Owner B5 Seal)
+- **Programme:** `OCMA-2` (`artifacts/goal_stack.md`)
+- **Formation under test:** [ocma-adaptive-routing](README.md)
+- **Status:** `COMPLETED / ARCHIVED` (`B6` executed `1,080/1,080` trials; primary contrast `FALSIFIED_QUALITY`; see `evidence/ocma2_routing/b6_confirmatory_report_2026-12-04.md`)
 - **Seal manifest:** [B5_SEAL_MANIFEST.json](B5_SEAL_MANIFEST.json) (verifiable via `python -m cases.ocma2_routing.build_b5_seal --verify`)
 - **Preservation rule:** Preserves all OCMA-1 fixtures, receipts, and protocols (`cases/ocma1_eval/`, `evidence/ocma1_eval/`, `formations/ocma-xpree-xgdss/`), frozen routers (`complexity.py`, `router.py`), and historical B1 (`b1_w8_calibration/`) and C2 (`c2_fresh_calibration/`, `c2_confirm_calibration/`) receipts unchanged.
 

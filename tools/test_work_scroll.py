@@ -25,7 +25,7 @@ def test_round_trip_and_unknown_optional_fields(tmp_path) -> None:
         baseline_rev="fec33586",
         result_rev="e01ceebf",
         outcome="accepted",
-        evidence_refs=("evidence/adaptive_horizon_runtime_receipt_2026-12-05.md",),
+        evidence_refs=("evidence/ocma2_routing/b6_confirmatory_report_2026-12-04.md",),
         visibility="public",
         costs=None,
         feedback=None,

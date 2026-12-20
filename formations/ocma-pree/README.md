@@ -3,7 +3,7 @@
 - **Formation:** `ocma-pree`, version 1
 - **Owner:** OCMA
 - **Status:** Canonical formation, v1. Established 2026-11-28 by owner decision; cross-linked 2026-12-01 to the shared adaptive block contract ([formations/README.md](../README.md)) and complementary [OCMA-GDSS v1](../ocma-gdss/README.md).
-- **Scope:** Reusable across OCMA, jnwb, JaxFNE, JaxFNE-Research (formerly jomission), and other authorized projects.
+- **Scope:** Reusable across OCMA, jnwb, JaxFNE, JaxFNE-Research, and other authorized projects.
 
 ## Summary
 

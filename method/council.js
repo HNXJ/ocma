@@ -1,3 +1,5 @@
+// Workflow script for an external agent-runner runtime providing globals:
+// args, log, pipeline, parallel, and agent (not standalone Node.js).
 export const meta = {
   name: 'ocma-council',
   description: 'OCMA team run from a subject config: rate (council scores units, one feedback round) or work (swarm of workers, each result peer-scored on W8)',

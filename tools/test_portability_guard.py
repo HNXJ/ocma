@@ -73,6 +73,31 @@ def test_no_unguarded_windows_or_session_paths_in_repo_scripts():
     assert findings == [], f"unguarded hardcoded paths: {findings}"
 
 
+def test_public_release_firewall_docs_and_metadata():
+    """Guard public frontend/midend/metadata files against local paths, secrets, and private-repo leaks."""
+    leak_re = re.compile(
+        r"(/home/[A-Za-z0-9._-]+/|/mnt/[a-z]/(?!\.\.\.)|/Users/[A-Za-z0-9._-]+/|"
+        r"\b(?:ghp_|gho_|github_pat_)[A-Za-z0-9_]+|"
+        r"ocma-private|ocma-g1|HN Attribution|HOST_TELEMETRY_RECOVERY|OMISSION_BACKEND_OPT)",
+        re.IGNORECASE,
+    )
+    targets = [ROOT / "README.md", ROOT / "CITATION.cff", ROOT / ".zenodo.json", ROOT / "NOTICE"]
+    for folder in ("method", "formations", "paper", "artifacts"):
+        for p in sorted((ROOT / folder).rglob("*")):
+            if p.is_file() and p.suffix in (".md", ".cff", ".json", ".bib", ".txt"):
+                targets.append(p)
+    findings = []
+    for p in targets:
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            m = leak_re.search(line)
+            if m:
+                findings.append(f"{p.relative_to(ROOT).as_posix()}:{lineno}: {m.group(0)!r}")
+    assert findings == [], f"public release firewall hits: {findings}"
+
+
 def test_inventory_resolves_ocma_repo_and_avoids_cwd_prefix(tmp_path, monkeypatch):
     mod = _load("cases/jaxfne/tools/inventory.py", "jaxfne_inventory")
     env_repo = tmp_path / "env_jaxfne"

@@ -1,9 +1,9 @@
 # OCMA-P3 — Prospective Empirical Replication Experimental Specification
 
-**Status:** Preregistered specification (unexecuted for `P3-02`–`P3-10`; `P3-01` quarantined as previously executed calibration anchor)  
+**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification active on `P3-09`, `P3-08`, `P3-02`; `Phase 1` `n = 6` untouched; `P3-01` quarantined as calibration anchor)  
 **Date:** 2026-12-16  
 **Pinned Software & Manuscript Baselines:**
-- **OCMA-P2 Manuscript (Qualified Baseline):** `HNXJ/ocma@dev` (`paper/ocma_p2/main.pdf`, SHA-256 `863ffa40daeecb057c61b256896bb33eacdd2dda76f1a475abb336e02010a75e`, updated with dual `OCMA-RF100` + `k/m` reporting; `17b1fc0f` preserved in git history)
+- **OCMA-P2 Manuscript (Qualified Baseline):** External companion manuscript checkpoint (`paper/ocma-p2/README.md` public placeholder; historical git checkpoint `17b1fc0f`)
 - **Empirical Analysis Substrate (Pinned):** `JNWB v0.3.1` (commit `667b5d44`, PyPI `jnwb==0.3.1`, Zenodo DOI `10.5281/zenodo.22949846`; `272` exported public symbols, `14` domain skills)
 - **Methodological Framework:** Public `HNXJ/ocma` (`PREE+GDSS`, `W8`, `decision_tiers`, `ontology_core`)
 
@@ -17,7 +17,7 @@ This specification binds the following scope boundaries:
 1. **Public data only:** All datasets are public Neurodata Without Borders (NWB) archives hosted on the DANDI Archive (`https://api.dandiarchive.org`), verified against live DANDI metadata on `2026-12-16`. Zero private or unpublished empirical datasets are used.
 2. **Isolated pinned execution environment:** Prospective runs execute in a fresh Python `>=3.11` virtual environment with `jnwb==0.3.1` (`667b5d44`) installed from the pinned release artifact (no editable development checkouts, no unpinned upgrades).
 3. **No infrastructure expansion:** Neither `JNWB` nor `OCMA` core framework modules may be modified or expanded during prospective execution. Any discovered software defect is logged as a factual failure or limitation of the pinned `v0.3.1` release.
-4. **Frozen companion manuscript:** `paper/ocma_p2/` remains pinned to the qualified `OCMA-P2` checkpoint (`863ffa40...` updated from `17b1fc0f`).
+4. **Frozen companion manuscript:** `paper/ocma-p2/` remains pinned to the qualified `OCMA-P2` companion baseline (`17b1fc0f` in external manuscript provenance).
 
 ---
 
@@ -297,7 +297,7 @@ Logged strictly prior to `Gate 4` Attempt #3 (`§2.3`, `§3.1`, `§5.2`) after `
   - **`R1`:** `copilot/mai-code-2-flash` (Microsoft AI family, Low cost tier, `1x` Copilot premium request per call; live 1-token smoke probe verified `exitCode=0`, `892 ms` API duration, `17.33M` nano-AIU, `toolRequests=[]`).
   - **`R2`:** `copilot/kimi-k3` (Moonshot AI family, Medium cost tier, `1x` Copilot premium request per call; live 1-token smoke probe verified `exitCode=0`, `2210 ms` API duration, `741.0M` nano-AIU, `toolRequests=[]`).
   - **Four-Family Separation & Epistemic Qualification:** Anthropic (`claude-sonnet-5-5` writer), Google (`agy gemini-4-neon-high` `A3` critic), Microsoft AI (`mai-code-2-flash` `R1`), and Moonshot AI (`kimi-k3` `R2`). Copilot routes both adjudicators over OpenAI-compatible wire protocols (`/responses` and `/chat/completions`); model-family separation reduces one source of correlated error but does not establish statistical independence.
-- **Exact Headless Invocation & Anti-Leakage:** `copilot --model <id> --disable-builtin-mcps --no-custom-instructions --available-tools "" --output-format json -p <prompt>`, executed from an empty per-call sandbox directory with `stdin=DEVNULL` and `JCHAT_DISABLED=1`. `--model auto` is strictly prohibited.
+- **Exact Headless Invocation & Anti-Leakage:** `copilot --model <id> --disable-builtin-mcps --no-custom-instructions --available-tools "" --output-format json -p <prompt>`, executed from an empty per-call sandbox directory with `stdin=DEVNULL` in an isolated environment. `--model auto` is strictly prohibited.
 - **Disaggregated Resource Accounting:** Every call logs `premiumRequests` (`1x`/call, `cost_basis: "github_copilot_premium_request_1x"`), `totalNanoAiu`, `prompt_tokens`, `outputTokens`, `totalApiDurationMs`, and wall-clock `wall_s`.
 - **Prospective Replacement Rule (Locked Prior to Attempt #3):**
   1. Run `Gate 4` on the exact locked `24`-packet calibration set (`N_pos=12`, `N_neg=12`, unchanged `ADJUDICATION_PROMPT` and thresholds: consensus `min(R1, R2)` `TPR >= 85%` [`>= 11/12`], `FPR <= 15%` [`<= 1/12`], `0` transport errors).
@@ -402,7 +402,7 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
    - **Blinded Post-Hoc Adjudicators (`R1`, `R2`):**
      - **`R1`:** `agy/gemini-helium-high` (Google Gemini Helium High via `agy` CLI `1.6.1`).
      - **`R2`:** `agy/gemini-4-neon-high` (Google Gemini Neon High via `agy` CLI `1.6.1`).
-   - **Live Availability & Cost Verification:** Verified via `agy models` and `agy usage` (`Gemini Models`: `92%` weekly / `94%` five-hour quota remaining; Google Antigravity subscription-covered, `$0.00` monetary overage, `0` Copilot credits; exact `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, and wall-clock seconds logged per call).
+   - **Live Availability & Cost Verification:** Verified via `agy models` (subscription-covered, `$0.00` monetary overage, `0` Copilot credits; exact `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, and wall-clock seconds logged per call).
 
 2. **Transparent Revision of Independence Requirement & Shared-Family Disclosure:**
    - **Preserved cross-family boundary:** Production arms (`M0`–`M3`: Anthropic Claude writer + critic) and post-hoc blinded adjudication (`R1`/`R2`: Google Gemini Helium/Neon) remain **100% cross-family separated**.
@@ -443,7 +443,7 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
    - **Adjudicators:** `R1 = agy/gemini-helium-high`, `R2 = agy/gemini-4-neon-high` (shared-family limitation disclosed; `error_agreement` metrics logged).
    - **Unchanged Acceptance Criteria:** `consensus TPR >= 0.85`, `consensus FPR <= 0.15`, `max_invalid = 0`, `max_transport_errors = 0`, `retries = 0`.
    - **Single-Shot Envelope:** `timeout_s = 420`, `authorized_cap = 56` `agy` requests (`8` smoke + `48` locked), `monetary_overage_cap_usd = 0.0`, Stage-A-halts-Stage-B, no further automatic calibration attempts following failure.
-   - **Frozen Single-Shot Command (HELD pending explicit authorization):**
+   - **Frozen Single-Shot Command (EXECUTED `2026-12-20` -> VERIFIED `PASS`, `PHASE0_INTERIM_CHECKPOINT.md` §8):**
      ```bash
      python3 -u paper/ocma_p3/gate4_v2_benchmark.py --mode single-shot --authorize-paid \
        --generator-version v2.2b --prompt-version v2.2 --seed 20261220 --timeout-s 420 \

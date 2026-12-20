@@ -13,8 +13,8 @@ Requires Python `>=3.11`:
 python3 -B tools/check_config.py configs/*.json
 python3 -B -m pytest -q -p no:cacheprovider tools/
 
-# Full suite (requires optional numpy, scipy)
-PYTHONPATH=. python3 -B -m pytest -p no:cacheprovider -q -rsx
+# Full suite (requires optional numpy, scipy; ~6–7 min; 2 optional external-repo skips)
+python3 -B -m pytest -p no:cacheprovider -q -rsx
 ```
 
 ## Contents

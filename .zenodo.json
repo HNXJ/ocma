@@ -1,7 +1,6 @@
 {
   "title": "OCMA: Ontology-Constrained Multi-Agent Research Workflows",
-  "version": "0.1.0",
-  "description": "OCMA is an open framework for autonomous scientific research workflows, providing methodological foundations, adaptive multi-agent formations, scientific evaluation protocols, and structured mechanisms for independent criticism and iterative discovery. It emphasizes scientific validity, evidential strength, reproducibility, resource efficiency, and evaluation integrity in human-AI and multi-agent research.",
+  "description": "OCMA is an open framework for autonomous scientific research workflows, providing methodological foundations, adaptive multi-agent formations, scientific evaluation protocols, and structured mechanisms for independent criticism and iterative discovery. It emphasizes scientific validity, evidential strength, reproducibility, resource efficiency, and evaluation integrity in human-AI and multi-agent research. Code is licensed under Apache-2.0; documentation, ontologies, and methodological materials under CC BY 4.0.",
   "upload_type": "software",
   "license": "Apache-2.0",
   "creators": [
@@ -21,14 +20,9 @@
   "related_identifiers": [
     {
       "identifier": "10.1038/s41598-026-77038-y",
-      "relation": "isReferencedBy",
+      "relation": "references",
       "scheme": "doi",
       "resource_type": "publication-article"
-    },
-    {
-      "identifier": "https://github.com/HNXJ/ocma",
-      "relation": "isIdenticalTo",
-      "scheme": "url"
     }
   ],
   "access_right": "open"

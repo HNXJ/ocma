@@ -1,21 +1,5 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "ocma"
-version = "0.1.0"
-description = "Ontology-Constrained Multi-Agent research: ontologies, formations, work scrolls, and verification benchmarks."
-readme = "README.md"
-requires-python = ">=3.11"
-license = "Apache-2.0"
-license-files = ["LICENSE", "LICENSE-DOCS", "NOTICE"]
-authors = [{ name = "Hamed Nejat" }]
-dependencies = []
-
-[project.optional-dependencies]
-dev = ["pytest>=8.0"]
-science = ["numpy>=1.26", "scipy>=1.11", "matplotlib>=3.8", "h5py>=3.10"]
-
+# OCMA is a research-methodology, ontology, benchmark, and scripts repository
+# (not an installable wheel distribution). Use pytest directly from repo root.
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tools", "cases", "paper"]

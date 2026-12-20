@@ -1910,7 +1910,6 @@ def _agy_live_dispatcher(model_id: str, prompt: str, timeout_s: int = 420) -> di
     env = {k: v for k, v in os.environ.items() if k not in _AGY_SSH_VARS}
     env.update(
         {
-            "JCHAT_DISABLED": "1",
             "OMP_NUM_THREADS": "1",
             "OPENBLAS_NUM_THREADS": "1",
             "MKL_NUM_THREADS": "1",
