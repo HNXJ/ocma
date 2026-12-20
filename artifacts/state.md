@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@b7df2fe · 2026-12-19 (added `OCMA-P3` Amendment `v2.2`: Claude writer/critic + Gemini Helium/Neon adjudicators via `agy`, transparent shared-family disclosure, calibrated error-agreement metrics, corrected multiplicity invariant `ADJUDICATION_PROMPT_V2_2` `e954e4ad...` preserving failed `v2.0` Stage A receipt and untouched `0e3dd1ae...` locked set; launching authorized single-shot `Gate 4 v2.2` calibration)
+Stamp: ocma@dev@9f3d267 · 2026-12-19 (added `OCMA-P3` Amendment `v2.2` + `ocma-research` block-end evaluation-integrity record & dynamic-yet-slow adaptation policy in `formations/ocma-research/README.md`; single-shot `Gate 4 v2.2` [`agy/gemini-helium-high` + `agy/gemini-4-neon-high`] running)
 
 Frozen (owner 2026-11-23): J24.1 IDs/scores/glossary, council outputs, signed criteria, historical results, OCMA-0. Posture (`2026-12-16`): unified `OCMA-P2` manuscript (`JaxFNE` + `JNWB` + `OCMA`); executable ontology maintenance & prospective application; `OCMA-2/3` holds (`Exp D`/`D96`, `MSEC-Eval-1`, `AG-ODR`, 3-arm reviewer comparison) preserved; `JNWB v0.2.20` released (`d6c98b01`, tag `4f3c0ec3`); `Jomission OPEN-81..85`/`seed 2026`/`Auth C`/`EPH-2` & empirical firewall intact.
 

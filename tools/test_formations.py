@@ -205,6 +205,12 @@ def test_ocma_research_structure_and_index():
         "review_rubric.md",
         "Scope-Split",
         "Methodological feedback",
+        "Score/reward hacking",
+        "Goodhart's law",
+        "Score corruption",
+        "Unstable evaluations",
+        "dynamically yet slowly",
+        "never a parallel tracker",
     ):
         assert token in spec, f"Missing required token in ocma-research spec: {token}"
 

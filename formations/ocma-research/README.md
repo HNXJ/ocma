@@ -28,7 +28,17 @@ Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
    preserving all failed, null, and superseded hypotheses together with iteration history.
 8. **Bounded internal acceptance & scope-coherence gate.** If all $n$ reviewers in $E_t$ return unanimous unconditional `ACCEPT` at or above the study's declared threshold (e.g., `>= 86` landmark parity or `>= 90` airtight methodology in `method/review_rubric.md`), proceed to Step 9; otherwise, if $t + 1 < T_{\max}$ and budget remains, increment $t \leftarrow t + 1$ and return to Step 4. If $t + 1 = T_{\max}$ or the budget ceiling is reached, escalate directly to Step 9 with a structured dissent summary. If `>= 2` rounds keep exposing fresh boundary-claim defects across bundled sub-studies without score convergence, escalate early to Step 9 with a **Scope-Split / Decoupling** recommendation alongside the dissent summary.
 9. **Human decision gate.** Human reviewer(s) inspect the compact frontend digest and decision letter (including dissent and any scope-split options). If accepted (including as a preserved negative/null result), finalize or advance to publication; otherwise update $S_{t+1}$ with the human ruling, verify remaining budget, increment $t \leftarrow t + 1$, and return to Step 4.
-10. **Methodological feedback (OCMA improves OCMA).** Regardless of whether Step 9 ends in acceptance, revision, or a preserved negative result, distill recurring, evidence-backed workflow failures (never one-off anecdotes) into a bounded methodological delta—with an explicit falsifier and negative control—to update OCMA's own formations, rubrics, or validators.
+10. **Methodological feedback (OCMA improves OCMA).** Regardless of whether Step 9 ends in acceptance, revision, or a preserved negative result, record a concise **Block-End Evaluation-Integrity Record** in existing `artifacts/memory.md` (or `artifacts/open_stack.md` when unresolved; never a parallel tracker) and distill recurring, evidence-backed workflow failures into a bounded methodological delta—with an explicit falsifier and negative control—to update OCMA's own formations, rubrics, or validators.
+
+## Block-End Evaluation-Integrity Record (Dynamic-Yet-Slow Adaptation)
+
+At the end of every `ocma-research` block, log any observed incidence of OCMA evaluation or methodology failure with concrete locators (`path:line` or receipt ID):
+- **Score/reward hacking:** optimizing to satisfy a rubric score, reviewer wording, or gate without improving underlying scientific validity.
+- **Goodhart's law:** a proxy metric or rubric clause losing construct validity once directly targeted.
+- **Score corruption:** rubric drift, prompt/data leakage, non-independent review contamination, or ungrounded score inflation.
+- **Unstable evaluations:** high inter-rater or seed variance, non-reproducible verdicts, or brittle literalist rubric edge cases.
+
+**Adaptation policy:** Record incidents immediately; **never** amend frozen confirmatory criteria mid-block or overfit to a single noisy run. Apply small, paired methodological corrections **actively and dynamically yet slowly** across blocks—only once repeated or high-severity falsifiable evidence accumulates, separated from confirmatory runs and checked with an explicit falsifier and negative control.
 
 ## Cross-Project Evidence Behind v1 → v2
 
@@ -41,6 +51,7 @@ Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
 | Cost overruns & model-conditioned tradeoffs | `OCMA-P3` Gate 4 `77` vs. `48` overrun (`artifacts/state.md`); `OCMA-1/2` lean `A2` (`paper/main.md`); `JNWB` Exp. 2 observational cost/timeout shifts (`evidence/ocma1_cross_project/JNWB_030_MODEL_CONDITIONED_EFFICIENCY_AND_RELIABILITY_2026-12-13.md`) | Fail-closed 3-channel budget reservation (Step 3) + lean default execution (Step 4) |
 | Internal jargon leaking into frontend prose | `OCMA-P2` draft self-review (author-reported: `ledger`, `receipt`, internal paths flagged in Results) | Frontend hygiene filter at packaging (Step 5) |
 | Manual-only lessons learned | Cross-project failures fed back into OCMA only ad hoc | Explicit recursive Step 10 (Methodological feedback) |
+| Literalist rubric fragility / unstable evaluation | `OCMA-P3` `Gate 4 v2.0` Stage A `SMK-02` (`PHASE0_INTERIM_CHECKPOINT.md` §6: unconditional BH-FDR clause rejected clean single-endpoint Archetype C) | Block-End Evaluation-Integrity Record + dynamic-yet-slow rubric maintenance (`Amendment v2.2`) |
 
 ## Empirical Qualification
 
