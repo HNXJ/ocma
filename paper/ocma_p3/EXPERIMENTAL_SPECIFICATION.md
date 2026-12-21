@@ -454,3 +454,13 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
 
 
 
+---
+
+## 8. Append-Only Addenda Declared During Execution
+
+### Owner Authorization of `Phase 1` (recorded 2026-12-21; no frozen card, endpoint, arm, seed, contrast, or budget changes)
+On `2026-12-21` the project owner (HN) was asked "Have you authorized OCMA-P3 Phase 1?" and answered "Yes, record it". This records the owner half of §5.2 criterion 6 and lifts the owner hold on `Phase 1` in Amendment `v2.1` item 7(c).
+
+- **Recorded late.** `Phase 1` had already been reported as running when this was written, and the answer gave no earlier date for the authorization.
+- **Not covered.** The other §5.2 criteria, including the independent `ACCEPT` on `Phase 0`, rest on their own receipts. This entry does not sign Amendment `v2.1`, whose heading still reads "unsigned draft", and does not raise any §5.3 ceiling.
+- The writer of this entry has not opened any `Phase 1` outcome.
