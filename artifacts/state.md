@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@463f5db · 2026-12-21 (`ocma-research` v3 track split, below). Previous stamp ocma@dev@31f6332 · 2026-12-20 (`v0.1.0` Zenodo RC remediation complete; restored SHA-256-sealed `formations/ocma-adaptive-routing/EVAL_PROTOCOL.md` verbatim for `B5_SEAL_MANIFEST.json`, cleaned 2 dangling filenames in `evidence/`, awaiting exact-SHA owner authorization for `main` promotion + GitHub Release `v0.1.0`; `OCMA-P3` `Phase 0` running independently)
+Stamp: ocma@main@af58b4f · 2026-12-21 (`main` fast-forwarded `e3aa933..af58b4f` on HN's word "push ocma dev to main", 2026-12-21; full suite at `af58b4f` in a clean clone `198 passed, 2 skipped`, `check_config.py` clean). GitHub Release / tag `v0.1.0` not cut: still awaiting owner authorization. Previous stamp ocma@dev@31f6332 · 2026-12-20 (`v0.1.0` Zenodo RC remediation complete; restored SHA-256-sealed `formations/ocma-adaptive-routing/EVAL_PROTOCOL.md` verbatim for `B5_SEAL_MANIFEST.json`, cleaned 2 dangling filenames in `evidence/`; `OCMA-P3` `Phase 0` running independently)
 
 Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-20`): public `HNXJ/ocma` `v0.1.0` release candidate preparation; `OCMA-P3` `Phase 0` running independently.
 
