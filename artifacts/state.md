@@ -1,7 +1,6 @@
 # state
 
-Stamp: ocma@main@bc0830a · 2026-12-21 (`main` fast-forwarded `af58b4f..bc0830a` and annotated tag `v0.1.0` (`427c960` -> `bc0830a`) pushed on HN's per-SHA word "Yes, release bc0830a", 2026-12-21, keeping `CITATION.cff`/`.zenodo.json` author and public history as is; full suite at `bc0830a` `199 passed, 2 skipped`, `check_config.py` clean, hygiene `ACCEPT`). GitHub Release `v0.1.0` published 2026-12-21T21:53:35Z on HN's word "Yes, create release"; Zenodo webhook deliveries `202`; Zenodo record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed"). Concept DOI added to `CITATION.cff` and the README BibTeX on `dev`. Previous stamp ocma@dev@b1af5b5 · 2026-12-21 (formation category regroup on `dev`, `v0.1.0` release candidate; `main` at `af58b4f`)
-
+Stamp: ocma@main@1153801 · 2026-12-21 (`main` fast-forwarded `bc0830a..1153801` on HN's per-SHA word "push 1153801 to main", 2026-12-21: concept DOI in `CITATION.cff` and the README BibTeX, plus state; `check_config.py` clean, `tools/` `103 passed`, hygiene `ACCEPT`, independent review `ACCEPT`; full suite not rerun, last full run at `bc0830a`; tag `v0.1.0` stays at `bc0830a`). Previous stamp ocma@main@bc0830a · 2026-12-21 (`main` fast-forwarded `af58b4f..bc0830a` and annotated tag `v0.1.0` (`427c960` -> `bc0830a`) pushed on HN's per-SHA word "Yes, release bc0830a", 2026-12-21, keeping `CITATION.cff`/`.zenodo.json` author and public history as is; full suite at `bc0830a` `199 passed, 2 skipped`, `check_config.py` clean, hygiene `ACCEPT`). GitHub Release `v0.1.0` published 2026-12-21T21:53:35Z on HN's word "Yes, create release"; Zenodo webhook deliveries `202`; Zenodo record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
 Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-21`): public `HNXJ/ocma` `v0.1.0` released (tag, GitHub Release, Zenodo DOI); `OCMA-P3` `Phase 0` running independently.
 
 CI: none; push gate = local suite + independent review.
@@ -28,5 +27,4 @@ CI: none; push gate = local suite + independent review.
 
 ## Next action
 
-- `main` stays at released `bc0830a`; promoting the DOI citation commit on `dev` to `main` needs HN's per-SHA word.
 - Complete `OCMA-P3` `Phase 0` (`M0–M3`, `<= $55.00`) and independent `Gate 6` audit before proceeding to `Phase 1` (`n=6`, `<= $240.00`).
