@@ -2,7 +2,7 @@
 
 - **Formation:** `ocma-tournament-preegdss`, version 1
 - **Owner:** OCMA
-- **Status:** Canonical macro-formation, v1 (established 2026-12-14 from observed repository sweeps). Composes existing [OCMA-PREE](../ocma-pree/README.md) and [OCMA-GDSS](../ocma-gdss/README.md) blocks under [formations/README.md](../README.md); creates no third primitive formation, no new permanent roles, no voting infrastructure, and no parallel tracking stack.
+- **Status:** Canonical macro-formation, v1 (established 2026-12-14 from observed repository sweeps). Composes existing [OCMA-PREE](../ocma-aux-pree/README.md) and [OCMA-GDSS](../ocma-aux-gdss/README.md) blocks under [formations/README.md](../README.md); creates no third primitive formation, no new permanent roles, no voting infrastructure, and no parallel tracking stack.
 - **Epistemic status:** **unvalidated until empirically measured** (observational precedent only; no controlled comparative superiority claimed over single-pass `NO_FORMATION` or individual `PREE`/`GDSS` blocks).
 
 ## Purpose
@@ -37,7 +37,7 @@ Direct single-pass execution (`NO_FORMATION`) remains authorized for small or ro
 
 ## Receipts & Interoperability
 
-Each block emits the standard 11-field transition receipt ([formations/README.md](../README.md)) and appends to the shared work-scroll schema ([WORK_SCROLL.md](../WORK_SCROLL.md)) without creating a parallel tracker.
+Each block emits the standard 11-field transition receipt ([formations/README.md](../README.md)) and appends to the shared work-scroll schema ([ocma-aux-work-scroll](../ocma-aux-work-scroll/README.md)) without creating a parallel tracker.
 
 ## Observational Precedents (Not Controlled Proof)
 

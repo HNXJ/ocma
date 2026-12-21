@@ -2,12 +2,12 @@
 
 - **Formation:** `ocma-xpree-xgdss`, version 1
 - **Owner:** OCMA
-- **Status:** Canonical swarm formation, v1 (established 2026-12-02 by owner direction; basis for the `OCMA-1` paper). Aligned with [formations/README.md](../README.md), [OCMA-PREE v1](../ocma-pree/README.md), and [OCMA-GDSS v1](../ocma-gdss/README.md).
+- **Status:** Canonical swarm formation, v1 (established 2026-12-02 by owner direction; basis for the `OCMA-1` paper). Aligned with [formations/README.md](../README.md), [OCMA-PREE v1](../ocma-aux-pree/README.md), and [OCMA-GDSS v1](../ocma-aux-gdss/README.md).
 - **Scope:** Reusable uniform-substrate swarm formation across OCMA, `jnwb`, `jaxfne`, and other scientific/engineering repositories.
 
 ## 1. Purpose and Distinction from Default PREE–GDSS
 
-Default `ocma-pree` and `ocma-gdss` assume capability stratification across model families and tiers (a frontier orchestrator, a strong critic/reviewer, and lightweight execution workers). **`ocma-xpree-xgdss`** removes model-tier stratification and holds the model substrate **uniform** across every agent in the swarm: a homogeneous pool of lightweight, fast "hydrogen-class" models (for example, `claude-haiku-5-5` or equivalent small-footprint models).
+Default `ocma-aux-pree` and `ocma-aux-gdss` assume capability stratification across model families and tiers (a frontier orchestrator, a strong critic/reviewer, and lightweight execution workers). **`ocma-xpree-xgdss`** removes model-tier stratification and holds the model substrate **uniform** across every agent in the swarm: a homogeneous pool of lightweight, fast "hydrogen-class" models (for example, `claude-haiku-5-5` or equivalent small-footprint models).
 
 Functional specialization is induced without capability hierarchy through three coupled constraints:
 1. **Structural Role Separation:** Discrete role authority, write scopes, and lane isolation.
@@ -80,9 +80,9 @@ Because hydrogen-class models have smaller working capacity for implicit convent
   2. **Arm 2 — unconditioned homogeneous hydrogen swarm:** Equal agent count $N$ and uniform substrate, but generic prompts without Role × Mindset differentiation, W8 arbitration, or `xGDSS`.
   3. **Arm 3 — `ocma-xpree` only:** Full Role × Mindset + `extended` tier + W8 arbitration under `xPREE`, with second-order `xGDSS` blocks disabled.
   4. **Arm 4 — full `ocma-xpree-xgdss`:** Complete dual-mode swarm with evidenced `xGDSS` nominations and no-op stop rule.
-  5. **Arm 5 — stratified `ocma-pree`/`ocma-gdss` reference:** Existing heterogeneous model-tier baseline (`orchestrator` frontier, `reviewer` mid/strong, `worker` lightweight).
+  5. **Arm 5 — stratified `ocma-aux-pree`/`ocma-aux-gdss` reference:** Existing heterogeneous model-tier baseline (`orchestrator` frontier, `reviewer` mid/strong, `worker` lightweight).
 - **Matched-gate measurements:** Gate pass rate (L1/L2), W8 score distribution and Krippendorff's alpha vs shuffled null, planted-mutant detection rate, wall-clock duration, total tokens / API cost per verified task, and false-consensus (sycophancy) incidence.
-- **Explicit non-claims:** Comparative superiority, parity, or cost-efficiency of `ocma-xpree-xgdss` over stratified `ocma-pree`/`ocma-gdss` or single-agent baselines remain **unvalidated until empirically measured** under matched gates.
+- **Explicit non-claims:** Comparative superiority, parity, or cost-efficiency of `ocma-xpree-xgdss` over stratified `ocma-aux-pree`/`ocma-aux-gdss` or single-agent baselines remain **unvalidated until empirically measured** under matched gates.
 
 ## 8. Output Contract (Minimal Block Receipt Extension)
 

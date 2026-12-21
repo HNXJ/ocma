@@ -1,8 +1,8 @@
 # OCMA-PREE v1: Standard Agent Formation
 
-- **Formation:** `ocma-pree`, version 1
+- **Formation:** `ocma-aux-pree`, version 1
 - **Owner:** OCMA
-- **Status:** Canonical formation, v1. Established 2026-11-28 by owner decision; cross-linked 2026-12-01 to the shared adaptive block contract ([formations/README.md](../README.md)) and complementary [OCMA-GDSS v1](../ocma-gdss/README.md).
+- **Status:** Canonical formation, v1. Established 2026-11-28 by owner decision; cross-linked 2026-12-01 to the shared adaptive block contract ([formations/README.md](../README.md)) and complementary [OCMA-GDSS v1](../ocma-aux-gdss/README.md).
 - **Scope:** Reusable across OCMA, jnwb, JaxFNE, JaxFNE-Research, and other authorized projects.
 
 ## Summary
@@ -64,7 +64,7 @@ Reuse existing project roles. Do not create unnecessary permanent agents, and ne
 
 ## Versioning
 
-`ocma-pree` is the first standard formation; `ocma-gdss` is its second-order corrective complement under [formations/README.md](../README.md). Future variants must declare their changes, compatibility, intended advantage, and comparative evidence.
+`ocma-aux-pree` is the first standard formation; `ocma-aux-gdss` is its second-order corrective complement under [formations/README.md](../README.md). Future variants must declare their changes, compatibility, intended advantage, and comparative evidence.
 
 Preserve historical results under the formation version that produced them.
 

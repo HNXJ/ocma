@@ -1,6 +1,6 @@
-# Interoperable Work Scroll Contract (`WORK_SCROLL.md`)
+# Interoperable Work Scroll Contract (`ocma-aux-work-scroll`)
 
-**Status:** Canonical minimal work-scroll specification (`ocma/formations/WORK_SCROLL.md`, `tools/work_scroll.py`).
+**Status:** Canonical minimal work-scroll specification (`ocma/formations/ocma-aux-work-scroll/README.md`, `tools/work_scroll.py`).
 **Scope:** Reuses existing block receipts and execution traces as append-only JSONL records; **not** a parallel task tracker and **never** replaces authoritative repository state (`artifacts/state.md`, git history, or primary evidence).
 
 ## 1. Design Principles

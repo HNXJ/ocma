@@ -15,7 +15,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 ## Layout
 
 - `method/`: core ontology rules (`ontology_core.md`), standalone contributor workflow (`public_harness.md`), Epistemic Mindset Space (`epistemic_mindset_space.md`), review rubric (`review_rubric.md`), and external-runner workflow script (`council.js`).
-- `formations/`: standard formations and adaptive block contract (`README.md`, `ocma-pree/README.md`, `ocma-gdss/README.md`, `ocma-xpree-xgdss/README.md`, `ocma-tournament-preegdss/README.md`, `ocma-research/README.md` with tracks `ocma-research-science/README.md`, `ocma-research-mathcode/README.md`, `ocma-research-literature/README.md`, `EXAMPLES.md`).
+- `formations/`: standard formations and adaptive block contract (`README.md`, `ocma-aux-pree/README.md`, `ocma-aux-gdss/README.md`, `ocma-xpree-xgdss/README.md`, `ocma-aux-adaptive-horizon/README.md`, `ocma-aux-work-scroll/README.md`, `ocma-tournament-preegdss/README.md`, `ocma-research/README.md` with tracks `ocma-research-science/README.md`, `ocma-research-mathcode/README.md`, `ocma-research-literature/README.md`, `EXAMPLES.md`).
 - `paper/`: manuscript plan (`paper/main.md`), publication records (`paper/ocma-p1/`, `paper/ocma-p2/`, `paper/ocma_p3/`), and bibliography (`paper/references.bib`).
 - `configs/ocma-<subject>.json`: one config per subject; validated by `python3 -B tools/check_config.py configs/*.json`.
 - `cases/<id>/README.md`: what the case scores, where its glossary, prompt, council outputs, and scripts live, and the commit they were read at.

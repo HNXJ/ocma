@@ -1,6 +1,6 @@
 # Adaptive Execution Horizons (Temporal Extension of PREE+GDSS)
 
-**Status:** Canonical extension, v1 (standalone prototype; `AG-ODR` remains `PROSPECTIVE / NOT_RUN`; `ocma/formations/ADAPTIVE_HORIZON.md`).
+**Status:** Canonical extension, v1 (standalone prototype; `AG-ODR` remains `PROSPECTIVE / NOT_RUN`; `ocma/formations/ocma-aux-adaptive-horizon/README.md`).
 **Scope:** Temporal extension of `PREE+GDSS` (`formations/README.md`, `formations/ocma-xpree-xgdss/README.md`); not a separate formation.
 
 ## 1. Objective
@@ -58,7 +58,7 @@ subject to hard constraints:
 |---|---|
 | **Agent Harness (optional)** | Authority, adaptive harness, `proceed / continue` contract, skills, roles, and gates |
 | **Knowledge Store (optional)** | Shared knowledge, durable continuation handouts (`Horizon Ready`, `Deferred / Owner-Blocked`, `Resume Checkpoint`) |
-| **OCMA** | Ontologies, formations, and `ADAPTIVE_HORIZON.md` / `tools/adaptive_horizon.py` |
+| **OCMA** | Ontologies, formations, and `ocma-aux-adaptive-horizon` / `tools/adaptive_horizon.py` |
 | **Execution Runtime (optional)** | Runtime instantiation and execution of formations across hosts |
 
 ## 7. Prospective Evaluation Protocol (`PROSPECTIVE / NOT_RUN`)

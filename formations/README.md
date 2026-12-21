@@ -4,20 +4,47 @@ Canonical agent formations for Ontology-Constrained Multi-Agent research (OCMA).
 
 ## Index
 
-| Formation / File | Role | Status |
+Formations fall into three categories:
+
+| Category | Use |
+|---|---|
+| `ocma-research-*` | Peer-review-sensitive work: papers, repositories, packages, and projects whose results others must be able to check. A structured 10-step loop with held-out checks fixed before outcome-informed work. |
+| `ocma-tournament-*` | Creative but goal-directed expansion and progress on existing work: review sweeps, simplification, debugging. |
+| `ocma-aux-*` | Everything else: the `PREE`/`GDSS` primitives, their swarm and experiment variants, and supporting contracts. |
+
+### `ocma-research-*`
+
+| Formation | Role | Status |
 |---|---|---|
-| [ocma-pree/README.md](ocma-pree/README.md) | **PREE (Yin):** `Plan -> Review -> Execute -> Evaluate` (first-order goal advancement) | Canonical, v1 |
-| [ocma-gdss/README.md](ocma-gdss/README.md) | **GDSS (Yang):** `Ground -> Diagnose -> Simplify -> Strengthen` (second-order system correction) | Canonical, v1 |
-| [ocma-xpree-xgdss/README.md](ocma-xpree-xgdss/README.md) | **xPREE–xGDSS:** Uniform-substrate ("hydrogen") swarm realization of `PREE`/`GDSS` via Role × Mindset + `W8` (`OCMA-1` basis) | Canonical variant, v1 |
-| [ocma-tournament-preegdss/README.md](ocma-tournament-preegdss/README.md) | **Tournament PREE–GDSS:** Circular `root -> leaves` deep review, simplification, 3-layer ordering (`backend`/`midend`/`frontend`), & improvement sweep | Canonical macro-formation, v1 |
 | [ocma-research/README.md](ocma-research/README.md) | **OCMA Research (v3):** shared 10-step closed loop (track Steps 1–4 $\to S_0 \to \text{L1/L2/L3 } R_t \to P_t \to E_t \to \text{human gate} \to \text{Step 10 feedback}$) and track selection | Canonical workflow family, v3 (prospective) |
 | [ocma-research-science/README.md](ocma-research-science/README.md) | **Science track:** new empirical findings from data ($D, M, L \to \text{NWB/invariants} \to D_{\mathrm{explore}}/D_{\mathrm{confirm}}$) | Track, v3 (v2 Steps 1–4; prospective, `OCMA-P3`) |
 | [ocma-research-mathcode/README.md](ocma-research-mathcode/README.md) | **Mathcode track:** verified mathematics and scientific code; repository/package expansion and optimization ($P, K, L, T \to T_{\mathrm{dev}}/T_{\mathrm{held}}$) | Track, v3 (prospective, unvalidated) |
 | [ocma-research-literature/README.md](ocma-research-literature/README.md) | **Literature track:** reviews, meta-analyses, and meta-studies; synthesis and interpretation without an experiment of its own ($Q, \Pi, L \to$ frozen protocol) | Track, v3 (prospective, unvalidated) |
+
+### `ocma-tournament-*`
+
+| Formation | Role | Status |
+|---|---|---|
+| [ocma-tournament-preegdss/README.md](ocma-tournament-preegdss/README.md) | **Tournament PREE–GDSS:** Circular `root -> leaves` deep review, simplification, 3-layer ordering (`backend`/`midend`/`frontend`), & improvement sweep | Canonical macro-formation, v1 |
+
+### `ocma-aux-*`
+
+| Formation | Role | Status |
+|---|---|---|
+| [ocma-aux-pree/README.md](ocma-aux-pree/README.md) | **PREE (Yin):** `Plan -> Review -> Execute -> Evaluate` (first-order goal advancement) | Canonical, v1 |
+| [ocma-aux-gdss/README.md](ocma-aux-gdss/README.md) | **GDSS (Yang):** `Ground -> Diagnose -> Simplify -> Strengthen` (second-order system correction) | Canonical, v1 |
+| [ocma-aux-adaptive-horizon/README.md](ocma-aux-adaptive-horizon/README.md) | **Adaptive Execution Horizons:** Temporal extension of `PREE+GDSS` ($\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$) for continuous authorized execution | Canonical extension, v1 (standalone prototype) |
+| [ocma-aux-work-scroll/README.md](ocma-aux-work-scroll/README.md) | **Interoperable Work Scroll:** Minimal append-only JSONL contract (`tools/work_scroll.py`) reusing existing block receipts without a parallel tracker | Canonical contract, v1 |
+| [ocma-xpree-xgdss/README.md](ocma-xpree-xgdss/README.md) | **xPREE–xGDSS:** Uniform-substrate ("hydrogen") swarm realization of `PREE`/`GDSS` via Role × Mindset + `W8` (`OCMA-1` basis) | Canonical variant, v1 |
 | [ocma-adaptive-routing/README.md](ocma-adaptive-routing/README.md) | **OCMA-2 Adaptive Routing:** Calibrated canonical `W8` + prospective complexity routing (`R_adapt` vs `A2`, `D0`, `D2*`, `OCMA-2` basis) | Completed B6 (`FALSIFIED_QUALITY`; archived) |
 | [ocma-evidence-escalation/README.md](ocma-evidence-escalation/README.md) | **OCMA-3 Evidence-Conditioned Escalation:** `A2` default + deterministic verification + targeted `Critique -> repair -> verify` vs `A2` and `A2_retry_k` | `PROPOSED_PRE_QUALIFICATION / DO_NOT_EXECUTE` (`Probe v6`, `Exp A/B`, `Exp C` completed; `Exp D` held) |
-| [ADAPTIVE_HORIZON.md](ADAPTIVE_HORIZON.md) | **Adaptive Execution Horizons:** Temporal extension of `PREE+GDSS` ($\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$) for continuous authorized execution | Canonical extension, v1 (standalone prototype) |
-| [WORK_SCROLL.md](WORK_SCROLL.md) | **Interoperable Work Scroll:** Minimal append-only JSONL contract (`tools/work_scroll.py`) reusing existing block receipts without a parallel tracker | Canonical contract, v1 |
+
+The last three keep their original folder names: they were the formations under test in `OCMA-1`, `OCMA-2`, and `OCMA-3`, and sealed protocols and archived evidence cite those paths. `ocma-aux-pree`, `ocma-aux-gdss`, `ocma-aux-adaptive-horizon`, and `ocma-aux-work-scroll` were `ocma-pree`, `ocma-gdss`, `ADAPTIVE_HORIZON.md`, and `WORK_SCROLL.md` before 2026-12-21; archived records use the earlier names.
+
+### Reference
+
+| File | Role | Status |
+|---|---|---|
 | [../method/epistemic_mindset_space.md](../method/epistemic_mindset_space.md) | **Epistemic Mindset Space (EMS):** Nine-anchor `(stance, substrate)` task-conditioned epistemic orientation orthogonal to role, model, effort, and formation | Canonical spec, v1 (prospective hypotheses) |
 | [EXAMPLES.md](EXAMPLES.md) | Acceptance examples (nominations/endorsements, transitions, terminal states, no-op GDSS, `ocma-xpree-xgdss` swarm receipt, `ocma-tournament-preegdss` sweep, `ocma-research` loop) | Reference, v1 |
 
@@ -25,19 +52,19 @@ Canonical agent formations for Ontology-Constrained Multi-Agent research (OCMA).
 
 ### Adaptive execution horizons
 
-`PREE+GDSS` blocks execute continuously across the reachable authorized horizon $\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$ ([ADAPTIVE_HORIZON.md](ADAPTIVE_HORIZON.md)): advance directly on verified completion, bypass owner-blocked branches, admit only in-authority subtasks, and stop only at `COMPLETE`, `ALL_REMAINING_OWNER_BLOCKED`, or `RESOURCES_EXHAUSTED`. Mandatory gates and owner-reserved approvals are never bypassed.
+`PREE+GDSS` blocks execute continuously across the reachable authorized horizon $\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$ ([ocma-aux-adaptive-horizon](ocma-aux-adaptive-horizon/README.md)): advance directly on verified completion, bypass owner-blocked branches, admit only in-authority subtasks, and stop only at `COMPLETE`, `ALL_REMAINING_OWNER_BLOCKED`, or `RESOURCES_EXHAUSTED`. Mandatory gates and owner-reserved approvals are never bypassed.
 
 ### Control stacks as shared state
 All blocks operate over the existing canonical control stacks (`Goal`, `Fact`, `State`, `Open`, `Todo`, `Checklist`, `Evidence`). Each fact has one canonical owner; record work, nominations, and receipts in existing stacks rather than a separate tracker.
 
 ### Bounded block specification
 Each adaptive block is specified by `(formation, effort, focus)`:
-- **Formation:** `PREE` or `GDSS` only (no fixed alternation, no third formation), executed either in default model-stratified mode ([ocma-pree](ocma-pree/README.md), [ocma-gdss](ocma-gdss/README.md)), uniform-substrate swarm mode ([ocma-xpree-xgdss](ocma-xpree-xgdss/README.md), binding all hydrogen-class agents to the `extended` context tier), or circular full-project sweep mode ([ocma-tournament-preegdss](ocma-tournament-preegdss/README.md), composing `PREE`/`GDSS` blocks root-to-leaves without creating a third primitive formation).
+- **Formation:** `PREE` or `GDSS` only (no fixed alternation, no third formation), executed either in default model-stratified mode ([ocma-aux-pree](ocma-aux-pree/README.md), [ocma-aux-gdss](ocma-aux-gdss/README.md)), uniform-substrate swarm mode ([ocma-xpree-xgdss](ocma-xpree-xgdss/README.md), binding all hydrogen-class agents to the `extended` context tier), or circular full-project sweep mode ([ocma-tournament-preegdss](ocma-tournament-preegdss/README.md), composing `PREE`/`GDSS` blocks root-to-leaves without creating a third primitive formation).
 - **Block reasoning effort:** Lowest sufficient effort; escalate for consequential uncertainty and de-escalate for bounded work. Block-level reasoning effort is distinct from **worker model/effort**. Keep model/agent mappings configurable and supported; never assume provider capabilities.
 - **Focus:** Explicit bounded objective, baseline SHA, and closing checks. Planning and worker-packet construction may conditionally attach an optional EMS orientation ([../method/epistemic_mindset_space.md](../method/epistemic_mindset_space.md)) to guide constructive discovery, solution-space exploration, criticism, and validation, shifting orientation across blocks with no mandatory ceremony.
 
 ### Transition objective and cadence
-Maximize verified goal advancement per total cost ($C_{\mathrm{total}} = C_{\mathrm{compute}} + C_{\mathrm{human}} + C_{\mathrm{delay}} + C_{\mathrm{rework}}$), treating owner attention and elapsed time as first-class scarce resources and distinguishing necessary from avoidable owner interventions, subject to mandatory gates. **Local task closure is not global objective closure:** goals are persistent while todos are transient and agent-generated; after completing a task or rejecting a hypothesis, reassess the broader authorized objective (`A4–A5`), perform **adaptive goal elaboration** across remaining scientific, mathematical, visual, computational, reproducibility, and manuscript deficiencies when todos empty before objective closure and repository `posture` is `active` (pausing proactive elaboration under `maintenance_only` or `frozen`; avoiding **yes trapping**, **goal tripping**, and **early stopping**), and continue under **self-authorization** / standing chain authorization ($\mathcal{A}_{\mathrm{chain}}$) while $\max_{a \in \mathcal{A}_{\mathrm{auth}}} [\mathbb{E}[\Delta U_g \mid a, E_t] - C(a)] > 0$ (a reasoning principle, not mandatory numerical `VOI` arithmetic). **Two-sided autonomy balance:** neither under-act nor over-act past scope, holds, or evidence; attach brief premise receipts when escalating owner questions. Continue until reaching a **peak checkpoint** ($\mathcal{T}_t = \varnothing$: no remaining authorized actionable work after reasonable goal elaboration and opportunity discovery, with genuine unresolved decisions accumulated in `open_stack.md`), or until budget is exhausted, a material owner decision blocks all remaining branches, or a required resource is unavailable; never manufacture activity or repeat completed verification. **OCMA-1 natural evidence:** record verified contributions from natural consumer work without manufacturing experiments, distinguishing demonstrated natural capability from controlled comparative superiority. **Direct execution (`NO_FORMATION` / single-pass)** is explicitly authorized for routine authorized tasks without requiring formal `PREE`/`GDSS` ceremony or explicit `VOI` arithmetic whenever mandatory verification and scientific invariants remain satisfied. For non-routine organization choices, evaluate $H^*(m, x) = \arg\max_{H \in \mathcal{H}_{\mathrm{valid}}} \mathbb{E}[U \mid m, x, H]$ and decision-time $\operatorname{VOI}(a \mid E_t) = \mathbb{E}[\Delta U \mid a, E_t] - C(a)$ using evidence $E_t$ available at decision time. Prospective autonomy-first arm `AG-ODR` (`ADAPTIVE_HORIZON.md` §7) remains `PROSPECTIVE / NOT_RUN`. Transition policy is part of block-boundary evaluation, not a separate formation or permanent agent; stop `GDSS` when no material defensible correction remains (no-op `GDSS`).
+Maximize verified goal advancement per total cost ($C_{\mathrm{total}} = C_{\mathrm{compute}} + C_{\mathrm{human}} + C_{\mathrm{delay}} + C_{\mathrm{rework}}$), treating owner attention and elapsed time as first-class scarce resources and distinguishing necessary from avoidable owner interventions, subject to mandatory gates. **Local task closure is not global objective closure:** goals are persistent while todos are transient and agent-generated; after completing a task or rejecting a hypothesis, reassess the broader authorized objective (`A4–A5`), perform **adaptive goal elaboration** across remaining scientific, mathematical, visual, computational, reproducibility, and manuscript deficiencies when todos empty before objective closure and repository `posture` is `active` (pausing proactive elaboration under `maintenance_only` or `frozen`; avoiding **yes trapping**, **goal tripping**, and **early stopping**), and continue under **self-authorization** / standing chain authorization ($\mathcal{A}_{\mathrm{chain}}$) while $\max_{a \in \mathcal{A}_{\mathrm{auth}}} [\mathbb{E}[\Delta U_g \mid a, E_t] - C(a)] > 0$ (a reasoning principle, not mandatory numerical `VOI` arithmetic). **Two-sided autonomy balance:** neither under-act nor over-act past scope, holds, or evidence; attach brief premise receipts when escalating owner questions. Continue until reaching a **peak checkpoint** ($\mathcal{T}_t = \varnothing$: no remaining authorized actionable work after reasonable goal elaboration and opportunity discovery, with genuine unresolved decisions accumulated in `open_stack.md`), or until budget is exhausted, a material owner decision blocks all remaining branches, or a required resource is unavailable; never manufacture activity or repeat completed verification. **OCMA-1 natural evidence:** record verified contributions from natural consumer work without manufacturing experiments, distinguishing demonstrated natural capability from controlled comparative superiority. **Direct execution (`NO_FORMATION` / single-pass)** is explicitly authorized for routine authorized tasks without requiring formal `PREE`/`GDSS` ceremony or explicit `VOI` arithmetic whenever mandatory verification and scientific invariants remain satisfied. For non-routine organization choices, evaluate $H^*(m, x) = \arg\max_{H \in \mathcal{H}_{\mathrm{valid}}} \mathbb{E}[U \mid m, x, H]$ and decision-time $\operatorname{VOI}(a \mid E_t) = \mathbb{E}[\Delta U \mid a, E_t] - C(a)$ using evidence $E_t$ available at decision time. Prospective autonomy-first arm `AG-ODR` (`ocma-aux-adaptive-horizon` §7) remains `PROSPECTIVE / NOT_RUN`. Transition policy is part of block-boundary evaluation, not a separate formation or permanent agent; stop `GDSS` when no material defensible correction remains (no-op `GDSS`).
 
 ### Block-boundary role separation
 At every block boundary, standard agent roles carry distinct responsibilities:

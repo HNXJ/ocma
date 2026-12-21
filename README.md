@@ -22,7 +22,7 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 | Path | Description |
 |---|---|
 | [method/ontology_core.md](method/ontology_core.md) | Core ontology rules, decision tiers, Epistemic Mindset Space, and [standalone harness](method/public_harness.md) |
-| [formations/](formations/README.md) | Adaptive multi-agent formations (`PREE`, `GDSS`, swarm, tournament) and work-scroll contract |
+| [formations/](formations/README.md) | Multi-agent formations in three categories: `ocma-research-*` (structured research loop for peer-review-sensitive work), `ocma-tournament-*` (goal-directed expansion, review sweeps, debugging), and `ocma-aux-*` (`PREE`/`GDSS` primitives, experiment variants, and contracts) |
 | [tools/](tools/) | Config validator, executable ontology graph, and expenditure guard |
 | [paper/](paper/main.md) | Manuscripts, preregistered study protocols, and bibliography |
 | [cases/](cases/) & [evidence/](evidence/) | Reproducible benchmarks, council outputs, and experimental receipts |

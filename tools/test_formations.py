@@ -14,8 +14,8 @@ def test_formations_index_and_targets_exist():
     index_text = _read("formations/README.md")
     readme_text = _read("README.md")
     expected_specs = (
-        "ocma-pree/README.md",
-        "ocma-gdss/README.md",
+        "ocma-aux-pree/README.md",
+        "ocma-aux-gdss/README.md",
         "ocma-xpree-xgdss/README.md",
         "EXAMPLES.md",
     )
@@ -23,6 +23,34 @@ def test_formations_index_and_targets_exist():
         assert rel in index_text, f"Missing from formations/README.md: {rel}"
         assert (FORMATIONS / rel).is_file(), f"Missing target file: formations/{rel}"
     assert "formations/README.md" in readme_text
+
+
+# Formations that were the subject of the OCMA-1/2/3 experiments keep their folder
+# names: sealed protocols (B5_SEAL_MANIFEST.json) and archived evidence cite these paths.
+SEALED_EXPERIMENT_FOLDERS = ("ocma-xpree-xgdss", "ocma-adaptive-routing", "ocma-evidence-escalation")
+CATEGORIES = ("ocma-research", "ocma-tournament-", "ocma-aux-")
+
+
+def test_formation_categories():
+    index_text = _read("formations/README.md")
+    readme_text = _read("README.md")
+    folders = sorted(p.name for p in FORMATIONS.iterdir() if p.is_dir())
+    for name in folders:
+        assert name.startswith(CATEGORIES) or name in SEALED_EXPERIMENT_FOLDERS, f"Uncategorized formation: {name}"
+        assert (FORMATIONS / name / "README.md").is_file(), f"Missing formations/{name}/README.md"
+        assert f"{name}/README.md" in index_text, f"Formation not indexed: {name}"
+    loose = sorted(p.name for p in FORMATIONS.glob("*.md"))
+    assert loose == ["EXAMPLES.md", "README.md"], f"Loose formation files: {loose}"
+    for old in ("ocma-pree", "ocma-gdss", "ADAPTIVE_HORIZON.md", "WORK_SCROLL.md"):
+        assert not (FORMATIONS / old).exists(), f"Pre-category path still present: formations/{old}"
+    headings = [f"### `{c}*`" if c.endswith("-") else f"### `{c}-*`" for c in CATEGORIES]
+    positions = [index_text.find(h) for h in headings]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions), f"Category headings missing or out of order: {headings}"
+    aux_section = index_text[positions[2]:index_text.find("## Shared Adaptive Block Transition Contract")]
+    for name in SEALED_EXPERIMENT_FOLDERS:
+        assert f"{name}/README.md" in aux_section, f"Sealed experiment formation not listed under ocma-aux-*: {name}"
+    for c in ("ocma-research-*", "ocma-tournament-*", "ocma-aux-*"):
+        assert c in readme_text, f"Category missing from README.md: {c}"
 
 
 def test_xpree_xgdss_structure_and_calibration():
@@ -63,7 +91,7 @@ def test_xpree_xgdss_structure_and_calibration():
         "unconditioned homogeneous hydrogen swarm",
         "ocma-xpree` only",
         "full `ocma-xpree-xgdss`",
-        "stratified `ocma-pree`/`ocma-gdss`",
+        "stratified `ocma-aux-pree`/`ocma-aux-gdss`",
     ):
         assert arm in spec, f"Missing OCMA-1 ablation arm: {arm}"
 
@@ -117,24 +145,24 @@ def test_xpree_xgdss_eval_protocol_exists_and_calibrated():
 
 def test_adaptive_horizon_indexed_and_exists() -> None:
     readme = (ROOT / "formations" / "README.md").read_text(encoding="utf-8")
-    horizon_doc = ROOT / "formations" / "ADAPTIVE_HORIZON.md"
-    assert horizon_doc.exists(), "Missing formations/ADAPTIVE_HORIZON.md"
-    assert "ADAPTIVE_HORIZON.md" in readme
+    horizon_doc = ROOT / "formations" / "ocma-aux-adaptive-horizon" / "README.md"
+    assert horizon_doc.exists(), "Missing formations/ocma-aux-adaptive-horizon/README.md"
+    assert "ocma-aux-adaptive-horizon/README.md" in readme
     assert "Adaptive execution horizons" in readme
 
 
 def test_work_scroll_indexed_and_exists() -> None:
     readme = (ROOT / "formations" / "README.md").read_text(encoding="utf-8")
-    scroll_doc = ROOT / "formations" / "WORK_SCROLL.md"
-    assert scroll_doc.exists(), "Missing formations/WORK_SCROLL.md"
-    assert "WORK_SCROLL.md" in readme
+    scroll_doc = ROOT / "formations" / "ocma-aux-work-scroll" / "README.md"
+    assert scroll_doc.exists(), "Missing formations/ocma-aux-work-scroll/README.md"
+    assert "ocma-aux-work-scroll/README.md" in readme
 
 
 def test_direct_execution_autonomy_without_compulsory_formation_or_voi() -> None:
     readme = _read("formations/README.md")
-    horizon = _read("formations/ADAPTIVE_HORIZON.md")
-    pree = _read("formations/ocma-pree/README.md")
-    gdss = _read("formations/ocma-gdss/README.md")
+    horizon = _read("formations/ocma-aux-adaptive-horizon/README.md")
+    pree = _read("formations/ocma-aux-pree/README.md")
+    gdss = _read("formations/ocma-aux-gdss/README.md")
     assert "NO_FORMATION" in readme and "NO_FORMATION" in horizon
     assert "without requiring formal `PREE`/`GDSS` ceremony or explicit `VOI` arithmetic" in readme
     assert "without formal formation or explicit `VOI` calculation" in horizon

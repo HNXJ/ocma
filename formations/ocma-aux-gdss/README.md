@@ -1,9 +1,9 @@
 # OCMA-GDSS v1: Corrective Second-Order Formation
 
-- **Formation:** `ocma-gdss`, version 1
+- **Formation:** `ocma-aux-gdss`, version 1
 - **Owner:** OCMA
 - **Status:** Canonical formation, v1. Reconciled 2026-12-01 from proposal `dcdd6dba` and integration handoff `efcd61df`.
-- **Scope:** Reusable complementary corrective formation alongside `ocma-pree` under the shared contract in [formations/README.md](../README.md).
+- **Scope:** Reusable complementary corrective formation alongside `ocma-aux-pree` under the shared contract in [formations/README.md](../README.md).
 
 ## Summary
 
@@ -11,7 +11,7 @@ Control stacks: Goal · Facts · State · Open · Todo · Checklist · Evidence.
 
 Modes: **G** Ground (inspect goals, stacks, architecture, evidence, and resource consumption) · **D** Diagnose (identify overflow, underflow, drift, and friction) · **S** Simplify (remove unnecessary complexity, computation, instructions, tasks, and coordination) · **S** Strengthen (repair weak assumptions, missing controls, coverage gaps, and inefficient formulations).
 
-`GDSS` (Yang) performs second-order optimization of how work is executed; [OCMA-PREE](../ocma-pree/README.md) (Yin) performs first-order progress toward goals. Transition rules, role separation, nominations/endorsements, and the minimal block receipt live in [formations/README.md](../README.md).
+`GDSS` (Yang) performs second-order optimization of how work is executed; [OCMA-PREE](../ocma-aux-pree/README.md) (Yin) performs first-order progress toward goals. Transition rules, role separation, nominations/endorsements, and the minimal block receipt live in [formations/README.md](../README.md).
 
 ## Purpose
 
