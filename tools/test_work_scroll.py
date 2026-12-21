@@ -184,3 +184,22 @@ def test_optional_handoff_and_numeric_costs_validation(tmp_path) -> None:
         )
         with pytest.raises(ValueError, match="handoff"):
             validate_scroll(bad_h)
+
+
+@pytest.mark.parametrize("text", [
+    "file=/home/user/x.csv", "see:/mnt/f/data", "file:///home/user/x", "C:/Users/user/x", "/root/secrets",
+    "/Volumes/drive/x", "git@github.com:HNXJ/ocma-private.git",
+])
+def test_private_paths_are_rejected_wherever_they_stand(text: str) -> None:
+    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="completed",
+               evidence_refs=["docs/x.md"], feedback=text)
+    with pytest.raises(ValueError, match="leaks private"):
+        validate_scroll(WorkScroll.from_dict(raw))
+    validate_scroll(WorkScroll.from_dict({**raw, "feedback": "https://example.org/home/x and docs/home/y.md"}))
+
+
+def test_a_single_string_is_not_a_list_of_references() -> None:
+    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="completed",
+               evidence_refs="a.json")
+    with pytest.raises(ValueError, match="evidence_refs"):
+        WorkScroll.from_dict(raw)

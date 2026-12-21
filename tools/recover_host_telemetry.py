@@ -28,11 +28,12 @@ AUTO_ARRAY_TEXT_PREFIXES = (
 
 
 def parse_iso_utc(ts: str | None) -> float | None:
-    """Parse an ISO-8601 UTC timestamp string into epoch seconds."""
+    """Parse an ISO-8601 timestamp string into epoch seconds; one without a zone is read as UTC."""
     if not ts or not isinstance(ts, str):
         return None
     try:
-        return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp()
+        when = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).timestamp()
     except ValueError:
         return None
 
@@ -167,7 +168,7 @@ def _add_tokens(dst: dict[str, int], u: dict[str, Any]) -> None:
         dst["cache_creation_ephemeral_1h"] += int(u.get("cache_creation_input_tokens") or 0)
 
 
-def _scan_claude_jsonl(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, Any] | None, dict[str, int], list[float], list[float], str | None]:
+def _scan_claude_jsonl(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, Any] | None, dict[str, int], list[float], list[float], str | None, int]:
     """Scan one Claude `.jsonl` transcript returning deduplicated assistant usage and intervention counts."""
     dedup_msgs: dict[str, dict[str, Any]] = {}
     last_cost_state: dict[str, Any] | None = None
@@ -175,6 +176,7 @@ def _scan_claude_jsonl(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str,
     all_ts: list[float] = []
     human_ts: list[float] = []
     first_cwd: str | None = None
+    malformed = 0
 
     with path.open("r", encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -184,6 +186,7 @@ def _scan_claude_jsonl(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str,
             try:
                 rec = json.loads(line)
             except json.JSONDecodeError:
+                malformed += 1
                 continue
 
             if not first_cwd and isinstance(rec.get("cwd"), str) and rec.get("cwd"):
@@ -219,7 +222,7 @@ def _scan_claude_jsonl(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str,
                 if cls == "human_intervention" and ts_epoch is not None:
                     human_ts.append(ts_epoch)
 
-    return dedup_msgs, last_cost_state, dict(user_counts), all_ts, human_ts, first_cwd
+    return dedup_msgs, last_cost_state, dict(user_counts), all_ts, human_ts, first_cwd, malformed
 
 
 def collect_claude_telemetry(
@@ -227,8 +230,23 @@ def collect_claude_telemetry(
     cutoff_epoch: float,
     repo_map: list[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Aggregate firewall-compliant Claude Code telemetry across all project directories."""
+    """Aggregate firewall-compliant Claude Code telemetry across all project directories.
+
+    A message is counted once, in the first file that holds it: a resumed or forked session copies earlier messages,
+    with their ids, into its own transcript. Messages without a timestamp count as pre-deploy.
+    """
     by_repo: dict[str, dict[str, Any]] = {}
+    counted: set[str] = set()
+
+    def _tally(r: dict[str, Any], msgs: dict[str, dict[str, Any]]) -> None:
+        for mid, info in msgs.items():
+            if mid in counted:
+                continue
+            counted.add(mid)
+            te = info["ts_epoch"]
+            period = "post" if te is not None and te >= cutoff_epoch else "pre"
+            for bucket in (r["dedup_tokens"], r["models"][info["model"]], r[f"dedup_tokens_{period}_deploy"]):
+                _add_tokens(bucket, info["usage"])
 
     def _repo_rec(repo: str) -> dict[str, Any]:
         if repo not in by_repo:
@@ -254,9 +272,9 @@ def collect_claude_telemetry(
         return by_repo[repo]
 
     if not projects_root.exists():
-        return {"total_files": 0, "by_repo": {}}
+        return {"total_files": 0, "malformed_lines": 0, "by_repo": {}}
 
-    total_files = 0
+    total_files = malformed_lines = 0
     seen_files: set[Path] = set()
     for proj_dir in sorted(projects_root.iterdir()):
         if not proj_dir.is_dir():
@@ -264,7 +282,8 @@ def collect_claude_telemetry(
         for top_file in sorted(proj_dir.glob("*.jsonl")):
             total_files += 1
             seen_files.add(top_file)
-            dedup_msgs, cost_state, ucounts, ts_list, h_ts, first_cwd = _scan_claude_jsonl(top_file)
+            dedup_msgs, cost_state, ucounts, ts_list, h_ts, first_cwd, bad = _scan_claude_jsonl(top_file)
+            malformed_lines += bad
             repo = normalize_repo(first_cwd, proj_dir.name, repo_map=repo_map)
             r = _repo_rec(repo)
             r["top_sessions"] += 1
@@ -278,14 +297,7 @@ def collect_claude_telemetry(
                     r["human_interventions_pre_deploy"] += 1
 
             session_ts = list(ts_list)
-            for info in dedup_msgs.values():
-                _add_tokens(r["dedup_tokens"], info["usage"])
-                _add_tokens(r["models"][info["model"]], info["usage"])
-                te = info["ts_epoch"]
-                if te is not None and te >= cutoff_epoch:
-                    _add_tokens(r["dedup_tokens_post_deploy"], info["usage"])
-                else:
-                    _add_tokens(r["dedup_tokens_pre_deploy"], info["usage"])
+            _tally(r, dedup_msgs)
 
             if cost_state is not None:
                 r["sessions_with_cost_state"] += 1
@@ -300,16 +312,10 @@ def collect_claude_telemetry(
                     total_files += 1
                     seen_files.add(sub_file)
                     r["subagent_files"] += 1
-                    s_msgs, _, _, s_ts, _, _ = _scan_claude_jsonl(sub_file)
+                    s_msgs, _, _, s_ts, _, _, bad = _scan_claude_jsonl(sub_file)
+                    malformed_lines += bad
                     session_ts.extend(s_ts)
-                    for info in s_msgs.values():
-                        _add_tokens(r["dedup_tokens"], info["usage"])
-                        _add_tokens(r["models"][info["model"]], info["usage"])
-                        te = info["ts_epoch"]
-                        if te is not None and te >= cutoff_epoch:
-                            _add_tokens(r["dedup_tokens_post_deploy"], info["usage"])
-                        else:
-                            _add_tokens(r["dedup_tokens_pre_deploy"], info["usage"])
+                    _tally(r, s_msgs)
 
             r["active_wall_s"] += active_wall_seconds(session_ts)
 
@@ -319,19 +325,13 @@ def collect_claude_telemetry(
                 continue
             total_files += 1
             seen_files.add(any_file)
-            s_msgs, _, _, s_ts, _, s_cwd = _scan_claude_jsonl(any_file)
+            s_msgs, _, _, s_ts, _, s_cwd, bad = _scan_claude_jsonl(any_file)
+            malformed_lines += bad
             repo = normalize_repo(s_cwd, proj_dir.name, repo_map=repo_map)
             r = _repo_rec(repo)
             r["subagent_files"] += 1
             r["active_wall_s"] += active_wall_seconds(s_ts)
-            for info in s_msgs.values():
-                _add_tokens(r["dedup_tokens"], info["usage"])
-                _add_tokens(r["models"][info["model"]], info["usage"])
-                te = info["ts_epoch"]
-                if te is not None and te >= cutoff_epoch:
-                    _add_tokens(r["dedup_tokens_post_deploy"], info["usage"])
-                else:
-                    _add_tokens(r["dedup_tokens_pre_deploy"], info["usage"])
+            _tally(r, s_msgs)
 
     for rec in by_repo.values():
         rec["cost_state_usd"] = round(rec["cost_state_usd"], 6)
@@ -341,7 +341,7 @@ def collect_claude_telemetry(
         rec["active_wall_s"] = round(rec["active_wall_s"], 2)
         rec["models"] = dict(rec["models"])
 
-    return {"total_files": total_files, "by_repo": by_repo}
+    return {"total_files": total_files, "malformed_lines": malformed_lines, "by_repo": by_repo}
 
 
 def _parse_pbtxt_title(path: Path) -> str | None:
@@ -534,6 +534,7 @@ def render_markdown(data: dict[str, Any]) -> str:
         f"- **Generated UTC:** `{data['generated_utc']}`",
         f"- **Consolidation Deploy Cutoff (observational, non-causal):** `{data['deploy_cutoff_utc']}`",
         f"- **Privacy Firewall:** `{data['firewall_policy']}` (zero prompt, assistant, or empirical text emitted)",
+        f"- **Unreadable transcript lines (Claude Code):** {data['claude_code']['malformed_lines']}",
         "",
         "## 1. Claude Code (`cost-state` USD + Deduplicated `message.id` Tokens + Filtered Human Interventions)",
         "",

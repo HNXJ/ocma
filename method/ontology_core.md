@@ -103,13 +103,14 @@ follows from where $r$ comes from:
 
 | Kind | The rule broken | Example |
 |---|---|---|
-| `ontology` | a definition, unit, scale, or construct boundary | adaptation release reported as prediction error |
+| `definition` | a definition, unit, scale, or construct boundary | adaptation release reported as prediction error |
 | `rule` | a declared procedure | held-out data used for tuning; a family of tests left uncorrected |
 | `logic` | a step that does not follow | a circular test; a proof gap; a conclusion wider than its evidence |
 | `objective` | the work's own goal or claim | a review that lists studies but integrates nothing; $O(n^3)$ code where $O(n^2 \log n)$ gives the same result |
 
 1. **Attack.** A reviewer who did not write the work names $X$, $r$, and $E$ (a locator), and what is wrong. An objection that
-   breaks no rule is a preference: it may be offered as a suggestion and costs nothing.
+   breaks no rule is not an attack and needs no answer: a stated limit of scope, novelty, or reach may lower a score with
+   its reason; a preference costs nothing.
 2. **Defence.** The author, or an agent defending the work, answers every attack: *concede* and repair, or *rebut* with
    evidence. An unanswered attack is conceded. Narrowing a claim to escape an attack is a concession and is recorded as one.
 3. **Ruling.** Someone who neither wrote, attacked, nor defended settles each rebutted attack from the evidence: `upheld`,
@@ -120,8 +121,13 @@ follows from where $r$ comes from:
 
 **Stance.** Tell every agent the same thing: this is ongoing work, these are its objectives, this is how the work is done,
 and how good is it? Nobody gains by passing it, failing it, agreeing, or raising more objections. Finding no violation is a
-complete review. A missed violation and a false attack are both errors, and both are measured: misses against planted
-defects, false attacks as the share of settled attacks that were dismissed.
+complete review. A missed violation and a false attack are both errors. False attacks can be counted in
+any review, as the share of settled attacks that were dismissed; misses only where defects were planted.
+
+**Prior work.** Two agents arguing before a judge is an old proposal for overseeing AI ([Irving et al. 2018](https://arxiv.org/abs/1805.00899)), and
+debate between language models has helped weaker judges answer questions
+([Khan et al. 2024](https://arxiv.org/abs/2402.06782)). What differs here: an attack must name a rule of a declared ontology and a
+locator, neither side is rewarded for winning, and an attack ends in a repair that is re-checked.
 
 **Status: prospective.** In `OCMA-1` and `OCMA-2`, adding reviewers did not beat a lean single pass, with or without a
 re-check of repairs; no arm so far let the author rebut and a third party rule

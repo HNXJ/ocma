@@ -73,7 +73,10 @@ def reachable_horizon(
     *,
     budget_remaining: float | None = None,
 ) -> tuple[HorizonTask, ...]:
-    """Return all pending tasks reachable under current authority, dependencies, and budget."""
+    """Return all pending tasks reachable under current authority, dependencies, and budget.
+
+    Each task's cost is held against the whole remaining budget on its own, not cumulatively.
+    """
     by_id = _index_tasks(tasks)
     _validate_acyclic(by_id)
 

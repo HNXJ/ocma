@@ -83,8 +83,9 @@ def runner_problems(r: dict, agents_max) -> list[str]:
             for g in groups.values()):
         out.append("runner.groups must map each group to a [lo, hi] list")
     else:
-        covered = sorted(i for lo, hi in groups.values() for i in range(lo, hi + 1))
-        if covered != list(range(1, len(keys) + 1)):
+        spans = sorted(groups.values())
+        starts, ends = [lo for lo, _ in spans] + [len(keys) + 1], [0] + [hi for _, hi in spans]
+        if any(lo != hi + 1 for lo, hi in zip(starts, ends)):
             out.append(f"runner.groups do not cover factors 1..{len(keys)} exactly once")
     paper_ok = r.get("paper_ok", [])
     if not isinstance(paper_ok, list) or not all(isinstance(x, str) for x in paper_ok):

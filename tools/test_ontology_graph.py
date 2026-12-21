@@ -485,3 +485,16 @@ def test_contradicts_preserved_as_stale_across_versions_and_qualifies_fail_inval
     assert evaluate_statuses(
         graph, {"Q_expm1": "8e601272", "P_HH": "8e601272", "P_hist_contra": "8e601272", "P_qfail_only": "8e601272"}
     )["P_qfail_only"] == "INVALIDATED_BY_CONTRADICTION"
+
+
+@pytest.mark.parametrize("changed, watched, expected", [
+    ("./method/a.md", "method", True),
+    ("method", "method/a.md", True),
+    (".github/ci.yml", "github", False),
+    ("../data/x", "data", False),
+    (".env", "env", False),
+    ("methods/a.md", "method", False),
+])
+def test_paths_overlap_compares_path_components(changed, watched, expected):
+    from tools.ontology_graph import _paths_overlap
+    assert _paths_overlap(changed, watched) is expected

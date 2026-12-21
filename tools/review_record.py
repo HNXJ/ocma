@@ -2,27 +2,29 @@
 
 Usage: python tools/review_record.py <record.json> [--root DIR]
 Prints a JSON summary. Exit codes: 0 the record is sound, 1 it has a problem (one line each), 2 unreadable or
-usage error. A sound record is not an accepted work: `closed` says whether every attack is settled. With --root,
-every attack locator (path:line) must resolve under DIR.
+usage error. A sound record is not an accepted work: `closed` says whether every attack is settled and every upheld
+one repaired. With --root, every attack locator (path:line or path:first-last) must resolve under DIR.
 
-Record: {work, track, objective, author, attacks, reviews, planted?}
+Record: {work, track, objective, author, attacks, reviews, blind?, planted?}
   attack: {id, by, kind, rule, locator, claim, defence?: {by, response, evidence},
            ruling?: {by, outcome, evidence}, repair?: {evidence, recheck: {by, outcome, evidence}}}
   review: {by, axes: [5 scores, 0-20], reasons: {"<axis 1-5>": [<attack id> | "limit: <text>"]}}
+  blind:  the reviews as first given, before any defence or ruling
   planted: {<defect id>: <id of the attack that found it> | null}
 """
 import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 TRACKS = ("science", "literature", "mathcode")
-KINDS = ("ontology", "rule", "logic", "objective")
+KINDS = ("definition", "rule", "logic", "objective")
 RESPONSES = ("concede", "rebut")
 OUTCOMES = ("upheld", "dismissed", "open")
 RECHECKS = ("fixed", "not_fixed")
-LOCATOR = re.compile(r"(?P<path>[^:]+):(?P<line>\d+)(?:-\d+)?")
+LOCATOR = re.compile(r"(?P<path>[^:]+):(?P<first>\d+)(?:-(?P<last>\d+))?")
 
 
 def state(attack: dict) -> str:
@@ -36,25 +38,34 @@ def _fixed(attack: dict) -> bool:
     return ((attack.get("repair") or {}).get("recheck") or {}).get("outcome") == "fixed"
 
 
-def _resolves(locator: str, root: Path) -> bool:
-    m = LOCATOR.fullmatch(locator)
-    if not m:
-        return False
+def _line_count(path: Path) -> int:
+    with path.open("rb") as f:
+        return sum(1 for _ in f)
+
+
+def _locator_problem(locator: str, root: Path | None, lines: dict[Path, int]) -> str | None:
+    """`lines` caches line counts, so a file is read once however many attacks point into it."""
+    m = LOCATOR.fullmatch(str(locator))
+    first, last = (int(m["first"]), int(m["last"] or m["first"])) if m else (0, 0)
+    if not 1 <= first <= last:
+        return f"locator {locator!r} is not path:line or path:first-last"
+    if root is None:
+        return None
     path = (root / m["path"]).resolve()
-    if not path.is_relative_to(root.resolve()) or not path.is_file():
-        return False
-    return 1 <= int(m["line"]) <= len(path.read_text(encoding="utf-8", errors="replace").splitlines())
+    if path not in lines:
+        lines[path] = _line_count(path) if path.is_relative_to(root.resolve()) and path.is_file() else 0
+    return None if last <= lines[path] else f"locator {locator!r} does not resolve"
 
 
-def _attack_problems(a: dict, author: str, root: Path | None) -> list[str]:
+def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, int]) -> list[str]:
     out, name = [], a.get("id")
     if a.get("kind") not in KINDS:
         out.append(f"{name}: kind {a.get('kind')!r} is not one of {KINDS}")
     out += [f"{name}: names no {k}" for k in ("rule", "locator", "claim", "by") if not a.get(k)]
     if a.get("by") == author:
         out.append(f"{name}: attacked by the author")
-    if root and a.get("locator") and not _resolves(a["locator"], root):
-        out.append(f"{name}: locator {a['locator']!r} does not resolve")
+    if a.get("locator") and (bad := _locator_problem(a["locator"], root, lines)):
+        out.append(f"{name}: {bad}")
     defence, ruling, repair = a.get("defence"), a.get("ruling"), a.get("repair")
     if defence:
         if defence.get("response") not in RESPONSES:
@@ -75,6 +86,8 @@ def _attack_problems(a: dict, author: str, root: Path | None) -> list[str]:
             out.append(f"{name}: ruling cites no evidence")
     if repair:
         recheck = repair.get("recheck")
+        if not repair.get("evidence"):
+            out.append(f"{name}: repair cites no evidence")
         if not recheck:
             out.append(f"{name}: repaired but not re-checked")
         else:
@@ -87,7 +100,8 @@ def _attack_problems(a: dict, author: str, root: Path | None) -> list[str]:
     return out
 
 
-def _review_problems(r: dict, author: str, states: dict[str, str]) -> list[str]:
+def _review_problems(r: dict, author: str, states: dict[str, str], owed: tuple = ()) -> list[str]:
+    """`owed`: upheld attacks not yet repaired, which every review must charge to some axis."""
     out, name, axes = [], r.get("by"), r.get("axes")
     if name in (None, author):
         out.append("reviewed by the author or by nobody named")
@@ -108,7 +122,8 @@ def _review_problems(r: dict, author: str, states: dict[str, str]) -> list[str]:
                 out.append(f"{name}: axis {i} charges {g}, which is not in the record")
             elif not re.match(r"limit: \S", str(g)):
                 out.append(f"{name}: axis {i} reason {g!r} is neither an attack id nor a limit")
-    return out
+    charged = {str(g) for given in reasons.values() for g in given or []}
+    return out + [f"{name}: charges nothing to {i}, which is upheld and not repaired" for i in owed if i not in charged]
 
 
 def problems(rec: dict, root: Path | None = None) -> list[str]:
@@ -120,20 +135,28 @@ def problems(rec: dict, root: Path | None = None) -> list[str]:
         return out + ["attacks must be a list and reviews a non-empty list"]
     ids = [a.get("id") for a in attacks]
     out += [f"attack id {i!r} is not A<number>" for i in ids if not re.fullmatch(r"A\d+", str(i))]
-    out += [f"attack id {i} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1}, key=str)]
+    out += [f"attack id {i} is used twice" for i, n in Counter(ids).items() if n > 1]
+    lines: dict[Path, int] = {}
     for a in attacks:
-        out += _attack_problems(a, author, root)
+        out += _attack_problems(a, author, root, lines)
     states = {a.get("id"): state(a) for a in attacks}
+    owed = tuple(a.get("id") for a in attacks if state(a) == "upheld" and not _fixed(a))
     for r in reviews:
-        out += _review_problems(r, author, states)
+        out += _review_problems(r, author, states, owed)
+    for r in rec.get("blind") or []:  # scored before the rulings, so no attack was dismissed yet
+        out += [f"blind: {p}" for p in _review_problems(r, author, dict.fromkeys(states, "open"))]
+    for panel in (reviews, rec.get("blind") or []):
+        out += [f"{n} reviews twice" for n, k in Counter(r.get("by") for r in panel).items() if k > 1]
     out += [f"planted {d} names {a}, which is not in the record"
             for d, a in (rec.get("planted") or {}).items() if a is not None and a not in states]
     return out
 
 
 def summary(rec: dict) -> dict:
-    """Counts for a sound record. false_attack_rate = dismissed / (upheld + dismissed); None if none is settled."""
+    """Counts for a sound record. false_attack_rate = dismissed / (upheld + dismissed); None if none is settled.
+    A planted defect is missed if no attack found it or the attack that did was dismissed."""
     states = [state(a) for a in rec["attacks"]]
+    dropped = {None} | {a["id"] for a, s in zip(rec["attacks"], states) if s == "dismissed"}
     upheld, dismissed, unsettled = (states.count(o) for o in OUTCOMES)
     outstanding = sum(s == "upheld" and not _fixed(a) for s, a in zip(states, rec["attacks"]))
     settled = upheld + dismissed
@@ -142,8 +165,9 @@ def summary(rec: dict) -> dict:
         "work": rec["work"], "track": rec["track"], "attacks": len(states),
         "upheld": upheld, "dismissed": dismissed, "open": unsettled, "outstanding": outstanding,
         "false_attack_rate": round(dismissed / settled, 4) if settled else None,
-        "planted": len(planted), "planted_missed": sorted(d for d, a in planted.items() if a is None),
+        "planted": len(planted), "planted_missed": sorted(d for d, a in planted.items() if a in dropped),
         "scores": {r["by"]: sum(r["axes"]) for r in rec["reviews"]},
+        "blind_scores": {r["by"]: sum(r["axes"]) for r in rec.get("blind") or []},
         "closed": not unsettled and not outstanding,
     }
 

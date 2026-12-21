@@ -16,9 +16,9 @@ VALID_OUTCOMES = frozenset(
 VALID_VISIBILITIES = frozenset({"public", "private"})
 
 _PRIVATE_PATTERNS = (
-    re.compile(r"(?:^|[\s`'\"(])/(?:home|Users|mnt)/", re.IGNORECASE),
-    re.compile(r"[A-Za-z]:\\"),
-    re.compile(r"\bhnxj/(?:jynx|jarness)\b", re.IGNORECASE),
+    re.compile(r"(?<![\w.-])/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
+    re.compile(r"\b[A-Za-z]:[\\/]"),
+    re.compile(r"\bhnxj/(?:jynx|jarness|ocma-private)\b", re.IGNORECASE),
 )
 
 
@@ -79,7 +79,10 @@ class WorkScroll:
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> WorkScroll:
         """Deserialize a WorkScroll from a JSON mapping."""
-        refs = tuple(str(x) for x in raw.get("evidence_refs", ()))
+        refs_raw = raw.get("evidence_refs", ())
+        if not isinstance(refs_raw, (list, tuple)):
+            raise ValueError(f"evidence_refs must be a list, not {refs_raw!r}")
+        refs = tuple(str(x) for x in refs_raw)
         failures_raw = raw.get("failures")
         failures = (
             tuple(str(x) for x in failures_raw) if failures_raw is not None else None

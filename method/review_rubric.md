@@ -9,6 +9,7 @@ Standard `20-20-20-20-20` scoring rubric for independent review of a study, a sy
 
 ## Strict Isolation (Blinded PDF-Only Panels)
 - Evaluate strictly on the manuscript provided; do not use web search, citation counts, journal prestige, or post-publication history.
+- This governs the first score. In the defence round the author may cite receipts or sources, used only to settle the attack they answer.
 
 ## Core-Claim Survival Principle
 1. State the paper's central claim or contribution in one sentence before scoring.
@@ -44,7 +45,7 @@ Standard `20-20-20-20-20` scoring rubric for independent review of a study, a sy
 
 - **Track A, the study** (a paper is only its report): does the background lead to the hypotheses and assumptions (1); can the paradigm, design, data, and analysis tell the hypotheses apart (2); were tests run as declared and exploration labelled as exploration, with nulls kept (3); does the interpretation stay inside the results (3, 5)?
 - **Track B, the synthesis:** is the question relevant and its literature covered (1); were studies chosen by a stated rule rather than for their answer (2); does it find the pattern the studies share, or only report them one after another (3); is it organized around a clear message (4); is that message important and new (5)?
-- **Track C, the mathematics or code:** is every step, unit, and edge case right (1); is the idea right, and does it hold beyond the cases tried (2); could the same result be had with lower complexity, fewer assumptions, or less code (3); can someone else read and check it (4); is it new and useful, or a known result in another form (5)? Axis 5 scores use alone when the work is maintenance that claims no novelty.
+- **Track C, the mathematics or code:** is every step, unit, and edge case right (1); is the idea right, and does it hold beyond the cases tried (2); could the same result be had with lower complexity, fewer assumptions, or less code (3); can someone else read and check it (4); is it new and useful, or a known result in another form (5)? For maintenance work that claims no novelty, score axis 5 on use alone.
 
 An optimality attack names the better method and shows it: a complexity argument or a benchmark on named inputs, with accuracy unchanged. "This could be faster" is a preference.
 
@@ -54,7 +55,7 @@ Calibrated across `n = 63` strict PDF-only high-effort reviews on 6 published ne
 - **`86–90 / 100`:** Landmark parity under strict PDF-only review.
 - **`< 75 / 100`:** Material revision or flawed work (negative control: `16 / 12 / 14`).
 
-These thresholds were measured on single-pass reviews of Track A and B papers, before the attack-and-defence rounds were written down. They have not been re-measured with a defence, and they do not transfer to Track C, which is accepted on its track's declared checks.
+These thresholds were measured on single-pass reviews of Track A and B papers and apply to a reviewer's first, blind score. They have not been measured for scores changed after a defence, and they do not transfer to Track C, which is accepted on its track's declared checks.
 
 ## Prospective Multidimensional Diagnostic Evaluation (Uncalibrated)
 

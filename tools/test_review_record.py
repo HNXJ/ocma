@@ -59,6 +59,8 @@ def test_sound_record_passes_and_is_summarized():
 @pytest.mark.parametrize("change, expected", [
     (lambda r: r["attacks"][0].update(rule=""), "names no rule"),
     (lambda r: r["attacks"][0].update(locator=""), "names no locator"),
+    (lambda r: r["attacks"][0].update(locator="nowhere"), "is not path:line"),
+    (lambda r: r["attacks"][0].update(locator="pkg/lagcorr.py:3-1"), "is not path:line"),
     (lambda r: r["attacks"][0].update(kind="taste"), "kind"),
     (lambda r: r["attacks"][0].update(by="writer"), "attacked by the author"),
     (lambda r: r["attacks"][1].pop("ruling"), "contested but not ruled"),
@@ -69,6 +71,7 @@ def test_sound_record_passes_and_is_summarized():
     (lambda r: r["attacks"][1]["defence"].update(evidence=""), "rebuttal cites no evidence"),
     (lambda r: r["attacks"][0]["repair"]["recheck"].update(by="writer"), "re-checked by the author"),
     (lambda r: r["attacks"][0]["repair"].pop("recheck"), "repaired but not re-checked"),
+    (lambda r: r["attacks"][0]["repair"].pop("evidence"), "repair cites no evidence"),
     (lambda r: r["attacks"].append(copy.deepcopy(r["attacks"][0])), "used twice"),
     (lambda r: r["reviews"][0]["reasons"].pop("3"), "loses 2 with no reason"),
     (lambda r: r["reviews"][1]["reasons"].update({"4": ["A2"]}), "charges A2, which was dismissed"),
@@ -76,6 +79,10 @@ def test_sound_record_passes_and_is_summarized():
     (lambda r: r["reviews"][1]["reasons"].update({"4": ["could be nicer"]}), "neither an attack id nor a limit"),
     (lambda r: r["reviews"][1]["axes"].__setitem__(0, 21), "0-20"),
     (lambda r: r["reviews"][0].update(by="writer"), "reviewed by the author"),
+    (lambda r: r["reviews"][1].update(by="r1"), "reviews twice"),
+    (lambda r: (r["attacks"][0].pop("repair"), r["reviews"][1]["reasons"].update({"3": ["limit: x"]})),
+     "charges nothing to A1"),
+    (lambda r: r.update(blind=[{"by": "r1", "axes": [20, 20, 20, 20], "reasons": {}}]), "0-20"),
     (lambda r: r.update(track="poetry"), "track"),
     (lambda r: r.update(objective=""), "objective"),
     (lambda r: r["planted"].update(D1="A9"), "planted D1"),
@@ -83,6 +90,20 @@ def test_sound_record_passes_and_is_summarized():
 def test_each_planted_defect_is_caught(change, expected):
     found = _broken(change)
     assert any(expected in p for p in found), found
+
+
+def test_defect_found_only_by_a_dismissed_attack_is_missed():
+    rec = _record()
+    rec["planted"] = {"D1": "A1", "D2": "A2"}
+    assert summary(rec)["planted_missed"] == ["D2"]
+
+
+def test_blind_scores_are_kept_beside_the_final_ones():
+    rec = _record()
+    rec["blind"] = [{"by": "r1", "axes": [20, 19, 17, 18, 19], "reasons": {
+        "2": ["limit: x"], "3": ["A1"], "4": ["A2"], "5": ["limit: y"]}}]  # A2 was dismissed only later
+    assert problems(rec) == []
+    assert summary(rec)["blind_scores"] == {"r1": 93}
 
 
 def test_undefended_attack_counts_as_upheld_and_stays_outstanding():
@@ -116,6 +137,11 @@ def test_locators_resolve_under_root(tmp_path):
     rec = _record()
     rec["attacks"][0]["locator"] = "pkg/lagcorr.py:9"
     assert any("does not resolve" in p for p in problems(rec, root=tmp_path))
+    rec["attacks"][0]["locator"] = "pkg/lagcorr.py:2-9"
+    assert any("does not resolve" in p for p in problems(rec, root=tmp_path))
+    (tmp_path / "pkg" / "lagcorr.py").write_text("a\nb\x0cb\nc\n", encoding="utf-8")  # a form feed is no line end
+    rec["attacks"][0]["locator"] = "pkg/lagcorr.py:4"
+    assert any("does not resolve" in p for p in problems(rec, root=tmp_path))
     rec["attacks"][0]["locator"] = "../outside.py:1"
     assert any("does not resolve" in p for p in problems(rec, root=tmp_path))
 
@@ -145,6 +171,16 @@ const hits = scenario === 'clean' ? [] : [
 const agent = async (prompt, o) => {
   calls.push(o.label);
   if (o.label === 'attack:r2' && scenario === 'lost') return null;
+  const again = calls.filter(c => c === o.label).length > 1;
+  if (scenario === 'stubborn' && o.label === 'rule') return { rulings: [] };
+  if (scenario === 'sloppy' && !again) {
+    if (o.label === 'attack:r2') return { attacks: [], axes: [18, 20, 20, 20, 20], reasons: { 1: ['A1'] } };
+    if (o.label === 'defend') return { defences: [{ id: 'A1', response: 'rebut', evidence: '' }, { id: 'A1', response: 'concede', evidence: 'x' }] };
+    if (o.label === 'rule') return { rulings: [{ id: 'A1', outcome: 'dismissed', evidence: ' ' }] };
+    if (o.label === 'score:r1') return { axes: [18, 20, 20, 20, 20], reasons: { 1: ['A1'] } };
+    if (o.label === 'score:r2') return { axes: [20, 20, 20, 20, 20], reasons: {} };
+  }
+  if (o.label === 'attack:r1' && hits.length) return { attacks: hits, axes: [16, 20, 20, 20, 20], reasons: { 1: ['#1', '#2'] } };
   if (o.label.startsWith('attack:')) return { attacks: o.label === 'attack:r1' ? hits : [], axes: [20, 20, 20, 20, 20], reasons: {} };
   if (o.label === 'defend') return { defences: [{ id: 'A1', response: 'rebut', evidence: 'a.py:1 compares with an analytic answer' }, { id: 'A2', response: 'concede', evidence: 'added mV' }] };
   if (o.label === 'rule') return { rulings: [{ id: 'A1', outcome: 'dismissed', evidence: 'a.py:1' }] };
@@ -191,6 +227,18 @@ def test_review_script_stops_after_a_clean_attack_round(tmp_path):
     assert out["calls"] == ["attack:r1", "attack:r2"]
 
 
-@pytest.mark.parametrize("scenario, message", [("lost", "r2"), ("badtrack", "track")])
+def test_review_script_keeps_the_blind_scores(tmp_path):
+    rec = _run_review_js(tmp_path, "contested")["record"]
+    assert rec["blind"][0] == {"by": "r1", "axes": [16, 20, 20, 20, 20], "reasons": {"1": ["A1", "A2"]}}
+
+
+def test_review_script_asks_once_more_when_an_answer_breaks_the_record(tmp_path):
+    out = _run_review_js(tmp_path, "sloppy")
+    assert problems(out["record"]) == []
+    for label in ("attack:r2", "defend", "rule", "score:r1", "score:r2"):
+        assert out["calls"].count(label) == 2, label
+
+
+@pytest.mark.parametrize("scenario, message", [("lost", "r2"), ("badtrack", "track"), ("stubborn", "no ruling")])
 def test_review_script_fails_closed(tmp_path, scenario, message):
     assert message in _run_review_js(tmp_path, scenario)["error"]

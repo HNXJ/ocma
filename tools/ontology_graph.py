@@ -7,6 +7,7 @@ import copy
 import hashlib
 import json
 import math
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -304,8 +305,7 @@ def validate_graph(graph: dict[str, Any], repo_root: Path) -> None:
 
 
 def _paths_overlap(changed: str, watched: str) -> bool:
-    c = changed.lstrip("./").rstrip("/")
-    w = watched.lstrip("./").rstrip("/")
+    c, w = posixpath.normpath(changed), posixpath.normpath(watched)
     return c == w or c.startswith(w + "/") or w.startswith(c + "/")
 
 
