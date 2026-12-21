@@ -2,7 +2,7 @@
 
 **Status:** Track of [`ocma-research`](../ocma-research/README.md) v3, new in v3. `prospective / empirically unvalidated`; no prospective evaluation yet.
 
-**Scope.** Work that reviews, integrates, and interprets published research: narrative and systematic reviews, meta-analyses, meta-studies (e.g., of methods, reporting, or reproducibility across a field), and theory integration. The study runs no experiment of its own and collects no new data: its evidence is the published record, and its contribution is a verified synthesis and a calibrated interpretation: the pattern a chosen set of studies shares, digested so that a reader learns something no single study says. A list of reports, one after another, is not a review. A re-analysis of shared raw data runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop-v3).
+**Scope.** Work that reviews, integrates, and interprets published research: narrative and systematic reviews, meta-analyses, meta-studies (e.g., of methods, reporting, or reproducibility across a field), and theory integration. The study runs no experiment of its own and collects no new data: its evidence is the published record, and its contribution is a verified synthesis and a calibrated interpretation: the pattern a chosen set of studies shares, digested so that a reader learns something no single study says. A list of reports, one after another, is not a review. A re-analysis of shared raw data runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop).
 
 Let $Q$ denote the review question, $\Pi$ the protocol, and $L$ the candidate sources.
 
@@ -29,7 +29,7 @@ Let $Q$ denote the review question, $\Pi$ the protocol, and $L$ the candidate so
 - **Integration:** studies are reported one by one; the shared pattern, the disagreements, and their likely causes are not drawn out.
 - **Organization and message:** the reader cannot say in one sentence what the review shows; the order follows the search, not the argument.
 - **Accuracy and reach:** a citation does not say what it is cited for; an interpretation outruns the evidence.
-- **Novelty:** an earlier review already says this. The novelty expected is of the synthesis, not of data.
+- **Novelty claimed:** the review says its synthesis is new, and an earlier one already gives it. A modest contribution, plainly stated, is a limit and not a violation.
 
 The author defends the choices with the protocol $\Pi$ and with source locators.
 

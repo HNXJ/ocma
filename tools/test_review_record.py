@@ -1,15 +1,11 @@
 """Attack-and-defence review records: a sound record passes, each planted defect is caught."""
 import copy
 import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
 
 from tools.review_record import main, problems, summary
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def _record() -> dict:
@@ -82,6 +78,16 @@ def test_sound_record_passes_and_is_summarized():
     (lambda r: r["reviews"][1].update(by="r1"), "reviews twice"),
     (lambda r: (r["attacks"][0].pop("repair"), r["reviews"][1]["reasons"].update({"3": ["limit: x"]})),
      "charges nothing to A1"),
+    (lambda r: (r["attacks"][0].pop("repair"), r["reviews"][1].update(axes=[20] * 5, reasons={"3": ["A1"]})),
+     "charges nothing to A1"),
+    (lambda r: r["attacks"][0]["repair"].update(evidence="  "), "repair cites no evidence"),
+    (lambda r: r["attacks"][1]["defence"].update(evidence="\t"), "rebuttal cites no evidence"),
+    (lambda r: r["attacks"][1]["ruling"].update(evidence=" "), "ruling cites no evidence"),
+    (lambda r: r["attacks"][1]["ruling"].update(by=" "), "unnamed"),
+    (lambda r: r["attacks"][0]["repair"]["recheck"].update(by=""), "nobody named"),
+    (lambda r: r["attacks"][0].update(claim=" "), "names no claim"),
+    (lambda r: r["attacks"][0].update(locator=" pkg/lagcorr.py:3"), "is not path:line"),
+    (lambda r: r["attacks"][0].update(locator="pkg/lagcorr.py:\u0661"), "is not path:line"),
     (lambda r: r.update(blind=[{"by": "r1", "axes": [20, 20, 20, 20], "reasons": {}}]), "0-20"),
     (lambda r: r.update(track="poetry"), "track"),
     (lambda r: r.update(objective=""), "objective"),
@@ -146,6 +152,14 @@ def test_locators_resolve_under_root(tmp_path):
     assert any("does not resolve" in p for p in problems(rec, root=tmp_path))
 
 
+def test_stored_self_review_is_sound_and_closed():
+    stored = Path(__file__).resolve().parents[1] / "evidence/ocma_review/self_review_2026-12-21.json"
+    rec = json.loads(stored.read_text(encoding="utf-8"))
+    assert problems(rec) == []
+    s = summary(rec)
+    assert (s["attacks"], s["upheld"], s["dismissed"], s["closed"]) == (50, 46, 4, True)
+
+
 def test_command_line_exit_codes(tmp_path, capsys):
     good, bad, junk = tmp_path / "good.json", tmp_path / "bad.json", tmp_path / "junk.json"
     good.write_text(json.dumps(_record()), encoding="utf-8")
@@ -173,6 +187,12 @@ const agent = async (prompt, o) => {
   if (o.label === 'attack:r2' && scenario === 'lost') return null;
   const again = calls.filter(c => c === o.label).length > 1;
   if (scenario === 'stubborn' && o.label === 'rule') return { rulings: [] };
+  if (scenario === 'slips' && o.label === 'defend') return { defences: [{ id: 'A1', response: 'rebut', evidence: 'x' }, { id: 'A2', response: 'concede', evidence: '' }] };
+  if (scenario === 'slips' && !again) {
+    if (o.label === 'attack:r1') return { attacks: [{ ...hits[0], locator: 'a.py:3-1' }], axes: [16, 20, 20, 20, 20], reasons: { 1: ['#1'] } };
+    if (o.label === 'rule') return {};
+    if (o.label === 'score:r2') return { axes: [20, 20, 20, 20, 20], reasons: { 1: ['A2'] } };
+  }
   if (scenario === 'sloppy' && !again) {
     if (o.label === 'attack:r2') return { attacks: [], axes: [18, 20, 20, 20, 20], reasons: { 1: ['A1'] } };
     if (o.label === 'defend') return { defences: [{ id: 'A1', response: 'rebut', evidence: '' }, { id: 'A1', response: 'concede', evidence: 'x' }] };
@@ -182,6 +202,8 @@ const agent = async (prompt, o) => {
   }
   if (o.label === 'attack:r1' && hits.length) return { attacks: hits, axes: [16, 20, 20, 20, 20], reasons: { 1: ['#1', '#2'] } };
   if (o.label.startsWith('attack:')) return { attacks: o.label === 'attack:r1' ? hits : [], axes: [20, 20, 20, 20, 20], reasons: {} };
+  if (o.label === 'defend' && scenario === 'conceded') return { defences: hits.map((_, i) => ({ id: `A${i + 1}`, response: 'concede', evidence: 'repair named' })) };
+  if (o.label.startsWith('score:') && scenario === 'conceded') return { axes: [18, 20, 20, 20, 20], reasons: { 1: ['A1', 'A2'] } };
   if (o.label === 'defend') return { defences: [{ id: 'A1', response: 'rebut', evidence: 'a.py:1 compares with an analytic answer' }, { id: 'A2', response: 'concede', evidence: 'added mV' }] };
   if (o.label === 'rule') return { rulings: [{ id: 'A1', outcome: 'dismissed', evidence: 'a.py:1' }] };
   if (o.label.startsWith('score:')) return { axes: [18, 20, 20, 20, 20], reasons: { 1: ['A2'] } };
@@ -196,49 +218,48 @@ new F('args', 'log', 'parallel', 'agent', body)(args, () => {}, parallel, agent)
 """
 
 
-def _run_review_js(tmp_path, scenario: str) -> dict:
-    node, deno = shutil.which("node"), shutil.which("deno")
-    if node:
-        head = "const files = require('fs'); const cliArgs = process.argv.slice(2);\n"
-        stub, cmd = tmp_path / "stub.cjs", [node]
-    elif deno:
-        head = "import files from 'node:fs'; const cliArgs = Deno.args;\n"
-        stub, cmd = tmp_path / "stub.mjs", [deno, "run", "--quiet", "--allow-read"]
-    else:
-        pytest.skip("no JavaScript runtime (node or deno) on PATH")
-    stub.write_text(head + STUB, encoding="utf-8")
-    done = subprocess.run([*cmd, str(stub), str(ROOT / "method" / "review.js"), scenario],
-                          capture_output=True, text=True, timeout=60)
-    assert done.returncode == 0, done.stderr
-    return json.loads(done.stdout)
-
-
-def test_review_script_returns_a_sound_record(tmp_path):
-    out = _run_review_js(tmp_path, "contested")
+def test_review_script_returns_a_sound_record(run_js):
+    out = run_js("review.js", STUB, "contested")
     assert problems(out["record"]) == []
     s = summary(out["record"])
     assert (s["attacks"], s["upheld"], s["dismissed"], s["outstanding"]) == (2, 1, 1, 1)
     assert out["calls"] == ["attack:r1", "attack:r2", "defend", "rule", "score:r1", "score:r2"]
 
 
-def test_review_script_stops_after_a_clean_attack_round(tmp_path):
-    out = _run_review_js(tmp_path, "clean")
+def test_review_script_stops_after_a_clean_attack_round(run_js):
+    out = run_js("review.js", STUB, "clean")
     assert problems(out["record"]) == [] and out["record"]["attacks"] == []
     assert out["calls"] == ["attack:r1", "attack:r2"]
 
 
-def test_review_script_keeps_the_blind_scores(tmp_path):
-    rec = _run_review_js(tmp_path, "contested")["record"]
+def test_review_script_asks_for_no_score_that_would_not_change(run_js):
+    """r1 found both attacks and both were conceded, so r1's first score stands and only r2 scores again."""
+    out = run_js("review.js", STUB, "conceded")
+    assert problems(out["record"]) == []
+    assert out["calls"] == ["attack:r1", "attack:r2", "defend", "score:r2"]
+
+
+def test_review_script_keeps_the_blind_scores(run_js):
+    rec = run_js("review.js", STUB, "contested")["record"]
     assert rec["blind"][0] == {"by": "r1", "axes": [16, 20, 20, 20, 20], "reasons": {"1": ["A1", "A2"]}}
 
 
-def test_review_script_asks_once_more_when_an_answer_breaks_the_record(tmp_path):
-    out = _run_review_js(tmp_path, "sloppy")
+def test_review_script_asks_once_more_when_an_answer_breaks_the_record(run_js):
+    out = run_js("review.js", STUB, "sloppy")
     assert problems(out["record"]) == []
     for label in ("attack:r2", "defend", "rule", "score:r1", "score:r2"):
         assert out["calls"].count(label) == 2, label
 
 
+def test_review_script_refuses_what_the_checker_refuses_and_no_more(run_js):
+    """Asked again: a reversed line range, an answer that misses its schema, an upheld attack charged on a full
+    axis. Not asked again: a concession that names no repair, which the checker allows."""
+    out = run_js("review.js", STUB, "slips")
+    assert problems(out["record"]) == []
+    assert {c: out["calls"].count(c) for c in ("attack:r1", "defend", "rule", "score:r2")} == {
+        "attack:r1": 2, "defend": 1, "rule": 2, "score:r2": 2}
+
+
 @pytest.mark.parametrize("scenario, message", [("lost", "r2"), ("badtrack", "track"), ("stubborn", "no ruling")])
-def test_review_script_fails_closed(tmp_path, scenario, message):
-    assert message in _run_review_js(tmp_path, scenario)["error"]
+def test_review_script_fails_closed(run_js, scenario, message):
+    assert message in run_js("review.js", STUB, scenario)["error"]

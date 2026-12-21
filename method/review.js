@@ -37,27 +37,33 @@ const blank = s => !String(s ?? '').trim()
 const scoreFaults = (f, citable, owed) => {
   const given = i => f.reasons[i] || []
   const all = Object.values(f.reasons).flat()
+  const charged = f.axes.flatMap((x, i) => x < 20 ? given(i + 1) : [])
   return [
     ...(f.axes.length === 5 && f.axes.every(x => x >= 0 && x <= 20) ? [] : ['axes must be five scores, 0-20']),
     ...Object.keys(f.reasons).filter(k => !/^[1-5]$/.test(k)).map(k => `there is no axis ${k}`),
     ...f.axes.flatMap((x, i) => x < 20 && !given(i + 1).length ? [`axis ${i + 1} loses points with no reason`] : []),
     ...all.filter(g => !/^limit: \S/.test(g) && !citable.includes(g)).map(g => `reason "${g}" is neither "limit: ..." nor an attack that may be charged`),
-    ...owed.filter(id => !all.includes(id)).map(id => `no axis charges ${id}, which was upheld`),
+    ...owed.filter(id => !charged.includes(id)).map(id => `no axis loses points for ${id}, which was upheld`),
   ]
+}
+const isLocator = s => {
+  const m = /^[^\s:][^:]*:([1-9][0-9]*)(?:-([1-9][0-9]*))?$/.exec(s)
+  return !!m && Number(m[2] || m[1]) >= Number(m[1])
 }
 const attackFaults = f => [
   ...f.attacks.flatMap((a, i) => [
     ...(KINDS.includes(a.kind) ? [] : [`attack ${i + 1}: kind must be one of ${KINDS.join(', ')}`]),
     ...(blank(a.rule) || blank(a.claim) ? [`attack ${i + 1}: rule or claim is empty`] : []),
-    ...(/^[^:]+:[1-9]\d*(-[1-9]\d*)?$/.test(a.locator) ? [] : [`attack ${i + 1}: locator must be path:line`]),
+    ...(isLocator(a.locator) ? [] : [`attack ${i + 1}: locator must be path:line or path:first-last`]),
   ]),
   ...scoreFaults(f, f.attacks.map((_, i) => `#${i + 1}`), []),
 ]
-const answerFaults = (answers, asked) => asked.flatMap(({ id }) => {
+const answerFaults = (answers, asked, mustCite) => asked.flatMap(({ id }) => {
   const mine = answers.filter(x => x.id === id)
-  return mine.length !== 1 ? [`${id} needs exactly one answer, not ${mine.length}`] : blank(mine[0].evidence) ? [`${id}: no evidence`] : []
+  return mine.length !== 1 ? [`${id} needs exactly one answer, not ${mine.length}`] : mustCite(mine[0]) && blank(mine[0].evidence) ? [`${id}: no evidence`] : []
 })
-const ask = async (prompt, o, faults) => {
+const ask = async (prompt, o, check) => {
+  const faults = f => { try { return check(f) } catch (e) { return [`the answer does not follow its schema (${e.message})`] } }
   let out = await agent(prompt, o)
   const bad = out ? faults(out) : []
   if (!bad.length) return out
@@ -90,7 +96,7 @@ if (!attacks.length) return record
 const defended = await ask(
   `${context}\nYou defend the work. Answer every attack below once: "concede" when it is right, naming the smallest repair as evidence, or "rebut" with evidence (path:line, or a command and its output). Do not concede to be agreeable, and do not narrow a claim to escape without saying so.\n${JSON.stringify(attacks)}`,
   opts('defend', 'Defend', obj({ defences: list(obj({ id: text, response: { enum: ['concede', 'rebut'] }, evidence: text })) }), args.model),
-  d => answerFaults(d.defences, attacks))
+  d => answerFaults(d.defences, attacks, x => x.response !== 'concede'))
 if (!defended) throw new Error('no usable defence; the attacks stay unanswered')
 for (const a of attacks) {
   const d = defended.defences.find(x => x.id === a.id)
@@ -102,7 +108,7 @@ if (contested.length) {
   const ruled = await ask(
     `${context}\nYou wrote neither the work nor any attack or defence. Rule once on each contested attack from the evidence itself, not from who argues better: "upheld", "dismissed", or "open" when the evidence at hand cannot settle it. Cite what decided it.\n${JSON.stringify(contested)}`,
     opts('rule', 'Rule', obj({ rulings: list(obj({ id: text, outcome: { enum: ['upheld', 'dismissed', 'open'] }, evidence: text })) }), args.judgeModel || args.model),
-    r => answerFaults(r.rulings, contested))
+    r => answerFaults(r.rulings, contested, () => true))
   if (!ruled) throw new Error('no ruling that can be used; contested attacks stay open')
   for (const a of contested) {
     const r = ruled.rulings.find(x => x.id === a.id)
@@ -113,7 +119,8 @@ if (contested.length) {
 const outcome = a => a.defence.response === 'concede' ? 'upheld' : a.ruling.outcome
 const upheld = attacks.filter(a => outcome(a) === 'upheld').map(a => a.id)
 const citable = attacks.filter(a => outcome(a) !== 'dismissed').map(a => a.id)
-const final = await parallel(names.map((n, i) => () => ask(
+// A first score that already charges every upheld attack and no dismissed one stands.
+const final = await parallel(names.map((n, i) => () => !scoreFaults(blind[i], citable, upheld).length ? blind[i] : ask(
   `${context}\nYou are reviewer ${n}. All attacks, with their defences and rulings:\n${JSON.stringify(attacks)}\nYour first scores: ${JSON.stringify(blind[i])}. ${scoring}: attack ids, or "limit: <what it does not reach>". Charge every upheld attack (${upheld.join(', ') || 'none'}) to the axis it bears on, and nothing to a dismissed one. Otherwise change a score only where a defence or ruling gives you a reason, never to match the others.`,
   opts(`score:${n}`, 'Score', obj(SCORE), args.model), f => scoreFaults(f, citable, upheld))))
 const silent = names.filter((_, i) => !final[i])

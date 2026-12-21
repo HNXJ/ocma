@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+from graphlib import CycleError, TopologicalSorter
 from typing import Mapping, Sequence
 
 TERMINAL_STATES = (
@@ -39,24 +40,13 @@ def _index_tasks(tasks: Sequence[HorizonTask]) -> dict[str, HorizonTask]:
     return by_id
 
 
-def _validate_acyclic(by_id: Mapping[str, HorizonTask]) -> None:
-    state: dict[str, int] = {}
-
-    def visit(tid: str) -> None:
-        mark = state.get(tid, 0)
-        if mark == 1:
-            raise ValueError(f"Dependency cycle detected at {tid!r}")
-        if mark == 2:
-            return
-        state[tid] = 1
-        for dep in by_id[tid].dependencies:
-            if dep in by_id:
-                visit(dep)
-        state[tid] = 2
-
-    for tid in by_id:
-        if state.get(tid, 0) == 0:
-            visit(tid)
+def _dependency_order(by_id: Mapping[str, HorizonTask]) -> tuple[str, ...]:
+    """Return the task ids, dependencies first; raise ValueError on a cycle."""
+    known = {tid: [dep for dep in task.dependencies if dep in by_id] for tid, task in by_id.items()}
+    try:
+        return tuple(TopologicalSorter(known).static_order())
+    except CycleError as exc:
+        raise ValueError(f"Dependency cycle detected at {exc.args[1][0]!r}") from None
 
 
 def _is_affordable(estimated_cost: float, budget_remaining: float | None) -> bool:
@@ -78,32 +68,17 @@ def reachable_horizon(
     Each task's cost is held against the whole remaining budget on its own, not cumulatively.
     """
     by_id = _index_tasks(tasks)
-    _validate_acyclic(by_id)
-
-    memo: dict[str, bool] = {}
-
-    def is_reachable(tid: str) -> bool:
-        if tid in memo:
-            return memo[tid]
-        task = by_id.get(tid)
-        if task is None:
-            return False
-        if task.status == "done":
-            memo[tid] = True
-            return True
-        if task.status != "pending" or not task.authorized or task.owner_blocked:
-            memo[tid] = False
-            return False
-        if not _is_affordable(task.estimated_cost, budget_remaining):
-            memo[tid] = False
-            return False
-        ok = all(is_reachable(dep) for dep in task.dependencies)
-        memo[tid] = ok
-        return ok
-
-    return tuple(
-        task for task in tasks if task.status == "pending" and is_reachable(task.task_id)
-    )
+    reachable: dict[str, bool] = {}
+    for tid in _dependency_order(by_id):
+        task = by_id[tid]
+        reachable[tid] = task.status == "done" or (
+            task.status == "pending"
+            and task.authorized
+            and not task.owner_blocked
+            and _is_affordable(task.estimated_cost, budget_remaining)
+            and all(reachable.get(dep, False) for dep in task.dependencies)
+        )
+    return tuple(task for task in tasks if task.status == "pending" and reachable[task.task_id])
 
 
 def next_ready_task(
@@ -113,7 +88,7 @@ def next_ready_task(
 ) -> tuple[str, HorizonTask | None]:
     """Select the next immediately executable task and return (state, task_or_none)."""
     by_id = _index_tasks(tasks)
-    _validate_acyclic(by_id)
+    _dependency_order(by_id)
 
     if all(task.status == "done" for task in tasks):
         return ("COMPLETE", None)
@@ -159,7 +134,7 @@ def admit_task(
         )
     updated = tuple(tasks) + (new_task,)
     by_id = _index_tasks(updated)
-    _validate_acyclic(by_id)
+    _dependency_order(by_id)
     return updated
 
 
@@ -169,7 +144,7 @@ def complete_task(
 ) -> tuple[HorizonTask, ...]:
     """Mark a task done after enforcing authority, dependency, and mandatory-gate checks."""
     by_id = _index_tasks(tasks)
-    _validate_acyclic(by_id)
+    _dependency_order(by_id)
     if task_id not in by_id:
         raise KeyError(f"Unknown task_id: {task_id!r}")
 

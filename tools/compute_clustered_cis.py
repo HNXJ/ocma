@@ -59,14 +59,14 @@ def paired_cluster_contrast(
     d_wall = (a_wall[idx] - b_wall[idx]).mean(axis=1)
 
     # Aggregate pass/$ ratio = (mean pass_A / mean usd_A) / (mean pass_B / mean usd_B)
-    if min(a_usd.min(), b_usd.min()) <= 0:
+    if not np.concatenate([a_usd, b_usd]).min() > 0:  # also true of NaN
         raise ValueError("pass/$ needs a positive cost in every cluster of both arms")
     e_a = a_pass[idx].mean(axis=1) / a_usd[idx].mean(axis=1)
     e_b = b_pass[idx].mean(axis=1) / b_usd[idx].mean(axis=1)
-    e_ratio = e_a / np.maximum(e_b, 1e-12)
-
-    obs_e_a = a_pass.mean() / a_usd.mean()
-    obs_e_b = b_pass.mean() / b_usd.mean()
+    # Undefined, and reported as None, where arm B passes nothing
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio_ci = np.percentile(e_a / e_b, [2.5, 97.5])
+        obs_ratio = (a_pass.mean() / a_usd.mean()) / (b_pass.mean() / b_usd.mean())
     return {
         "n_clusters": n_clusters,
         "delta_pass_rate": float(a_pass.mean() - b_pass.mean()),
@@ -75,8 +75,8 @@ def paired_cluster_contrast(
         "delta_usd_per_trial_ci95": [float(np.percentile(d_usd, 2.5)), float(np.percentile(d_usd, 97.5))],
         "delta_wall_s_per_trial": float(a_wall.mean() - b_wall.mean()),
         "delta_wall_s_per_trial_ci95": [float(np.percentile(d_wall, 2.5)), float(np.percentile(d_wall, 97.5))],
-        "e_agg_ratio": float(obs_e_a / max(obs_e_b, 1e-12)),
-        "e_agg_ratio_ci95": [float(np.percentile(e_ratio, 2.5)), float(np.percentile(e_ratio, 97.5))],
+        "e_agg_ratio": float(obs_ratio) if np.isfinite(obs_ratio) else None,
+        "e_agg_ratio_ci95": [float(q) if np.isfinite(q) else None for q in ratio_ci],
     }
 
 

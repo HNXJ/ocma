@@ -14,4 +14,5 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Agent-eligible
 
+- task-council-feedback Decide before the next council whether its second round re-asks only the factors whose first-round spread exceeds `0.4`, as `method/ontology_core.md` words it. `method/council.js` re-asks for every factor of every unit. In the three `cases/jaxfne/council/` rounds, `208` of `2,832` unit-factor cells were that wide, but the second round also changed `568` of `7,872` scores in the others, so a narrower round costs less and is not the `J24.1` protocol. Closes when: the choice is recorded in the next council's config or prompt before any unit is scored. Blocked by: none.
 - task-repro-check Verify G-5 clean-clone reproducibility on the first naturally eligible todo item with a command-form closing check; no artificial task. A fresh agent starts from a clean clone, discovers and claims the item without guidance, runs its closing command, records the result, and closes the item only if its conditions pass. Closes when: an independent checker re-runs that closing command at the recorded SHA and confirms the result and repository state. Blocked by: none.

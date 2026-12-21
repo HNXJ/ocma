@@ -100,3 +100,10 @@ def test_nonfinite_cost_or_budget_fails_closed() -> None:
     ok_task = HorizonTask(task_id="t2", title="Valid cost", estimated_cost=1.0)
     assert reachable_horizon([ok_task], budget_remaining=float("nan")) == ()
     assert next_ready_task([ok_task], budget_remaining=float("nan")) == ("RESOURCES_EXHAUSTED", None)
+
+
+def test_long_dependency_chain_is_scheduled() -> None:
+    tasks = [HorizonTask(f"t{i}", "", dependencies=(f"t{i + 1}",) if i < 2999 else ()) for i in range(3000)]
+    state, task = next_ready_task(tasks)  # deeper than the interpreter's recursion limit
+    assert (state, task.task_id) == ("CONTINUE", "t2999")
+    assert reachable_horizon(tasks) == tuple(tasks)

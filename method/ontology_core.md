@@ -129,8 +129,9 @@ debate between language models has helped weaker judges answer questions
 ([Khan et al. 2024](https://arxiv.org/abs/2402.06782)). What differs here: an attack must name a rule of a declared ontology and a
 locator, neither side is rewarded for winning, and an attack ends in a repair that is re-checked.
 
-**Status: prospective.** In `OCMA-1` and `OCMA-2`, adding reviewers did not beat a lean single pass, with or without a
-re-check of repairs; no arm so far let the author rebut and a third party rule
+**Status: prospective.** In `OCMA-1` and `OCMA-2`, adding reviewers did not beat a lean single pass overall, with or
+without a re-check of repairs (an exploratory cut on coupled tasks favoured two multi-agent arms in `OCMA-1`,
+`12/18` and `11/18` against `8/18`; `OCMA-2` did not reproduce it, `55/72` against `58/72`). No arm so far let the author rebut and a third party rule
 ([ocma-research evidence table](../formations/ocma-research/README.md#cross-project-evidence-behind-the-loop)). Use it where being
 wrong is costly, not on routine work.
 

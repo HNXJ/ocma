@@ -186,6 +186,8 @@ def _scan_claude_jsonl(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str,
             try:
                 rec = json.loads(line)
             except json.JSONDecodeError:
+                rec = None
+            if not isinstance(rec, dict):
                 malformed += 1
                 continue
 
@@ -384,6 +386,8 @@ def collect_antigravity_telemetry(
                 try:
                     rec = json.loads(line)
                 except json.JSONDecodeError:
+                    continue
+                if not isinstance(rec, dict):
                     continue
                 rtype = rec.get("type")
                 ts_epoch = parse_iso_utc(rec.get("created_at"))

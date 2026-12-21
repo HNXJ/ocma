@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import argparse
-import copy
 import hashlib
 import json
 import math
 import posixpath
 import re
 import sys
+from collections import defaultdict
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +33,16 @@ class OntologyGraphError(ValueError):
     """Raised when an ontology graph or transition violates schema or epistemic constraints."""
 
 
-def _resolve_repo_locator(locator: str, repo_root: Path) -> None:
+class _FileFacts(dict):
+    """path -> (line count, sha256); each file is read once, however many locators and hashes name it."""
+
+    def __missing__(self, path: Path) -> tuple[int, str]:
+        raw = path.read_bytes()
+        facts = self[path] = (len(raw.decode("utf-8", "replace").splitlines()), hashlib.sha256(raw).hexdigest())
+        return facts
+
+
+def _resolve_repo_locator(locator: str, repo_root: Path, files: _FileFacts) -> None:
     if not isinstance(locator, str) or not locator.startswith("repo:"):
         raise OntologyGraphError(f"Locator must use 'repo:<relpath>[:<line>]' form, got {locator!r}")
     body = locator[len("repo:") :]
@@ -51,7 +61,7 @@ def _resolve_repo_locator(locator: str, repo_root: Path) -> None:
     if not target.is_file():
         raise OntologyGraphError(f"Locator target file missing: {locator!r}")
     if line_no is not None:
-        line_count = len(target.read_text(encoding="utf-8", errors="replace").splitlines())
+        line_count = files[target][0]
         if line_no > line_count:
             raise OntologyGraphError(
                 f"Locator line {line_no} exceeds file length {line_count}: {locator!r}"
@@ -96,25 +106,10 @@ def _check_depends_on_acyclic(prop_ids: set[str], relations: list[dict[str, Any]
                 raise OntologyGraphError(f"Circular DependsOn self-loop detected: {src!r} -> {dst!r}")
             adj[src].append(dst)
 
-    state: dict[str, int] = {}  # 0/absent=unvisited, 1=visiting, 2=visited
-    stack: list[str] = []
-
-    def dfs(node: str) -> None:
-        state[node] = 1
-        stack.append(node)
-        for nxt in adj[node]:
-            nxt_state = state.get(nxt, 0)
-            if nxt_state == 1:
-                cycle = stack[stack.index(nxt) :] + [nxt]
-                raise OntologyGraphError(f"Circular DependsOn cycle detected: {' -> '.join(cycle)}")
-            if nxt_state == 0:
-                dfs(nxt)
-        stack.pop()
-        state[node] = 2
-
-    for pid in sorted(prop_ids):
-        if state.get(pid, 0) == 0:
-            dfs(pid)
+    try:
+        TopologicalSorter(adj).prepare()
+    except CycleError as exc:  # its cycle lists each node before the one that depends on it
+        raise OntologyGraphError(f"Circular DependsOn cycle detected: {' -> '.join(reversed(exc.args[1]))}") from None
 
 
 def _validate_version_changes(version_changes: Any) -> None:
@@ -148,7 +143,7 @@ def _validate_unit_map(val: Any, context: str) -> None:
         raise OntologyGraphError(f"{context} must be a dict[non-empty str, non-empty str]")
 
 
-def _validate_sha256_map(val: Any, repo_root: Path, context: str) -> None:
+def _validate_sha256_map(val: Any, repo_root: Path, context: str, files: _FileFacts) -> None:
     if not isinstance(val, dict) or not val:
         raise OntologyGraphError(f"{context} must be a non-empty dict[str, 64-hex sha256]")
     root_resolved = repo_root.resolve()
@@ -162,7 +157,7 @@ def _validate_sha256_map(val: Any, repo_root: Path, context: str) -> None:
             raise OntologyGraphError(f"{context}[{rel_path!r}] escapes repository root")
         if not target.is_file():
             raise OntologyGraphError(f"{context} missing file: {rel_path}")
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        actual = files[target][1]
         if actual != expected:
             raise OntologyGraphError(f"{context}[{rel_path!r}] sha256 mismatch: {actual} != {expected}")
 
@@ -205,8 +200,9 @@ def _indirect_dependency_is_stale(
     return curr != pinned
 
 
-def validate_graph(graph: dict[str, Any], repo_root: Path) -> None:
+def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | None = None) -> None:
     """Validate entities, typed relations, required attributes, acyclicity, and repo locators."""
+    files = _FileFacts() if files is None else files
     for key in ("propositions", "evidence", "artifacts", "relations"):
         if key not in graph:
             raise OntologyGraphError(f"Missing top-level key: {key!r}")
@@ -236,18 +232,18 @@ def validate_graph(graph: dict[str, Any], repo_root: Path) -> None:
         if not isinstance(locs, list) or not locs:
             raise OntologyGraphError(f"Evidence {ev['id']!r} must declare non-empty 'locators'")
         for loc in locs:
-            _resolve_repo_locator(loc, repo_root)
+            _resolve_repo_locator(loc, repo_root, files)
         if "sha256" in ev:
-            _validate_sha256_map(ev["sha256"], repo_root, f"evidence {ev['id']!r}.sha256")
+            _validate_sha256_map(ev["sha256"], repo_root, f"evidence {ev['id']!r}.sha256", files)
 
     for art in graph["artifacts"]:
         locs = art.get("locators")
         if not isinstance(locs, list) or not locs:
             raise OntologyGraphError(f"Artifact {art['id']!r} must declare non-empty 'locators'")
         for loc in locs:
-            _resolve_repo_locator(loc, repo_root)
+            _resolve_repo_locator(loc, repo_root, files)
         if "sha256" in art:
-            _validate_sha256_map(art["sha256"], repo_root, f"artifact {art['id']!r}.sha256")
+            _validate_sha256_map(art["sha256"], repo_root, f"artifact {art['id']!r}.sha256", files)
 
     for idx, rel in enumerate(graph["relations"]):
         rtype = rel.get("type")
@@ -307,6 +303,14 @@ def validate_graph(graph: dict[str, Any], repo_root: Path) -> None:
 def _paths_overlap(changed: str, watched: str) -> bool:
     c, w = posixpath.normpath(changed), posixpath.normpath(watched)
     return c == w or c.startswith(w + "/") or w.startswith(c + "/")
+
+
+def _relations_by_target(relations: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Group relations by the proposition they bear on, so that a status reads only its own."""
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for rel in relations:
+        grouped[rel["target"]].append(rel)
+    return grouped
 
 
 def _resolve_effective_version(
@@ -428,11 +432,12 @@ def evaluate_statuses(
         if r["type"] == "DependsOn":
             deps[r["source"]].append((r["target"], r.get("expected_status", "VERIFIED")))
 
+    by_target = _relations_by_target(relations)
     statuses: dict[str, str] = {}
     for prop in graph["propositions"]:
         pid = prop["id"]
-        eff_v = _resolve_effective_version(prop, current_versions[pid], relations, vc)
-        statuses[pid] = _base_status(prop, eff_v, relations, ext_cur, ext_vc)
+        eff_v = _resolve_effective_version(prop, current_versions[pid], by_target[pid], vc)
+        statuses[pid] = _base_status(prop, eff_v, by_target[pid], ext_cur, ext_vc)
 
     changed = True
     while changed:
@@ -486,20 +491,21 @@ def replay_trajectory(graph: dict[str, Any], repo_root: Path) -> list[dict[str, 
 
     results: list[dict[str, Any]] = []
     prev_graph: dict[str, Any] | None = None
+    files = _FileFacts()
     for stage in trajectory:
         max_stage = stage["max_relation_stage"]
         versions = stage["versions"]
         expected = stage["expected_statuses"]
 
-        stage_graph = copy.deepcopy(graph)
-        stage_graph.pop("trajectory", None)
+        stage_graph = {k: v for k, v in graph.items() if k != "trajectory"}
         stage_graph["relations"] = [
             r for r in graph["relations"] if r.get("stage", 1) <= max_stage
         ]
-        for prop in stage_graph["propositions"]:
-            prop["declared_status"] = expected[prop["id"]]
+        stage_graph["propositions"] = [
+            {**prop, "declared_status": expected[prop["id"]]} for prop in graph["propositions"]
+        ]
 
-        validate_graph(stage_graph, repo_root)
+        validate_graph(stage_graph, repo_root, files)
         if prev_graph is None:
             evaluated = evaluate_statuses(stage_graph, versions)
             for prop in stage_graph["propositions"]:
@@ -535,16 +541,16 @@ def evaluate_report(
     vc = graph.get("version_changes", {})
     ext_cur = graph.get("current_external_versions", {})
     ext_vc = graph.get("external_version_changes", {})
-    relations = graph["relations"]
+    by_target = _relations_by_target(graph["relations"])
     statuses = evaluate_statuses(graph, versions, vc)
     diagnostics = {}
     for prop in graph["propositions"]:
         pid = prop["id"]
-        eff_v = _resolve_effective_version(prop, versions[pid], relations, vc)
+        eff_v = _resolve_effective_version(prop, versions[pid], by_target[pid], vc)
         diagnostics[pid] = {
             "requested_version": versions[pid],
             "effective_version": eff_v,
-            "base_status": _base_status(prop, eff_v, relations, ext_cur, ext_vc),
+            "base_status": _base_status(prop, eff_v, by_target[pid], ext_cur, ext_vc),
             "status": statuses[pid],
         }
     report: dict[str, Any] = {

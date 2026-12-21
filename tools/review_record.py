@@ -24,7 +24,11 @@ KINDS = ("definition", "rule", "logic", "objective")
 RESPONSES = ("concede", "rebut")
 OUTCOMES = ("upheld", "dismissed", "open")
 RECHECKS = ("fixed", "not_fixed")
-LOCATOR = re.compile(r"(?P<path>[^:]+):(?P<first>\d+)(?:-(?P<last>\d+))?")
+LOCATOR = re.compile(r"(?P<path>[^\s:][^:]*):(?P<first>[1-9][0-9]*)(?:-(?P<last>[1-9][0-9]*))?")
+
+
+def _blank(text: object) -> bool:
+    return not str(text or "").strip()
 
 
 def state(attack: dict) -> str:
@@ -61,7 +65,7 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
     out, name = [], a.get("id")
     if a.get("kind") not in KINDS:
         out.append(f"{name}: kind {a.get('kind')!r} is not one of {KINDS}")
-    out += [f"{name}: names no {k}" for k in ("rule", "locator", "claim", "by") if not a.get(k)]
+    out += [f"{name}: names no {k}" for k in ("rule", "locator", "claim", "by") if _blank(a.get(k))]
     if a.get("by") == author:
         out.append(f"{name}: attacked by the author")
     if a.get("locator") and (bad := _locator_problem(a["locator"], root, lines)):
@@ -71,7 +75,7 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
         if defence.get("response") not in RESPONSES:
             out.append(f"{name}: response {defence.get('response')!r} is not one of {RESPONSES}")
         elif defence["response"] == "rebut":
-            if not defence.get("evidence"):
+            if _blank(defence.get("evidence")):
                 out.append(f"{name}: rebuttal cites no evidence")
             if not ruling:
                 out.append(f"{name}: contested but not ruled")
@@ -80,30 +84,30 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
             out.append(f"{name}: ruled but not contested")
         if ruling.get("outcome") not in OUTCOMES:
             out.append(f"{name}: ruling {ruling.get('outcome')!r} is not one of {OUTCOMES}")
-        if ruling.get("by") in (None, author, a.get("by"), (defence or {}).get("by")):
+        if _blank(ruling.get("by")) or ruling["by"] in (author, a.get("by"), (defence or {}).get("by")):
             out.append(f"{name}: ruled by {ruling.get('by')!r}, who is unnamed or a party to it")
-        if not ruling.get("evidence"):
+        if _blank(ruling.get("evidence")):
             out.append(f"{name}: ruling cites no evidence")
     if repair:
         recheck = repair.get("recheck")
-        if not repair.get("evidence"):
+        if _blank(repair.get("evidence")):
             out.append(f"{name}: repair cites no evidence")
         if not recheck:
             out.append(f"{name}: repaired but not re-checked")
         else:
             if recheck.get("outcome") not in RECHECKS:
                 out.append(f"{name}: re-check {recheck.get('outcome')!r} is not one of {RECHECKS}")
-            if recheck.get("by") in (None, author):
+            if _blank(recheck.get("by")) or recheck["by"] == author:
                 out.append(f"{name}: re-checked by the author or by nobody named")
-            if not recheck.get("evidence"):
+            if _blank(recheck.get("evidence")):
                 out.append(f"{name}: re-check cites no evidence")
     return out
 
 
 def _review_problems(r: dict, author: str, states: dict[str, str], owed: tuple = ()) -> list[str]:
-    """`owed`: upheld attacks not yet repaired, which every review must charge to some axis."""
+    """`owed`: upheld attacks not yet repaired, which every review must charge to an axis that loses points."""
     out, name, axes = [], r.get("by"), r.get("axes")
-    if name in (None, author):
+    if _blank(name) or name == author:
         out.append("reviewed by the author or by nobody named")
     if not (isinstance(axes, list) and len(axes) == 5
             and all(type(x) in (int, float) and 0 <= x <= 20 for x in axes)):
@@ -122,7 +126,7 @@ def _review_problems(r: dict, author: str, states: dict[str, str], owed: tuple =
                 out.append(f"{name}: axis {i} charges {g}, which is not in the record")
             elif not re.match(r"limit: \S", str(g)):
                 out.append(f"{name}: axis {i} reason {g!r} is neither an attack id nor a limit")
-    charged = {str(g) for given in reasons.values() for g in given or []}
+    charged = {str(g) for i, score in enumerate(axes, 1) if score < 20 for g in reasons.get(str(i)) or []}
     return out + [f"{name}: charges nothing to {i}, which is upheld and not repaired" for i in owed if i not in charged]
 
 

@@ -498,3 +498,31 @@ def test_contradicts_preserved_as_stale_across_versions_and_qualifies_fail_inval
 def test_paths_overlap_compares_path_components(changed, watched, expected):
     from tools.ontology_graph import _paths_overlap
     assert _paths_overlap(changed, watched) is expected
+
+
+def _chain(n: int) -> dict:
+    """n propositions, each supported and qualified, each depending on the next."""
+    rels = [{"type": "DependsOn", "source": f"P{i}", "target": f"P{i + 1}"} for i in range(n - 1)]
+    for i in range(n):
+        rels.append({"type": "Supports", "source": "E", "target": f"P{i}", "assumptions": "a", "method": "m", "version": "v1"})
+        rels.append({"type": "Qualifies", "source": "A", "target": f"P{i}", "domain": "d", "tolerance": "t", "version": "v1"})
+    return {"propositions": [{"id": f"P{i}"} for i in range(n)], "relations": rels,
+            "evidence": [{"id": "E", "locators": ["repo:README.md:1", "repo:README.md:2"]}],
+            "artifacts": [{"id": "A", "locators": ["repo:README.md"]}]}
+
+
+def test_long_dependency_chain_is_evaluated_and_its_cycle_named():
+    graph = _chain(3000)  # deeper than the interpreter's recursion limit
+    validate_graph(graph, ROOT)
+    assert set(evaluate_statuses(graph, {p["id"]: "v1" for p in graph["propositions"]}).values()) == {"VERIFIED"}
+    graph["relations"].append({"type": "DependsOn", "source": "P2", "target": "P0"})
+    with pytest.raises(OntologyGraphError, match="cycle detected: (P0 -> P1 -> P2 -> P0|P1 -> P2 -> P0 -> P1|P2 -> P0 -> P1 -> P2)"):
+        validate_graph(graph, ROOT)
+
+
+def test_each_file_is_read_once(monkeypatch):
+    reads = []
+    real = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda self: reads.append(self) or real(self))
+    validate_graph(_chain(3), ROOT)
+    assert len(reads) == 1

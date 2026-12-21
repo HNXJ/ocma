@@ -85,7 +85,7 @@ Observed in a consumer repository, not constructed (consumer baseline withheld u
 **Science track** ([ocma-research-science/README.md](ocma-research-science/README.md)):
 - **Setup:** Non-NWB dataset $D$ + metadata $M$ + literature $L$ -> `jnwb_convert(D, M)` -> $S_0 = (D_{\mathrm{explore}}, D_{\mathrm{confirm}}, M, L, C, H)$.
 - **Round 0:** $R_0 = f(S_0)$ passes deterministic L1/L2 checks; package $P_0$ sent to $n = 3$ independent reviewers -> $E_0 = (\text{ACCEPT}, \text{REVISE}, \text{ACCEPT})$.
-- **Attack:** reviewer 2 names a violation of kind `rule`: the protocol requires a shuffle control and `analysis.py` has none. Reviewer 3 names one of kind `ontology`: the contrast cannot separate adaptation from expectation.
+- **Attack:** reviewer 2 names a violation of kind `rule`: the protocol requires a shuffle control and `analysis.py` has none. Reviewer 3 names one of kind `definition`: the contrast cannot separate adaptation from expectation.
 - **Defence & ruling:** the author concedes the first and adds the control. The author rebuts the second with the matched-position block that separates the two; a third agent opens the block, finds it, and dismisses the attack. It costs no points.
 - **Update & gate:** $S_1 = U(S_0, R_0, P_0, E_0)$ carries the new control, re-checked by a non-writer, and a preserved null secondary hypothesis -> Round 1 yields unanimous `ACCEPT` (or hits $t = T_{\max}$ and escalates with dissent) -> Step 9 human review of compact frontend digest and decision letter.
 

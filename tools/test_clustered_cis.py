@@ -55,6 +55,11 @@ def test_pass_per_dollar_ratio_needs_positive_costs() -> None:
     np = pytest.importorskip("numpy")
     from tools.compute_clustered_cis import paired_cluster_contrast
 
-    free, paid = {"t": [(1, 0.0, 1.0)]}, {"t": [(1, 0.5, 1.0)]}
-    with pytest.raises(ValueError, match="cost"):
-        paired_cluster_contrast(["t"], free, paid, np.random.default_rng(0), n_draws=10)
+    paid = {"t": [(1, 0.5, 1.0)]}
+    for cost in (0.0, float("nan")):
+        with pytest.raises(ValueError, match="cost"):
+            paired_cluster_contrast(["t"], {"t": [(1, cost, 1.0)]}, paid, np.random.default_rng(0), n_draws=10)
+    never = {"t": [(0, 0.5, 1.0)]}  # the other arm never passes: the ratio is undefined, not a huge number
+    out = paired_cluster_contrast(["t"], paid, never, np.random.default_rng(0), n_draws=10)
+    assert (out["e_agg_ratio"], out["e_agg_ratio_ci95"]) == (None, [None, None])
+    assert out["delta_pass_rate"] == 1.0

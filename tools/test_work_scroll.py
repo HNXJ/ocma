@@ -203,3 +203,9 @@ def test_a_single_string_is_not_a_list_of_references() -> None:
                evidence_refs="a.json")
     with pytest.raises(ValueError, match="evidence_refs"):
         WorkScroll.from_dict(raw)
+
+
+def test_a_path_in_a_single_failure_string_does_not_pass_the_privacy_check() -> None:
+    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="failed", evidence_refs=[])
+    with pytest.raises(ValueError, match="failures"):
+        WorkScroll.from_dict({**raw, "failures": "/home/someone/secret.csv"})

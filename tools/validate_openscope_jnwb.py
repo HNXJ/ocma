@@ -10,8 +10,8 @@ import numpy as np
 from scipy.signal import welch
 import jnwb
 
-OLD_TO_NEW_OFFSET_S = 3.566102131079461  # DANDI 000253 sub-649323 probe-1 clock offset
-SUBJECT = "sub-649323"  # the offset and the session label below hold for this subject only
+SESSION, PROBE = "sub-649323_ses-1232959154", "probe-1"  # DANDI 000253
+OLD_TO_NEW_OFFSET_S = 3.566102131079461  # clock offset of that session and probe only
 
 
 def validate_session(lfp_nwb: Path, ogen_nwb: Path) -> dict[str, object]:
@@ -19,9 +19,9 @@ def validate_session(lfp_nwb: Path, ogen_nwb: Path) -> dict[str, object]:
 
     Array-valued fields of the CSD results are left out of the report.
     """
-    for path in (lfp_nwb, ogen_nwb):
-        if SUBJECT not in path.name:
-            raise ValueError(f"{path.name} is not a {SUBJECT} file; the clock offset would be wrong")
+    for path, needed in ((lfp_nwb, f"{SESSION}_{PROBE}_"), (ogen_nwb, f"{SESSION}_")):
+        if not path.name.startswith(needed):
+            raise ValueError(f"{path.name} does not start with {needed!r}; the clock offset would be wrong")
     with h5py.File(ogen_nwb, "r") as f_og:
         ig = f_og["intervals/init_grating_presentations"]
         st = ig["start_time"][:]
@@ -96,7 +96,7 @@ def validate_session(lfp_nwb: Path, ogen_nwb: Path) -> dict[str, object]:
 
     return {
         "jnwb_version": jnwb.__version__,
-        "session": "sub-649323_ses-1232959154_probe-1",
+        "session": f"{SESSION}_{PROBE}",
         "n_vispm_channels": len(order),
         "pitch_um": 40.0,
         "ordered_locs": ordered_locs,
