@@ -1,38 +1,49 @@
-# `ocma-research` — End-to-End Empirical Research Formation (v2)
+# `ocma-research` — Closed-Loop Research Formation Family (v3)
 
-**Status:** Canonical research workflow formation, v2 (`prospective / empirically unvalidated` end-to-end; upgraded from v1 using cross-project failure evidence from `JaxFNE`, `JNWB`, `OCMA-1/2/3`, `OCMA-P2`, and `OCMA-P3`).
+**Status:** Canonical research workflow family, v3 (`prospective / empirically unvalidated` end-to-end). v3 splits v2 into one shared loop and three tracks (owner ruling, HN, 2026-12-21). The `science` track keeps the v2 Steps 1–4 in substance; `OCMA-P3` evaluates the v2 text as frozen at `ocma@df006a1`. v2 was upgraded from v1 using cross-project failure evidence from `JaxFNE`, `JNWB`, `OCMA-1/2/3`, `OCMA-P2`, and `OCMA-P3`.
 
-`ocma-research` formalizes a closed-loop human–AI empirical research workflow—from raw data, metadata, and literature through tiered verification, provenance-checked packaging, calibrated independent review, a human decision gate, and recursive methodological feedback back into OCMA itself. It composes existing OCMA ontology, `PREE`/`GDSS`, and verification primitives without creating permanent roles, a third primitive formation, or parallel trackers, and preserves all owner-reserved boundaries.
+`ocma-research` formalizes a closed-loop human–AI research workflow: track-specific inputs, tiered verification, provenance-checked packaging, calibrated independent review, a human decision gate, and recursive methodological feedback back into OCMA itself. It composes existing OCMA ontology, `PREE`/`GDSS`, and verification primitives without creating permanent roles, a third primitive formation, or parallel trackers, and preserves all owner-reserved boundaries.
 
-## Formal 10-Step Workflow (v2)
+## Tracks
 
-Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
+| Track | Deliverable and evidence source | Track-specific Steps 1–4 |
+|---|---|---|
+| [`ocma-research-science`](../ocma-research-science/README.md) | New empirical or computational findings from data; the study owns its experimental and analysis design | NWB and physical-invariant gate; explore/confirm data split |
+| [`ocma-research-mathcode`](../ocma-research-mathcode/README.md) | Verified mathematics and scientific code: derivations, proofs, algorithms, repository and package expansion, optimization | Pinned environment and green baseline; held-out workloads; oracle-based correctness |
+| [`ocma-research-literature`](../ocma-research-literature/README.md) | Review and interpretation of published work: literature reviews, systematic reviews, meta-analyses, meta-studies; no experiment of its own | Frozen protocol; retrieval provenance; synthesis robustness and certainty grades |
 
-1. **Inputs.** Assemble $(D, M, L)$ with explicit provenance, commit/asset versions, and declared study scope.
-2. **Standardization & physical-invariant gate.** If $D$ is not in Neurodata Without Borders (NWB) format, run the `JNWB` conversion pipeline:
-   $$D \leftarrow \mathrm{jnwb\_convert}(D, M).$$
-   Verify physical units, sampling rates, clock alignment (e.g., LFP-vs-spike offsets), numerical precision (e.g., float32/TF32 vs. float64), and schema completeness; emit explicit `UNASSESSABLE:<CODE>` rather than silent coercion.
-3. **State initialization & budget reservation.** Agents read $(L, M)$, inspect $D$, and propose candidate methods and statistical tests $C$ together with candidate hypotheses $H$, forming initial state
-   $$S_0 = (D, M, L, C, H),$$
-   partitioning $D = (D_{\mathrm{explore}}, D_{\mathrm{confirm}})$ (by held-out sessions, subjects, or seeds) whenever confirmatory inference is planned, and reserving fail-closed 3-channel cost/resource bounds (requests, metered credits, USD overage, plus host compute ceilings) before dispatch.
-4. **Tiered analysis & verification.** Given current state $S_t$, run analysis, exploration, and tiered verification to produce results
+**Track selection.** Choose by where the evidence comes from: new data or new analysis -> `science`; a mathematical result or code artifact whose correctness is the claim -> `mathcode`; published work only -> `literature`. One block runs one track. A mixed study is split at Step 3 into linked sub-studies, one track each: a package feature that a science study needs runs as a `mathcode` block whose verified release candidate becomes a `science` input; a review that re-analyzes shared raw data runs that re-analysis in `science`.
+
+## Shared 10-Step Loop (v3)
+
+Each track defines Steps 1–4; Steps 5–10 are shared and stated here once.
+
+1. **Inputs** (track). Assemble the track's inputs with explicit provenance, commit/asset versions, and declared study scope.
+2. **Standardization & invariant gate** (track). Bring inputs to the track's standard form and check its invariants; emit explicit `UNASSESSABLE:<CODE>` rather than silent coercion.
+3. **State initialization & budget reservation** (track). Form the initial state $S_0$ (inputs, candidate methods, candidate claims $H$); fix the held-out acceptance set, as the track's Step 3 defines it (for `science`, whenever confirmatory inference is planned), before any outcome-informed work; and reserve fail-closed 3-channel cost/resource bounds (requests, metered credits, USD overage, plus host compute ceilings) before dispatch.
+4. **Tiered analysis & verification** (track). Given current state $S_t$, produce results
    $$R_t = f(S_t),$$
-   strictly separating verification levels **L1** (operational execution + physical invariants), **L2** (deterministic rerun + synthetic/analytical recovery, `L2-ORACLE` vs. `L2-INTERNAL`), and **L3** (authentic full-scale held-out scientific criteria; distinct from `artifacts/agents.md` evidence classes). Prefer lean single-pass verified execution by default; escalate formation complexity only when marginal value is evidenced. Calibrate any automated judge or falsifier on authentic-scale packets, never toy stubs.
-5. **Provenance audit & frontend packaging.** Before review, run a pre-review claim-to-receipt provenance check covering arm definitions, denominators, clustering units, power provenance, and any outcome-informed amendments. Apply a **frontend hygiene filter** so `Main` uses plain scientific prose (no internal `ledger`, `receipt`, or raw file-path jargon) while preserving every negative and null result; place tables, specs, and receipts in Supplement/Appendix to compose
+   strictly separating three verification levels, each instantiated by the track (distinct from `artifacts/agents.md` evidence classes):
+   - **L1:** operational execution plus the track's invariants.
+   - **L2:** deterministic rerun plus recovery of known answers, `L2-ORACLE` (independent ground truth) vs. `L2-INTERNAL` (self-consistency only).
+   - **L3:** authentic full-scale criteria on the held-out set fixed at Step 3.
+
+   Prefer lean single-pass verified execution by default; escalate formation complexity only when marginal value is evidenced. Calibrate any automated judge or falsifier on authentic-scale packets, never toy stubs.
+5. **Provenance audit & frontend packaging.** Before review, run a pre-review claim-to-receipt provenance check covering arm definitions, denominators, clustering units, power provenance, any outcome-informed amendments, and the track's own provenance items. Apply a **frontend hygiene filter** so `Main` uses plain scientific prose (no internal `ledger`, `receipt`, or raw file-path jargon) while preserving every negative and null result; place tables, specs, and receipts in Supplement/Appendix (track-specific contents) to compose
    $$P_t = (\text{Main}, \text{Supplement}, \text{Appendix}, \text{Letter to Reviewers}).$$
 6. **Calibrated independent peer review.** $n$ independent non-writer reviewer agents (e.g., $n = 3$) evaluate $P_t$ blindly to each other and return structured evaluations
    $$E_t = (e_1, \dots, e_n)$$
-   anchored to ontology criteria, verifiable evidence locators, and the calibrated `20-20-20-20-20` rubric ([../../method/review_rubric.md](../../method/review_rubric.md): `86–90` landmark parity, `>= 90` airtight methodology, `< 75` flawed/major revision). Prospectively, reviewers also report the orthogonal diagnostic vector $\mathcal{Q} = (V, E, C)$ plus **Communication** defined canonically in `method/review_rubric.md` (noncompensatory validity gate $V$; uncalibrated $E$ and established $C$, distinct from potential contribution; no new numerical thresholds prior to calibration).
+   anchored to ontology criteria, verifiable evidence locators, the calibrated `20-20-20-20-20` rubric ([../../method/review_rubric.md](../../method/review_rubric.md): `86–90` landmark parity, `>= 90` airtight methodology, `< 75` flawed/major revision) for manuscript-type packages, and the track's added review checks. Prospectively, reviewers also report the orthogonal diagnostic vector $\mathcal{Q} = (V, E, C)$ plus **Communication** defined canonically in `method/review_rubric.md` (noncompensatory validity gate $V$; uncalibrated $E$ and established $C$, distinct from potential contribution; no new numerical thresholds prior to calibration).
 7. **Fact-checked state update.** Fact-check every reviewer objection against primary receipts before adopting it (reviewers also make factual errors; reject false critiques explicitly with evidence in the response letter), and update
    $$S_{t+1} = U(S_t, R_t, P_t, E_t),$$
    preserving all failed, null, and superseded hypotheses together with iteration history.
-8. **Bounded internal acceptance & scope-coherence gate.** If all $n$ reviewers in $E_t$ return unanimous unconditional `ACCEPT` at or above the study's declared threshold (e.g., `>= 86` landmark parity or `>= 90` airtight methodology in `method/review_rubric.md`), proceed to Step 9; otherwise, if $t + 1 < T_{\max}$ and budget remains, increment $t \leftarrow t + 1$ and return to Step 4. When weak evidence drives failure, identify the information deficit and prefer a discriminating experiment over default claim narrowing when feasible; claim narrowing remains appropriate when stronger evidence is unavailable or prohibitively expensive, without inflating $E$ or $C$. If $t + 1 = T_{\max}$ or the budget ceiling is reached, escalate directly to Step 9 with a structured dissent summary. If `>= 2` rounds keep exposing fresh boundary-claim defects across bundled sub-studies without score convergence, escalate early to Step 9 with a **Scope-Split / Decoupling** recommendation alongside the dissent summary.
-9. **Human decision gate.** Human reviewer(s) inspect the compact frontend digest and decision letter (including dissent and any scope-split options). If accepted (including as a preserved negative/null result), finalize or advance to publication; otherwise update $S_{t+1}$ with the human ruling, verify remaining budget, increment $t \leftarrow t + 1$, and return to Step 4.
-10. **Methodological feedback (OCMA improves OCMA).** Regardless of whether Step 9 ends in acceptance, revision, or a preserved negative result, record a concise **Block-End Evaluation-Integrity Record** in existing `artifacts/memory.md` (or `artifacts/open_stack.md` when unresolved; never a parallel tracker) and distill recurring, evidence-backed workflow failures into a bounded methodological delta—with an explicit falsifier and negative control—to update OCMA's own formations, rubrics, or validators.
+8. **Bounded internal acceptance & scope-coherence gate.** If all $n$ reviewers in $E_t$ return unanimous unconditional `ACCEPT` at or above the study's declared threshold (e.g., `>= 86` landmark parity or `>= 90` airtight methodology in `method/review_rubric.md`, or the track's declared acceptance checks for packages without a manuscript), proceed to Step 9; otherwise, if $t + 1 < T_{\max}$ and budget remains, increment $t \leftarrow t + 1$ and return to Step 4. When weak evidence drives failure, identify the information deficit and prefer a discriminating experiment over default claim narrowing when feasible; claim narrowing remains appropriate when stronger evidence is unavailable or prohibitively expensive, without inflating $E$ or $C$. If $t + 1 = T_{\max}$ or the budget ceiling is reached, escalate directly to Step 9 with a structured dissent summary. If `>= 2` rounds keep exposing fresh boundary-claim defects across bundled sub-studies without score convergence, escalate early to Step 9 with a **Scope-Split / Decoupling** recommendation alongside the dissent summary.
+9. **Human decision gate.** Human reviewer(s) inspect the compact frontend digest and decision letter (including dissent and any scope-split options). If accepted (including as a preserved negative/null result), finalize or advance to publication; otherwise update $S_{t+1}$ with the human ruling, verify remaining budget, increment $t \leftarrow t + 1$, and return to Step 4. Default-branch pushes, tags, releases, and publication stay owner-reserved.
+10. **Methodological feedback (OCMA improves OCMA).** Regardless of whether Step 9 ends in acceptance, revision, or a preserved negative result, record a concise **Block-End Evaluation-Integrity Record** in existing `artifacts/memory.md` (or `artifacts/open_stack.md` when unresolved; never a parallel tracker) and distill recurring, evidence-backed workflow failures into a bounded methodological delta—with an explicit falsifier and negative control—to update OCMA's own formations, tracks, rubrics, or validators.
 
 ## Block-End Evaluation-Integrity Record (Dynamic-Yet-Slow Adaptation)
 
-At the end of every `ocma-research` block, log any observed incidence of OCMA evaluation or methodology failure with concrete locators (`path:line` or receipt ID):
+At the end of every `ocma-research` block, in any track, log any observed incidence of OCMA evaluation or methodology failure with concrete locators (`path:line` or receipt ID):
 - **Score/reward hacking:** optimizing to satisfy a rubric score, reviewer wording, or gate without improving underlying scientific validity.
 - **Goodhart's law:** a proxy metric or rubric clause losing construct validity once directly targeted.
 - **Score corruption:** rubric drift, prompt/data leakage, non-independent review contamination, or ungrounded score inflation.
@@ -57,6 +68,8 @@ At the end of every `ocma-research` block, log any observed incidence of OCMA ev
 | Literalist rubric fragility / unstable evaluation | `OCMA-P3` `Gate 4 v2.0` Stage A `SMK-02` (`PHASE0_INTERIM_CHECKPOINT.md` §6: unconditional BH-FDR clause rejected clean single-endpoint Archetype C) | Block-End Evaluation-Integrity Record + dynamic-yet-slow rubric maintenance (`Amendment v2.2`) |
 | Claim-narrowing inflation / compensatory scores | Authentic empirical re-analysis self-review (claim narrowing repaired `V` to `ACCEPT` without altering modest `E` or bounded `C`) | Prospective orthogonal $\mathcal{Q}=(V,E,C)$ + Communication diagnostic (`method/review_rubric.md`) & block-end advancement classification (Step 10) |
 
+The v2 → v3 split rests on the tracks' different evidence sources and verification ladders, not on a measured gain.
+
 ## Empirical Qualification
 
-`ocma-research` v2 is **prospective and empirically unvalidated** end-to-end. Its empirical replication leg is evaluated prospectively in `OCMA-P3` (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`). Preserve this qualification until controlled prospective trials establish end-to-end effectiveness.
+`ocma-research` v3 is **prospective and empirically unvalidated** end-to-end in every track. The `science` track's empirical replication leg is evaluated prospectively in `OCMA-P3` (`paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`, v2 text at `ocma@df006a1`); the `mathcode` and `literature` tracks have no prospective evaluation yet. Preserve this qualification until controlled prospective trials establish end-to-end effectiveness.

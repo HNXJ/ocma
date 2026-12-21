@@ -80,7 +80,17 @@ Observed in a consumer repository, not constructed (consumer baseline withheld u
   3. *Execute & Verify (`PREE`):* Applied red-first tests + fail-closed fixes, rebuilt the 5-page PDF, archived the superseded brief, preserved `OWNER_HELD` `fact_stack.md`/`goal_stack.md`, and passed all local gates (`367 + 86` passed, `PASS`).
 - **Quality-calibrated convergence:** An already-clean figure source file received `0` edits (`No-op stop rule`).
 
-## 7. `ocma-research` Bounded Empirical Loop ([ocma-research/README.md](ocma-research/README.md))
+## 7. `ocma-research` Bounded Loops ([ocma-research/README.md](ocma-research/README.md))
+
+**Science track** ([ocma-research-science/README.md](ocma-research-science/README.md)):
 - **Setup:** Non-NWB dataset $D$ + metadata $M$ + literature $L$ -> `jnwb_convert(D, M)` -> $S_0 = (D_{\mathrm{explore}}, D_{\mathrm{confirm}}, M, L, C, H)$.
 - **Round 0:** $R_0 = f(S_0)$ passes deterministic L1/L2 checks; package $P_0$ sent to $n = 3$ independent reviewers -> $E_0 = (\text{ACCEPT}, \text{REVISE}, \text{ACCEPT})$.
 - **Update & gate:** $S_1 = U(S_0, R_0, P_0, E_0)$ addresses the missing shuffle control while preserving a null secondary hypothesis -> Round 1 yields unanimous `ACCEPT` (or hits $t = T_{\max}$ and escalates with dissent) -> Step 9 human review of compact frontend digest and decision letter.
+
+**Mathcode track** ([ocma-research-mathcode/README.md](ocma-research-mathcode/README.md); numbers illustrative):
+- **Setup:** Speed up an ODE integrator in package $K$ at a pinned commit; baseline suite green; precision policy float64; $T_{\mathrm{held}}$ = three full-scale network workloads never used for tuning.
+- **Verification:** L1 suite green, public API unchanged; L2 convergence order and a manufactured solution match within tolerance; L3 on $T_{\mathrm{held}}$ reports `1.8×` (95% CI over 10 runs, compile time separate) with no accuracy change, and a downstream suite passes -> reviewers' NaN-input test exposes a guard gap -> fixed from a failing test -> unanimous `ACCEPT` -> release stays with the owner.
+
+**Literature track** ([ocma-research-literature/README.md](ocma-research-literature/README.md); numbers illustrative):
+- **Setup:** Question $Q$ + protocol $\Pi$ frozen at a commit; seed papers and a 20% duplicate-extraction subset fixed before screening.
+- **Verification:** L1 finds one reference that does not support its claim -> removed; L2 $\kappa = 0.81$ on the subset; L3 leave-one-out flips one conclusion -> its certainty is graded low and Main says so -> Step 9 human review.

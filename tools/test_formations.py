@@ -191,10 +191,7 @@ def test_ocma_research_structure_and_index():
     spec = spec_path.read_text(encoding="utf-8")
     for token in (
         "ocma-research",
-        "jnwb\\_convert",
         "S_0",
-        "D_{\\mathrm{explore}}",
-        "D_{\\mathrm{confirm}}",
         "T_{\\max}",
         "prospective",
         "unvalidated",
@@ -202,6 +199,7 @@ def test_ocma_research_structure_and_index():
         "L1",
         "L2",
         "L3",
+        "L2-ORACLE",
         "review_rubric.md",
         "Scope-Split",
         "Methodological feedback",
@@ -211,6 +209,25 @@ def test_ocma_research_structure_and_index():
         "Unstable evaluations",
         "dynamically yet slowly",
         "never a parallel tracker",
+        *(f"../{track}/README.md" for track in RESEARCH_TRACKS),
     ):
         assert token in spec, f"Missing required token in ocma-research spec: {token}"
+
+
+RESEARCH_TRACKS = {
+    "ocma-research-science": ("jnwb\\_convert", "D_{\\mathrm{explore}}", "D_{\\mathrm{confirm}}"),
+    "ocma-research-mathcode": ("T_{\\mathrm{held}}", "float64", "public API", "failing test", "owner-reserved"),
+    "ocma-research-literature": ("\\Pi", "retraction", "Cohen", "certainty", "no experiment"),
+}
+
+
+def test_ocma_research_tracks_structure_and_index():
+    for track, track_tokens in RESEARCH_TRACKS.items():
+        spec_path = FORMATIONS / track / "README.md"
+        assert spec_path.is_file(), f"Missing formations/{track}/README.md"
+        for doc_rel in ("formations/README.md", "artifacts/agents.md"):
+            assert f"{track}/README.md" in _read(doc_rel), f"Missing {track} index ref in {doc_rel}"
+        spec = spec_path.read_text(encoding="utf-8")
+        for token in ("../ocma-research/README.md", "S_0", "L1", "L2", "L3", "UNASSESSABLE", "prospective", *track_tokens):
+            assert token in spec, f"Missing required token in {track} spec: {token}"
 
