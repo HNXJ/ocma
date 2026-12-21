@@ -31,24 +31,35 @@ SEALED_EXPERIMENT_FOLDERS = ("ocma-xpree-xgdss", "ocma-adaptive-routing", "ocma-
 CATEGORIES = ("ocma-research", "ocma-tournament-", "ocma-aux-")
 
 
+def _category(name: str) -> str | None:
+    if name in SEALED_EXPERIMENT_FOLDERS:
+        return "ocma-aux-"
+    return next((c for c in CATEGORIES if name.startswith(c)), None)
+
+
+def _category_sections(index_text: str) -> dict[str, str]:
+    """Index text under each category heading, in order; the last ends at the Reference heading."""
+    headings = [f"### `{c}*`" if c.endswith("-") else f"### `{c}-*`" for c in CATEGORIES]
+    bounds = [index_text.find(h) for h in headings] + [index_text.find("### Reference")]
+    assert all(b >= 0 for b in bounds) and bounds == sorted(bounds), f"Category headings missing or out of order: {headings}"
+    return {c: index_text[bounds[i]:bounds[i + 1]] for i, c in enumerate(CATEGORIES)}
+
+
 def test_formation_categories():
     index_text = _read("formations/README.md")
     readme_text = _read("README.md")
+    sections = _category_sections(index_text)
     folders = sorted(p.name for p in FORMATIONS.iterdir() if p.is_dir())
     for name in folders:
-        assert name.startswith(CATEGORIES) or name in SEALED_EXPERIMENT_FOLDERS, f"Uncategorized formation: {name}"
+        category = _category(name)
+        assert category, f"Uncategorized formation: {name}"
         assert (FORMATIONS / name / "README.md").is_file(), f"Missing formations/{name}/README.md"
-        assert f"{name}/README.md" in index_text, f"Formation not indexed: {name}"
-    loose = sorted(p.name for p in FORMATIONS.glob("*.md"))
-    assert loose == ["EXAMPLES.md", "README.md"], f"Loose formation files: {loose}"
+        listed_in = [c for c, text in sections.items() if f"]({name}/README.md)" in text]
+        assert listed_in == [category], f"{name} is listed under {listed_in}, expected [{category!r}]"
+    files = sorted(p.name for p in FORMATIONS.iterdir() if not p.is_dir())
+    assert files == ["EXAMPLES.md", "README.md"], f"Loose files in formations/: {files}"
     for old in ("ocma-pree", "ocma-gdss", "ADAPTIVE_HORIZON.md", "WORK_SCROLL.md"):
         assert not (FORMATIONS / old).exists(), f"Pre-category path still present: formations/{old}"
-    headings = [f"### `{c}*`" if c.endswith("-") else f"### `{c}-*`" for c in CATEGORIES]
-    positions = [index_text.find(h) for h in headings]
-    assert all(p >= 0 for p in positions) and positions == sorted(positions), f"Category headings missing or out of order: {headings}"
-    aux_section = index_text[positions[2]:index_text.find("## Shared Adaptive Block Transition Contract")]
-    for name in SEALED_EXPERIMENT_FOLDERS:
-        assert f"{name}/README.md" in aux_section, f"Sealed experiment formation not listed under ocma-aux-*: {name}"
     for c in ("ocma-research-*", "ocma-tournament-*", "ocma-aux-*"):
         assert c in readme_text, f"Category missing from README.md: {c}"
 

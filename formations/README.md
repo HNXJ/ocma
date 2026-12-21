@@ -39,7 +39,7 @@ Formations fall into three categories:
 | [ocma-adaptive-routing/README.md](ocma-adaptive-routing/README.md) | **OCMA-2 Adaptive Routing:** Calibrated canonical `W8` + prospective complexity routing (`R_adapt` vs `A2`, `D0`, `D2*`, `OCMA-2` basis) | Completed B6 (`FALSIFIED_QUALITY`; archived) |
 | [ocma-evidence-escalation/README.md](ocma-evidence-escalation/README.md) | **OCMA-3 Evidence-Conditioned Escalation:** `A2` default + deterministic verification + targeted `Critique -> repair -> verify` vs `A2` and `A2_retry_k` | `PROPOSED_PRE_QUALIFICATION / DO_NOT_EXECUTE` (`Probe v6`, `Exp A/B`, `Exp C` completed; `Exp D` held) |
 
-The last three keep their original folder names: they were the formations under test in `OCMA-1`, `OCMA-2`, and `OCMA-3`, and sealed protocols and archived evidence cite those paths. `ocma-aux-pree`, `ocma-aux-gdss`, `ocma-aux-adaptive-horizon`, and `ocma-aux-work-scroll` were `ocma-pree`, `ocma-gdss`, `ADAPTIVE_HORIZON.md`, and `WORK_SCROLL.md` before 2026-12-21; archived records use the earlier names.
+The last three keep their original folder names: they were the formations under test in `OCMA-1`, `OCMA-2`, and `OCMA-3`, and sealed protocols and archived evidence cite those paths; the `ocma-xpree-xgdss` README received name and link updates only. `ocma-aux-pree`, `ocma-aux-gdss`, `ocma-aux-adaptive-horizon`, and `ocma-aux-work-scroll` were `ocma-pree`, `ocma-gdss`, `ADAPTIVE_HORIZON.md`, and `WORK_SCROLL.md` before 2026-12-21; archived records use the earlier names.
 
 ### Reference
 
