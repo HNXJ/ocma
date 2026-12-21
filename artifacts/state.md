@@ -1,8 +1,8 @@
 # state
 
-Stamp: ocma@dev@b1af5b5 · 2026-12-21 (formation category regroup on `dev`, `v0.1.0` release candidate; `main` still at `af58b4f`). Previous stamp ocma@main@af58b4f · 2026-12-21 (`main` fast-forwarded `e3aa933..af58b4f` on HN's word "push ocma dev to main", 2026-12-21; full suite at `af58b4f` in a clean clone `198 passed, 2 skipped`, `check_config.py` clean). GitHub Release / tag `v0.1.0` not cut: still awaiting owner authorization. Previous stamp ocma@dev@31f6332 · 2026-12-20 (`v0.1.0` Zenodo RC remediation complete; restored SHA-256-sealed `formations/ocma-adaptive-routing/EVAL_PROTOCOL.md` verbatim for `B5_SEAL_MANIFEST.json`, cleaned 2 dangling filenames in `evidence/`; `OCMA-P3` `Phase 0` running independently)
+Stamp: ocma@main@bc0830a · 2026-12-21 (`main` fast-forwarded `af58b4f..bc0830a` and annotated tag `v0.1.0` (`427c960` -> `bc0830a`) pushed on HN's per-SHA word "Yes, release bc0830a", 2026-12-21, keeping `CITATION.cff`/`.zenodo.json` author and public history as is; full suite at `bc0830a` `199 passed, 2 skipped`, `check_config.py` clean, hygiene `ACCEPT`. GitHub Release `v0.1.0` not yet created: the repository's active Zenodo `release` webhook would mint a DOI; held for HN). Previous stamp ocma@dev@b1af5b5 · 2026-12-21 (formation category regroup on `dev`, `v0.1.0` release candidate; `main` at `af58b4f`)
 
-Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-20`): public `HNXJ/ocma` `v0.1.0` release candidate preparation; `OCMA-P3` `Phase 0` running independently.
+Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-21`): public `HNXJ/ocma` `v0.1.0` on `main` and tagged, GitHub Release pending; `OCMA-P3` `Phase 0` running independently.
 
 CI: none; push gate = local suite + independent review.
 
@@ -28,5 +28,5 @@ CI: none; push gate = local suite + independent review.
 
 ## Next action
 
-- Complete second adversarial full-tree audit for `HNXJ/ocma` `v0.1.0` Zenodo release candidate (now the `dev` tip carrying the formation regroup), then await maintainer exact-SHA authorization for `main` promotion and GitHub Release `v0.1.0`; `CITATION.cff` `date-released` must equal the release date.
+- On HN's word, create GitHub Release `v0.1.0` from the existing tag (fires the Zenodo webhook: DOI); `CITATION.cff` `date-released: 2026-12-21` must equal the release date, else bump in a follow-up release.
 - Complete `OCMA-P3` `Phase 0` (`M0–M3`, `<= $55.00`) and independent `Gate 6` audit before proceeding to `Phase 1` (`n=6`, `<= $240.00`).
