@@ -74,7 +74,7 @@ if (args.mode === 'work') {
       (t) => agent(`You are a ${C.id} worker. Work only in ${t.clone}; never touch ${REPO}; do not commit, push, branch or stash. Packet:\n${t.packet}\n\nEnd with a report: RESULT / CHANGES (paths) / COMMANDS with summary lines / OPEN, claims marked observed or inferred.`,
         opts(`work:${t.id}`, 'Work')),
       (report, t) => parallel(Array.from({ length: S }, (_, k) => () =>
-        agent(`You are ${C.id} scorer ${k + 1} for task ${t.id}. Read ${OCMA}/method/work_ontology.md and ${OCMA}/${C.ontology.core}; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\n${t.packet}\n\nWorker report:\n${report}\n\nInspect the diff with git -C ${t.clone} diff and the cited files; re-run the acceptance command only if it takes under 2 minutes, else score "Gate rerun" null. Edit nothing. Return one unit with unit = "${t.id}".`,
+        agent(`You are ${C.id} scorer ${k + 1} for task ${t.id}. Read ${OCMA}/method/work_ontology.md and ${OCMA}/${C.ontology.core}; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. A score below 1 names what the result violates: the packet, a rule, or its own report; an objection that breaks no rule goes in notes and costs nothing. You gain nothing by approving or by objecting. Packet:\n${t.packet}\n\nWorker report:\n${report}\n\nInspect the diff with git -C ${t.clone} diff and the cited files; re-run the acceptance command only if it takes under 2 minutes, else score "Gate rerun" null. Edit nothing. Return one unit with unit = "${t.id}".`,
           opts(`score:${t.id}:${k + 1}`, 'Score', schema))))
         .then(scores => ({ task: t.id, report, scores })),
     )

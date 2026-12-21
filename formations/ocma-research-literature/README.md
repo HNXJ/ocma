@@ -2,7 +2,7 @@
 
 **Status:** Track of [`ocma-research`](../ocma-research/README.md) v3, new in v3. `prospective / empirically unvalidated`; no prospective evaluation yet.
 
-**Scope.** Work that reviews, integrates, and interprets published research: narrative and systematic reviews, meta-analyses, meta-studies (e.g., of methods, reporting, or reproducibility across a field), and theory integration. The study runs no experiment of its own and collects no new data: its evidence is the published record, and its contribution is a verified synthesis and a calibrated interpretation. A re-analysis of shared raw data runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop-v3).
+**Scope.** Work that reviews, integrates, and interprets published research: narrative and systematic reviews, meta-analyses, meta-studies (e.g., of methods, reporting, or reproducibility across a field), and theory integration. The study runs no experiment of its own and collects no new data: its evidence is the published record, and its contribution is a verified synthesis and a calibrated interpretation: the pattern a chosen set of studies shares, digested so that a reader learns something no single study says. A list of reports, one after another, is not a review. A re-analysis of shared raw data runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop-v3).
 
 Let $Q$ denote the review question, $\Pi$ the protocol, and $L$ the candidate sources.
 
@@ -22,6 +22,15 @@ Let $Q$ denote the review question, $\Pi$ the protocol, and $L$ the candidate so
 
 **Packaging (Step 5).** Main: plain-prose synthesis and interpretation with certainty grades. Supplement: study-flow diagram (records found, screened, included, with exclusion reasons), extraction, risk-of-bias, and certainty tables. Appendix: search strings, protocol amendments, receipts.
 
-**Review (Step 6).** Reviewers add four checks: search completeness (missing key work), selection bias, citation accuracy, and interpretation that outruns the evidence.
+**What reviewers attack (Step 6; rubric Track B).** The score's weight sits elsewhere than in `science`: on relevance, integration, organization, and message.
+
+- **Relevance and importance:** the question does not matter to the field, or the review does not say why it does.
+- **Selection:** key work is missing (search completeness), or studies were chosen for their answer (selection bias).
+- **Integration:** studies are reported one by one; the shared pattern, the disagreements, and their likely causes are not drawn out.
+- **Organization and message:** the reader cannot say in one sentence what the review shows; the order follows the search, not the argument.
+- **Accuracy and reach:** a citation does not say what it is cited for; an interpretation outruns the evidence.
+- **Novelty:** an earlier review already says this. The novelty expected is of the synthesis, not of data.
+
+The author defends the choices with the protocol $\Pi$ and with source locators.
 
 **Basis.** `OCMA-P1` (`paper/ocma-p1/README.md`; *Scientific Reports* 2026) evaluated ontology-constrained LLM scoring of 31 published predictive-processing papers (`paper/main.md`). Citations that do not resolve or do not support the cited claim are a widely reported failure of LLM-written text, not yet measured in OCMA; hence the L1 resolution check.

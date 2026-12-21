@@ -20,7 +20,7 @@ Improve verified goal advancement per total resource cost while preserving corre
 ## Execution modes
 
 - **G, Ground:** Inspect active goals, roadmap/control stacks, repository architecture, existing evidence, and measured cost or latency drivers.
-- **D, Diagnose:** Proactively discover and diagnose concrete, evidenced structural failures (without waiting for owner-reported defects and without manufacturing busywork; including goal tripping when an incomplete objective has an empty `todo_stack.md`) in four classes:
+- **D, Diagnose:** Proactively discover and diagnose concrete, evidenced structural failures (without waiting for owner-reported defects and without manufacturing busywork; including goal tripping when an incomplete objective has an empty `todo_stack.md`), each stated as a violation of a named goal, rule, or step of logic that its owner may rebut, in four classes:
   - *Overflow:* excess computation, redundant testing, excessive questioning, premature abstraction, or unnecessary coordination.
   - *Underflow:* insufficient evidence, missing verification coverage, unimplemented guards, or unpinned baselines.
   - *Drift:* divergence between goals, specifications, governance rules, code, or receipts.

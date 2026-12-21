@@ -1,6 +1,11 @@
 # OCMA Calibrated Scientific Review Rubric (`/100`)
 
-Standard `20-20-20-20-20` scoring rubric for independent scientific manuscript review (used in Step 6 of [formations/ocma-research/README.md](../formations/ocma-research/README.md) and standalone reviews).
+Standard `20-20-20-20-20` scoring rubric for independent review of a study, a synthesis, or a body of mathematics or code (used in Steps 6–8 of [formations/ocma-research/README.md](../formations/ocma-research/README.md) and standalone reviews). Tracks A and B are calibrated on published papers; Track C is not calibrated yet.
+
+## What the Score Means
+- **`100`:** no violation and no limit worth naming; let it go. **`0`:** the work establishes nothing. The score judges the work against its objectives, not the venue it might appear in.
+- **Every point lost has a reason:** an upheld or open violation ([ontology_core.md](ontology_core.md), "Violations, attack, and defence"), or a stated limit of scope, novelty, or reach that breaks no rule. A dismissed attack costs nothing, and neither does a preference.
+- **Honest in both directions:** do not soften an upheld violation, and do not look for complaints to fill a review. Score alone first; after the rulings, change a score only where a defence or a ruling gives a reason, never to match other reviewers.
 
 ## Strict Isolation (Blinded PDF-Only Panels)
 - Evaluate strictly on the manuscript provided; do not use web search, citation counts, journal prestige, or post-publication history.
@@ -27,19 +32,29 @@ Standard `20-20-20-20-20` scoring rubric for independent scientific manuscript r
 
 ## Rubrics (`20-20-20-20-20`)
 
-| Axis (`/20`) | Track A — Research / Methods / Modeling | Track B — Review / Perspective / Synthesis |
-|---|---|---|
-| 1 | Quality of Introduction & Literature Review | Quality of Introduction & Literature Review |
-| 2 | Quality of Methods | Quality of Selected Studies & Arguments |
-| 3 | Quality of Results | Quality of Meta-Study or Synthesis/Analysis |
-| 4 | Quality of Text (clarity, tone, vocabulary, figures, message density) | Quality of Text (clarity, tone, vocabulary, figures, message density) |
-| 5 | Quality of Work's Contribution to Science | Quality of Work's Contribution to Science |
+| Axis (`/20`) | Track A — Research / Methods / Modeling | Track B — Review / Perspective / Synthesis | Track C — Mathematics / Code |
+|---|---|---|---|
+| 1 | Quality of Introduction & Literature Review | Quality of Introduction & Literature Review | Correctness |
+| 2 | Quality of Methods | Quality of Selected Studies & Arguments | Concept & Generality |
+| 3 | Quality of Results | Quality of Meta-Study or Synthesis/Analysis | Optimality |
+| 4 | Quality of Text (clarity, tone, vocabulary, figures, message density) | Quality of Text (clarity, tone, vocabulary, figures, message density) | Clarity (notation, structure, interface, documentation, tests a reader can rerun) |
+| 5 | Quality of Work's Contribution to Science | Quality of Work's Contribution to Science | Novelty & Use |
+
+`ocma-research-science` uses Track A, `ocma-research-literature` Track B, and `ocma-research-mathcode` Track C. What a reviewer attacks on each axis:
+
+- **Track A, the study** (a paper is only its report): does the background lead to the hypotheses and assumptions (1); can the paradigm, design, data, and analysis tell the hypotheses apart (2); were tests run as declared and exploration labelled as exploration, with nulls kept (3); does the interpretation stay inside the results (3, 5)?
+- **Track B, the synthesis:** is the question relevant and its literature covered (1); were studies chosen by a stated rule rather than for their answer (2); does it find the pattern the studies share, or only report them one after another (3); is it organized around a clear message (4); is that message important and new (5)?
+- **Track C, the mathematics or code:** is every step, unit, and edge case right (1); is the idea right, and does it hold beyond the cases tried (2); could the same result be had with lower complexity, fewer assumptions, or less code (3); can someone else read and check it (4); is it new and useful, or a known result in another form (5)? Axis 5 scores use alone when the work is maintenance that claims no novelty.
+
+An optimality attack names the better method and shows it: a complexity argument or a benchmark on named inputs, with accuracy unchanged. "This could be faster" is a preference.
 
 ## Empirical PDF-Only Calibration Thresholds
 Calibrated across `n = 63` strict PDF-only high-effort reviews on 6 published neuroscience landmarks (`Deistler 2025`, `Kriegeskorte 2009`, `Mendoza-Halliday 2024`, `Kopell 2000`, `Miller 2018`, `Bastos 2012`; Round 3 mean `87.5`, range `83–91`, `0/18 > 95`) plus 1 planted-defect negative control (`12–16/100`):
 - **`>= 90 / 100`:** Airtight methodology parity (e.g., `Kriegeskorte 2009`: `91 / 90 / 91`).
 - **`86–90 / 100`:** Landmark parity under strict PDF-only review.
 - **`< 75 / 100`:** Material revision or flawed work (negative control: `16 / 12 / 14`).
+
+These thresholds were measured on single-pass reviews of Track A and B papers, before the attack-and-defence rounds were written down. They have not been re-measured with a defence, and they do not transfer to Track C, which is accepted on its track's declared checks.
 
 ## Prospective Multidimensional Diagnostic Evaluation (Uncalibrated)
 

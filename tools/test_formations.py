@@ -248,6 +248,9 @@ def test_ocma_research_structure_and_index():
         "Unstable evaluations",
         "dynamically yet slowly",
         "never a parallel tracker",
+        "upheld, dismissed, or open",
+        "re-checked by a non-writer",
+        "No violation found",
         *(f"../{track}/README.md" for track in RESEARCH_TRACKS),
     ):
         assert token in spec, f"Missing required token in ocma-research spec: {token}"
@@ -267,6 +270,20 @@ def test_ocma_research_tracks_structure_and_index():
         for doc_rel in ("formations/README.md", "artifacts/agents.md"):
             assert f"{track}/README.md" in _read(doc_rel), f"Missing {track} index ref in {doc_rel}"
         spec = spec_path.read_text(encoding="utf-8")
-        for token in ("../ocma-research/README.md", "S_0", "L1", "L2", "L3", "UNASSESSABLE", "prospective", *track_tokens):
+        for token in ("../ocma-research/README.md", "S_0", "L1", "L2", "L3", "UNASSESSABLE", "prospective", "What reviewers attack", *track_tokens):
             assert token in spec, f"Missing required token in {track} spec: {token}"
 
+
+def test_attack_and_defence_shared_by_every_category():
+    core = _read("method/ontology_core.md")
+    section = core[core.index("## Violations, attack, and defence"):core.index("## Critique properties")]
+    for token in ("**Attack.**", "**Defence.**", "**Ruling.**", "**Re-check.**", "**Score.**", "**Stance.**",
+                  "`upheld`", "`dismissed`", "`open`", "review.js", "tools/review_record.py"):
+        assert token in section, f"Missing from the attack-and-defence section: {token}"
+    for rel in ("formations/README.md", "formations/ocma-research/README.md", "formations/ocma-tournament-preegdss/README.md",
+                "formations/ocma-aux-pree/README.md", "method/public_harness.md", "method/review_rubric.md"):
+        assert "ontology_core.md" in _read(rel), f"{rel} does not point to the attack-and-defence rules"
+    rubric = _read("method/review_rubric.md")
+    for track in ("Track A", "Track B", "Track C"):
+        assert track in rubric
+    assert "Every point lost has a reason" in rubric

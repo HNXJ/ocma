@@ -14,7 +14,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 
 ## Layout
 
-- `method/`: core ontology rules (`ontology_core.md`), standalone contributor workflow (`public_harness.md`), Epistemic Mindset Space (`epistemic_mindset_space.md`), review rubric (`review_rubric.md`), and external-runner workflow script (`council.js`).
+- `method/`: core ontology rules (`ontology_core.md`), standalone contributor workflow (`public_harness.md`), Epistemic Mindset Space (`epistemic_mindset_space.md`), review rubric (`review_rubric.md`), and external-runner workflow scripts (`council.js`; `review.js`, one attack-and-defence review).
 - `formations/`: standard formations and adaptive block contract (`README.md`, `ocma-aux-pree/README.md`, `ocma-aux-gdss/README.md`, `ocma-xpree-xgdss/README.md`, `ocma-aux-adaptive-horizon/README.md`, `ocma-aux-work-scroll/README.md`, `ocma-tournament-preegdss/README.md`, `ocma-research/README.md` with tracks `ocma-research-science/README.md`, `ocma-research-mathcode/README.md`, `ocma-research-literature/README.md`, `EXAMPLES.md`).
 - `paper/`: manuscript plan (`paper/main.md`), publication records (`paper/ocma-p1/`, `paper/ocma-p2/`, `paper/ocma_p3/`), and bibliography (`paper/references.bib`).
 - `configs/ocma-<subject>.json`: one config per subject; validated by `python3 -B tools/check_config.py configs/*.json`.
@@ -23,6 +23,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 ## Commands and gates
 
 - Configs & full suite: `python3 -B -m pytest -p no:cacheprovider -q -rsx` runs the full test suite (needs `numpy`/`scipy`; `pyproject.toml` sets `pythonpath = ["."]`); `python3 -B tools/check_config.py configs/*.json` and `python3 -B -m pytest -q -p no:cacheprovider tools/` run lightweight checks.
+- Review records: `python3 -B tools/review_record.py <record.json> [--root DIR]` (exit 0 sound, 1 problems, 2 unreadable input).
 - Case 1 validation: `python3 cases/jaxfne/tools/validate.py <council json> [...]` (exit 0 clean, 1 problems, 2 unreadable input). Citations resolve against `$OCMA_REPO` checked out at the rated commit (`cases/jaxfne/README.md`). Tests: `cases/jaxfne/tools/test_validate.py`.
 - Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples).
 

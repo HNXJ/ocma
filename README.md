@@ -2,7 +2,7 @@
 
 **OCMA** (Ontology-Constrained Multi-Agent Research Workflows) is an open methodological and computational framework for organizing human–AI scientific research and software engineering.
 
-An expert ontology—hypothesis-grouped factors, a signed scale, and a `null` distinction for unaddressed claims—constrains both execution and independent review.
+An expert ontology—hypothesis-grouped factors, a signed scale, and a `null` distinction for unaddressed claims—constrains both execution and independent review. Agents are not asked to comply or to approve: given a paper, a package, or a project, they attack what violates its rules, its logic, or its own objectives, its author defends it, and a third party rules on the evidence.
 
 ## Quick Start
 
@@ -23,7 +23,8 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 |---|---|
 | [method/ontology_core.md](method/ontology_core.md) | Core ontology rules, decision tiers, Epistemic Mindset Space, and [standalone harness](method/public_harness.md) |
 | [formations/](formations/README.md) | Multi-agent formations in three categories: `ocma-research-*` (structured research loop for peer-review-sensitive work), `ocma-tournament-*` (goal-directed expansion, review sweeps, debugging), and `ocma-aux-*` (`PREE`/`GDSS` primitives, experiment variants, and contracts) |
-| [tools/](tools/) | Config validator, executable ontology graph, and expenditure guard |
+| [method/review_rubric.md](method/review_rubric.md) | Scoring from 0 to 100 for studies, syntheses, and mathematics or code; one review runs with [method/review.js](method/review.js) in an agent runner |
+| [tools/](tools/) | Config validator, executable ontology graph, review-record checker, and expenditure guard |
 | [paper/](paper/main.md) | Manuscripts, preregistered study protocols, and bibliography |
 | [cases/](cases/) & [evidence/](evidence/) | Reproducible benchmarks, council outputs, and experimental receipts |
 

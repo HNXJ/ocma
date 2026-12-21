@@ -1,0 +1,174 @@
+"""Check an attack-and-defence review record (method/ontology_core.md, "Violations, attack, and defence").
+
+Usage: python tools/review_record.py <record.json> [--root DIR]
+Prints a JSON summary. Exit codes: 0 the record is sound, 1 it has a problem (one line each), 2 unreadable or
+usage error. A sound record is not an accepted work: `closed` says whether every attack is settled. With --root,
+every attack locator (path:line) must resolve under DIR.
+
+Record: {work, track, objective, author, attacks, reviews, planted?}
+  attack: {id, by, kind, rule, locator, claim, defence?: {by, response, evidence},
+           ruling?: {by, outcome, evidence}, repair?: {evidence, recheck: {by, outcome, evidence}}}
+  review: {by, axes: [5 scores, 0-20], reasons: {"<axis 1-5>": [<attack id> | "limit: <text>"]}}
+  planted: {<defect id>: <id of the attack that found it> | null}
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+TRACKS = ("science", "literature", "mathcode")
+KINDS = ("ontology", "rule", "logic", "objective")
+RESPONSES = ("concede", "rebut")
+OUTCOMES = ("upheld", "dismissed", "open")
+RECHECKS = ("fixed", "not_fixed")
+LOCATOR = re.compile(r"(?P<path>[^:]+):(?P<line>\d+)(?:-\d+)?")
+
+
+def state(attack: dict) -> str:
+    """upheld, dismissed or open. An attack nobody answers is conceded; a rebuttal stands only if ruled."""
+    if (attack.get("defence") or {}).get("response") != "rebut":
+        return "upheld"
+    return (attack.get("ruling") or {}).get("outcome", "open")
+
+
+def _fixed(attack: dict) -> bool:
+    return ((attack.get("repair") or {}).get("recheck") or {}).get("outcome") == "fixed"
+
+
+def _resolves(locator: str, root: Path) -> bool:
+    m = LOCATOR.fullmatch(locator)
+    if not m:
+        return False
+    path = (root / m["path"]).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
+        return False
+    return 1 <= int(m["line"]) <= len(path.read_text(encoding="utf-8", errors="replace").splitlines())
+
+
+def _attack_problems(a: dict, author: str, root: Path | None) -> list[str]:
+    out, name = [], a.get("id")
+    if a.get("kind") not in KINDS:
+        out.append(f"{name}: kind {a.get('kind')!r} is not one of {KINDS}")
+    out += [f"{name}: names no {k}" for k in ("rule", "locator", "claim", "by") if not a.get(k)]
+    if a.get("by") == author:
+        out.append(f"{name}: attacked by the author")
+    if root and a.get("locator") and not _resolves(a["locator"], root):
+        out.append(f"{name}: locator {a['locator']!r} does not resolve")
+    defence, ruling, repair = a.get("defence"), a.get("ruling"), a.get("repair")
+    if defence:
+        if defence.get("response") not in RESPONSES:
+            out.append(f"{name}: response {defence.get('response')!r} is not one of {RESPONSES}")
+        elif defence["response"] == "rebut":
+            if not defence.get("evidence"):
+                out.append(f"{name}: rebuttal cites no evidence")
+            if not ruling:
+                out.append(f"{name}: contested but not ruled")
+    if ruling:
+        if (defence or {}).get("response") != "rebut":
+            out.append(f"{name}: ruled but not contested")
+        if ruling.get("outcome") not in OUTCOMES:
+            out.append(f"{name}: ruling {ruling.get('outcome')!r} is not one of {OUTCOMES}")
+        if ruling.get("by") in (None, author, a.get("by"), (defence or {}).get("by")):
+            out.append(f"{name}: ruled by {ruling.get('by')!r}, who is unnamed or a party to it")
+        if not ruling.get("evidence"):
+            out.append(f"{name}: ruling cites no evidence")
+    if repair:
+        recheck = repair.get("recheck")
+        if not recheck:
+            out.append(f"{name}: repaired but not re-checked")
+        else:
+            if recheck.get("outcome") not in RECHECKS:
+                out.append(f"{name}: re-check {recheck.get('outcome')!r} is not one of {RECHECKS}")
+            if recheck.get("by") in (None, author):
+                out.append(f"{name}: re-checked by the author or by nobody named")
+            if not recheck.get("evidence"):
+                out.append(f"{name}: re-check cites no evidence")
+    return out
+
+
+def _review_problems(r: dict, author: str, states: dict[str, str]) -> list[str]:
+    out, name, axes = [], r.get("by"), r.get("axes")
+    if name in (None, author):
+        out.append("reviewed by the author or by nobody named")
+    if not (isinstance(axes, list) and len(axes) == 5
+            and all(type(x) in (int, float) and 0 <= x <= 20 for x in axes)):
+        return out + [f"{name}: axes must be five scores, 0-20"]
+    reasons = r.get("reasons") or {}
+    out += [f"{name}: reasons name axis {k!r}" for k in reasons if k not in tuple("12345")]
+    for i, score in enumerate(axes, 1):
+        given = reasons.get(str(i)) or []
+        if score < 20 and not given:
+            out.append(f"{name}: axis {i} loses {20 - score} with no reason")
+        for g in given:
+            if g in states:
+                if states[g] == "dismissed":
+                    out.append(f"{name}: axis {i} charges {g}, which was dismissed")
+            elif re.fullmatch(r"A\d+", str(g)):
+                out.append(f"{name}: axis {i} charges {g}, which is not in the record")
+            elif not re.match(r"limit: \S", str(g)):
+                out.append(f"{name}: axis {i} reason {g!r} is neither an attack id nor a limit")
+    return out
+
+
+def problems(rec: dict, root: Path | None = None) -> list[str]:
+    out = [f"{k} is missing" for k in ("work", "objective", "author") if not rec.get(k)]
+    if rec.get("track") not in TRACKS:
+        out.append(f"track {rec.get('track')!r} is not one of {TRACKS}")
+    author, attacks, reviews = rec.get("author"), rec.get("attacks"), rec.get("reviews")
+    if not isinstance(attacks, list) or not isinstance(reviews, list) or not reviews:
+        return out + ["attacks must be a list and reviews a non-empty list"]
+    ids = [a.get("id") for a in attacks]
+    out += [f"attack id {i!r} is not A<number>" for i in ids if not re.fullmatch(r"A\d+", str(i))]
+    out += [f"attack id {i} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1}, key=str)]
+    for a in attacks:
+        out += _attack_problems(a, author, root)
+    states = {a.get("id"): state(a) for a in attacks}
+    for r in reviews:
+        out += _review_problems(r, author, states)
+    out += [f"planted {d} names {a}, which is not in the record"
+            for d, a in (rec.get("planted") or {}).items() if a is not None and a not in states]
+    return out
+
+
+def summary(rec: dict) -> dict:
+    """Counts for a sound record. false_attack_rate = dismissed / (upheld + dismissed); None if none is settled."""
+    states = [state(a) for a in rec["attacks"]]
+    upheld, dismissed, unsettled = (states.count(o) for o in OUTCOMES)
+    outstanding = sum(s == "upheld" and not _fixed(a) for s, a in zip(states, rec["attacks"]))
+    settled = upheld + dismissed
+    planted = rec.get("planted") or {}
+    return {
+        "work": rec["work"], "track": rec["track"], "attacks": len(states),
+        "upheld": upheld, "dismissed": dismissed, "open": unsettled, "outstanding": outstanding,
+        "false_attack_rate": round(dismissed / settled, 4) if settled else None,
+        "planted": len(planted), "planted_missed": sorted(d for d, a in planted.items() if a is None),
+        "scores": {r["by"]: sum(r["axes"]) for r in rec["reviews"]},
+        "closed": not unsettled and not outstanding,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Check an attack-and-defence review record.")
+    ap.add_argument("record", type=Path)
+    ap.add_argument("--root", type=Path)
+    try:
+        args = ap.parse_args(argv)
+        rec = json.loads(args.record.read_text(encoding="utf-8"))
+        if not isinstance(rec, dict):
+            raise ValueError("the record must be a JSON object")
+        found = problems(rec, args.root)
+    except SystemExit as e:
+        return 0 if e.code == 0 else 2
+    except (OSError, ValueError, AttributeError, TypeError) as e:
+        print(f"unreadable: {e}", file=sys.stderr)
+        return 2
+    if found:
+        print("\n".join(found))
+        return 1
+    print(json.dumps(summary(rec), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

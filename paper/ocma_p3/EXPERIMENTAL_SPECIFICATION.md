@@ -1,6 +1,6 @@
 # OCMA-P3 — Prospective Empirical Replication Experimental Specification
 
-**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification active on `P3-09`, `P3-08`, `P3-02`; `Phase 1` `n = 6` untouched; `P3-01` quarantined as calibration anchor)  
+**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification on `P3-09`, `P3-08`, `P3-02` complete, `Gate 6 ACCEPT` `2026-12-21`, [PHASE0_M03_QUALIFICATION_REPORT.md](PHASE0_M03_QUALIFICATION_REPORT.md); `Phase 1` `n = 6` running; `P3-01` quarantined as calibration anchor)  
 **Date:** 2026-12-16  
 **Pinned Software & Manuscript Baselines:**
 - **OCMA-P2 Manuscript (Qualified Baseline):** External companion manuscript checkpoint (`paper/ocma-p2/README.md` public placeholder; historical git checkpoint `17b1fc0f`)
@@ -451,6 +451,12 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
        --ledger <ledger_path> --out <receipt_path>
      ```
 
+---
 
+### Amendment `v2.3` (2026-12-21, EXPLORATORY ONLY — Attack Audit of Critic Objections; no frozen card, endpoint, arm, seed, contrast, or budget changes)
+**STATUS: DECLARED WHILE `Phase 1` WAS RUNNING.** The writer of this amendment had read the `Phase 0` report and records but no `Phase 1` outcome. The analysis below was prompted by `Phase 0`, so it is exploratory in both phases and enters no preregistered contrast.
 
-
+1. **Why.** In `Phase 0`, one round of critique and repair without a re-check scored below the lean arm on the primary endpoint (`M1` `2/9`, `M2` `0/9`, `M0` `4/9`), and critique with a re-check scored above it (`M3` `6/9`, two of the six being timeout rescues; report §3.1, §5). With 3 datasets this is descriptive. It raises a question the frozen endpoints do not answer: how many of the critic's objections were right?
+2. **What "verified defects" means.** In the `M2`/`M3` runner a defect counts as verified when its **locator resolves** (the cited line or receipt key exists). That does not show that the objection is correct. `M0–M3` also give the writer no way to rebut: every located defect is passed on as something to fix. The protocol therefore has attack, repair, and (in `M3`) re-check, but no defence and no ruling.
+3. **Attack audit (exploratory, descriptive).** After all `Phase 1` cells are locked and the preregistered analysis is reported, two raters who neither wrote nor criticized a cell, and who are blind to arm and verdict, rule each located `M2`/`M3` defect `upheld`, `dismissed`, or `open` from the retained defect text, code, and receipts ([../../method/ontology_core.md](../../method/ontology_core.md), "Violations, attack, and defence"). Report per arm and per dataset: attacks, upheld share, false-attack share (dismissed over upheld plus dismissed), rater agreement, and repairs that introduced a new defect. A defect whose pre-repair code was not kept is ruled `open`, never guessed. `M1` stored defect counts without text and is not audited.
+4. **Limits.** The audit cannot show what a defence step would have changed. An arm in which the writer may rebut and a third agent rules would be a new experiment with its own preregistration, not part of `OCMA-P3`.
