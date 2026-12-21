@@ -45,6 +45,7 @@ To cite OCMA's software, ontologies, formations, or benchmarks (see [CITATION.cf
   title   = {OCMA: Ontology-Constrained Multi-Agent Research Workflows},
   version = {0.1.0},
   year    = {2026},
+  doi     = {10.5281/zenodo.25506161},
   url     = {https://github.com/HNXJ/ocma},
   license = {Apache-2.0}
 }

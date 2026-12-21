@@ -1,8 +1,8 @@
 # state
 
-Stamp: ocma@main@bc0830a · 2026-12-21 (`main` fast-forwarded `af58b4f..bc0830a` and annotated tag `v0.1.0` (`427c960` -> `bc0830a`) pushed on HN's per-SHA word "Yes, release bc0830a", 2026-12-21, keeping `CITATION.cff`/`.zenodo.json` author and public history as is; full suite at `bc0830a` `199 passed, 2 skipped`, `check_config.py` clean, hygiene `ACCEPT`. GitHub Release `v0.1.0` not yet created: the repository's active Zenodo `release` webhook would mint a DOI; held for HN). Previous stamp ocma@dev@b1af5b5 · 2026-12-21 (formation category regroup on `dev`, `v0.1.0` release candidate; `main` at `af58b4f`)
+Stamp: ocma@main@bc0830a · 2026-12-21 (`main` fast-forwarded `af58b4f..bc0830a` and annotated tag `v0.1.0` (`427c960` -> `bc0830a`) pushed on HN's per-SHA word "Yes, release bc0830a", 2026-12-21, keeping `CITATION.cff`/`.zenodo.json` author and public history as is; full suite at `bc0830a` `199 passed, 2 skipped`, `check_config.py` clean, hygiene `ACCEPT`). GitHub Release `v0.1.0` published 2026-12-21T21:53:35Z on HN's word "Yes, create release"; Zenodo webhook deliveries `202`; Zenodo record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed"). Concept DOI added to `CITATION.cff` and the README BibTeX on `dev`. Previous stamp ocma@dev@b1af5b5 · 2026-12-21 (formation category regroup on `dev`, `v0.1.0` release candidate; `main` at `af58b4f`)
 
-Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-21`): public `HNXJ/ocma` `v0.1.0` on `main` and tagged, GitHub Release pending; `OCMA-P3` `Phase 0` running independently.
+Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-21`): public `HNXJ/ocma` `v0.1.0` released (tag, GitHub Release, Zenodo DOI); `OCMA-P3` `Phase 0` running independently.
 
 CI: none; push gate = local suite + independent review.
 
@@ -28,5 +28,5 @@ CI: none; push gate = local suite + independent review.
 
 ## Next action
 
-- On HN's word, create GitHub Release `v0.1.0` from the existing tag (fires the Zenodo webhook: DOI); `CITATION.cff` `date-released: 2026-12-21` must equal the release date, else bump in a follow-up release.
+- `main` stays at released `bc0830a`; promoting the DOI citation commit on `dev` to `main` needs HN's per-SHA word.
 - Complete `OCMA-P3` `Phase 0` (`M0–M3`, `<= $55.00`) and independent `Gate 6` audit before proceeding to `Phase 1` (`n=6`, `<= $240.00`).
