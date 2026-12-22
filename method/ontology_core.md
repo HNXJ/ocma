@@ -40,6 +40,11 @@ Krippendorff alpha per hypothesis group, against a shuffled baseline (unit label
 reported before and after feedback. Residual disagreements on the group that carries the case's main claim go to
 keeper adjudication, each verdict citing its evidence.
 
+A config with `agreement.feedback_scope: "contested"` limits the feedback round to contested cells: a factor of a
+unit where the first-round scores differ by more than `agreement.feedback_spread`, or where some raters give a number
+and others null. Raters are asked again about those cells only; every other cell keeps its first-round score and
+evidence, whatever the second round returns. Without the key (OCMA-J24.1, frozen) the second round may move any cell.
+
 ## Derived scores
 
 Group score = mean of non-null factors; a "gap" factor counts only when negative. A /100 summary, where a case

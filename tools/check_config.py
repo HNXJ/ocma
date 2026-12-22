@@ -81,6 +81,8 @@ def problems(path: Path) -> list[str]:
         v = c["agreement"].get(k)
         if type(v) not in (int, float) or not least <= v < math.inf:
             out.append(f"agreement.{k} below {least} or not a number")
+    if "feedback_scope" in c["agreement"] and c["agreement"]["feedback_scope"] != "contested":
+        out.append(f"agreement.feedback_scope {c['agreement']['feedback_scope']!r} must be 'contested' or absent")
     if c["tooling_outside_rated_tree"] is not True:
         out.append("tooling must sit outside the rated tree (case 1 method finding)")
     if "runner" in c:

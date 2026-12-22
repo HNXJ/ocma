@@ -58,15 +58,54 @@ if (args.mode === 'rate') {
   if (!C.prompt) throw new Error(`${C.id} has no frozen prompt; rate mode needs one`)
   const raters = Array.from({ length: count('runner.raters_per_unit', R.raters_per_unit, MAX) }, (_, i) => String.fromCharCode(65 + i))
   const schema = scoreSchema(R.keys)
+  // agreement.feedback_scope 'contested': the second round may move contested cells only (method/ontology_core.md).
+  const SCOPE = C.agreement.feedback_scope
+  const SPREAD = C.agreement.feedback_spread
+  if (SCOPE !== undefined && SCOPE !== 'contested') throw new Error(`agreement.feedback_scope must be 'contested' or absent, got ${SCOPE}`)
+  if (SCOPE && !(typeof SPREAD === 'number' && SPREAD >= 0)) throw new Error(`agreement.feedback_spread must be a number from 0, got ${SPREAD}`)
+  // {unit: [key, ...]}: first-round scores more than SPREAD apart, or a number from some raters and null from others.
+  const contestedCells = (first) => {
+    const rows = {}, cells = {}
+    for (const rater of first) for (const u of rater ? rater.units : []) (rows[u.unit] ||= []).push(u.scores)
+    for (const [unit, given] of Object.entries(rows)) {
+      const keys = R.keys.filter(k => {
+        const nums = given.map(s => s[k]).filter(v => v != null)
+        return nums.length > 0 && (nums.length < given.length || Math.max(...nums) - Math.min(...nums) > SPREAD + 1e-9)
+      })
+      if (keys.length) cells[unit] = keys
+    }
+    return cells
+  }
+  // The first-round output, with score and evidence taken from the second round in the asked cells only.
+  const hold = (mine, again, asked, label) => ({ units: mine.units.map(u => {
+    const keys = asked[u.unit]
+    if (!keys) return u
+    const v = again.units.find(x => String(x.unit) === String(u.unit))
+    if (!v) { log(`${label} did not return contested unit ${u.unit}; its first-round scores stand`); return u }
+    const scores = { ...u.scores }, evidence = { ...u.evidence }
+    for (const k of keys) {
+      scores[k] = v.scores[k]
+      evidence[k] = v.evidence[k]
+    }
+    return { unit: u.unit, scores, evidence, notes: v.notes }
+  }) })
   const base = (r, units) => `You are ${C.id} ${C.ontology.version} rater ${r}. Read ${OCMA}/${C.prompt} and the glossary ${OCMA}/${C.ontology.glossary} first and follow them exactly; where the prompt names another glossary path, use this one. Assigned units: ${units.join(', ')}. Search only ${R.rated_tree.join(', ')} under ${REPO}; never cite ${R.excluded.join(', ')} or anything under ${OCMA}. Score every factor key per unit; evidence: one string per non-zero factor with path:line citations relative to ${REPO} plus a few words. Work independently; edit nothing.`
   log(`${args.packets.length} packets x ${raters.length} raters, at most ${MAX} agents at once`)
   const out = await pool(args.packets, Math.floor(MAX / raters.length), async (units, pi) => {
     const first = await parallel(raters.map(r => () => agent(base(r, units), opts(`rate:p${pi + 1}:${r}`, 'Rate', schema))))
-    const second = await parallel(raters.map((r, i) => () => {
+    const cells = SCOPE ? contestedCells(first) : {}
+    const second = await parallel(raters.map((r, i) => async () => {
       if (!first[i]) return null
+      const asked = Object.fromEntries(first[i].units.filter(u => cells[u.unit]).map(u => [u.unit, cells[u.unit]]))
+      if (SCOPE && !Object.keys(asked).length) return first[i]
       const others = raters.map((o, j) => j === i || !first[j] ? null : `Rater ${o}: ${JSON.stringify(first[j])}`).filter(Boolean).join('\n\n')
-      return agent(base(r, units) + `\n\nFEEDBACK ROUND. Your first-round output: ${JSON.stringify(first[i])}\n\nOther raters:\n${others}\n\nFor every factor where your score differs from another rater's by more than ${C.agreement.feedback_spread}, re-open the cited evidence (yours and theirs), then revise or keep; in notes list each as "key: kept|revised because <path:line>". Return full final scores.`,
-        opts(`feedback:p${pi + 1}:${r}`, 'Feedback', schema))
+      const task = SCOPE
+        ? `Contested cells, by unit: ${JSON.stringify(asked)} (first-round scores more than ${SPREAD} apart, or a number from some raters and null from others). For these cells only, re-open the cited evidence (yours and theirs), then revise or keep; in notes list each as "key: kept|revised because <path:line>". Every other cell keeps your first-round score, whatever you return.`
+        : `For every factor where your score differs from another rater's by more than ${SPREAD}, re-open the cited evidence (yours and theirs), then revise or keep; in notes list each as "key: kept|revised because <path:line>".`
+      const label = `feedback:p${pi + 1}:${r}`
+      const again = await agent(base(r, units) + `\n\nFEEDBACK ROUND. Your first-round output: ${JSON.stringify(first[i])}\n\nOther raters:\n${others}\n\n${task} Return full final scores.`,
+        opts(label, 'Feedback', schema))
+      return SCOPE && again ? hold(first[i], again, asked, label) : again
     }))
     return { units, first, second }
   })
