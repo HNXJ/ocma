@@ -11,9 +11,8 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Externally blocked
 
-- task-r4-resume Resume round 4 (`R4-1`, ruled 2026-11-10; paused at `ee020fa`, CLI runner blocked). Closes when: CLI runner is available and the 18 packets in `cases/jaxfne/council/r4/` are rated. Blocked by: stable external CLI runner.
-
 - task-sealed-findings Fix P-9 in two steps: (a) `tools/expenditure_guard.py` and `paper/ocma_p3/gate4_v2_benchmark.py`, once no run imports them; (b) the routing files as a new version beside the sealed one, before any `OCMA-2` rerun. Closes when: each fault has a test that fails on the present code and passes on the new, and the seal manifest still matches the sealed files. Blocked by: `OCMA-P3` `Phase 1` for (a); project owner for (b).
+- task-r4-resume Resume round 4 (`R4-1`, ruled 2026-11-10; paused at `ee020fa`, CLI runner blocked). Closes when: CLI runner is available and the 18 packets in `cases/jaxfne/council/r4/` are rated. Blocked by: stable external CLI runner.
 
 ## Agent-eligible
 
