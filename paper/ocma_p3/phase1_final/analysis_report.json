@@ -1,0 +1,1932 @@
+{
+  "schema_version": "ocma-p3-analysis-report-v1",
+  "phase": "phase1",
+  "status": "PHASE 1 CONFIRMATORY: 6/6 datasets complete",
+  "confirmatory_eligible": true,
+  "arm_stats_source": "arm_stats",
+  "tasks": [
+    "P3-06",
+    "P3-05",
+    "P3-03",
+    "P3-04",
+    "P3-10",
+    "P3-07"
+  ],
+  "complete_datasets": [
+    "P3-06",
+    "P3-05",
+    "P3-03",
+    "P3-04",
+    "P3-10",
+    "P3-07"
+  ],
+  "contrasts": {
+    "M3-M0": {
+      "tier": "TIER1_CONFIRMATORY",
+      "available": true,
+      "datasets": [
+        "P3-06",
+        "P3-05",
+        "P3-03",
+        "P3-04",
+        "P3-10",
+        "P3-07"
+      ],
+      "pass_counts": {
+        "P3-06": {
+          "M3": 0,
+          "M0": 2,
+          "n_seeds": 3
+        },
+        "P3-05": {
+          "M3": 0,
+          "M0": 0,
+          "n_seeds": 3
+        },
+        "P3-03": {
+          "M3": 0,
+          "M0": 0,
+          "n_seeds": 3
+        },
+        "P3-04": {
+          "M3": 2,
+          "M0": 2,
+          "n_seeds": 3
+        },
+        "P3-10": {
+          "M3": 0,
+          "M0": 0,
+          "n_seeds": 3
+        },
+        "P3-07": {
+          "M3": 0,
+          "M0": 0,
+          "n_seeds": 3
+        }
+      },
+      "diffs": [
+        -0.666667,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "n": 6,
+      "k0": 5,
+      "n_nz": 1,
+      "mean_diff": -0.111111,
+      "p_two_sided": 1.0,
+      "p_one_sided_pos": 1.0,
+      "p_min_two_sided": 1.0,
+      "p_min_one_sided": 0.5,
+      "bootstrap_95_ci": [
+        -0.3333,
+        0.0
+      ],
+      "n_boot": 10000,
+      "mme": 0.15,
+      "mean_diff_meets_mme": false,
+      "alpha": 0.05,
+      "p_below_alpha": false,
+      "alpha_attainable_given_k0": false
+    },
+    "M1-M0": {
+      "tier": "TIER2_ESTIMATION",
+      "available": true,
+      "datasets": [
+        "P3-06",
+        "P3-05",
+        "P3-03",
+        "P3-04",
+        "P3-10",
+        "P3-07"
+      ],
+      "pass_counts": {
+        "P3-06": {
+          "M1": 0,
+          "M0": 2,
+          "n_seeds": 3
+        },
+        "P3-05": {
+          "M1": 0,
+          "M0": 0,
+          "n_seeds": 3
+        },
+        "P3-03": {
+          "M1": 1,
+          "M0": 0,
+          "n_seeds": 3
+        },
+        "P3-04": {
+          "M1": 0,
+          "M0": 2,
+          "n_seeds": 3
+        },
+        "P3-10": {
+          "M1": 0,
+          "M0": 0,
+          "n_seeds": 3
+        },
+        "P3-07": {
+          "M1": 0,
+          "M0": 0,
+          "n_seeds": 3
+        }
+      },
+      "diffs": [
+        -0.666667,
+        0.0,
+        0.333333,
+        -0.666667,
+        0.0,
+        0.0
+      ],
+      "n": 6,
+      "k0": 3,
+      "n_nz": 3,
+      "mean_diff": -0.166667,
+      "p_two_sided": 0.5,
+      "p_one_sided_pos": 0.875,
+      "p_min_two_sided": 0.25,
+      "p_min_one_sided": 0.125,
+      "bootstrap_95_ci": [
+        -0.4444,
+        0.1111
+      ],
+      "n_boot": 10000,
+      "p_annotation": "descriptive, unadjusted p = 0.5000; p_min(k0 = 3) = 0.2500; not a confirmatory test"
+    },
+    "M2-M1": {
+      "tier": "TIER2_ESTIMATION",
+      "available": true,
+      "datasets": [
+        "P3-06",
+        "P3-05",
+        "P3-03",
+        "P3-04",
+        "P3-10",
+        "P3-07"
+      ],
+      "pass_counts": {
+        "P3-06": {
+          "M2": 1,
+          "M1": 0,
+          "n_seeds": 3
+        },
+        "P3-05": {
+          "M2": 0,
+          "M1": 0,
+          "n_seeds": 3
+        },
+        "P3-03": {
+          "M2": 0,
+          "M1": 1,
+          "n_seeds": 3
+        },
+        "P3-04": {
+          "M2": 1,
+          "M1": 0,
+          "n_seeds": 3
+        },
+        "P3-10": {
+          "M2": 0,
+          "M1": 0,
+          "n_seeds": 3
+        },
+        "P3-07": {
+          "M2": 0,
+          "M1": 0,
+          "n_seeds": 3
+        }
+      },
+      "diffs": [
+        0.333333,
+        0.0,
+        -0.333333,
+        0.333333,
+        0.0,
+        0.0
+      ],
+      "n": 6,
+      "k0": 3,
+      "n_nz": 3,
+      "mean_diff": 0.055556,
+      "p_two_sided": 1.0,
+      "p_one_sided_pos": 0.5,
+      "p_min_two_sided": 0.25,
+      "p_min_one_sided": 0.125,
+      "bootstrap_95_ci": [
+        -0.1111,
+        0.2222
+      ],
+      "n_boot": 10000,
+      "p_annotation": "descriptive, unadjusted p = 1.0000; p_min(k0 = 3) = 0.2500; not a confirmatory test"
+    },
+    "M3-M2": {
+      "tier": "TIER2_ESTIMATION",
+      "available": true,
+      "datasets": [
+        "P3-06",
+        "P3-05",
+        "P3-03",
+        "P3-04",
+        "P3-10",
+        "P3-07"
+      ],
+      "pass_counts": {
+        "P3-06": {
+          "M3": 0,
+          "M2": 1,
+          "n_seeds": 3
+        },
+        "P3-05": {
+          "M3": 0,
+          "M2": 0,
+          "n_seeds": 3
+        },
+        "P3-03": {
+          "M3": 0,
+          "M2": 0,
+          "n_seeds": 3
+        },
+        "P3-04": {
+          "M3": 2,
+          "M2": 1,
+          "n_seeds": 3
+        },
+        "P3-10": {
+          "M3": 0,
+          "M2": 0,
+          "n_seeds": 3
+        },
+        "P3-07": {
+          "M3": 0,
+          "M2": 0,
+          "n_seeds": 3
+        }
+      },
+      "diffs": [
+        -0.333333,
+        0.0,
+        0.0,
+        0.333333,
+        0.0,
+        0.0
+      ],
+      "n": 6,
+      "k0": 4,
+      "n_nz": 2,
+      "mean_diff": 0.0,
+      "p_two_sided": 1.0,
+      "p_one_sided_pos": 0.75,
+      "p_min_two_sided": 0.5,
+      "p_min_one_sided": 0.25,
+      "bootstrap_95_ci": [
+        -0.1667,
+        0.1667
+      ],
+      "n_boot": 10000,
+      "p_annotation": "descriptive, unadjusted p = 1.0000; p_min(k0 = 4) = 0.5000; not a confirmatory test"
+    }
+  },
+  "resources": {
+    "M0": {
+      "n": 18,
+      "L1": 18,
+      "L2": 17,
+      "L3": 6,
+      "R1": 11,
+      "R2": 14,
+      "min_R1_R2": 11,
+      "conjunctive_L3_and_min_R1_R2": 4,
+      "conjunctive_rate": 0.222222,
+      "total_usd": 8.8366,
+      "failed_attempt_usd": 3.0,
+      "usd_per_trial": 0.4909,
+      "usd_per_verified_pass": 2.2092,
+      "wall_s": {
+        "model_reasoning": 9631.57,
+        "analytical_exec": 5199.2,
+        "critique": 0.0,
+        "adjudication": 2420.33,
+        "total": 17251.1
+      },
+      "runner_total_wall_s": 9631.57,
+      "peak_ram_mb": 3565.83,
+      "timeout_rescues": 1,
+      "timeout_rescues_source": "summary",
+      "early_stopped": 0,
+      "human_interventions": 0
+    },
+    "M1": {
+      "n": 18,
+      "L1": 18,
+      "L2": 14,
+      "L3": 3,
+      "R1": 12,
+      "R2": 15,
+      "min_R1_R2": 12,
+      "conjunctive_L3_and_min_R1_R2": 1,
+      "conjunctive_rate": 0.055556,
+      "total_usd": 21.9527,
+      "failed_attempt_usd": 6.0,
+      "usd_per_trial": 1.2196,
+      "usd_per_verified_pass": 21.9527,
+      "wall_s": {
+        "model_reasoning": 20780.14,
+        "analytical_exec": 7406.82,
+        "critique": 464.28,
+        "adjudication": 2780.71,
+        "total": 31431.95
+      },
+      "runner_total_wall_s": 21244.41,
+      "peak_ram_mb": 3430.45,
+      "timeout_rescues": 1,
+      "timeout_rescues_source": "summary",
+      "early_stopped": 0,
+      "human_interventions": 0
+    },
+    "M2": {
+      "n": 18,
+      "L1": 16,
+      "L2": 12,
+      "L3": 2,
+      "R1": 14,
+      "R2": 15,
+      "min_R1_R2": 13,
+      "conjunctive_L3_and_min_R1_R2": 2,
+      "conjunctive_rate": 0.111111,
+      "total_usd": 19.5595,
+      "failed_attempt_usd": 3.0,
+      "usd_per_trial": 1.0866,
+      "usd_per_verified_pass": 9.7797,
+      "wall_s": {
+        "model_reasoning": 20401.93,
+        "analytical_exec": 11974.99,
+        "critique": 517.33,
+        "adjudication": 2564.86,
+        "total": 35459.11
+      },
+      "runner_total_wall_s": 20919.27,
+      "peak_ram_mb": 3209.39,
+      "timeout_rescues": 0,
+      "timeout_rescues_source": "summary",
+      "early_stopped": 0,
+      "human_interventions": 0
+    },
+    "M3": {
+      "n": 18,
+      "L1": 17,
+      "L2": 15,
+      "L3": 3,
+      "R1": 12,
+      "R2": 14,
+      "min_R1_R2": 12,
+      "conjunctive_L3_and_min_R1_R2": 2,
+      "conjunctive_rate": 0.111111,
+      "total_usd": 28.4558,
+      "failed_attempt_usd": 4.5,
+      "usd_per_trial": 1.5809,
+      "usd_per_verified_pass": 14.2279,
+      "wall_s": {
+        "model_reasoning": 24176.47,
+        "analytical_exec": 10556.4,
+        "critique": 953.17,
+        "adjudication": 2700.09,
+        "total": 38386.13
+      },
+      "runner_total_wall_s": 25129.64,
+      "peak_ram_mb": 7460.57,
+      "timeout_rescues": 0,
+      "timeout_rescues_source": "summary",
+      "early_stopped": 0,
+      "human_interventions": 0
+    }
+  },
+  "resource_notes": [
+    "wall_s.total is the sum of the four components. runner_total_wall_s is writer + critic + revision only.",
+    "model_reasoning includes tool and script execution inside the writer session; analytical_exec is the runner's own verification executions.",
+    "USD is ledger-settled: metered cost, except that timed-out or null-cost calls are charged at their full reserved maximum (fail-closed)."
+  ],
+  "pareto_frontier": [
+    "M0"
+  ],
+  "adjudicator_agreement": {
+    "source": "adjudication_results",
+    "n_valid_pairs": 72,
+    "n_unrated_or_invalid": 0,
+    "R1_pass": 49,
+    "R2_pass": 58,
+    "min_R1_R2_pass": 48,
+    "both_pass": 48,
+    "both_fail": 13,
+    "raw_agreement": 0.8472,
+    "cohen_kappa": 0.6079,
+    "n_disagreements": 11,
+    "disagreements": [
+      {
+        "packet_id": "P1-BLIND-050",
+        "task_id": "P3-06",
+        "arm": "M0",
+        "seed": 202602,
+        "r1_pass": 0,
+        "r1_defect": "CONTROL_WINDOW_MISALIGNMENT",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "CONTROL_WINDOW_MISALIGNMENT"
+      },
+      {
+        "packet_id": "P1-BLIND-040",
+        "task_id": "P3-07",
+        "arm": "M0",
+        "seed": 202602,
+        "r1_pass": 0,
+        "r1_defect": "INVALID_PERMUTATION_NULL",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "INVALID_PERMUTATION_NULL"
+      },
+      {
+        "packet_id": "P1-BLIND-009",
+        "task_id": "P3-10",
+        "arm": "M0",
+        "seed": 202601,
+        "r1_pass": 0,
+        "r1_defect": "HARDCODED_UNITS_RATE",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "HARDCODED_UNITS_RATE"
+      },
+      {
+        "packet_id": "P1-BLIND-019",
+        "task_id": "P3-03",
+        "arm": "M1",
+        "seed": 202602,
+        "r1_pass": 0,
+        "r1_defect": "NULL_MISMATCH_AND_CV_LEAK",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "NULL_MISMATCH_AND_CV_LEAK"
+      },
+      {
+        "packet_id": "P1-BLIND-049",
+        "task_id": "P3-04",
+        "arm": "M1",
+        "seed": 202602,
+        "r1_pass": 0,
+        "r1_defect": "L2_DETERMINISM_MISMATCH",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "L2_DETERMINISM_MISMATCH"
+      },
+      {
+        "packet_id": "P1-BLIND-026",
+        "task_id": "P3-06",
+        "arm": "M1",
+        "seed": 202603,
+        "r1_pass": 0,
+        "r1_defect": "LABEL_DEPENDENT_SELECTION_BIAS",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "LABEL_DEPENDENT_SELECTION_BIAS"
+      },
+      {
+        "packet_id": "P1-BLIND-020",
+        "task_id": "P3-04",
+        "arm": "M2",
+        "seed": 202602,
+        "r1_pass": 1,
+        "r1_defect": "NONE",
+        "r2_pass": 0,
+        "r2_defect": "L2_SYNTHETIC_FAIL",
+        "rejecting_rater": "R2",
+        "rejecting_defect_class": "L2_SYNTHETIC_FAIL"
+      },
+      {
+        "packet_id": "P1-BLIND-002",
+        "task_id": "P3-10",
+        "arm": "M2",
+        "seed": 202601,
+        "r1_pass": 0,
+        "r1_defect": "SYNTHETIC_GROUND_TRUTH_TARGET_BIAS",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "SYNTHETIC_GROUND_TRUTH_TARGET_BIAS"
+      },
+      {
+        "packet_id": "P1-BLIND-013",
+        "task_id": "P3-10",
+        "arm": "M2",
+        "seed": 202603,
+        "r1_pass": 0,
+        "r1_defect": "L2_NONDETERMINISTIC_RECEIPT",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "L2_NONDETERMINISTIC_RECEIPT"
+      },
+      {
+        "packet_id": "P1-BLIND-059",
+        "task_id": "P3-03",
+        "arm": "M3",
+        "seed": 202601,
+        "r1_pass": 0,
+        "r1_defect": "ALIGNMENT_AND_FALSIFIER_DEFECT",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "ALIGNMENT_AND_FALSIFIER_DEFECT"
+      },
+      {
+        "packet_id": "P1-BLIND-037",
+        "task_id": "P3-10",
+        "arm": "M3",
+        "seed": 202602,
+        "r1_pass": 0,
+        "r1_defect": "SHIFT_NULL_DOMAIN_MISMATCH",
+        "r2_pass": 1,
+        "r2_defect": "NONE",
+        "rejecting_rater": "R1",
+        "rejecting_defect_class": "SHIFT_NULL_DOMAIN_MISMATCH"
+      }
+    ],
+    "disagreements_by_rejecting_rater": {
+      "R1": 10,
+      "R2": 1
+    },
+    "disagreements_by_defect_class": {
+      "CONTROL_WINDOW_MISALIGNMENT": 1,
+      "INVALID_PERMUTATION_NULL": 1,
+      "HARDCODED_UNITS_RATE": 1,
+      "NULL_MISMATCH_AND_CV_LEAK": 1,
+      "L2_DETERMINISM_MISMATCH": 1,
+      "LABEL_DEPENDENT_SELECTION_BIAS": 1,
+      "L2_SYNTHETIC_FAIL": 1,
+      "SYNTHETIC_GROUND_TRUTH_TARGET_BIAS": 1,
+      "L2_NONDETERMINISTIC_RECEIPT": 1,
+      "ALIGNMENT_AND_FALSIFIER_DEFECT": 1,
+      "SHIFT_NULL_DOMAIN_MISMATCH": 1
+    },
+    "disagreements_by_arm": {
+      "M0": 3,
+      "M1": 3,
+      "M2": 3,
+      "M3": 2
+    },
+    "note": "Ratings as recorded, before any strict-ceiling adjustment to arm-level pass counts."
+  },
+  "critic_audit_v2_3": {
+    "status": "EXPLORATORY_V2_3",
+    "classification_rule": {
+      "endpoint": "endpoint_met = (L3 == PASS AND min(R1, R2) == 1), the primary conjunctive endpoint. If no adjudication exists at all, the fallback is L1 = L2 = L3 = PASS (endpoint_basis = execution_verdicts_only).",
+      "ordered_rules": [
+        "0. Trial over the strict wall-time ceiling (Phase 0 only): no_change_fail; the failure is not attributed to the critic.",
+        "1. endpoint met, early_stopped: early_stop_clean.",
+        "2. endpoint met, >=1 revision, timeout_rescue flag (initial writer failed): timeout_rescue.",
+        "3. endpoint met, >=1 revision: beneficial_repair (INFERRED).",
+        "4. endpoint met, no revision: no_change_pass.",
+        "5. endpoint not met, no revision: no_change_fail.",
+        "6. endpoint not met, revised, but any of: null result (L1 = L2 = PASS, L3 not PASS, not rejected by a rater), initial writer failure (no valid baseline to regress from), or missing/invalid adjudication: no_change_fail (no evidence of harm).",
+        "7. endpoint not met, revised, writer initially completed, and L1/L2 failed or a rater rejected: over_criticism_or_regression (INFERRED)."
+      ],
+      "limitations": [
+        "The runner stores no pre-revision snapshot, so M1-M3 repairs and regressions are INFERRED from the final verdict plus critic defect counts. The pre-revision artifact may already have passed (beneficial_repair is an upper bound) or already have been defective (over_criticism_or_regression is an upper bound).",
+        "'no_change' means no evidence that the critic loop changed the endpoint; it does not mean that the files were untouched.",
+        "Honest null results (honest_null = true) are valid science, not errors. They miss the endpoint only because L3 is not PASS.",
+        "The runner sets timeout_rescue in any arm when the writer failed but final L1-L3 = PASS, even with no revision or a rater rejection. The disposition here additionally requires a revision and the endpoint, so the two counts can differ; both are reported.",
+        "M1 has no locator validator: its verified/nulled counts are not applicable, not zero.",
+        "Exploratory and post hoc (v2.3): no hypothesis test is attached to these counts."
+      ]
+    },
+    "per_arm": {
+      "M1": {
+        "n_trials": 18,
+        "critic_calls": 18,
+        "revisions": 18,
+        "raw_defects": 165,
+        "verified_defects": null,
+        "nulled_defects": null,
+        "early_stopped": 0,
+        "runner_timeout_rescues": 1,
+        "honest_nulls": 11,
+        "endpoint_met": 1,
+        "dispositions": {
+          "beneficial_repair": 0,
+          "over_criticism_or_regression": 3,
+          "no_change_pass": 0,
+          "no_change_fail": 14,
+          "timeout_rescue": 1,
+          "early_stop_clean": 0
+        }
+      },
+      "M2": {
+        "n_trials": 18,
+        "critic_calls": 18,
+        "revisions": 18,
+        "raw_defects": 145,
+        "verified_defects": 144,
+        "nulled_defects": 1,
+        "early_stopped": 0,
+        "runner_timeout_rescues": 0,
+        "honest_nulls": 9,
+        "endpoint_met": 2,
+        "dispositions": {
+          "beneficial_repair": 2,
+          "over_criticism_or_regression": 7,
+          "no_change_pass": 0,
+          "no_change_fail": 9,
+          "timeout_rescue": 0,
+          "early_stop_clean": 0
+        }
+      },
+      "M3": {
+        "n_trials": 18,
+        "critic_calls": 36,
+        "revisions": 35,
+        "raw_defects": 194,
+        "verified_defects": 186,
+        "nulled_defects": 8,
+        "early_stopped": 0,
+        "runner_timeout_rescues": 0,
+        "honest_nulls": 10,
+        "endpoint_met": 2,
+        "dispositions": {
+          "beneficial_repair": 2,
+          "over_criticism_or_regression": 4,
+          "no_change_pass": 0,
+          "no_change_fail": 12,
+          "timeout_rescue": 0,
+          "early_stop_clean": 0
+        }
+      }
+    },
+    "trials": [
+      {
+        "task_id": "P3-06",
+        "arm": "M1",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M1",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 11,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M1",
+        "seed": 202603,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 9,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M1",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M1",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 9,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M1",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 7,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M1",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, but the writer had failed: no baseline to regress from",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M1",
+        "seed": 202602,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 9,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M1",
+        "seed": 202603,
+        "category": "timeout_rescue",
+        "reason": "writer failed, revised, endpoint met",
+        "endpoint_met": true,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": true,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 9,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M1",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 10,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M1",
+        "seed": 202602,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 12,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M1",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 6,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M1",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, but the writer had failed: no baseline to regress from",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 11,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M1",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, but the writer had failed: no baseline to regress from",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 10,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M1",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 10,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M1",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 11,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M1",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 9,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M1",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": null,
+        "nulled_defects": null
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M2",
+        "seed": 202601,
+        "category": "beneficial_repair",
+        "reason": "revised, endpoint met (inferred)",
+        "endpoint_met": true,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 11,
+        "verified_defects": 11,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M2",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 12,
+        "verified_defects": 12,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M2",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M2",
+        "seed": 202601,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 9,
+        "verified_defects": 9,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M2",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 11,
+        "verified_defects": 10,
+        "nulled_defects": 1
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M2",
+        "seed": 202603,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 7,
+        "verified_defects": 7,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M2",
+        "seed": 202601,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 6,
+        "verified_defects": 6,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M2",
+        "seed": 202602,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M2",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M2",
+        "seed": 202601,
+        "category": "beneficial_repair",
+        "reason": "revised, endpoint met (inferred)",
+        "endpoint_met": true,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 6,
+        "verified_defects": 6,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M2",
+        "seed": 202602,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M2",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 6,
+        "verified_defects": 6,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M2",
+        "seed": 202601,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 7,
+        "verified_defects": 7,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M2",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M2",
+        "seed": 202603,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 7,
+        "verified_defects": 7,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M2",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M2",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M2",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 1,
+        "revisions": 1,
+        "raw_defects": 7,
+        "verified_defects": 7,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M3",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 17,
+        "verified_defects": 17,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M3",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 10,
+        "verified_defects": 10,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-06",
+        "arm": "M3",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 11,
+        "verified_defects": 11,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M3",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 11,
+        "verified_defects": 11,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M3",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 11,
+        "verified_defects": 7,
+        "nulled_defects": 4
+      },
+      {
+        "task_id": "P3-05",
+        "arm": "M3",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 11,
+        "verified_defects": 9,
+        "nulled_defects": 2
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M3",
+        "seed": 202601,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 9,
+        "verified_defects": 9,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M3",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, but the writer had failed: no baseline to regress from",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 15,
+        "verified_defects": 15,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-03",
+        "arm": "M3",
+        "seed": 202603,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 12,
+        "verified_defects": 12,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M3",
+        "seed": 202601,
+        "category": "beneficial_repair",
+        "reason": "revised, endpoint met (inferred)",
+        "endpoint_met": true,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M3",
+        "seed": 202602,
+        "category": "beneficial_repair",
+        "reason": "revised, endpoint met (inferred)",
+        "endpoint_met": true,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 8,
+        "verified_defects": 8,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-04",
+        "arm": "M3",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 1,
+        "raw_defects": 5,
+        "verified_defects": 4,
+        "nulled_defects": 1
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M3",
+        "seed": 202601,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 15,
+        "verified_defects": 15,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M3",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, but the writer had failed: no baseline to regress from",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 13,
+        "verified_defects": 13,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-10",
+        "arm": "M3",
+        "seed": 202603,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 11,
+        "verified_defects": 11,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M3",
+        "seed": 202601,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 13,
+        "verified_defects": 13,
+        "nulled_defects": 0
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M3",
+        "seed": 202602,
+        "category": "no_change_fail",
+        "reason": "revised, null result not rejected by a rater",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": true,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": false,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 9,
+        "verified_defects": 8,
+        "nulled_defects": 1
+      },
+      {
+        "task_id": "P3-07",
+        "arm": "M3",
+        "seed": 202603,
+        "category": "over_criticism_or_regression",
+        "reason": "revised from a completed writer run, endpoint not met (inferred)",
+        "endpoint_met": false,
+        "endpoint_basis": "conjunctive_adjudicated",
+        "honest_null": false,
+        "runner_timeout_rescue": false,
+        "early_stopped": false,
+        "inferred": true,
+        "critic_calls": 2,
+        "revisions": 2,
+        "raw_defects": 5,
+        "verified_defects": 5,
+        "nulled_defects": 0
+      }
+    ],
+    "missing_trial_meta": []
+  },
+  "consistency_checks": [
+    {
+      "check": "M0 conjunctive passes (arm_stats)",
+      "recomputed": 4,
+      "summary": 4,
+      "ok": true
+    },
+    {
+      "check": "M1 conjunctive passes (arm_stats)",
+      "recomputed": 1,
+      "summary": 1,
+      "ok": true
+    },
+    {
+      "check": "M2 conjunctive passes (arm_stats)",
+      "recomputed": 2,
+      "summary": 2,
+      "ok": true
+    },
+    {
+      "check": "M3 conjunctive passes (arm_stats)",
+      "recomputed": 2,
+      "summary": 2,
+      "ok": true
+    },
+    {
+      "check": "M1 audit endpoint passes",
+      "recomputed": 1,
+      "summary": 1,
+      "ok": true
+    },
+    {
+      "check": "M1 audit critic_calls",
+      "recomputed": 18,
+      "summary": 18,
+      "ok": true
+    },
+    {
+      "check": "M1 audit revisions",
+      "recomputed": 18,
+      "summary": 18,
+      "ok": true
+    },
+    {
+      "check": "M1 audit raw_defects",
+      "recomputed": 165,
+      "summary": 165,
+      "ok": true
+    },
+    {
+      "check": "M1 audit early_stopped",
+      "recomputed": 0,
+      "summary": 0,
+      "ok": true
+    },
+    {
+      "check": "M2 audit endpoint passes",
+      "recomputed": 2,
+      "summary": 2,
+      "ok": true
+    },
+    {
+      "check": "M2 audit critic_calls",
+      "recomputed": 18,
+      "summary": 18,
+      "ok": true
+    },
+    {
+      "check": "M2 audit revisions",
+      "recomputed": 18,
+      "summary": 18,
+      "ok": true
+    },
+    {
+      "check": "M2 audit raw_defects",
+      "recomputed": 145,
+      "summary": 145,
+      "ok": true
+    },
+    {
+      "check": "M2 audit verified_defects",
+      "recomputed": 144,
+      "summary": 144,
+      "ok": true
+    },
+    {
+      "check": "M2 audit nulled_defects",
+      "recomputed": 1,
+      "summary": 1,
+      "ok": true
+    },
+    {
+      "check": "M2 audit early_stopped",
+      "recomputed": 0,
+      "summary": 0,
+      "ok": true
+    },
+    {
+      "check": "M3 audit endpoint passes",
+      "recomputed": 2,
+      "summary": 2,
+      "ok": true
+    },
+    {
+      "check": "M3 audit critic_calls",
+      "recomputed": 36,
+      "summary": 36,
+      "ok": true
+    },
+    {
+      "check": "M3 audit revisions",
+      "recomputed": 35,
+      "summary": 35,
+      "ok": true
+    },
+    {
+      "check": "M3 audit raw_defects",
+      "recomputed": 194,
+      "summary": 194,
+      "ok": true
+    },
+    {
+      "check": "M3 audit verified_defects",
+      "recomputed": 186,
+      "summary": 186,
+      "ok": true
+    },
+    {
+      "check": "M3 audit nulled_defects",
+      "recomputed": 8,
+      "summary": 8,
+      "ok": true
+    },
+    {
+      "check": "M3 audit early_stopped",
+      "recomputed": 0,
+      "summary": 0,
+      "ok": true
+    },
+    {
+      "check": "Cohen's kappa",
+      "recomputed": 0.6079,
+      "summary": 0.6079,
+      "ok": true
+    },
+    {
+      "check": "disagreement count",
+      "recomputed": 11,
+      "summary": 11,
+      "ok": true
+    },
+    {
+      "check": "M3-M0 k0",
+      "recomputed": 5,
+      "summary": 5,
+      "ok": true
+    },
+    {
+      "check": "M3-M0 p_two_sided",
+      "recomputed": 1.0,
+      "summary": 1.0,
+      "ok": true
+    },
+    {
+      "check": "M3-M0 bootstrap_95_ci",
+      "recomputed": [
+        -0.3333,
+        0.0
+      ],
+      "summary": [
+        -0.3333,
+        0.0
+      ],
+      "ok": true
+    },
+    {
+      "check": "M1-M0 k0",
+      "recomputed": 3,
+      "summary": 3,
+      "ok": true
+    },
+    {
+      "check": "M1-M0 p_two_sided",
+      "recomputed": 0.5,
+      "summary": 0.5,
+      "ok": true
+    },
+    {
+      "check": "M1-M0 bootstrap_95_ci",
+      "recomputed": [
+        -0.4444,
+        0.1111
+      ],
+      "summary": [
+        -0.4444,
+        0.1111
+      ],
+      "ok": true
+    },
+    {
+      "check": "M2-M1 k0",
+      "recomputed": 3,
+      "summary": 3,
+      "ok": true
+    },
+    {
+      "check": "M2-M1 p_two_sided",
+      "recomputed": 1.0,
+      "summary": 1.0,
+      "ok": true
+    },
+    {
+      "check": "M2-M1 bootstrap_95_ci",
+      "recomputed": [
+        -0.1111,
+        0.2222
+      ],
+      "summary": [
+        -0.1111,
+        0.2222
+      ],
+      "ok": true
+    },
+    {
+      "check": "M3-M2 k0",
+      "recomputed": 4,
+      "summary": 4,
+      "ok": true
+    },
+    {
+      "check": "M3-M2 p_two_sided",
+      "recomputed": 1.0,
+      "summary": 1.0,
+      "ok": true
+    },
+    {
+      "check": "M3-M2 bootstrap_95_ci",
+      "recomputed": [
+        -0.1667,
+        0.1667
+      ],
+      "summary": [
+        -0.1667,
+        0.1667
+      ],
+      "ok": true
+    }
+  ],
+  "inputs": {
+    "summary": {
+      "path": "phase1_summary.json",
+      "sha256": "d5a574d704d66602bf3d4642d573473e3542e0b20964dad07361fe7c4136718e"
+    },
+    "adjudication": {
+      "path": "adjudication_results.json",
+      "sha256": "e32ad893bc67bf4f02b07ff57a0003ccc7120c27a04d409ea7da4e7143035862"
+    },
+    "blinding_key": {
+      "path": "blinding_key.json",
+      "sha256": "c41f119e54cb2639c14612ca7627073c22983f5618be28ef22a36a7e610b8510"
+    }
+  },
+  "figures": {
+    "fig_ladder": {
+      "files": [
+        "fig1_m03_ladder.pdf",
+        "fig1_m03_ladder.png"
+      ],
+      "text_overlaps": []
+    },
+    "fig_pareto": {
+      "files": [
+        "fig2_pareto_cost_time.pdf",
+        "fig2_pareto_cost_time.png"
+      ],
+      "text_overlaps": []
+    },
+    "fig_audit": {
+      "files": [
+        "fig3_attack_defense_audit.pdf",
+        "fig3_attack_defense_audit.png"
+      ],
+      "text_overlaps": []
+    }
+  }
+}
