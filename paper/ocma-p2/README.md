@@ -1,6 +1,6 @@
 # OCMA-P2
 
-**Status:** Manuscript in preparation (unified public empirical verification study across computational modeling and multi-agent benchmarks).
+**Status:** Manuscript in preparation (public empirical verification study across computational modeling and multi-agent benchmarks).
 
 Public computational benchmarks, executable evidence, and canonical bibliography for `OCMA-P2` live in this repository:
 - `cases/jaxfne/` and `cases/jnwb/`

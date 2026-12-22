@@ -158,12 +158,15 @@ def test_locators_resolve_under_root(tmp_path):
     assert any("does not resolve" in p for p in problems(rec, root=tmp_path))
 
 
-def test_stored_self_review_is_sound_and_closed():
-    stored = Path(__file__).resolve().parents[1] / "evidence/ocma_review/self_review_2026-12-21.json"
+@pytest.mark.parametrize("name, counts", [
+    ("self_review_2026-12-21.json", dict(attacks=50, upheld=46, dismissed=4, open=0, outstanding=0, closed=True)),
+    ("mathcode_review_2026-12-21.json", dict(attacks=88, upheld=82, dismissed=3, open=3, outstanding=2, closed=False)),
+])
+def test_stored_reviews_are_sound_and_say_whether_they_are_closed(name, counts):
+    stored = Path(__file__).resolve().parents[1] / "evidence/ocma_review" / name
     rec = json.loads(stored.read_text(encoding="utf-8"))
     assert problems(rec) == []
-    s = summary(rec)
-    assert (s["attacks"], s["upheld"], s["dismissed"], s["closed"]) == (50, 46, 4, True)
+    assert {k: summary(rec)[k] for k in counts} == counts
 
 
 def test_command_line_exit_codes(tmp_path, capsys):

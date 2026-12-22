@@ -1,0 +1,2398 @@
+{
+  "work": "OCMA's own tools and review scripts at a58b0200",
+  "track": "mathcode",
+  "objective": "OCMA's tools decide whether a record, a graph, a config, a council score, or a statistic is sound. They must do what the method and their own docstrings say: the same answer for the same content whatever its order, a refusal where the input cannot be decided, every committed number reproduced, and no more time, memory, or code than the result needs.",
+  "author": "author",
+  "note": "One round of ocma-research-mathcode under mathcode_spec_2026-12-21.md, which was fixed before anyone read the code. Reviewers m1, m2 and m3 worked blind to each other at a58b0200, and their scores there are under `blind`; `reviews` holds their scores after the rulings and the first two re-checks. Locators and claims refer to a58b0200. `label` is the number an attack had in its reviewer's report; a report item whose parts had different answers is split (a, b, ...). j1 ruled and k1 re-checked; neither wrote, attacked or defended. All are Claude models, so shared blind spots are possible, and no defects were planted, so misses are unknown. A5 and A36 are not repaired in case 1: the specification says both that no upheld attack stays without a re-checked repair and that a statistics file is repaired only if no committed result moves, and here the two conflict; the owner decides. m3 charged both because the record format requires it and says it did not judge them. `introduced_by_repairs` lists what the re-checks found wrong with the repairs themselves. `passed_on` lists what the reviewers found in sealed or in-use files: the specification has those reported, not repaired, so they were neither answered nor ruled on, and `reproduced` says whether the author saw the behaviour. In the rebuttal to A57 the pointer to method/review_rubric.md:9 is wrong; the sentence meant is method/ontology_core.md:119-120. When scoring again, m1 noted, without filing it as an attack, that next_ready_task accepts a done task whose dependency is still pending; it is left as it was. Reviewers' probe scripts are not kept.",
+  "changed_behaviour": [
+    "tools/ontology_graph.py: exit 1 and `false_verified` when a graph declares VERIFIED falsely; exit 2 for a file that cannot be read; refuses missing versions, watched paths that cannot match, and malformed shapes; statuses can differ where order used to decide them or where evidence lies on an older version of unchanged code",
+    "tools/adaptive_horizon.py: ValueError for an unknown dependency or status, a done task without its gate, or an invalid cost, priority or budget; an infinite budget is allowed",
+    "tools/work_scroll.py: refuses missing, null or wrongly typed fields and more forms of private path, among them '../' chains that reach a home or mount folder; the trace adapter reports `unknown` when the trace gives no outcome",
+    "tools/review_record.py: an answer must name its defender; names are compared without case and surrounding space",
+    "tools/check_config.py: more refusals (keys council.js reads, model families, paths outside the repository)",
+    "tools/compute_clustered_cis.py: refuses receipts that are not the design; output unchanged",
+    "cases/jaxfne/tools: validate, summarize, agreement and family_arm exit 2 without $OCMA_REPO; malformed input, a repeated line and a score off the 7-point scale are refused; summarize prints one more line; validate may print one line on stderr; split_council exits 1 for a missing batch, rater or round and 2 for council.js output or no rater at all",
+    "cases/jnwb/tools/validate.py: the same input checks, and a paper factor needs some evidence",
+    "method/council.js: throws on a bad cap, panel or model; work mode runs more tasks at once under the same cap",
+    "method/review.js: throws on a bad `rules` or `reviewers` argument and on a required argument that is not text"
+  ],
+  "attacks": [
+    {
+      "id": "A1",
+      "label": "m1-1",
+      "by": "m1",
+      "kind": "logic",
+      "rule": "split_council.py docstring: split a council workflow result; exit 2 on unreadable input",
+      "locator": "cases/jaxfne/tools/split_council.py:35",
+      "claim": "council.js raters return units, the splitter reads papers: a whole council run becomes files with 0 papers and exit 0.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A rater without 'papers' is refused with exit 2, nothing is written, and the message names collect_round.py, which reads that shape. Test cases/jaxfne/tools/test_validate.py::test_split_council_writes_what_it_read_or_says_what_is_missing."
+      },
+      "repair": {
+        "evidence": "A rater without 'papers' is refused with exit 2, nothing is written, and the message names collect_round.py, which reads that shape. Test cases/jaxfne/tools/test_validate.py::test_split_council_writes_what_it_read_or_says_what_is_missing.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A council.js-shaped result (units) gave 6 files with exit 0 at base; repaired tree exits 2, writes nothing and names collect_round.py. Named test fails on the base copy."
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "label": "m1-2",
+      "by": "m1",
+      "kind": "definition",
+      "rule": "spec, Objective: the same answer for the same content whatever its order; DependsOn.expected_status",
+      "locator": "tools/ontology_graph.py:443-452",
+      "claim": "Propagation is not monotone when expected_status is not VERIFIED, so proposition order decides the status: A unqualified, B on A, C on B expecting STALE_DEPENDENCY gives C VERIFIED or STALE_DEPENDENCY.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "One pass in dependency order (_dependency_order, _propagate). A reference written separately from the definitions agrees on 20,000 random graphs (2,095 differed at the base) and no status changes when lists are shuffled. Test tools/test_ontology_graph.py::test_status_follows_the_definition_whatever_the_list_order."
+      },
+      "repair": {
+        "evidence": "One pass in dependency order (_dependency_order, _propagate). A reference written separately from the definitions agrees on 20,000 random graphs (2,095 differed at the base) and no status changes when lists are shuffled. Test tools/test_ontology_graph.py::test_status_follows_the_definition_whatever_the_list_order.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A/B/C graph with STALE_DEPENDENCY expected: base gives C two different statuses by list order, repaired gives VERIFIED both ways. graph_reference.py: 0/20000 differ, 0 order changes (base 2095 and 1)."
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "label": "m1-3",
+      "by": "m1",
+      "kind": "definition",
+      "rule": "agreement.py: alpha is undefined when expected disagreement is 0",
+      "locator": "cases/jaxfne/tools/agreement.py:49-54",
+      "claim": "n*sum(x^2) - sum(x)^2 cancels inexactly, so equal ratings give a number: alpha([[0.6]*3]*3) = -2.0.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "alpha returns None when the smallest and largest value are equal. An exact-fraction reference agrees on 20,000 random matrices (1,817 disagreed at the base on whether alpha is defined). Test cases/jaxfne/tools/test_agreement.py::test_equal_scores_leave_alpha_undefined_whatever_the_value_and_count."
+      },
+      "repair": {
+        "evidence": "alpha returns None when the smallest and largest value are equal. An exact-fraction reference agrees on 20,000 random matrices (1,817 disagreed at the base on whether alpha is defined). Test cases/jaxfne/tools/test_agreement.py::test_equal_scores_leave_alpha_undefined_whatever_the_value_and_count.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "alpha([[0.6]*3]*3) is -2.0 at base, None now; 1502 constant matrices gave a number at base, 0 now. Named test fails at base."
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "label": "m1-4",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "validate.py docstring: citations resolve against $OCMA_REPO; spec, Objective: a refusal where the input cannot be decided",
+      "locator": "cases/jaxfne/tools/validate.py:19-31",
+      "claim": "With OCMA_REPO unset the root silently becomes the current directory; summarize.py discards the count of nulled scores and still prints actions.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "validate, summarize, agreement and family_arm exit 2 when OCMA_REPO does not name a folder; summarize prints how many uncited scores it set null. Tests cases/jaxfne/tools/test_validate.py::test_the_commands_refuse_to_guess_the_rated_repository, cases/jaxfne/tools/test_summarize.py::test_summarize_says_how_many_scores_it_set_null."
+      },
+      "repair": {
+        "evidence": "validate, summarize, agreement and family_arm exit 2 when OCMA_REPO does not name a folder; summarize prints how many uncited scores it set null. Tests cases/jaxfne/tools/test_validate.py::test_the_commands_refuse_to_guess_the_rated_repository, cases/jaxfne/tools/test_summarize.py::test_summarize_says_how_many_scores_it_set_null.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "OCMA_REPO unset, empty or missing: base validate/summarize ran on the cwd (summarize exit 0); repaired exits 2, and summarize prints the nulled count (19 on my input). jnwb/tools/validate.py, outside this claim's locator, still falls back to the cwd."
+        }
+      }
+    },
+    {
+      "id": "A5",
+      "label": "m1-5",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "ontology_core.md: every non-zero score cites at least one locator; validate.py docstring: every non-zero score has evidence",
+      "locator": "cases/jaxfne/tools/validate.py:137",
+      "claim": "The five paper factors need no evidence at all, not even a paper citation.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Case 2 (cases/jnwb/tools/validate.py), which has scored nothing yet, now refuses such a score. Case 1 is frozen and holds 7 of them (3 in rA, 4 in rB), so counting them would move the committed 17 and 13 problems: its validator reports their number on stderr, its docstring says so, and the count is left to HN's ruling (open stack). Tests cases/jaxfne/tools/test_validate.py::test_jnwb_validate_guards_traversal_case_and_prints_repo, cases/jaxfne/tools/test_validate.py::test_a_paper_factor_without_any_evidence_is_said_not_counted."
+      },
+      "repair": {
+        "evidence": "Case 2 (cases/jnwb/tools/validate.py), which has scored nothing yet, now refuses such a score. Case 1 is frozen and holds 7 of them (3 in rA, 4 in rB), so counting them would move the committed 17 and 13 problems: its validator reports their number on stderr, its docstring says so, and the count is left to HN's ruling (open stack). Tests cases/jaxfne/tools/test_validate.py::test_jnwb_validate_guards_traversal_case_and_prints_repo, cases/jaxfne/tools/test_validate.py::test_a_paper_factor_without_any_evidence_is_said_not_counted.",
+        "first_recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "Case 2 now enforces (4 problems on my unit). Case 1 still reports 0 problems, exit 0, for a record whose five paper factors are 1 with evidence {}; only a stderr line was added. The rule asks for enforcement and new (unfrozen) councils go through this validator, so the notice does not answer it."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "Five paper factors at 1 with evidence {} still give '0 problems', exit 0, from the case 1 validator. Not repaired further; the ruling is with the owner (P-8)."
+        }
+      }
+    },
+    {
+      "id": "A6",
+      "label": "m1-6",
+      "by": "m1",
+      "kind": "definition",
+      "rule": "ontology_core.md: Qualifies(V, P | D, epsilon) bounds P within domain D, with unit checks",
+      "locator": "tools/ontology_graph.py:387-389",
+      "claim": "explicit_fail compares numbers without checking units or domain: a bound of 3.0 s with one edge at 1.0 s and one at 2000 ms gives INVALIDATED_BY_CONTRADICTION.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A tolerance excess counts unless the measurement states another unit than the required one, or a domain wholly outside it; a unit or domain left unstated does not excuse it. Test tools/test_ontology_graph.py::test_only_a_comparable_measurement_can_break_a_tolerance."
+      },
+      "repair": {
+        "evidence": "A tolerance excess counts unless the measurement states another unit than the required one, or a domain wholly outside it; a unit or domain left unstated does not excuse it. Test tools/test_ontology_graph.py::test_only_a_comparable_measurement_can_break_a_tolerance.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "_base_status is unchanged in this pass; test_ontology_graph.py 75 passed and graph_reference.py 0/20000 differ. A tolerance with no required_units still compares across units, as before."
+        }
+      }
+    },
+    {
+      "id": "A7",
+      "label": "m1-7",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "work-scroll README: unknown stays unknown, never invent",
+      "locator": "tools/work_scroll.py:237",
+      "claim": "The trace adapter hard-codes outcome accepted and formation PREE+GDSS, also for a trace that says failed.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Both are read from the trace, else 'unknown' and None. Test tools/test_work_scroll.py: the adapter test, changed to a trace with and without an outcome."
+      },
+      "repair": {
+        "evidence": "Both are read from the trace, else 'unknown' and None. Test tools/test_work_scroll.py: the adapter test, changed to a trace with and without an outcome.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Trace with outcome failed: base said accepted/PREE+GDSS, repaired keeps failed; unnamed gives unknown/None. Residual: outcome null gives None, which then fails validation, instead of 'unknown'."
+        }
+      }
+    },
+    {
+      "id": "A8",
+      "label": "m1-8",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "adaptive-horizon README, terminal states and invalid graphs",
+      "locator": "tools/adaptive_horizon.py:99-123",
+      "claim": "A dangling dependency or an unknown status is accepted and reported as ALL_REMAINING_OWNER_BLOCKED.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Both raise ValueError. A separately written reference agrees on 20,000 random task graphs (5,030 differed at the base). Test tools/test_adaptive_horizon.py::test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget."
+      },
+      "repair": {
+        "evidence": "Both raise ValueError. A separately written reference agrees on 20,000 random task graphs (5,030 differed at the base). Test tools/test_adaptive_horizon.py::test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Dangling dependency, 'Done' and 'in_progress' gave ALL_REMAINING_OWNER_BLOCKED at base; all raise ValueError now. references.py horizon: 0/20000 differ (base 5030)."
+        }
+      }
+    },
+    {
+      "id": "A9",
+      "label": "m1-9",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "adaptive-horizon README: no mandatory gate is bypassed",
+      "locator": "tools/adaptive_horizon.py:93",
+      "claim": "A done task with requires_gate and no passed gate is admitted, unblocks its dependents, and alone yields COMPLETE.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Refused at indexing, so by every entry point. Test tools/test_adaptive_horizon.py::test_admission_cannot_bring_in_a_task_that_skipped_its_gate."
+      },
+      "repair": {
+        "evidence": "Refused at indexing, so by every entry point. Test tools/test_adaptive_horizon.py::test_admission_cannot_bring_in_a_task_that_skipped_its_gate.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A done task with requires_gate and no passed gate gave COMPLETE and was admitted at base; next_ready_task and admit_task raise now."
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "label": "m1-10",
+      "by": "m1",
+      "kind": "logic",
+      "rule": "agreement.py docstring: exit 0, or 2 on missing input",
+      "locator": "cases/jaxfne/tools/agreement.py:104",
+      "claim": "All raters scoring 0 gives alpha None, then a TypeError and exit 1.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "An undefined alpha prints n/a and is written as null; family_arm.py had the same fault. Tests cases/jaxfne/tools/test_agreement.py::test_an_undefined_alpha_is_printed_and_written_not_a_crash, cases/jaxfne/tools/test_agreement.py::test_family_arm_prints_an_undefined_alpha."
+      },
+      "repair": {
+        "evidence": "An undefined alpha prints n/a and is written as null; family_arm.py had the same fault. Tests cases/jaxfne/tools/test_agreement.py::test_an_undefined_alpha_is_printed_and_written_not_a_crash, cases/jaxfne/tools/test_agreement.py::test_family_arm_prints_an_undefined_alpha.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "All-zero raters: agreement.py and family_arm.py crashed with TypeError (exit 1) at base, exit 0 with n/a now. Named tests fail at base."
+        }
+      }
+    },
+    {
+      "id": "A11",
+      "label": "m1-11",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "cases/jaxfne/tools/agreement.py:36",
+      "claim": "Two rows for one line pass validate.py, and load keeps whichever comes last.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "read_records refuses a line scored twice; every reader uses it. Tests cases/jaxfne/tools/test_agreement.py::test_load_refuses_a_line_scored_twice_and_a_missing_factor, cases/jaxfne/tools/test_validate.py::test_a_record_that_cannot_be_judged_is_unreadable_not_a_traceback."
+      },
+      "repair": {
+        "evidence": "read_records refuses a line scored twice; every reader uses it. Tests cases/jaxfne/tools/test_agreement.py::test_load_refuses_a_line_scored_twice_and_a_missing_factor, cases/jaxfne/tools/test_validate.py::test_a_record_that_cannot_be_judged_is_unreadable_not_a_traceback.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Duplicate line: base validate reports 0 problems; validate, summarize and agreement exit 2 now and family_arm refuses it (by traceback, see A28)."
+        }
+      }
+    },
+    {
+      "id": "A12",
+      "label": "m1-12",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "tools/compute_clustered_cis.py:119",
+      "claim": "Shuffling the receipt lines changes 6 marginal interval limits.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Tasks are sorted before the seeded resampling; the archived file is still reproduced exactly. Test tools/test_clustered_cis.py::test_intervals_do_not_depend_on_the_order_of_the_receipts."
+      },
+      "repair": {
+        "evidence": "Tasks are sorted before the seeded resampling; the archived file is still reproduced exactly. Test tools/test_clustered_cis.py::test_intervals_do_not_depend_on_the_order_of_the_receipts.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Shuffled or reversed receipts changed 7-9 interval fields at base, 0 now; plain compute_all output is equal between trees and equals the archive (held-out 1)."
+        }
+      }
+    },
+    {
+      "id": "A13",
+      "label": "m1-13",
+      "by": "m1",
+      "kind": "logic",
+      "rule": "spec, Objective: a refusal where the input cannot be decided",
+      "locator": "tools/compute_clustered_cis.py:83-86",
+      "claim": "Only the number of passes is checked: 20 copies of one failing receipt are accepted and the interval then excludes the rate.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Each arm must hold every task once per seed, as designed (18 x 3, 108 x 2, 10 x 2). Test tools/test_clustered_cis.py::test_a_missing_or_repeated_failure_is_noticed."
+      },
+      "repair": {
+        "evidence": "Each arm must hold every task once per seed, as designed (18 x 3, 108 x 2, 10 x 2). Test tools/test_clustered_cis.py::test_a_missing_or_repeated_failure_is_noticed.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Failing rows copied, dropped or repeated: base accepted them or divided by zero; repaired raises ValueError naming the arm and counts."
+        }
+      }
+    },
+    {
+      "id": "A14",
+      "label": "m1-14",
+      "by": "m1",
+      "kind": "definition",
+      "rule": "ontology_core.md: version-staleness propagation",
+      "locator": "tools/ontology_graph.py:303-305",
+      "claim": "watched_paths ['.'] (the whole repository) overlaps nothing, so a proof stays VERIFIED after any change.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "'.' overlaps every path. Test tools/test_ontology_graph.py::test_evidence_carries_over_a_change_that_leaves_the_watched_code_alone."
+      },
+      "repair": {
+        "evidence": "'.' overlaps every path. Test tools/test_ontology_graph.py::test_evidence_carries_over_a_change_that_leaves_the_watched_code_alone.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "watched_paths ['.'] stayed VERIFIED after a change at base, STALE_VERSION now; changed_paths ['.'] likewise."
+        }
+      }
+    },
+    {
+      "id": "A15",
+      "label": "m1-15",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "ontology_core.md: a dependency change invalidates; spec, Objective: a refusal where the input cannot be decided",
+      "locator": "tools/ontology_graph.py:184-186",
+      "claim": "A dependency pinned on repository jaxfne with a current version given only for 'jaxfen' is VERIFIED.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A pinned repository without a current version is refused. Test tools/test_ontology_graph.py::test_a_pinned_repo_without_a_current_version_is_refused."
+      },
+      "repair": {
+        "evidence": "A pinned repository without a current version is refused. Test tools/test_ontology_graph.py::test_a_pinned_repo_without_a_current_version_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Pinned repo jaxfne with only 'jaxfen' current, or no map: VERIFIED at base, OntologyGraphError now. It also refuses a proposition with no evidence that base reported UNQUALIFIED."
+        }
+      }
+    },
+    {
+      "id": "A16",
+      "label": "m1-16",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "validate_transition: reject false VERIFIED declarations",
+      "locator": "tools/ontology_graph.py:529-566",
+      "claim": "The command never reads declared_status: a graph declaring VERIFIED with no relations returns ok true.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "evaluate_report lists such propositions under false_verified, sets ok false, and the command exits 1. Test tools/test_ontology_graph.py::test_a_report_with_a_false_verified_declaration_is_not_ok."
+      },
+      "repair": {
+        "evidence": "evaluate_report lists such propositions under false_verified, sets ok false, and the command exits 1. Test tools/test_ontology_graph.py::test_a_report_with_a_false_verified_declaration_is_not_ok.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Declared VERIFIED with no relations: ok true and CLI exit 0 at base; ok false, false_verified listed, exit 1 now."
+        }
+      }
+    },
+    {
+      "id": "A17",
+      "label": "m1-17",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "ontology_core.md: negative outcomes are preserved, not deleted",
+      "locator": "tools/ontology_graph.py:456-474",
+      "claim": "A transition that deletes a Qualifies edge with outcome FAIL passes and returns VERIFIED.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Failed qualifications are in the preserved set. Test tools/test_ontology_graph.py::test_a_failed_qualification_cannot_be_deleted."
+      },
+      "repair": {
+        "evidence": "Failed qualifications are in the preserved set. Test tools/test_ontology_graph.py::test_a_failed_qualification_cannot_be_deleted.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Deleting a FAIL Qualifies edge, or turning it into PASS, returned VERIFIED at base; both raise now."
+        }
+      }
+    },
+    {
+      "id": "A18",
+      "label": "m1-18",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "OntologyGraphError is raised when a graph violates the schema",
+      "locator": "tools/ontology_graph.py:439",
+      "claim": "Partial current_versions, a string proposition, a list as type and the line number '²' give KeyError, AttributeError, TypeError and ValueError.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The graph, its types and version coverage are checked first; 15,000 random malformed graphs, the whole graph replaced in some, raise nothing undocumented. Test tools/test_ontology_graph.py::test_a_malformed_graph_raises_the_documented_error."
+      },
+      "repair": {
+        "evidence": "The graph, its types and version coverage are checked first; 15,000 random malformed graphs, the whole graph replaced in some, raise nothing undocumented. Test tools/test_ontology_graph.py::test_a_malformed_graph_raises_the_documented_error.",
+        "first_recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "The four listed inputs raise OntologyGraphError now, but the stated rule is still broken: a graph that is 5, null, a string or a list gives TypeError (CLI traceback for 5), a 5000-digit line number and a NUL in an evidence sha256 key give ValueError."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Graphs 5, null, string and list, line numbers '000' and 5000 digits, and a NUL sha256 key on evidence and artifacts all raise OntologyGraphError; the CLI prints one line and exits 1."
+        }
+      }
+    },
+    {
+      "id": "A19",
+      "label": "m1-19",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "work-scroll README: required fields",
+      "locator": "tools/work_scroll.py:91-97",
+      "claim": "event_id, project and objective null and evidence_refs [null] validate, stored as the string 'None'.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Required fields must be non-empty strings and are never filled in. Tests tools/test_work_scroll.py::test_a_required_field_is_never_filled_in, tools/test_work_scroll.py::test_a_field_of_the_wrong_type_is_refused."
+      },
+      "repair": {
+        "evidence": "Required fields must be non-empty strings and are never filled in. Tests tools/test_work_scroll.py::test_a_required_field_is_never_filled_in, tools/test_work_scroll.py::test_a_field_of_the_wrong_type_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Null event_id/project/objective, evidence_refs [null] and null baseline_rev were accepted at base, refused now."
+        }
+      }
+    },
+    {
+      "id": "A20",
+      "label": "m1-20",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "work-scroll README: owner_interventions is int or null",
+      "locator": "tools/work_scroll.py:103",
+      "claim": "-5, True and '3' are accepted; the last crashes the summary.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A non-negative integer or null. Test tools/test_work_scroll.py::test_a_field_of_the_wrong_type_is_refused."
+      },
+      "repair": {
+        "evidence": "A non-negative integer or null. Test tools/test_work_scroll.py::test_a_field_of_the_wrong_type_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "owner_interventions -5, True, '3' accepted at base, refused now; 3 still accepted."
+        }
+      }
+    },
+    {
+      "id": "A21",
+      "label": "m1-21",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "work-scroll README: a public record holds no local host path",
+      "locator": "tools/work_scroll.py:19-20",
+      "claim": "'../../../home/user/x.py' and 'see ../mnt/d/x' are accepted in a public record.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The pattern also matches after '../' and after a compiler flag; 'docs/home/y.md' still passes. Test tools/test_work_scroll.py: privacy cases."
+      },
+      "repair": {
+        "evidence": "The pattern also matches after '../' and after a compiler flag; 'docs/home/y.md' still passes. Test tools/test_work_scroll.py: privacy cases.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "'../../../home/user/x.py' and 'see ../mnt/d/x' accepted at base, refused now; docs/home/y.md still passes. It now also refuses './media/fig1.png' and '../media/fig1.png' (new defect)."
+        }
+      }
+    },
+    {
+      "id": "A22",
+      "label": "m1-22",
+      "by": "m1",
+      "kind": "definition",
+      "rule": "adaptive-horizon README, budget",
+      "locator": "tools/adaptive_horizon.py:52-58",
+      "claim": "An infinite budget gives RESOURCES_EXHAUSTED; a NaN cost gives RESOURCES_EXHAUSTED with a budget and ValueError without.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "An infinite budget pays for anything, a NaN budget or an invalid cost is refused either way. Tests tools/test_adaptive_horizon.py::test_a_budget_may_be_unlimited_but_not_unknown, tools/test_adaptive_horizon.py::test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget."
+      },
+      "repair": {
+        "evidence": "An infinite budget pays for anything, a NaN budget or an invalid cost is refused either way. Tests tools/test_adaptive_horizon.py::test_a_budget_may_be_unlimited_but_not_unknown, tools/test_adaptive_horizon.py::test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A NaN budget raises in next_ready_task and reachable_horizon for empty, all-blocked and all-done task lists."
+        }
+      }
+    },
+    {
+      "id": "A23",
+      "label": "m1-23",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "work-scroll README: append-only",
+      "locator": "tools/work_scroll.py:185-190",
+      "claim": "Appending to a file whose last line has no newline joins two records, and every later load fails.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A newline is written first when it is missing. Test tools/test_work_scroll.py::test_append_keeps_a_ledger_whose_last_line_is_unfinished_readable."
+      },
+      "repair": {
+        "evidence": "A newline is written first when it is missing. Test tools/test_work_scroll.py::test_append_keeps_a_ledger_whose_last_line_is_unfinished_readable.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Append after a missing final newline left an unloadable ledger at base; loads 2 records now. A raw U+2028 loads too."
+        }
+      }
+    },
+    {
+      "id": "A24",
+      "label": "m1-24",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "council.js: at most round.agents_max agents run at once",
+      "locator": "tools/check_config.py:58-66",
+      "claim": "Configs without feedback_spread, peer_scorers or effort, with modes.work null, or with 100 scorers are clean; council.js then runs nobody or 100 agents.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "check_config checks each key council.js reads, and council.js refuses a bad cap or panel itself. peer_scorers may equal agents_max, not agents_max - 1: a task never runs its worker beside its scorers. Tests tools/test_check_config.py: config cases, tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused."
+      },
+      "repair": {
+        "evidence": "check_config checks each key council.js reads, and council.js refuses a bad cap or panel itself. peer_scorers may equal agents_max, not agents_max - 1: a task never runs its worker beside its scorers. Tests tools/test_check_config.py: config cases, tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Configs lacking feedback_spread, peer_scorers or effort, modes.work null and 100 scorers were clean at base, problems now; council.js throws on a missing cap or scorer count instead of running nobody."
+        }
+      }
+    },
+    {
+      "id": "A25",
+      "label": "m1-25",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "check_config docstring: paths are relative to the ocma root",
+      "locator": "tools/check_config.py:43-48",
+      "claim": "Absolute and '../..' paths are clean; shuffles 10**400 gives an OverflowError.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A path must resolve inside the repository; the number is compared without conversion to float. Tests tools/test_check_config.py: path cases, tools/test_check_config.py::test_a_number_too_large_for_a_float_is_still_compared."
+      },
+      "repair": {
+        "evidence": "A path must resolve inside the repository; the number is compared without conversion to float. Tests tools/test_check_config.py: path cases, tools/test_check_config.py::test_a_number_too_large_for_a_float_is_still_compared.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Absolute and ../.. paths were clean and 10**400 raised OverflowError at base; paths are now problems and the number is compared (clean, it is >= 1000)."
+        }
+      }
+    },
+    {
+      "id": "A26",
+      "label": "m1-26a",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "ontology_core.md step 3: someone who neither wrote, attacked, nor defended",
+      "locator": "tools/review_record.py:74-88",
+      "claim": "A rebuttal with no defence.by is accepted, so the check that the ruler is not the defender cannot fire.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "An answer must name its defender. Test tools/test_review_record.py: 'names no defender'."
+      },
+      "repair": {
+        "evidence": "An answer must name its defender. Test tools/test_review_record.py: 'names no defender'.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A record with a rebuttal lacking defence.by was sound at base; now 'names no defender'."
+        }
+      }
+    },
+    {
+      "id": "A27",
+      "label": "m1-26b",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "ontology_core.md step 3: someone who neither wrote, attacked, nor defended",
+      "locator": "tools/review_record.py:74-88",
+      "claim": "r2, author of attack A2, may rule on r1's attack A1.",
+      "defence": {
+        "by": "author",
+        "response": "rebut",
+        "evidence": "The method bars a ruler from their own attack or defence, not from an attack they had no part in: method/ontology_core.md:138-139 \"nobody rules on their own attack or defence\"; step 3 speaks of settling \"each rebutted attack\", so wrote, attacked and defended refer to that attack. The committed review (evidence/ocma_review/self_review_2026-12-21.json) has j1 and j2 rule A14, A17, A30 and A31 and file attacks of their own later; the rule claimed here would make that record unsound. method/review.js always uses a separate judge."
+      },
+      "ruling": {
+        "by": "j1",
+        "outcome": "open",
+        "evidence": "method/ontology_core.md:116 (\"Someone who neither wrote, attacked, nor defended settles each rebutted attack\") can mean no attacker of the work or no party to that attack; ontology_core.md:139 (\"nobody rules on their own attack or defence\") and formations/ocma-research/README.md:39 (\"A non-party to the attack and the defence\") support the per-attack reading, while method/review.js:109 tells the judge \"You wrote neither the work nor any attack or defence\". A probe confirms tools/review_record.py:87-88 returns no problem when r2, author of A2, rules r1's A1, so only the owner can say whether that is a defect."
+      }
+    },
+    {
+      "id": "A28",
+      "label": "m1-27",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "validate.py docstring: exit 2 on unreadable input",
+      "locator": "cases/jaxfne/tools/validate.py:124-126",
+      "claim": "Evidence given as a list, a record that is a number, and split_council on a text result give tracebacks and exit 1; a record with no line is clean.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "read_records checks the shape once, and each command that reads records exits 2 on what it refuses. Tests cases/jaxfne/tools/test_validate.py::test_a_record_that_cannot_be_judged_is_unreadable_not_a_traceback, cases/jaxfne/tools/test_validate.py::test_split_council_writes_what_it_read_or_says_what_is_missing."
+      },
+      "repair": {
+        "evidence": "read_records checks the shape once, and each command that reads records exits 2 on what it refuses. Tests cases/jaxfne/tools/test_validate.py::test_a_record_that_cannot_be_judged_is_unreadable_not_a_traceback, cases/jaxfne/tools/test_validate.py::test_split_council_writes_what_it_read_or_says_what_is_missing.",
+        "first_recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "validate, summarize, agreement and split_council's text result now exit 2. family_arm.py, also a reader of read_records, still exits 1 with a traceback for list evidence, a numeric record, a missing line or bad JSON, so the answer 'all readers, exit 2' is false."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "family_arm exits 2 without traceback on list evidence, numeric record, missing line, duplicate, bad JSON, off-scale score, bad --lines and no selected row; split_council exits 2 on a non-object batch and a non-list second."
+        }
+      }
+    },
+    {
+      "id": "A29",
+      "label": "m1-28",
+      "by": "m1",
+      "kind": "rule",
+      "rule": "check_config: a pinned model id",
+      "locator": "method/council.js:18",
+      "claim": "The pinned id is reduced to the alias haiku or sonnet, and any other id silently becomes opus.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "An id of no known family is refused in both places. The runner takes only family names, so the script logs the pinned id and the family it ran. Test tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused."
+      },
+      "repair": {
+        "evidence": "An id of no known family is refused in both places. The runner takes only family names, so the script logs the pinned id and the family it ran. Test tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "claude-instant-1.2 ran as opus at base; council.js throws and check_config reports it now, and the pinned id is logged. Legacy ids such as claude-3-5-haiku-20241022 are now refused too."
+        }
+      }
+    },
+    {
+      "id": "A30",
+      "label": "m1-29",
+      "by": "m1",
+      "kind": "objective",
+      "rule": "spec, Objective: no more time, memory, or code than the result needs",
+      "locator": "tools/ontology_graph.py:443-452",
+      "claim": "Status propagation and the version-chain check are quadratic on a chain; a topological pass and a set of finished nodes are linear.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Both done. Medians of 7 runs, i9-10920X, n = 1000, 2000, 4000, identical output: propagation 61, 238, 963 ms to 7.7, 15.8, 35.4 ms; version chain 67, 243, 1076 ms to 2.4, 2.9, 5.5 ms."
+      },
+      "repair": {
+        "evidence": "Both done. Medians of 7 runs, i9-10920X, n = 1000, 2000, 4000, identical output: propagation 61, 238, 963 ms to 7.7, 15.8, 35.4 ms; version chain 67, 243, 1076 ms to 2.4, 2.9, 5.5 ms.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Median of 5, n=1000/2000/4000: propagation with an unqualified root 78/295/1167 ms at base, 8/16/41 ms now; version-chain check 61/287/1106 ms to 1.5/2.8/5.7 ms; identical output. A different new quadratic is in _evidence_in_force (see new defects)."
+        }
+      }
+    },
+    {
+      "id": "A31",
+      "label": "m1-30",
+      "by": "m1",
+      "kind": "definition",
+      "rule": "ontology_core.md: path:line locators",
+      "locator": "tools/ontology_graph.py:41",
+      "claim": "splitlines() counts form feed and U+2028, so repo:f.txt:2 resolves in a file with one line.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Lines are counted in newlines, as review_record.py does. Test tools/test_ontology_graph.py::test_a_locator_line_is_counted_in_newlines."
+      },
+      "repair": {
+        "evidence": "Lines are counted in newlines, as review_record.py does. Test tools/test_ontology_graph.py::test_a_locator_line_is_counted_in_newlines.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "repo:f.txt:2 into a one-line file with a form feed and U+2028 resolved at base, refused now."
+        }
+      }
+    },
+    {
+      "id": "A32",
+      "label": "m2-1",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "tools/ontology_graph.py:442-452",
+      "claim": "A proposition is downgraded from upstream statuses that are not final and never revisited; 142 of 10,000 random graphs change with order.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A2: one pass in dependency order."
+      },
+      "repair": {
+        "evidence": "As A2: one pass in dependency order.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A2: A/B/C graph with STALE_DEPENDENCY expected: base gives C two different statuses by list order, repaired gives VERIFIED both ways. graph_reference.py: 0/20000 differ, 0 order changes (base 2095 and 1)."
+        }
+      }
+    },
+    {
+      "id": "A33",
+      "label": "m2-2",
+      "by": "m2",
+      "kind": "objective",
+      "rule": "spec, Objective: no more time, memory, or code than the result needs",
+      "locator": "tools/ontology_graph.py:126-133",
+      "claim": "The same loop is quadratic, and the version walk restarts from every version.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A30, with the same timings."
+      },
+      "repair": {
+        "evidence": "As A30, with the same timings.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A30: Median of 5, n=1000/2000/4000: propagation with an unqualified root 78/295/1167 ms at base, 8/16/41 ms now; version-chain check 61/287/1106 ms to 1.5/2.8/5.7 ms; identical output. A different new quadratic is in _evidence_in_force (see new defects)."
+        }
+      }
+    },
+    {
+      "id": "A34",
+      "label": "m2-3",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "ontology_core.md: contradiction preservation; an irrelevant change carries a status forward",
+      "locator": "tools/ontology_graph.py:323-350",
+      "claim": "The walk stops at the nearest version with any edge, so an older contradiction on equivalent code is lost and extra support can lower a status.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "_evidence_in_force takes the union over the whole run of versions that leave the watched paths alone, contradictions included. Test tools/test_ontology_graph.py::test_evidence_carries_over_a_change_that_leaves_the_watched_code_alone; the 20,000-graph reference covers it."
+      },
+      "repair": {
+        "evidence": "_evidence_in_force takes the union over the whole run of versions that leave the watched paths alone, contradictions included. Test tools/test_ontology_graph.py::test_evidence_carries_over_a_change_that_leaves_the_watched_code_alone; the 20,000-graph reference covers it.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Contradicts at v0, support at v1, irrelevant changes to v2: VERIFIED at base, INVALIDATED_BY_CONTRADICTION now. Its cost is the new quadratic."
+        }
+      }
+    },
+    {
+      "id": "A35",
+      "label": "m2-4",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "ontology_core.md: version-staleness propagation",
+      "locator": "tools/ontology_graph.py:303-305",
+      "claim": "Watching '.', './', 'src/*.py', 'repo:src' or '/src' never matches, so a stale claim stays VERIFIED.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "'.' overlaps everything; globs, absolute paths, 'repo:' and '..' are refused. Test tools/test_ontology_graph.py::test_a_watched_path_that_can_never_match_is_refused."
+      },
+      "repair": {
+        "evidence": "'.' overlaps everything; globs, absolute paths, 'repo:' and '..' are refused. Test tools/test_ontology_graph.py::test_a_watched_path_that_can_never_match_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "'.', './' never fired at base and do now; 'src/*.py', 'repo:src', '/src' are refused. It also refuses 'a/../src', which base matched correctly."
+        }
+      }
+    },
+    {
+      "id": "A36",
+      "label": "m2-5",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "validate.py docstring: every non-zero score has evidence (factors 17-21 may cite the paper instead)",
+      "locator": "cases/jaxfne/tools/validate.py:137",
+      "claim": "The exemption skips the evidence check instead of accepting a paper citation; 7 such scores are in the committed council.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A5: enforced in case 2, reported and left to HN's ruling in frozen case 1."
+      },
+      "repair": {
+        "evidence": "As A5: enforced in case 2, reported and left to HN's ruling in frozen case 1.",
+        "first_recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "Same repair and same probe as A5: Case 2 now enforces (4 problems on my unit). Case 1 still reports 0 problems, exit 0, for a record whose five paper factors are 1 with evidence {}; only a stderr line was added. The rule asks for enforcement and new (unfrozen) councils go through this validator, so the notice does not answer it."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "Same probe as A5: case 1 only reports such scores on stderr."
+        }
+      }
+    },
+    {
+      "id": "A37",
+      "label": "m2-6",
+      "by": "m2",
+      "kind": "definition",
+      "rule": "Krippendorff's alpha is at most 1 and undefined when expected disagreement is 0; agreement.py docstring on exit codes",
+      "locator": "cases/jaxfne/tools/agreement.py:49-54",
+      "claim": "Equal scores give alpha -2.0 to 3.83, or None and then a crash in the print; malformed input gives a traceback.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A3 and A10; unreadable input or a selection of no row exits 2 before anything is written. Tests cases/jaxfne/tools/test_agreement.py::test_input_that_cannot_be_read_exits_2_and_writes_nothing, cases/jaxfne/tools/test_agreement.py::test_a_selection_that_matches_no_row_exits_2."
+      },
+      "repair": {
+        "evidence": "As A3 and A10; unreadable input or a selection of no row exits 2 before anything is written. Tests cases/jaxfne/tools/test_agreement.py::test_input_that_cannot_be_read_exits_2_and_writes_nothing, cases/jaxfne/tools/test_agreement.py::test_a_selection_that_matches_no_row_exits_2.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Equal scores, one-sided selections, bad JSON and list evidence: agreement.py gave -2.0, TypeError or a traceback at base; prints n/a or exits 2 and writes nothing now."
+        }
+      }
+    },
+    {
+      "id": "A38",
+      "label": "m2-7",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "glossary.md, Derived scores: H2 >= 0.6 and H3 >= 0.5",
+      "locator": "cases/jaxfne/tools/summarize.py:15-27",
+      "claim": "Scores (1,1,1,1,.6,.6,-1) average exactly 0.6 but compare as 0.5999999999999999, so the action is wrong.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The mean is rounded to 9 places before the comparison. An exact-fraction reference agrees on 20,000 random score sets (4 differed at the base) and on every set of up to 8 scores that sits on a threshold. Test cases/jaxfne/tools/test_summarize.py::test_a_mean_on_the_threshold_passes_it_in_every_order."
+      },
+      "repair": {
+        "evidence": "The mean is rounded to 9 places before the comparison. An exact-fraction reference agrees on 20,000 random score sets (4 differed at the base) and on every set of up to 8 scores that sits on a threshold. Test cases/jaxfne/tools/test_summarize.py::test_a_mean_on_the_threshold_passes_it_in_every_order.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Exhaustive sets up to 8 scale values against exact fractions in shuffled orders: 1 wrong at base, 0 now; (1,1,1,1,.6,.6,-1) passes 0.6."
+        }
+      }
+    },
+    {
+      "id": "A39",
+      "label": "m2-8",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "ontology_core.md: the 7-point scale is mechanically enforced",
+      "locator": "cases/jaxfne/tools/validate.py:82-84",
+      "claim": "A score of 0.37 is clean.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Only -1, -0.6, 0, 0.2, 0.6, 1 and null pass; no committed score is off the scale. Test cases/jaxfne/tools/test_validate.py::test_only_the_values_of_the_scale_are_scores."
+      },
+      "repair": {
+        "evidence": "Only -1, -0.6, 0, 0.2, 0.6, 1 and null pass; no committed score is off the scale. Test cases/jaxfne/tools/test_validate.py::test_only_the_values_of_the_scale_are_scores.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Score 0.37 was clean at base (0 problems); 24 problems now, exit 2 in the readers. 19 committed council files validate identically in both trees."
+        }
+      }
+    },
+    {
+      "id": "A40",
+      "label": "m2-9",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "cases/jaxfne/tools/agreement.py:36",
+      "claim": "Duplicate paper rows pass validate.py and the last one wins; a record with no line passes too.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A11."
+      },
+      "repair": {
+        "evidence": "As A11.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A11: Duplicate line: base validate reports 0 problems; validate, summarize and agreement exit 2 now and family_arm refuses it (by traceback, see A28). A record with no line is exit 2 in validate now."
+        }
+      }
+    },
+    {
+      "id": "A41",
+      "label": "m2-10",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "validate.py docstring: exit 2 on unreadable input",
+      "locator": "cases/jaxfne/tools/validate.py:124-137",
+      "claim": "papers ['x'], scores null and evidence as a list give tracebacks; split_council does the same on a missing file.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A28. Test cases/jaxfne/tools/test_validate.py::test_split_council_reports_a_missing_file."
+      },
+      "repair": {
+        "evidence": "As A28. Test cases/jaxfne/tools/test_validate.py::test_split_council_reports_a_missing_file.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "papers ['x'], scores null, evidence list and a missing split_council file gave tracebacks at base; all exit 2 now in validate and split_council."
+        }
+      }
+    },
+    {
+      "id": "A42",
+      "label": "m2-11",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "split_council.py docstring",
+      "locator": "cases/jaxfne/tools/split_council.py:35",
+      "claim": "A council.js result gives 6 files with 0 papers and exit 0.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A1."
+      },
+      "repair": {
+        "evidence": "As A1.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A1: A council.js-shaped result (units) gave 6 files with exit 0 at base; repaired tree exits 2, writes nothing and names collect_round.py. Named test fails on the base copy."
+        }
+      }
+    },
+    {
+      "id": "A43",
+      "label": "m2-12",
+      "by": "m2",
+      "kind": "objective",
+      "rule": "spec, Objective: no more time, memory, or code than the result needs",
+      "locator": "cases/jaxfne/tools/validate.py:100-110",
+      "claim": "The cited file is read again for every citation: 1.86 s for 1000 citations into a 20,000-line file, 2.3 ms with the count cached.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The line count is cached per root and path. Medians of 7 runs for 250, 500, 1000 citations: 429, 860, 1734 ms to 2.0, 3.9, 2.8 ms, same answers. Test cases/jaxfne/tools/test_validate.py::test_a_cited_file_is_read_once."
+      },
+      "repair": {
+        "evidence": "The line count is cached per root and path. Medians of 7 runs for 250, 500, 1000 citations: 429, 860, 1734 ms to 2.0, 3.9, 2.8 ms, same answers. Test cases/jaxfne/tools/test_validate.py::test_a_cited_file_is_read_once.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Median of 5, 250/500/1000 citations into a 20,000-line file: 592/1057/2137 ms at base, 45/52/74 ms now (process start included), same output."
+        }
+      }
+    },
+    {
+      "id": "A44",
+      "label": "m2-13",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "validate_transition: negative-baseline preservation",
+      "locator": "tools/ontology_graph.py:462-474",
+      "claim": "A Qualifies edge with outcome FAIL can be left out of the next graph, which is then VERIFIED.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A17."
+      },
+      "repair": {
+        "evidence": "As A17.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A17: Deleting a FAIL Qualifies edge, or turning it into PASS, returned VERIFIED at base; both raise now."
+        }
+      }
+    },
+    {
+      "id": "A45",
+      "label": "m2-14",
+      "by": "m2",
+      "kind": "definition",
+      "rule": "ontology_core.md: dimensional compatibility checks",
+      "locator": "tools/ontology_graph.py:387-400",
+      "claim": "Tolerances are compared before units: 0.5 uV against a bound of 1e-5 V counts as a contradiction.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A6."
+      },
+      "repair": {
+        "evidence": "As A6.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same as A6: comparison code unchanged, tests and reference agree."
+        }
+      }
+    },
+    {
+      "id": "A46",
+      "label": "m2-15",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "ontology_core.md: dependencies invalidate until requalified",
+      "locator": "tools/ontology_graph.py:184-186",
+      "claim": "An unknown or misspelt external version counts as fresh.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A15; the one committed graph with an external pin gives its current version."
+      },
+      "repair": {
+        "evidence": "As A15; the one committed graph with an external pin gives its current version.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A15: Pinned repo jaxfne with only 'jaxfen' current, or no map: VERIFIED at base, OntologyGraphError now. It also refuses a proposition with no evidence that base reported UNQUALIFIED."
+        }
+      }
+    },
+    {
+      "id": "A47",
+      "label": "m2-16",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "module contract: errors are raised as OntologyGraphError",
+      "locator": "tools/ontology_graph.py:249-259",
+      "claim": "Eight malformed shapes give tracebacks, and an integer version is accepted but never matches.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A18; a version must be a string."
+      },
+      "repair": {
+        "evidence": "As A18; a version must be a string.",
+        "first_recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "propositions null, NUL locator, list target, missing max_relation_stage and integer version raise OntologyGraphError now, but the same module contract still fails for a non-object graph (TypeError), a NUL sha256 key and a 5000-digit line (ValueError)."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same probe as A18."
+        }
+      }
+    },
+    {
+      "id": "A48",
+      "label": "m2-17",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "adaptive-horizon README, terminal states",
+      "locator": "tools/adaptive_horizon.py:93-123",
+      "claim": "A task that is in progress, failed or misspelt, or that waits on an unknown task, is reported as owner-blocked.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A8. There are two statuses, pending and done; anything else raises, so no undeclared state is added."
+      },
+      "repair": {
+        "evidence": "As A8. There are two statuses, pending and done; anything else raises, so no undeclared state is added.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A8: Dangling dependency, 'Done' and 'in_progress' gave ALL_REMAINING_OWNER_BLOCKED at base; all raise ValueError now. references.py horizon: 0/20000 differ (base 5030)."
+        }
+      }
+    },
+    {
+      "id": "A49",
+      "label": "m2-18",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "adaptive-horizon README: no mandatory gate is bypassed",
+      "locator": "tools/adaptive_horizon.py:126-138",
+      "claim": "admit_task takes a done task whose gate did not pass, and its dependent is then returned by CONTINUE.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A9."
+      },
+      "repair": {
+        "evidence": "As A9.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A9: A done task with requires_gate and no passed gate gave COMPLETE and was admitted at base; next_ready_task and admit_task raise now."
+        }
+      }
+    },
+    {
+      "id": "A50",
+      "label": "m2-19",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "work-scroll README: visibility is required",
+      "locator": "tools/work_scroll.py:98",
+      "claim": "A raw record without visibility is exported as public.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A missing required field is refused, never filled in. Test tools/test_work_scroll.py::test_a_required_field_is_never_filled_in."
+      },
+      "repair": {
+        "evidence": "A missing required field is refused, never filled in. Test tools/test_work_scroll.py::test_a_required_field_is_never_filled_in.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A raw record without visibility was accepted as public at base, refused now."
+        }
+      }
+    },
+    {
+      "id": "A51",
+      "label": "m2-20",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "work-scroll README: a public record holds no local host path",
+      "locator": "tools/work_scroll.py:20",
+      "claim": "'gcc -I/home/user/x a.c' validates, and an evidence string is split into characters.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A21; the adapter refuses a string where a list of references belongs."
+      },
+      "repair": {
+        "evidence": "As A21; the adapter refuses a string where a list of references belongs.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "'-I/home', '-L/mnt' and '-isystem/home' are refused. '--include-dir/home/...' (hyphenated flag) is still accepted, as at base."
+        }
+      }
+    },
+    {
+      "id": "A52",
+      "label": "m2-21",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "work-scroll README: unknown stays unknown; required fields",
+      "locator": "tools/work_scroll.py:91-96",
+      "claim": "null becomes the text 'None', and owner_interventions is not checked.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A19 and A20."
+      },
+      "repair": {
+        "evidence": "As A19 and A20.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Null required fields and unchecked owner_interventions accepted at base, refused now."
+        }
+      }
+    },
+    {
+      "id": "A53",
+      "label": "m2-22",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "work-scroll README: never invent metrics",
+      "locator": "tools/work_scroll.py:237",
+      "claim": "The adapter says accepted for a trace whose outcome is failed.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A7."
+      },
+      "repair": {
+        "evidence": "As A7.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A7: Trace with outcome failed: base said accepted/PREE+GDSS, repaired keeps failed; unnamed gives unknown/None. Residual: outcome null gives None, which then fails validation, instead of 'unknown'."
+        }
+      }
+    },
+    {
+      "id": "A54",
+      "label": "m2-23",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "work-scroll README: append-only",
+      "locator": "tools/work_scroll.py:180-190",
+      "claim": "Appending after a missing final newline corrupts the ledger; a raw U+2028 in a record breaks loading.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A23; records are split on newlines only."
+      },
+      "repair": {
+        "evidence": "As A23; records are split on newlines only.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A23: Append after a missing final newline left an unloadable ledger at base; loads 2 records now. A raw U+2028 loads too."
+        }
+      }
+    },
+    {
+      "id": "A55",
+      "label": "m2-24a",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "ontology_core.md step 3",
+      "locator": "tools/review_record.py:74-90",
+      "claim": "A rebuttal with no defender passes, and 'r2 ' or 'Writer ' passes as someone other than r2 or writer.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The defender is required; names are compared without case and surrounding space. Test tools/test_review_record.py: two scenarios."
+      },
+      "repair": {
+        "evidence": "The defender is required; names are compared without case and surrounding space. Test tools/test_review_record.py: two scenarios.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A rebuttal with no defender, a judge 'R1 ' and a reviewer 'Writer ' passed at base; each is a problem now."
+        }
+      }
+    },
+    {
+      "id": "A56",
+      "label": "m2-24b",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "ontology_core.md step 3",
+      "locator": "tools/review_record.py:74-90",
+      "claim": "A ruling by reviewer r1 on r2's attack passes.",
+      "defence": {
+        "by": "author",
+        "response": "rebut",
+        "evidence": "The method bars a ruler from their own attack or defence, not from an attack they had no part in: method/ontology_core.md:138-139 \"nobody rules on their own attack or defence\"; step 3 speaks of settling \"each rebutted attack\", so wrote, attacked and defended refer to that attack. The committed review (evidence/ocma_review/self_review_2026-12-21.json) has j1 and j2 rule A14, A17, A30 and A31 and file attacks of their own later; the rule claimed here would make that record unsound. method/review.js always uses a separate judge."
+      },
+      "ruling": {
+        "by": "j1",
+        "outcome": "open",
+        "evidence": "Same point and same evidence as A27: ontology_core.md:116 supports both readings, ontology_core.md:139 and formations/ocma-research/README.md:39 lean per-attack, method/review.js:109 applies the stricter one. The behaviour is as claimed (probe: r1 ruling on r2's A2 gives problems() == [] in a two-reviewer record)."
+      }
+    },
+    {
+      "id": "A57",
+      "label": "m2-24c",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "ontology_core.md step 5: a changed score is reported beside the first",
+      "locator": "tools/review_record.py:148-153",
+      "claim": "A blind review by r3 passes when r3 is absent from the final reviews.",
+      "defence": {
+        "by": "author",
+        "response": "rebut",
+        "evidence": "Step 5 governs a score changed after the rulings. A blind score that was never followed by a second one has not changed, and the first score is the one that decides (method/review_rubric.md:9). The checker does not hide it: summary() prints blind_scores beside scores, so a missing final review is visible by name. In the committed review r1 has only a blind score, and its note says why the panels differ."
+      },
+      "ruling": {
+        "by": "j1",
+        "outcome": "dismissed",
+        "evidence": "method/ontology_core.md:119-120 (step 5) says a score changed after the rulings is reported beside the first and decides nothing; it does not require every blind reviewer to give a second score. A probe with r3 only under blind gives problems() == [] and summary() still reports r3 under blind_scores, so no first or changed score that is in the record is hidden."
+      }
+    },
+    {
+      "id": "A58",
+      "label": "m2-25",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "check_config docstring: exit 0, every config is clean",
+      "locator": "tools/check_config.py:41",
+      "claim": "Empty and escaping paths, 'claude-latest', null modes, 40 scorers and missing keys are all clean.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A24, A25 and A29."
+      },
+      "repair": {
+        "evidence": "As A24, A25 and A29.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Escaping paths, 'claude-latest', null modes, 100 scorers and missing keys were clean at base, problems now; committed configs stay clean in both trees."
+        }
+      }
+    },
+    {
+      "id": "A59",
+      "label": "m2-26",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "council.js: at most round.agents_max agents run at once",
+      "locator": "method/council.js:75",
+      "claim": "agents_max 6 with 10 scorers peaks at 10.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Refused in council.js and in check_config. Test tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused."
+      },
+      "repair": {
+        "evidence": "Refused in council.js and in check_config. Test tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "cap 6 with 10 scorers peaked at 10 at base; council.js throws now and check_config bounds peer_scorers by agents_max."
+        }
+      }
+    },
+    {
+      "id": "A60",
+      "label": "m2-27",
+      "by": "m2",
+      "kind": "objective",
+      "rule": "spec, Objective: no more time, memory, or code than the result needs",
+      "locator": "method/council.js:75",
+      "claim": "Work mode reserves 1 + S slots per task although worker and scorers never overlap, so slots stay idle: 100 against 60 time units at a cap of 16.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A task takes S slots; the cap still holds. Test tools/test_council_script.py::test_work_mode_uses_every_slot_the_cap_allows."
+      },
+      "repair": {
+        "evidence": "A task takes S slots; the cap still holds. Test tools/test_council_script.py::test_work_mode_uses_every_slot_the_cap_allows.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "32 tasks, cap 16, 2 scorers under simulated time: peak 10 and 140 units at base, peak 16 and 80 units now; peak never exceeds the cap."
+        }
+      }
+    },
+    {
+      "id": "A61",
+      "label": "m2-28",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "check_config: a pinned model id",
+      "locator": "method/council.js:18",
+      "claim": "claude-fable-5 passes check_config and runs as opus.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A29; fable is one of the families the script can run."
+      },
+      "repair": {
+        "evidence": "As A29; fable is one of the families the script can run.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "claude-fable-5 ran as opus at base, runs as fable now."
+        }
+      }
+    },
+    {
+      "id": "A62",
+      "label": "m2-29",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "tools/compute_clustered_cis.py:124",
+      "claim": "Marginal intervals depend on receipt order; sorting should move the archived B6 values.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Sorted. The inference about B6 did not hold: compute_all still equals the archive exactly. Test tools/test_clustered_cis.py::test_intervals_do_not_depend_on_the_order_of_the_receipts."
+      },
+      "repair": {
+        "evidence": "Sorted. The inference about B6 did not hold: compute_all still equals the archive exactly. Test tools/test_clustered_cis.py::test_intervals_do_not_depend_on_the_order_of_the_receipts.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A12: Shuffled or reversed receipts changed 7-9 interval fields at base, 0 now; plain compute_all output is equal between trees and equals the archive (held-out 1)."
+        }
+      }
+    },
+    {
+      "id": "A63",
+      "label": "m2-30",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "spec, Objective: every committed number reproduced",
+      "locator": "tools/compute_clustered_cis.py:91-93",
+      "claim": "Dropping or repeating failing rows goes unnoticed: 39/54 becomes 39/49.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A13."
+      },
+      "repair": {
+        "evidence": "As A13.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A13: Failing rows copied, dropped or repeated: base accepted them or divided by zero; repaired raises ValueError naming the arm and counts."
+        }
+      }
+    },
+    {
+      "id": "A64",
+      "label": "m2-31",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "compute_clustered_cis.py comment: undefined where arm B passes nothing",
+      "locator": "tools/compute_clustered_cis.py:68-71",
+      "claim": "The ratio interval is also lost when some resamples are 0/0, which the comment does not say.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The comment now states when a limit is None and why; the archived numbers follow that rule and stay."
+      },
+      "repair": {
+        "evidence": "The comment now states when a limit is None and why; the archived numbers follow that rule and stay.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Read the new comment against the code and probed both cases: 0/0 resamples give [None, None]; B-passes-nothing with A passing gives an infinite upper limit reported as None. The text is true."
+        }
+      }
+    },
+    {
+      "id": "A65",
+      "label": "m2-32a",
+      "by": "m2",
+      "kind": "logic",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "tools/adaptive_horizon.py:113",
+      "claim": "A NaN priority makes the choice depend on the order of the tasks.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Refused. Test tools/test_adaptive_horizon.py::test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget."
+      },
+      "repair": {
+        "evidence": "Refused. Test tools/test_adaptive_horizon.py::test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A NaN priority was accepted at base, raises ValueError now."
+        }
+      }
+    },
+    {
+      "id": "A66",
+      "label": "m2-32b",
+      "by": "m2",
+      "kind": "definition",
+      "rule": "validate.py docstring: a path:line whose file exists and has that line",
+      "locator": "cases/jaxfne/tools/validate.py:44",
+      "claim": "LICENSE:1 is rejected although the file and the line exist.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "A path needs no extension; the held-out problem counts do not move. Test cases/jaxfne/tools/test_validate.py::test_a_cited_file_needs_no_extension."
+      },
+      "repair": {
+        "evidence": "A path needs no extension; the held-out problem counts do not move. Test cases/jaxfne/tools/test_validate.py::test_a_cited_file_needs_no_extension.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "LICENSE:1 was rejected at base (19 problems), accepted now; held-out problem counts unchanged."
+        }
+      }
+    },
+    {
+      "id": "A67",
+      "label": "m2-32c",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "review.js: args.rules must name at least one rule source",
+      "locator": "method/review.js:21-22",
+      "claim": "rules 'a.md' passes and then fails in join; reviewers -1 returns a record with 0 reviews.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "rules must be a list and reviewers a whole number from 1. Tests tools/test_review_record.py: argument cases."
+      },
+      "repair": {
+        "evidence": "rules must be a list and reviewers a whole number from 1. Tests tools/test_review_record.py: argument cases.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "rules 'a.md' failed in join and reviewers -1 returned an empty record at base; both throw before any agent call now."
+        }
+      }
+    },
+    {
+      "id": "A68",
+      "label": "m2-32d",
+      "by": "m2",
+      "kind": "rule",
+      "rule": "README: the full suite",
+      "locator": "tools/conftest.py:25",
+      "claim": "Without node or deno all 12 tests of council.js and review.js are skipped, so 0 failed says nothing about those files.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "The README says so beside the command and points to the -rsx lines. Every suite run of this round had deno on PATH."
+      },
+      "repair": {
+        "evidence": "The README says so beside the command and points to the -rsx lines. Every suite run of this round had deno on PATH.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Documentation only: README now says council.js and review.js tests are skipped without node or deno and to read -rsx; conftest.py does skip that way, so the text is true and the claim asks for no more."
+        }
+      }
+    },
+    {
+      "id": "A69",
+      "label": "m3-1",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "validate_transition docstring: reject false VERIFIED declarations",
+      "locator": "tools/ontology_graph.py:535-566",
+      "claim": "The command and evaluate_report accept a proposition declared VERIFIED that evaluates to INVALIDATED.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A16."
+      },
+      "repair": {
+        "evidence": "As A16.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A16: Declared VERIFIED with no relations: ok true and CLI exit 0 at base; ok false, false_verified listed, exit 1 now."
+        }
+      }
+    },
+    {
+      "id": "A70",
+      "label": "m3-2",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "ontology_core.md: open attacks go to the human, not to a vote",
+      "locator": "method/review.js:121",
+      "claim": "A reviewer may lower an axis for an attack the judge left open.",
+      "defence": {
+        "by": "author",
+        "response": "rebut",
+        "evidence": "The rubric names it as a reason: method/review_rubric.md:7, \"Every point lost has a reason: an upheld or open violation\". The sentence cited says who settles an open attack; a score does not settle it. The record keeps the attack open, summary() reports it, and closed stays false until the human rules."
+      },
+      "ruling": {
+        "by": "j1",
+        "outcome": "dismissed",
+        "evidence": "method/review_rubric.md:7 names \"an upheld or open violation\" as a reason for a lost point, so method/review.js:121 (citable = not dismissed) follows the rubric. ontology_core.md:117 (\"Open attacks go to the human, not to a vote\") governs who settles the attack, and a changed score decides nothing (ontology_core.md:119-120); a probe with a charged open attack shows open = 1 and closed = false."
+      }
+    },
+    {
+      "id": "A71",
+      "label": "m3-3",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "ontology_core.md step 3: neither wrote, attacked, nor defended",
+      "locator": "tools/review_record.py:87-88",
+      "claim": "r2, who filed attack A2, may rule on r1's attack A1.",
+      "defence": {
+        "by": "author",
+        "response": "rebut",
+        "evidence": "The method bars a ruler from their own attack or defence, not from an attack they had no part in: method/ontology_core.md:138-139 \"nobody rules on their own attack or defence\"; step 3 speaks of settling \"each rebutted attack\", so wrote, attacked and defended refer to that attack. The committed review (evidence/ocma_review/self_review_2026-12-21.json) has j1 and j2 rule A14, A17, A30 and A31 and file attacks of their own later; the rule claimed here would make that record unsound. method/review.js always uses a separate judge."
+      },
+      "ruling": {
+        "by": "j1",
+        "outcome": "open",
+        "evidence": "Same point and same evidence as A27: \"neither wrote, attacked, nor defended\" (ontology_core.md:116) has no object, so it can bar every attacker or only the attack's own; ontology_core.md:139 and formations/ocma-research/README.md:39 point one way, method/review.js:109 the other. tools/review_record.py:87-88 enforces only the per-attack reading."
+      }
+    },
+    {
+      "id": "A72",
+      "label": "m3-4",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "adaptive_horizon.py: an invalid cost raises",
+      "locator": "tools/adaptive_horizon.py:116-121",
+      "claim": "The budget branch returns first, so the check on an invalid cost cannot be reached when a budget is given.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A22: the check runs before any decision."
+      },
+      "repair": {
+        "evidence": "As A22: the check runs before any decision.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "With a budget, a NaN cost gave RESOURCES_EXHAUSTED at base; the check now runs at indexing and raises."
+        }
+      }
+    },
+    {
+      "id": "A73",
+      "label": "m3-5",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "adaptive-horizon README, terminal states",
+      "locator": "tools/adaptive_horizon.py:45",
+      "claim": "Dangling ids are dropped silently, and a status typo reads as owner-blocked.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A8."
+      },
+      "repair": {
+        "evidence": "As A8.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A8: Dangling dependency, 'Done' and 'in_progress' gave ALL_REMAINING_OWNER_BLOCKED at base; all raise ValueError now. references.py horizon: 0/20000 differ (base 5030)."
+        }
+      }
+    },
+    {
+      "id": "A74",
+      "label": "m3-6",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "check_config: a pinned model id",
+      "locator": "method/council.js:18",
+      "claim": "claude-instant-1.2 passes check_config and would run as opus.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A29: both files accept the same four families."
+      },
+      "repair": {
+        "evidence": "As A29: both files accept the same four families.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A29: claude-instant-1.2 ran as opus at base; council.js throws and check_config reports it now, and the pinned id is logged. Legacy ids such as claude-3-5-haiku-20241022 are now refused too."
+        }
+      }
+    },
+    {
+      "id": "A75",
+      "label": "m3-7",
+      "by": "m3",
+      "kind": "definition",
+      "rule": "work_scroll.py docstring: privacy guards; required fields must be non-empty",
+      "locator": "tools/work_scroll.py:90-98",
+      "claim": "baseline_rev null becomes 'None', and a misspelt visibility key turns a private record public.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A19 and A50."
+      },
+      "repair": {
+        "evidence": "As A19 and A50.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "baseline_rev null and a misspelt visibility key were accepted (public) at base, refused now."
+        }
+      }
+    },
+    {
+      "id": "A76",
+      "label": "m3-8",
+      "by": "m3",
+      "kind": "definition",
+      "rule": "spec, Objective: a refusal where the input cannot be decided",
+      "locator": "tools/ontology_graph.py:539",
+      "claim": "evaluate_report invents version 'v1' for a proposition that has none.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Refused. Tests tools/test_ontology_graph.py::test_a_missing_version_is_refused_not_invented, tools/test_audit_fixes.py::test_ontology_graph_evaluate_report_refuses_a_proposition_without_a_version (it pinned the invented version before)."
+      },
+      "repair": {
+        "evidence": "Refused. Tests tools/test_ontology_graph.py::test_a_missing_version_is_refused_not_invented, tools/test_audit_fixes.py::test_ontology_graph_evaluate_report_refuses_a_proposition_without_a_version (it pinned the invented version before).",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A proposition without version was evaluated as v1 at base; refused now."
+        }
+      }
+    },
+    {
+      "id": "A77",
+      "label": "m3-9",
+      "by": "m3",
+      "kind": "definition",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "tools/compute_clustered_cis.py:31-33",
+      "claim": "Clusters are resampled in the row order of the receipts, so reversing the rows moves an interval.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A12."
+      },
+      "repair": {
+        "evidence": "As A12.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A12: Shuffled or reversed receipts changed 7-9 interval fields at base, 0 now; plain compute_all output is equal between trees and equals the archive (held-out 1)."
+        }
+      }
+    },
+    {
+      "id": "A78",
+      "label": "m3-10",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "spec, Objective: the same answer for the same content whatever its order",
+      "locator": "cases/jaxfne/tools/agreement.py:36",
+      "claim": "A duplicate line is silently last-wins, and an undefined alpha crashes the print.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A10 and A11."
+      },
+      "repair": {
+        "evidence": "As A10 and A11.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Duplicate line and undefined alpha: agreement.py crashed or took the last row at base; exits 2 and prints n/a now."
+        }
+      }
+    },
+    {
+      "id": "A79",
+      "label": "m3-11",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "validate.py docstring: all 24 keys",
+      "locator": "cases/jaxfne/tools/validate.py:87-97",
+      "claim": "clean_scores reads a missing key as null without counting it.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "It raises, so agreement and summarize exit 2. Test cases/jaxfne/tools/test_agreement.py::test_load_refuses_a_line_scored_twice_and_a_missing_factor."
+      },
+      "repair": {
+        "evidence": "It raises, so agreement and summarize exit 2. Test cases/jaxfne/tools/test_agreement.py::test_load_refuses_a_line_scored_twice_and_a_missing_factor.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A record missing keys was read as null by summarize at base (exit 0); summarize and agreement exit 2 naming the factor now."
+        }
+      }
+    },
+    {
+      "id": "A80",
+      "label": "m3-12",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "validate.py and split_council.py docstrings: exit 2 on unreadable input",
+      "locator": "cases/jaxfne/tools/validate.py:124-127",
+      "claim": "A paper that is not an object, or a top-level list, gives a traceback.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A28."
+      },
+      "repair": {
+        "evidence": "As A28.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A non-object paper and a top-level list gave tracebacks or wrong errors at base; validate and split_council handle them without traceback now. A non-object batch in split_council still tracebacks (sibling, not in this claim)."
+        }
+      }
+    },
+    {
+      "id": "A81",
+      "label": "m3-13",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "split_council.py docstring: exit 0 written",
+      "locator": "cases/jaxfne/tools/split_council.py:24-27",
+      "claim": "A null batch is skipped, the rest is written, and the exit code is 0.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Exit 1, with a line per gap. collect_round.py crashed on the same input and now counts it. Tests cases/jaxfne/tools/test_validate.py::test_split_council_writes_what_it_read_or_says_what_is_missing, cases/jaxfne/tools/test_validate.py::test_collect_round_counts_a_packet_council_js_lost."
+      },
+      "repair": {
+        "evidence": "Exit 1, with a line per gap. collect_round.py crashed on the same input and now counts it. Tests cases/jaxfne/tools/test_validate.py::test_split_council_writes_what_it_read_or_says_what_is_missing, cases/jaxfne/tools/test_validate.py::test_collect_round_counts_a_packet_council_js_lost.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Null batch or rater: exit 0 at base, exit 1 with a line per gap now; collect_round counts a null batch instead of crashing."
+        }
+      }
+    },
+    {
+      "id": "A82",
+      "label": "m3-14",
+      "by": "m3",
+      "kind": "definition",
+      "rule": "ontology_graph.py: a locator that does not resolve raises OntologyGraphError",
+      "locator": "tools/ontology_graph.py:51",
+      "claim": "'repo:README.md:²' gives a ValueError, and an unreadable file a JSONDecodeError traceback.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A18; the command exits 2 with one line. Test tools/test_ontology_graph.py::test_the_command_reports_an_unusable_file_in_one_line."
+      },
+      "repair": {
+        "evidence": "As A18; the command exits 2 with one line. Test tools/test_ontology_graph.py::test_the_command_reports_an_unusable_file_in_one_line.",
+        "first_recheck": {
+          "by": "k1",
+          "outcome": "not_fixed",
+          "evidence": "The superscript-two line and unreadable graph file are handled (exit 2, one line), but a locator that cannot resolve because its line number has 5000 digits still raises ValueError, not OntologyGraphError."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A 5000-digit line number raises OntologyGraphError; 'repo:f.txt:001' still resolves."
+        }
+      }
+    },
+    {
+      "id": "A83",
+      "label": "m3-15",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "ontology_core.md: version-staleness propagation",
+      "locator": "tools/ontology_graph.py:303-305",
+      "claim": "A watched path '.' never fires.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A14."
+      },
+      "repair": {
+        "evidence": "As A14.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A14: watched_paths ['.'] stayed VERIFIED after a change at base, STALE_VERSION now; changed_paths ['.'] likewise."
+        }
+      }
+    },
+    {
+      "id": "A84",
+      "label": "m3-16",
+      "by": "m3",
+      "kind": "definition",
+      "rule": "compute_clustered_cis.py docstring: across shared clusters",
+      "locator": "tools/compute_clustered_cis.py:48-54",
+      "claim": "A task that only arm B ran is dropped silently.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Unequal task sets are refused. Test tools/test_clustered_cis.py::test_a_paired_contrast_needs_the_same_clusters_in_both_arms."
+      },
+      "repair": {
+        "evidence": "Unequal task sets are refused. Test tools/test_clustered_cis.py::test_a_paired_contrast_needs_the_same_clusters_in_both_arms.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "A task only arm B ran was dropped silently at base; raises ValueError now."
+        }
+      }
+    },
+    {
+      "id": "A85",
+      "label": "m3-17",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "compute_clustered_cis.py comment",
+      "locator": "tools/compute_clustered_cis.py:67-79",
+      "claim": "The ratio interval is None whenever any draw is 0/0, not only when B passes nothing.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "As A64."
+      },
+      "repair": {
+        "evidence": "As A64.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same repair and same probe as A64: Read the new comment against the code and probed both cases: 0/0 resamples give [None, None]; B-passes-nothing with A passing gives an infinite upper limit reported as None. The text is true."
+        }
+      }
+    },
+    {
+      "id": "A86",
+      "label": "m3-18a",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "review.js: the panel size is an argument",
+      "locator": "method/review.js:22",
+      "claim": "reviewers 0 silently becomes 3.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "Refused, as A67."
+      },
+      "repair": {
+        "evidence": "Refused, as A67.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "reviewers 0 ran 3 agents at base; throws before any call now."
+        }
+      }
+    },
+    {
+      "id": "A87",
+      "label": "m3-18b",
+      "by": "m3",
+      "kind": "rule",
+      "rule": "ontology_core.md step 2: concede and repair",
+      "locator": "method/review.js:99",
+      "claim": "The record must have exactly 3 reviewers, and a concession must name a repair, which the script does not check.",
+      "defence": {
+        "by": "author",
+        "response": "rebut",
+        "evidence": "No rule fixes the panel at 3: ontology_core.md asks for a reviewer who did not write the work, review_rubric.md gives no number, and review.js documents reviewers as an argument with default 3. A concession that names no repair is not lost: tools/review_record.py treats it as upheld and unrepaired, requires every final review to charge it, and reports closed false."
+      },
+      "ruling": {
+        "by": "j1",
+        "outcome": "dismissed",
+        "evidence": "No rule read fixes three reviewers (formations/ocma-research/README.md:36 says \"n ... (e.g., n = 3)\"; method/review.js:22 takes args.reviewers with default 3). Step 2 (ontology_core.md:114) says concede and repair but not that the concession must name the repair; review_record.py:34-38 and 147 keep a conceded attack upheld and owed until a re-checked repair, although review.js:97 asks for the repair to be named and line 99 does not check it (the schema at line 98 only requires a non-empty string)."
+      }
+    },
+    {
+      "id": "A88",
+      "label": "m3-19",
+      "by": "m3",
+      "kind": "logic",
+      "rule": "council.js: at most round.agents_max agents run at once",
+      "locator": "method/council.js:17",
+      "claim": "A missing agents_max gives Math.min(NaN, n), so no agent runs and every packet is null without an error.",
+      "defence": {
+        "by": "author",
+        "response": "concede",
+        "evidence": "council.js throws on a cap that is not a whole number from 1. Test tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused."
+      },
+      "repair": {
+        "evidence": "council.js throws on a cap that is not a whole number from 1. Test tools/test_council_script.py::test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused.",
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Missing agents_max made council.js run 0 agents without error at base; it throws now."
+        }
+      }
+    }
+  ],
+  "introduced_by_repairs": [
+    {
+      "found_by": "k1",
+      "found_at": "95a40c6",
+      "severity": "major",
+      "locator": "tools/ontology_graph.py",
+      "claim": "Every proposition walked all versions behind it: 2,000 propositions on 2,000 versions took 3.9 s where the base took 10 ms.",
+      "outcome": "fixed in b462648 after a first attempt in 3068f0e covered only some layouts: one index per current version, 12 to 28 ms in the five layouts timed (base 10 ms to 7.7 s)",
+      "rechecked_by": "k1"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "95a40c6",
+      "severity": "minor",
+      "locator": "tools/work_scroll.py",
+      "claim": "Paths inside a repository, such as './media/fig1.png' and '../media/figures/fig1.png', were refused as private.",
+      "outcome": "fixed in 3068f0e and b462648",
+      "rechecked_by": "k1"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "95a40c6",
+      "severity": "minor",
+      "locator": "tools/work_scroll.py",
+      "claim": "A trace whose outcome is null gave a scroll that does not validate.",
+      "outcome": "fixed in 3068f0e",
+      "rechecked_by": "k1"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "95a40c6",
+      "severity": "minor",
+      "locator": "tools/ontology_graph.py",
+      "claim": "The watched path 'a/../src' and changed files with '*' or '?' in their name were refused.",
+      "outcome": "fixed in 3068f0e; a backslash stays refused, since a Windows-style path would never match",
+      "rechecked_by": "k1"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "3068f0e",
+      "severity": "minor",
+      "locator": "tools/work_scroll.py",
+      "claim": "Private paths that 95a40c6 refused were accepted again, as at the base: '../../home/user', and at b462648 still '../home/user/.ssh/key'.",
+      "outcome": "fixed in b462648 and 3156515",
+      "rechecked_by": "k2"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "3068f0e",
+      "severity": "minor",
+      "locator": "cases/jaxfne/tools/split_council.py",
+      "claim": "The new docstring promised exit 1 for a missing rater, but a later batch with fewer raters gave exit 0.",
+      "outcome": "fixed in b462648",
+      "rechecked_by": "k1"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "b462648",
+      "severity": "minor",
+      "locator": "tools/work_scroll.py",
+      "claim": "'../users/models.py' was refused as private.",
+      "outcome": "fixed in 3156515",
+      "rechecked_by": "k2"
+    },
+    {
+      "found_by": "k1",
+      "found_at": "b462648",
+      "severity": "minor",
+      "locator": "tools/ontology_graph.py",
+      "claim": "With 2,000 different current versions and older evidence, one index each takes 4.3 s and 74 MB (base 11 ms).",
+      "outcome": "not repaired; the docstring states the limit"
+    }
+  ],
+  "passed_on": [
+    {
+      "by": [
+        "m1",
+        "m2"
+      ],
+      "locator": "cases/ocma2_routing/w8_canonical.py:104",
+      "kind": "definition",
+      "reproduced": true,
+      "claim": "Any locator that starts with 'diff' or 'cmd:' counts as resolved, for example 'different_nonexistent.py:999'."
+    },
+    {
+      "by": [
+        "m1",
+        "m2"
+      ],
+      "locator": "cases/ocma2_routing/stats_audit.py:99",
+      "kind": "definition",
+      "reproduced": true,
+      "claim": "When one arm passes nothing the log cost ratio is set to 0, a ratio of 1."
+    },
+    {
+      "by": [
+        "m1",
+        "m2"
+      ],
+      "locator": "cases/ocma2_routing/complexity.py:66",
+      "kind": "definition",
+      "reproduced": true,
+      "claim": "'from .b import f' adds no import edge, so a coupled repository is classed as simple."
+    },
+    {
+      "by": [
+        "m1",
+        "m2"
+      ],
+      "locator": "cases/ocma2_routing/router.py:133-134",
+      "kind": "logic",
+      "reproduced": true,
+      "claim": "git diff leaves out untracked files, so files an agent creates are missing from what the auditor reads."
+    },
+    {
+      "by": [
+        "m2"
+      ],
+      "locator": "cases/ocma2_routing/router.py:82-91",
+      "kind": "rule",
+      "reproduced": true,
+      "claim": "A call that times out is recorded as costing 0."
+    },
+    {
+      "by": [
+        "m1"
+      ],
+      "locator": "cases/ocma2_routing/stats_audit.py:162",
+      "kind": "logic",
+      "reproduced": true,
+      "claim": "FALSIFIED_QUALITY follows from the upper limit of an interval that may include zero excess, so a non-inferiority test that fails is named a falsification; the archived B6 primary contrast is such a case (+0.0139, upper limit 0.0370, margin 0.03, p = 0.123)."
+    },
+    {
+      "by": [
+        "m2"
+      ],
+      "locator": "tools/expenditure_guard.py:290-359",
+      "kind": "rule",
+      "reproduced": true,
+      "claim": "Calls that declare no credits never touch the credit cap; a ledger truncated to nothing reopens with the full budget."
+    },
+    {
+      "by": [
+        "m2"
+      ],
+      "locator": "paper/ocma_p3/gate4_v2_benchmark.py:1424-1510",
+      "kind": "rule",
+      "reproduced": true,
+      "claim": "The strict parser accepts a repeated key and keeps the last value."
+    },
+    {
+      "by": [
+        "m1"
+      ],
+      "locator": "paper/ocma_p3/gate4_v2_benchmark.py:1533-1534",
+      "kind": "rule",
+      "reproduced": false,
+      "claim": "Two rows for one packet are accepted and the last one wins."
+    }
+  ],
+  "reviews": [
+    {
+      "by": "m1",
+      "axes": [
+        18,
+        17,
+        19,
+        18,
+        17
+      ],
+      "reasons": {
+        "1": [
+          "A5",
+          "A36"
+        ],
+        "2": [
+          "A5",
+          "A27",
+          "limit: the pinned round.model id is logged but the runner takes only family names, so the run is not held to the pinned version"
+        ],
+        "3": [
+          "limit: I re-timed only the ontology_graph operations (deps, version chain, carry-over), not the other tools"
+        ],
+        "4": [
+          "limit: no node or deno on PATH for me, so council.js and review.js were checked by reading only and their tests skip on such a host"
+        ],
+        "5": [
+          "limit: the real council runtime and the jaxfne bd37c52a held-out inputs were not reached by me, and findings on sealed or in-use files are passed on, not repaired"
+        ]
+      },
+      "verdict": "REVISE",
+      "why": "My attacks' repairs hold except A5, which is still upheld: five paper factors with empty evidence give \"0 problems\", exit 0. The specification allows leaving it because repair would move committed numbers, but also says no upheld attack in the first three groups stays without a re-checked repair, so the owner has to settle that before acceptance."
+    },
+    {
+      "by": "m2",
+      "axes": [
+        17,
+        18,
+        19,
+        18,
+        18
+      ],
+      "reasons": {
+        "1": [
+          "A5",
+          "A36"
+        ],
+        "2": [
+          "A56",
+          "limit: two reviewers' findings on sealed or in-use files (router, complexity, stats_audit, expenditure_guard) were passed on, so the result covers the first three groups only"
+        ],
+        "3": [
+          "limit: speed was shown on synthetic chains and citation lists, not on a workload from real use"
+        ],
+        "4": [
+          "A56",
+          "limit: the council.js and review.js tests need a JavaScript runtime and are skipped without one, as the README now says"
+        ],
+        "5": [
+          "A36",
+          "limit: novelty is not claimed; the review scripts have run only against stubs, not the real agent runner, in what I could check"
+        ]
+      },
+      "verdict": "REVISE",
+      "why": "Every repair of my conceded attacks holds except A36: the case 1 validator still prints '0 problems' and exits 0 for a paper factor scored 1.0 with no evidence. The specification's acceptance criterion allows no upheld attack in the first three groups without a repair, although its scope table says statistics files are repaired only if no committed result moves. That conflict is the owner's to settle; a ruling on A5/A36, with the criterion met or explicitly waived, is the only thing I am holding ACCEPT for."
+    },
+    {
+      "by": "m3",
+      "axes": [
+        17,
+        16,
+        17,
+        16,
+        17
+      ],
+      "reasons": {
+        "1": [
+          "A5",
+          "A36"
+        ],
+        "2": [
+          "A71"
+        ],
+        "3": [
+          "limit: no speed claim was made or timed this round"
+        ],
+        "4": [
+          "limit: 14 tests skip in the default venv (no node, no numpy); the JS tests were not run here"
+        ],
+        "5": [
+          "limit: maintenance tools, no novelty claimed"
+        ]
+      },
+      "verdict": "REVISE",
+      "why": "Re-checks I read show my A69, A72, A73, A78, A79, A83 and A88 repaired and the rulings dismissed A70 and A87, so I do not charge them. I did not read A5 or A36 and charge them as the rule requires, without judging them. A71 stays open and is charged to axis 2."
+    }
+  ],
+  "blind": [
+    {
+      "by": "m1",
+      "axes": [
+        9,
+        13,
+        18,
+        15,
+        14
+      ],
+      "reasons": {
+        "1": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A10",
+          "A14",
+          "A22",
+          "A23"
+        ],
+        "2": [
+          "A1",
+          "A5",
+          "A6",
+          "A9",
+          "A11",
+          "A13",
+          "A15",
+          "A16",
+          "A17",
+          "A19",
+          "A20",
+          "A21",
+          "A24",
+          "A26",
+          "A27",
+          "limit: findings on sealed or in-use files, passed on and not repaired in this round"
+        ],
+        "3": [
+          "A30",
+          "limit: only the graph operations were benchmarked"
+        ],
+        "4": [
+          "A4",
+          "A10",
+          "A18",
+          "A25",
+          "A28",
+          "A29",
+          "A31",
+          "limit: the JavaScript could not be run by this reviewer"
+        ],
+        "5": [
+          "A1",
+          "A4",
+          "A7",
+          "A8",
+          "limit: the real council runtime and the held-out inputs at bd37c52a were not reached"
+        ]
+      }
+    },
+    {
+      "by": "m2",
+      "axes": [
+        12,
+        16,
+        16,
+        16,
+        16
+      ],
+      "reasons": {
+        "1": [
+          "A32",
+          "A34",
+          "A35",
+          "A36",
+          "A37",
+          "A38",
+          "A40",
+          "A44",
+          "A45",
+          "A46",
+          "A62",
+          "A63",
+          "limit: findings on sealed or in-use files, passed on and not repaired in this round"
+        ],
+        "2": [
+          "A39",
+          "A48",
+          "A55",
+          "A56",
+          "A57",
+          "limit: status rules are defined for one style of watched path only"
+        ],
+        "3": [
+          "A33",
+          "A43",
+          "A60"
+        ],
+        "4": [
+          "A41",
+          "A47",
+          "A58",
+          "A65",
+          "A66",
+          "A67",
+          "A68"
+        ],
+        "5": [
+          "A42",
+          "A49",
+          "A50",
+          "A51",
+          "A52",
+          "A53",
+          "A54",
+          "A59",
+          "A61",
+          "limit: findings on sealed or in-use files, passed on and not repaired in this round"
+        ]
+      }
+    },
+    {
+      "by": "m3",
+      "axes": [
+        12,
+        14,
+        17,
+        13,
+        14
+      ],
+      "reasons": {
+        "1": [
+          "A69",
+          "A72",
+          "A73",
+          "A75",
+          "A76",
+          "A77",
+          "A78",
+          "A82",
+          "limit: the held-out agreement and validation runs were not repeated by this reviewer"
+        ],
+        "2": [
+          "A70",
+          "A71",
+          "A74",
+          "A79"
+        ],
+        "3": [
+          "limit: no speed claim was made or tested by this reviewer"
+        ],
+        "4": [
+          "A80",
+          "A81",
+          "A86",
+          "A87",
+          "limit: 12 JavaScript and 2 numpy tests were skipped in the environment this reviewer used"
+        ],
+        "5": [
+          "A69",
+          "A74",
+          "A75"
+        ]
+      }
+    }
+  ]
+}

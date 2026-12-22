@@ -1,6 +1,6 @@
 # `ocma-research-mathcode` — Mathematics and Scientific Code Track
 
-**Status:** Track of [`ocma-research`](../ocma-research/README.md) v3, new in v3. `prospective / empirically unvalidated`; no prospective evaluation yet.
+**Status:** Track of [`ocma-research`](../ocma-research/README.md) v3, new in v3. `prospective / empirically unvalidated`; no prospective evaluation yet. Run once, on OCMA's own tools ([record](../../evidence/ocma_review/mathcode_review_2026-12-21.json), [specification](../../evidence/ocma_review/mathcode_spec_2026-12-21.md)): one uncontrolled case.
 
 **Scope.** Work whose deliverable is a verified mathematical result or verified scientific software: derivations, proofs, numerical methods and algorithms; expanding a repository or package (models, modules, APIs); optimizing one (speed, memory, numerical accuracy). The claim is that the mathematics or code is correct and performs as stated, not a finding about the world. Mathematics and code are treated as one thing: statements that must follow from one another. There may be no paper at all; the subject is whether the result is right, general, and as good as it can be; a study that uses the result runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop).
 

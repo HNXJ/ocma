@@ -1,6 +1,6 @@
 # agents
 
-ocma: the OCMA publication series (`OCMA-P1` [published, *Scientific Reports* 2026], `OCMA-P2` [unified public manuscript in preparation, `paper/main.md`], `OCMA-P3` [preregistered empirical replication study, `paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`]) and case studies (`README.md`). Maintainer: Hamed Nejat (`HNXJ`). Contributor workflow: `CONTRIBUTING.md`.
+ocma: the OCMA publication series (`OCMA-P1` [published, *Scientific Reports* 2026], `OCMA-P2` [public manuscript in preparation, `paper/main.md`], `OCMA-P3` [preregistered empirical replication study, `paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`]) and case studies (`README.md`). Maintainer: Hamed Nejat (`HNXJ`). Contributor workflow: `CONTRIBUTING.md`.
 
 External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` repository at `$OCMA_REPO`. All other checks run standalone via standard Python (`pytest`).
 
@@ -22,9 +22,9 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 
 ## Commands and gates
 
-- Configs & full suite: `python3 -B -m pytest -p no:cacheprovider -q -rsx` runs the full test suite (needs `numpy`/`scipy`; `pyproject.toml` sets `pythonpath = ["."]`); `python3 -B tools/check_config.py configs/*.json` and `python3 -B -m pytest -q -p no:cacheprovider tools/` run lightweight checks.
+- Configs & full suite: `python3 -B -m pytest -p no:cacheprovider -q -rsx` runs the full test suite (needs `numpy`/`scipy`, and `node` or `deno` on `PATH` for `method/*.js`, whose tests are otherwise skipped; `pyproject.toml` sets `pythonpath = ["."]`); `python3 -B tools/check_config.py configs/*.json` and `python3 -B -m pytest -q -p no:cacheprovider tools/` run lightweight checks.
 - Review records: `python3 -B tools/review_record.py <record.json> [--root DIR]` (exit 0 sound, 1 problems, 2 unreadable input).
-- Case 1 validation: `python3 cases/jaxfne/tools/validate.py <council json> [...]` (exit 0 clean, 1 problems, 2 unreadable input). Citations resolve against `$OCMA_REPO` checked out at the rated commit (`cases/jaxfne/README.md`). Tests: `cases/jaxfne/tools/test_validate.py`.
+- Case 1 validation: `python3 cases/jaxfne/tools/validate.py <council json> [...]` (exit 0 clean, 1 problems, 2 unreadable input or no `$OCMA_REPO`). Citations resolve against `$OCMA_REPO` checked out at the rated commit (`cases/jaxfne/README.md`); `summarize.py`, `agreement.py`, and `family_arm.py` refuse to run without it too. Tests: `cases/jaxfne/tools/test_validate.py`.
 - Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples).
 
 ## Laws and stop conditions
