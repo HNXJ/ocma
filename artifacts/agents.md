@@ -25,7 +25,8 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 - Configs & full suite: `python3 -B -m pytest -p no:cacheprovider -q -rsx` runs the full test suite (needs `numpy`/`scipy`, and `node` or `deno` on `PATH` for `method/*.js`, whose tests are otherwise skipped; `pyproject.toml` sets `pythonpath = ["."]`); `python3 -B tools/check_config.py configs/*.json` and `python3 -B -m pytest -q -p no:cacheprovider tools/` run lightweight checks.
 - Review records: `python3 -B tools/review_record.py <record.json> [--root DIR]` (exit 0 sound, 1 problems, 2 unreadable input).
 - Case 1 validation: `python3 cases/jaxfne/tools/validate.py <council json> [...]` (exit 0 clean, 1 problems, 2 unreadable input or no `$OCMA_REPO`). Citations resolve against `$OCMA_REPO` checked out at the rated commit (`cases/jaxfne/README.md`); `summarize.py`, `agreement.py`, and `family_arm.py` refuse to run without it too. Tests: `cases/jaxfne/tools/test_validate.py`.
-- Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples).
+- Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples). `python3 -B cases/jaxfne/council/stats/what_if.py` recomputes what two proposed rules would have changed (`$OCMA_REPO` checked out at `bd37c52a`).
+- Tests the full suite skips on most machines: `tools/test_validate_openscope_jnwb.py` needs `h5py`, `scipy` and `jnwb`; the two in `cases/jaxfne/council/stats/test_h6_summary.py` need `$OCMA_REPO` with jaxfne commits `bd37c52a` and `880bf114`. Run each where its needs are met before calling a full suite complete.
 
 ## Laws and stop conditions
 

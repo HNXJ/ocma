@@ -1,0 +1,99 @@
+{
+ "pilot": {
+  "papers": 5,
+  "feedback_scope": {
+   "contested_cells": 36,
+   "other_cells": 84,
+   "contested_scores_changed": 30,
+   "other_scores_changed": 7,
+   "alpha_as_run": {
+    "H1": 0.986,
+    "H2": 0.97,
+    "H3": 0.907
+   },
+   "alpha_contested_only": {
+    "H1": 0.986,
+    "H2": 0.906,
+    "H3": 0.907
+   },
+   "actions_changed": {}
+  },
+  "failed_comparison": {
+   "scores": 3,
+   "papers": 1,
+   "alpha_H2": [
+    0.97,
+    0.964
+   ],
+   "actions_changed": {}
+  }
+ },
+ "full": {
+  "papers": 88,
+  "feedback_scope": {
+   "contested_cells": 400,
+   "other_cells": 1712,
+   "contested_scores_changed": 506,
+   "other_scores_changed": 192,
+   "alpha_as_run": {
+    "H1": 0.939,
+    "H2": 0.971,
+    "H3": 0.941
+   },
+   "alpha_contested_only": {
+    "H1": 0.923,
+    "H2": 0.959,
+    "H3": 0.932
+   },
+   "actions_changed": {
+    "42": [
+     "roadmap",
+     "study-list"
+    ]
+   }
+  },
+  "failed_comparison": {
+   "scores": 14,
+   "papers": 6,
+   "alpha_H2": [
+    0.971,
+    0.971
+   ],
+   "actions_changed": {}
+  }
+ },
+ "r2": {
+  "papers": 25,
+  "feedback_scope": {
+   "contested_cells": 136,
+   "other_cells": 464,
+   "contested_scores_changed": 132,
+   "other_scores_changed": 39,
+   "alpha_as_run": {
+    "H1": 0.972,
+    "H2": 0.963,
+    "H3": 0.961
+   },
+   "alpha_contested_only": {
+    "H1": 0.948,
+    "H2": 0.953,
+    "H3": 0.944
+   },
+   "actions_changed": {
+    "61": [
+     "core-check (build)",
+     "core-check"
+    ]
+   }
+  },
+  "failed_comparison": {
+   "scores": 7,
+   "papers": 3,
+   "alpha_H2": [
+    0.963,
+    0.97
+   ],
+   "actions_changed": {}
+  }
+ }
+}
