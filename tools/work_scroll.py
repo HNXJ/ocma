@@ -21,8 +21,8 @@ _OPTIONAL_TEXT = ("formation", "timestamp_utc", "feedback", "source_record")
 _PRIVATE_PATTERNS = (
     # not inside a longer path ("docs/home/x", "./media/x"), but also right after a compiler flag ("-I/home/x")
     re.compile(r"(?:(?<![\w.])|(?<![\w./-])--?[A-Za-z]\w*)/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
-    # "../" up to a root and down into it ("../../home/user/"); "../home/index.md" and "../media/x.png" stay in the repository
-    re.compile(r"\.\./(?:home|Users|mnt|media|root|Volumes)/[^/\s]+/", re.IGNORECASE),
+    # "../" up to a root; one step to a name that repositories use too ("../home/index.md", "../media/x.png") is let through
+    re.compile(r"\.\./(?:Users|mnt|Volumes|(?<=\.\./\.\./)(?:home|media|root))/", re.IGNORECASE),
     re.compile(r"\b[A-Za-z]:[\\/]"),
     re.compile(r"\bhnxj/(?:jynx|jarness|ocma-private)\b", re.IGNORECASE),
 )

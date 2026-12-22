@@ -15,9 +15,10 @@ import posixpath
 import re
 import sys
 from collections import defaultdict
+from functools import cache
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 VALID_RELATIONS = {"Supports", "Contradicts", "DependsOn", "Qualifies"}
 VALID_STATUSES = {
@@ -194,32 +195,6 @@ def _validate_indirect_dependencies(val: Any, context: str) -> None:
             _validate_paths(dep["watched_paths"], f"{context}[{idx}].watched_paths", _NO_GLOB)
 
 
-def _indirect_dependency_is_stale(
-    dep: dict[str, Any],
-    current_external_versions: dict[str, str],
-    external_version_changes: dict[str, dict[str, Any]],
-) -> bool:
-    repo = dep["repo"]
-    pinned = dep["version"]
-    curr = current_external_versions[repo]
-    if curr == pinned:
-        return False
-    watched = dep.get("watched_paths") or []
-    if not watched:
-        return True
-    changes = external_version_changes.get(repo) or {}
-    seen: set[str] = set()
-    while curr in changes and curr not in seen:
-        seen.add(curr)
-        entry = changes[curr]
-        if any(_paths_overlap(ch, wp) for ch in entry["changed_paths"] for wp in watched):
-            return True
-        curr = entry["base_version"]
-        if curr == pinned:
-            return False
-    return curr != pinned
-
-
 def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | None = None) -> None:
     """Validate entities, typed relations, required attributes, acyclicity, and repo locators."""
     files = _FileFacts() if files is None else files
@@ -331,9 +306,43 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
             _validate_version_changes(vc_map)
 
 
-def _paths_overlap(changed: str, watched: str) -> bool:
-    c, w = posixpath.normpath(changed), posixpath.normpath(watched)
-    return c == w or "." in (c, w) or c.startswith(w + "/") or w.startswith(c + "/")
+def _with_parents(path: str) -> list[str]:
+    """The path and every folder that holds it, the repository root ('.') first."""
+    parts = [p for p in posixpath.normpath(path).split("/") if p != "."]
+    return [".", *("/".join(parts[:i]) for i in range(1, len(parts) + 1))]
+
+
+class _Line:
+    """The versions behind one version, read once and indexed by path, since many propositions ask the same line."""
+
+    def __init__(self, version: str, changes: dict[str, dict[str, Any]]) -> None:
+        self.steps = {version: 0}  # version -> number of changes since it
+        self._changed: dict[str, int] = {}  # path -> steps back to the nearest change of that very path
+        self._inside: dict[str, int] = {}  # path -> the same for a change of it or of anything inside it
+        while version in changes:
+            entry = changes[version]
+            version = entry["base_version"]
+            if version in self.steps:
+                break
+            step = self.steps[version] = len(self.steps)
+            for path in entry["changed_paths"]:
+                *_, own = holders = _with_parents(path)
+                self._changed.setdefault(own, step)
+                for holder in holders:
+                    self._inside.setdefault(holder, step)
+
+    def nearest_change(self, watched: list[str] | None) -> float:
+        """Steps back to the nearest change that touches a watched path; with none watched, every change does."""
+        if not watched:
+            return 1
+        nearest = math.inf
+        for path in watched:
+            *_, own = holders = _with_parents(path)
+            nearest = min(nearest, self._inside.get(own, math.inf), *(self._changed.get(h, math.inf) for h in holders))
+        return nearest
+
+    def same_code(self, version: str, watched: list[str] | None) -> bool:
+        return self.steps.get(version, math.inf) < self.nearest_change(watched)
 
 
 def _evidence_by_target(relations: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -346,37 +355,25 @@ def _evidence_by_target(relations: list[dict[str, Any]]) -> dict[str, list[dict[
 
 
 def _evidence_in_force(
-    prop: dict[str, Any],
-    version: str,
-    edges: list[dict[str, Any]],
-    version_changes: dict[str, dict[str, Any]],
+    prop: dict[str, Any], version: str, edges: list[dict[str, Any]], line: Callable[[str], _Line]
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return the nearest version with evidence, and all evidence on the same watched code as `version`.
 
     A change that touches no watched path leaves the code the evidence is about, so support and contradiction carry over
-    it alike, however many such changes lie between. The walk ends at the oldest version that has evidence.
+    it alike, however many such changes lie between.
     """
-    same = {version: None}  # an ordered set, nearest first
-    watched, curr = prop.get("watched_paths") or [], version
-    sought = {r["version"] for r in edges} - {version}
-    while watched and sought and curr in version_changes:
-        entry = version_changes[curr]
-        curr = entry["base_version"]
-        if curr in same or any(_paths_overlap(ch, wp) for ch in entry["changed_paths"] for wp in watched):
-            break
-        same[curr] = None
-        sought.discard(curr)
-    in_force = [r for r in edges if r["version"] in same]
-    dated = {r["version"] for r in in_force}
-    return next((v for v in same if v in dated), version), in_force
+    if all(r["version"] == version for r in edges):
+        return version, edges
+    steps, limit = line(version).steps, line(version).nearest_change(prop.get("watched_paths"))
+    in_force = [r for r in edges if steps.get(r["version"], math.inf) < limit]
+    return min((r["version"] for r in in_force), key=steps.__getitem__, default=version), in_force
 
 
 def _base_status(
     prop: dict[str, Any],
     in_force: list[dict[str, Any]],
     has_older: bool,
-    current_external_versions: dict[str, str],
-    external_version_changes: dict[str, dict[str, Any]],
+    external: Callable[[str], _Line],
 ) -> str:
     """Status from the evidence in force alone; `has_older` says that there is evidence on other code."""
     qualifies_edges = [r for r in in_force if r["type"] == "Qualifies"]
@@ -408,10 +405,8 @@ def _base_status(
         if any_satisfies and any_breaks:
             return "INVALIDATED_BY_CONTRADICTION"
         if any_satisfies:
-            if any(
-                _indirect_dependency_is_stale(dep, current_external_versions, external_version_changes)
-                for dep in (prop.get("indirect_dependencies") or [])
-            ):
+            pins = prop.get("indirect_dependencies") or []
+            if not all(external(pin["repo"]).same_code(pin["version"], pin.get("watched_paths")) for pin in pins):
                 return "STALE_DEPENDENCY"
             return "VERIFIED"
         return "SCOPE_MISMATCH"
@@ -427,6 +422,8 @@ def _evaluate_own_evidence(
     """Map each proposition to (effective version, status from its own evidence); refuse one with no version to judge."""
     ext_cur = graph.get("current_external_versions", {})
     ext_vc = graph.get("external_version_changes", {})
+    line = cache(lambda version: _Line(version, version_changes))
+    external = cache(lambda repo: _Line(ext_cur[repo], ext_vc.get(repo) or {}))
     by_target = _evidence_by_target(graph["relations"])
     own: dict[str, tuple[str, str]] = {}
     for prop in graph["propositions"]:
@@ -436,9 +433,9 @@ def _evaluate_own_evidence(
         for dep in prop.get("indirect_dependencies") or []:
             if dep["repo"] not in ext_cur:
                 raise OntologyGraphError(f"no current version for external repo {dep['repo']!r}, which {pid!r} depends on")
-        effective, in_force = _evidence_in_force(prop, current_versions[pid], by_target[pid], version_changes)
+        effective, in_force = _evidence_in_force(prop, current_versions[pid], by_target[pid], line)
         has_older = len(in_force) < len(by_target[pid])
-        own[pid] = (effective, _base_status(prop, in_force, has_older, ext_cur, ext_vc))
+        own[pid] = (effective, _base_status(prop, in_force, has_older, external))
     return own
 
 

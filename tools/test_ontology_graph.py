@@ -498,9 +498,13 @@ def test_contradicts_preserved_as_stale_across_versions_and_qualifies_fail_inval
     ("src/a.py", ".", True),
     ("methods/a.md", "method", False),
 ])
-def test_paths_overlap_compares_path_components(changed, watched, expected):
-    from tools.ontology_graph import _paths_overlap
-    assert _paths_overlap(changed, watched) is expected
+def test_a_change_touches_a_watched_path_by_whole_components(changed, watched, expected):
+    graph = _qualify(_claim(watched_paths=[watched]))
+    graph["version_changes"] = {"v2": {"base_version": "v1", "changed_paths": [changed]}}
+    assert evaluate_statuses(graph, {"P": "v2"}) == {"P": "STALE_VERSION" if expected else "VERIFIED"}
+    graph = _qualify(_claim(indirect_dependencies=[{"repo": "j", "version": "v1", "watched_paths": [watched]}]))
+    graph.update(current_external_versions={"j": "v2"}, external_version_changes={"j": {"v2": {"base_version": "v1", "changed_paths": [changed]}}})
+    assert evaluate_statuses(graph, {"P": "v1"}) == {"P": "STALE_DEPENDENCY" if expected else "VERIFIED"}
 
 
 def _chain(n: int) -> dict:
@@ -597,17 +601,23 @@ def test_paths_that_name_the_same_file_or_an_odd_one_still_match():
     assert evaluate_statuses(_qualify(graph), {"P": "v2"}) == {"P": "STALE_VERSION"}
 
 
-def test_the_versions_before_the_oldest_evidence_are_not_walked(monkeypatch):
-    """Every proposition would otherwise compare its paths with every change ever made."""
-    from tools import ontology_graph
-    graph = _qualify(_claim(watched_paths=["src"]))
-    for r in graph["relations"]:
-        r["version"] = "v8"
-    graph["version_changes"] = {f"v{i}": {"base_version": f"v{i - 1}", "changed_paths": ["docs/x"]} for i in range(1, 10)}
-    compared, real = [], ontology_graph._paths_overlap
-    monkeypatch.setattr(ontology_graph, "_paths_overlap", lambda c, w: (compared.append(c), real(c, w))[1])
-    assert evaluate_statuses(graph, {"P": "v9"}) == {"P": "VERIFIED"}
-    assert len(compared) == 1
+class _CountedReads(dict):
+    reads = 0
+
+    def __getitem__(self, key):
+        self.reads += 1
+        return super().__getitem__(key)
+
+
+@pytest.mark.parametrize("older", ["v0", "v3", "v50", "side"])
+def test_propositions_share_one_reading_of_the_versions(older):
+    """Each proposition would otherwise read every change since its oldest evidence."""
+    n = 50
+    graph = {"propositions": [{"id": f"P{i}", "watched_paths": [f"src/{i}"]} for i in range(n)],
+             "relations": [{**e, "target": f"P{i}"} for i in range(n) for e in _edges("v50", "Supports", "Qualifies") + _edges(older, "Supports")]}
+    changes = _CountedReads({f"v{i}": {"base_version": f"v{i - 1}", "changed_paths": ["docs/x"]} for i in range(1, n + 1)})
+    assert set(evaluate_statuses(graph, dict.fromkeys((f"P{i}" for i in range(n)), "v50"), changes).values()) == {"VERIFIED"}
+    assert changes.reads <= 3 * n
 
 
 def test_only_a_comparable_measurement_can_break_a_tolerance():
