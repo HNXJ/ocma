@@ -35,7 +35,7 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 |---|---|---|
 | **OCMA-P1** | Ontology-constrained multi-LLM scoring of predictive-processing literature (*Sci Rep* 2026) | [paper/ocma-p1/](paper/ocma-p1/README.md) |
 | **OCMA-P2** | Computational verification across 10 `JaxFNE` models and controlled council benchmarks (in prep) | [paper/ocma-p2/](paper/ocma-p2/README.md) |
-| **OCMA-P3** | Preregistered empirical electrophysiology verification across 10 DANDI datasets in `JNWB` | [paper/ocma_p3/](paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md) |
+| **OCMA-P3** | Preregistered empirical electrophysiology verification across 10 DANDI datasets in `JNWB` | [spec](paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md) · [Phase 1 report](paper/ocma_p3/phase1_final/PHASE1_M03_REPORT.md) |
 
 ## How to Cite
 

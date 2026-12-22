@@ -1,6 +1,6 @@
 # OCMA-P3 — Prospective Empirical Replication Experimental Specification
 
-**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification on `P3-09`, `P3-08`, `P3-02` complete, `Gate 6 ACCEPT` `2026-12-21`, [PHASE0_M03_QUALIFICATION_REPORT.md](PHASE0_M03_QUALIFICATION_REPORT.md); `Phase 1` `n = 6` running; `P3-01` quarantined as calibration anchor)  
+**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification on `P3-09`, `P3-08`, `P3-02` complete, `Gate 6 ACCEPT` `2026-12-21`, [PHASE0_M03_QUALIFICATION_REPORT.md](PHASE0_M03_QUALIFICATION_REPORT.md); `Phase 1` `n = 6` complete and independently audited `ACCEPT` `2026-12-22`, [phase1_final/PHASE1_M03_REPORT.md](phase1_final/PHASE1_M03_REPORT.md); `P3-01` quarantined as calibration anchor)  
 **Date:** 2026-12-16  
 **Pinned Software & Manuscript Baselines:**
 - **OCMA-P2 Manuscript (Qualified Baseline):** External companion manuscript checkpoint (`paper/ocma-p2/README.md` public placeholder; historical git checkpoint `17b1fc0f`)

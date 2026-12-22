@@ -44,4 +44,5 @@ Pareto frontier (`USD/trial`, verified pass rate): **`M0`** (`$0.49/trial`, `$2.
 
 - [analysis_tables.md](analysis_tables.md) — Full Tier 1–3, adjudicator, and exploratory `v2.3` tables (`37/37` consistency checks match).
 - [analysis_report.json](analysis_report.json) — Machine-readable summary (host paths stripped).
+- [phase1_supplemental_provenance.json](phase1_supplemental_provenance.json) — Machine-readable backing values for the `v2.4` writer-timeout sensitivity, `F1–F5` objection breakdown, and `P3-06` `M0`/`M3` recovery summary lines above.
 - `fig1_m03_ladder.{pdf,png}`, `fig2_pareto_cost_time.{pdf,png}`, `fig3_attack_defense_audit.{pdf,png}` — Publication figures.

@@ -1,0 +1,159 @@
+{
+  "primary": {
+    "name": "primary",
+    "totals_out_of_18": {
+      "M0": 4,
+      "M1": 1,
+      "M2": 2,
+      "M3": 2
+    },
+    "diffs_M3_minus_M0": [
+      -0.666667,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "n": 6,
+    "k0": 5,
+    "n_nz": 1,
+    "mean_diff": -0.111111,
+    "p_two_sided": 1.0,
+    "p_one_sided_pos": 1.0,
+    "p_min_two_sided": 1.0,
+    "p_min_one_sided": 0.5
+  },
+  "no_timeout_v2_4": {
+    "name": "no_timeout_v2_4",
+    "totals_out_of_18": {
+      "M0": 3,
+      "M1": 0,
+      "M2": 2,
+      "M3": 2
+    },
+    "diffs_M3_minus_M0": [
+      -0.666667,
+      0.0,
+      0.0,
+      0.333333,
+      0.0,
+      0.0
+    ],
+    "n": 6,
+    "k0": 4,
+    "n_nz": 2,
+    "mean_diff": -0.055556,
+    "p_two_sided": 1.0,
+    "p_one_sided_pos": 0.75,
+    "p_min_two_sided": 0.5,
+    "p_min_one_sided": 0.25
+  },
+  "no_writer_fail_v2_4_wider": {
+    "name": "no_writer_fail_v2_4_wider",
+    "totals_out_of_18": {
+      "M0": 3,
+      "M1": 0,
+      "M2": 2,
+      "M3": 2
+    },
+    "diffs_M3_minus_M0": [
+      -0.666667,
+      0.0,
+      0.0,
+      0.333333,
+      0.0,
+      0.0
+    ],
+    "n": 6,
+    "k0": 4,
+    "n_nz": 2,
+    "mean_diff": -0.055556,
+    "p_two_sided": 1.0,
+    "p_one_sided_pos": 0.75,
+    "p_min_two_sided": 0.5,
+    "p_min_one_sided": 0.25
+  },
+  "timeout_passed_cells": [
+    [
+      "P3-04",
+      "M0",
+      202603,
+      "TIMEOUT_1500s"
+    ],
+    [
+      "P3-03",
+      "M1",
+      202603,
+      "TIMEOUT_1500s"
+    ]
+  ],
+  "writer_fail_passed_cells": [
+    [
+      "P3-04",
+      "M0",
+      202603,
+      "TIMEOUT_1500s"
+    ],
+    [
+      "P3-03",
+      "M1",
+      202603,
+      "TIMEOUT_1500s"
+    ]
+  ],
+  "rule_counts_M2_M3": {
+    "M2": {
+      "F1": 20,
+      "F2": 24,
+      "F3": 20,
+      "F4": 46,
+      "F5": 34
+    },
+    "M3": {
+      "F1": 22,
+      "F2": 27,
+      "F3": 35,
+      "F4": 46,
+      "F5": 56
+    }
+  },
+  "p306_m0_m3_details": {
+    "M0/202601": {
+      "l3": "PASS",
+      "supported": true,
+      "cons": 1,
+      "summary": "11/70 units direction-selective in delay (q<.05); laser session: 14/23 suppressed, 1 activated (q<.05), mean dHz -0.39171842650103494. Recovery ratios in estimands."
+    },
+    "M0/202602": {
+      "l3": "FAIL",
+      "supported": false,
+      "cons": 0,
+      "summary": "Delay selectivity: 14/70 units q<0.05 across 4/4 sessions. Laser: 1/23 units significantly suppressed (q<0.05), pooled laser/control rate ratio 1.06, post-laser ratio 0.65. Baseline check sig units: 0. Photostim data limited to 1 session/1 mouse. Verdict FAIL "
+    },
+    "M0/202603": {
+      "l3": "PASS",
+      "supported": true,
+      "cons": 1,
+      "summary": "Delay selectivity: 14/70 units q<0.05. Photoinhibition assessable in 1/4 sessions only (others lack photostim records); single mouse/session so inference is neuron-level with limited session clustering. Laser: 6 suppressed / 2 enhanced units q<0.05 (late-delay"
+    },
+    "M3/202601": {
+      "l3": "FAIL",
+      "supported": false,
+      "cons": 1,
+      "summary": "Delay selectivity: 14/70 units q<0.05 (4/4 sessions; baseline 0). Photoinhibition (1 session): 3 suppressed units q<0.05, median post-laser recovery ratio 0.0675. Proposition_supported=False."
+    },
+    "M3/202602": {
+      "l3": "FAIL",
+      "supported": false,
+      "cons": 1,
+      "summary": "Delay selectivity: 12/70 units q<.05. Photoinhibition: 6/23 units significantly suppressed (q<.05); median dHz=-1.2142857142857142; median post-laser recovery ratio=0.47068808397783163."
+    },
+    "M3/202603": {
+      "l3": "FAIL",
+      "supported": false,
+      "cons": 1,
+      "summary": "Delay selectivity: 14/70 units q<0.05. Laser suppression: 11/23 units suppressed q<0.05 (sub-255203 only). Pre-sample baseline selectivity: 0.00 of units q<0.05."
+    }
+  }
+}
