@@ -313,7 +313,10 @@ def _with_parents(path: str) -> list[str]:
 
 
 class _Line:
-    """The versions behind one version, read once and indexed by path, since many propositions ask the same line."""
+    """The versions behind one version, read once and indexed by path, since many propositions ask the same line.
+
+    Each distinct current version costs its own line in time and memory.
+    """
 
     def __init__(self, version: str, changes: dict[str, dict[str, Any]]) -> None:
         self.steps = {version: 0}  # version -> number of changes since it

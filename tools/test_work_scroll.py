@@ -198,6 +198,7 @@ def test_optional_handoff_and_numeric_costs_validation(tmp_path) -> None:
     "/Volumes/drive/x", "git@github.com:HNXJ/ocma-private.git",
     "gcc -I/home/user/x a.c", "gcc -isystem/home/user/x a.c", "../../../home/user/x.py", "see ../mnt/d/x", "../../media/user/drive/x",
     "../../home/user", "../mnt/d", "../../Users/Some User/x", "./../../root/x",
+    "../home/user/.ssh/key", "../root/.ssh/key", "../Users/user/x",
 ])
 def test_private_paths_are_rejected_wherever_they_stand(text: str) -> None:
     raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", visibility="public", outcome="completed",
@@ -205,7 +206,8 @@ def test_private_paths_are_rejected_wherever_they_stand(text: str) -> None:
     with pytest.raises(ValueError, match="leaks private"):
         validate_scroll(WorkScroll.from_dict(raw))
     for fine in ("https://example.org/home/x and docs/home/y.md", "docs-a/home/x.md", "./media/fig1.png", "../media/fig1.png",
-                 "./home/index.md", "../home/index.md", "![f](../media/f.png)", "../media/figures/fig1.png"):
+                 "./home/index.md", "../home/index.md", "![f](../media/f.png)", "../media/figures/fig1.png",
+                 "../users/models.py", "../volumes/a.py"):
         validate_scroll(WorkScroll.from_dict({**raw, "feedback": fine}))
 
 
