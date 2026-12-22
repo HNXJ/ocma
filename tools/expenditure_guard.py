@@ -4,8 +4,8 @@ Prevents budget overruns across retries, non-JSON preambles, process crashes /
 server restarts, and concurrent workers by enforcing reservation-before-dispatch
 against an fsync-persisted JSONL ledger serialized via POSIX flock.
 
-A channel with a cap needs a declared amount for every call; 0 declares a free one. The lock file beside the ledger is
-marked once the ledger has started, so a ledger that was emptied or deleted later is refused, not started afresh.
+A channel with a cap needs a declared amount for every call; 0 declares a free one. The first successful open marks the
+lock file beside the ledger; from then on a deleted ledger is refused, not started afresh. An empty ledger is always refused.
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ class ExpenditureGuard:
             exists = self.ledger_path.exists()
             if (exists and self.ledger_path.stat().st_size == 0) or (started and not exists):
                 raise LedgerIntegrityError(
-                    f"{self.ledger_path} was started and is now empty or missing, so what it spent is unknown: "
+                    f"{self.ledger_path} is empty or missing although a run may have used it, so what was spent is unknown: "
                     "restore it, or give a new run a new path"
                 )
             if not exists:
