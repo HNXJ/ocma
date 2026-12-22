@@ -4,7 +4,8 @@ Usage: python cases/jnwb/tools/validate.py <council.json> [...]
 Citations resolve against $OCMA_REPO (required when running outside the subject checkout).
 Each file holds {"units": [{"unit": str|int, "scores": {key: float|null}, "evidence": {key: str}}]}, each unit once.
 Checks: all 24 keys, values on the 7-point scale (null included), every non-null non-zero score outside the paper_ok set has evidence
-naming at least one `path:line` whose file exists and has that line (paper_ok factors may cite the inventory row).
+naming at least one `path:line` whose file exists and has that line (paper_ok factors may cite the inventory row, but
+must cite something).
 Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input.
 """
 import functools
@@ -143,6 +144,8 @@ def main(paths):
                     problems.append(f"{tag}: {k!r} out of scale: {v!r}")
                 elif v != 0 and k not in PAPER_OK and not cite_ok(ev.get(k)):
                     problems.append(f"{tag}: {k!r}={v} without an existing path:line")
+                elif v != 0 and not (ev.get(k) or "").strip():
+                    problems.append(f"{tag}: {k!r}={v} without any evidence")
             for k in s:
                 if k not in KEYS:
                     problems.append(f"{tag}: unknown key {k!r}")

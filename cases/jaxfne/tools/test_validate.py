@@ -200,6 +200,11 @@ def test_jnwb_validate_guards_traversal_case_and_prints_repo(tmp_path, monkeypat
     for units in ([], ["x"], [{**rec, "scores": None}], [{**rec, "unit": None}], [rec, rec], [{**rec, "evidence": {"Scored": [1]}}]):
         assert mod.main([_write(tmp_path, "bad.json", {"units": units})]) == 2, units
     assert mod.main([_write(tmp_path, "list.json", [rec])]) == 2
+    capsys.readouterr()
+    for text, code in ((None, 1), (" ", 1), ("inventory row 3", 0)):  # a paper factor may cite the row, not nothing
+        cited = {**rec, "scores": {**rec["scores"], "Named target": 1}, "evidence": {**rec["evidence"], "Named target": text}}
+        assert mod.main([_write(tmp_path, "named.json", {"units": [cited]})]) == code, text
+        assert ("'Named target'=1 without any evidence" in capsys.readouterr().out) == bool(code)
 
 
 def test_resolve_root_prefers_env_and_avoids_cwd_prefix(tmp_path, monkeypatch):
