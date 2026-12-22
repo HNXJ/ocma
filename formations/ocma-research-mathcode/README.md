@@ -34,4 +34,4 @@ Let $P$ denote the specification (problem and acceptance criteria), $K$ the code
 
 **Human gate (Step 9).** Merging to the default branch, tagging, releasing, and publishing a package stay owner-reserved.
 
-**Basis.** Code that runs is not code that is correct. In the ten-paper `JaxFNE` replication suite, API qualification passed even where strict reproduction failed (`2` PASS of `10`; `paper/main.md` C1); synthetic defect repair (`85.4%`) did not transfer to authentic repository bugs (`0/20`; `paper/main.md` C5). Hence the held-out authentic workloads at L3.
+**Basis.** Code that runs is not code that is correct. In the ten-paper `JaxFNE` replication suite, API qualification passed even where strict reproduction failed (`2` PASS of `10`; `paper/main.md` C1); a falsifier that rescued `41/42` trials on planted defects rescued `0/10` on authentic ones (`paper/main.md` C5). Hence the held-out authentic workloads at L3.

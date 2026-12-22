@@ -1,8 +1,8 @@
 # OCMA-P3 — Ten-Paper Public Empirical Shortlist (`JNWB v0.3.1` + DANDI Archive)
 
-> **Preregistered Protocol:** See [EXPERIMENTAL_SPECIFICATION.md](ocma_p3/EXPERIMENTAL_SPECIFICATION.md) for the complete `OCMA-P3` prospective empirical replication specification (`P3-01` quarantined as calibration anchor; `P3-02`–`P3-10` untouched prospective cohort; `Phase 0` subset `P3-09`, `P3-08`, `P3-02`).
+> **Protocol:** This file records how the datasets were chosen (2026-12-16). Arms, raters, criteria, and phases are in [EXPERIMENTAL_SPECIFICATION.md](ocma_p3/EXPERIMENTAL_SPECIFICATION.md), with its amendments. `P3-01` is the calibration anchor; `P3-02`, `P3-08`, and `P3-09` were used in `Phase 0`; the other six are the `Phase 1` cohort.
 
-Candidate shortlist of **10 published empirical electrophysiology studies** with live-verified public NWB datasets on the DANDI Archive (`https://api.dandiarchive.org`), spanning mouse, rat, macaque, and human recordings across spiking, laminar LFP/CSD, hippocampal theta, motor-cortex population dynamics, intracellular/juxtacellular physiology, and human intracranial EEG.
+Shortlist of **10 published empirical electrophysiology studies** with live-verified public NWB datasets on the DANDI Archive (`https://api.dandiarchive.org`), spanning mouse, rat, macaque, and human recordings across spiking, laminar LFP/CSD, hippocampal theta, motor-cortex population dynamics, intracellular/juxtacellular physiology, and human intracranial EEG.
 
 All 10 datasets were verified against the live DANDI REST API on `2026-12-16` (`most_recent_published_version` present, public access, zero private/unpublished data).
 
@@ -18,7 +18,3 @@ All 10 datasets were verified against the live DANDI REST API on `2026-12-16` (`
 | 8 | `DANDI:000128` (`v0.220113.0400`, `2` files) | Churchland et al. (2010/2012), *Neuron* / *Nature* (`10.1016/j.neuron.2010.09.015`, `10.1038/nature11129`) | Macaque M1/PMd (`MC_Maze`); multi-unit spikes + reach kinematics | Condition-invariant & preparatory firing-rate tuning, population decoding across maze conditions | `bin_spikes`, `raster_psth`, `nested_cv_linear_svm`, `jrsa` |
 | 9 | `DANDI:000576` (`v0.231010.1811`, `27` files) | Fedele et al. (2020), *NeuroImage* / *Sci Data* (`10.1016/j.neuroimage.2020.116705`, `10.1038/s41597-020-00790-x`) | Human amygdala; single-unit spikes + intracranial EEG | Spike–LFP phase locking, aversive vs neutral spectral power, aperiodic/periodic separation | `compute_psd`, `aperiodic_fit`, `phase_locking_index`, `pairwise_phase_consistency` |
 | 10 | `DANDI:000055` (`v0.261123.1703`, `55` files) | Peterson et al. (2021), *eNeuro* / *J Neurosci Methods* (`10.1523/ENEURO.0007-21.2021`, `10.1016/j.jneumeth.2021.109199`) | Human ECoG (`AJILE12`); long-term naturalistic intracranial LFP | 1/f aperiodic exponent, band-power dynamics across naturalistic movement vs rest | `compute_multitaper_psd`, `aperiodic_fit`, `band_power`, `fdr_correct` |
-
-## Proposed `OCMA-P3` Protocol
-1. **Preregistered empirical targets:** Lock target figures and quantitative criteria per paper in [EXPERIMENTAL_SPECIFICATION.md](ocma_p3/EXPERIMENTAL_SPECIFICATION.md) before running `JNWB v0.3.1` on untouched DANDI sessions (`P3-01` quarantined as calibration anchor; `P3-02`–`P3-10` prospective cohort).
-2. **Matched-arm execution & blinded adjudication:** Run 4 matched arms (`A0`–`A3`) with 2 blinded cross-family raters (`R1`, `R2`), planted-error controls, and `JNWB` refusal/negative-control checks across all datasets, starting with the `Phase 0` subset (`P3-09`, `P3-08`, `P3-02`).
