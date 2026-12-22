@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@b57ddb7 · 2026-12-22 · full suite at this commit (no `node`/`deno`/`h5py`/`OCMA_REPO`): `516 passed, 39 skipped, 0 failed in 625.83s`; `check_config.py` clean; independent non-writer review `ACCEPT` (`c44f53c..b57ddb7`). `main` is at `a9eb721` (HN, 2026-12-22); tag and GitHub Release `v0.1.0` are at `bc0830a`; each on HN's per-SHA word. Zenodo: record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
+Stamp: ocma@dev@727c2c9 · 2026-12-22 · `CREATIVE_INSPECT` edits (`S1` 92.5, `C1` 91.0, `C2` 86.0, `S2` 85.0): synced stale Phase 1 status links and added `paper/ocma_p3/phase1_final/phase1_supplemental_provenance.json` (`19 passed in 1.42s`, zero host paths). Prior full suite at `b57ddb7` (no `node`/`deno`/`h5py`/`OCMA_REPO`): `516 passed, 39 skipped, 0 failed in 625.83s`; `check_config.py` clean; independent review `ACCEPT` (`c44f53c..b57ddb7`). `main` is at `a9eb721` (HN, 2026-12-22); tag and GitHub Release `v0.1.0` are at `bc0830a`; each on HN's per-SHA word. Zenodo: record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
 Frozen (`2026-11-23`): `J24.1` identifiers, scores, glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-22`): public `HNXJ/ocma` `v0.1.0` released; `OCMA-P3` `Phase 1` complete and archived (`paper/ocma_p3/phase1_final/`); `P-9` Part (a) merged on `dev`.
 
 CI: none; push gate = local suite + independent review.
