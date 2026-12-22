@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -94,3 +95,28 @@ def test_zero_text_firewall_emits_no_content(tmp_path: Path) -> None:
     assert secret not in serialized
     assert out["claude_code"]["by_repo"]["private_repo"]["cost_state_usd"] == 1.23
     assert out["claude_code"]["by_repo"]["private_repo"]["human_interventions_post_deploy"] == 1
+
+
+def test_message_repeated_in_another_file_counts_once_and_bad_lines_are_counted(tmp_path: Path) -> None:
+    """A resumed or forked session copies earlier messages, with their ids, into its own transcript."""
+    proj = tmp_path / "workspace-alpha"
+    proj.mkdir()
+    row = {"type": "assistant", "timestamp": "2026-12-08T15:00:10Z",
+           "message": {"id": "msg_1", "model": "m", "usage": {"input_tokens": 100, "output_tokens": 1}}}
+    (proj / "a.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    (proj / "b.jsonl").write_text(json.dumps(row) + "\n{broken\n[1]\n", encoding="utf-8")
+    res = rht.collect_claude_telemetry(tmp_path, 0.0)
+    (rec,) = res["by_repo"].values()
+    assert (rec["dedup_tokens"]["unique_messages"], rec["dedup_tokens"]["input_tokens"]) == (1, 100)
+    assert rec["models"]["m"]["unique_messages"] == 1
+    assert res["malformed_lines"] == 2
+
+
+def test_timestamp_without_a_zone_is_utc(monkeypatch) -> None:
+    monkeypatch.setenv("TZ", "America/Chicago")  # on a UTC host a local reading would pass unnoticed
+    time.tzset()
+    try:
+        assert rht.parse_iso_utc("2026-12-08T16:46:00") == rht.parse_iso_utc("2026-12-08T16:46:00Z")
+    finally:
+        monkeypatch.undo()
+        time.tzset()

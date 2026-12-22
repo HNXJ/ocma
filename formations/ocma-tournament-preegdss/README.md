@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Grab an entire project at state $S_0$ and deliver a strictly better verified state $S^*$ subject to persistent goals, via a **circular multi-agent deep review, assessment, evaluation, simplification, and improvement task complex** composed of bounded `PREE` and `GDSS` blocks. Every simplification or refactoring must preserve or strengthen capability **without losing functionality**; an already clean, well-aligned project receives very few or zero edits, proportional to its actual quality.
+Grab an entire project at state $S_0$ and deliver a strictly better verified state $S^*$ subject to persistent goals, via a **circular multi-agent deep review, assessment, evaluation, simplification, and improvement task complex** composed of bounded `PREE` and `GDSS` blocks. The unit may also be a paper, a sub-project, or one module. In each component one side attacks and the other defends: attackers try to show that it violates a goal, a rule, or logic, or that something simpler or better exists; a defender must show that it earns its place. Every simplification or refactoring must preserve or strengthen capability **without losing functionality**; an already clean, well-aligned project receives very few or zero edits, proportional to its actual quality.
 
 Direct single-pass execution (`NO_FORMATION`) remains authorized for small or routine tasks whenever mandatory invariants and acceptance checks hold.
 
@@ -22,13 +22,15 @@ Direct single-pass execution (`NO_FORMATION`) remains authorized for small or ro
    - *Placement & alignment:* Is this file/section in the right place and consistent with live verified state?
    - *Staleness & redundancy:* Is it stale, duplicated, misplaced, or contradictory?
    - *Simplification & enhancement:* Can it be simplified, focused, or strengthened (within scope and without losing functionality)?
+
+   Run each question as an attack ([ontology_core.md](../../method/ontology_core.md), "Violations, attack, and defence"): the attacker names the rule and the locator; the component's author, or an agent assigned to defend it, concedes or rebuts; a third agent rules. Two rival versions of one component may attack each other; the ruling picks on evidence, never by vote. Rotate the sides across components, so that no agent is a standing critic or a standing defender. A component whose attacks are all dismissed is left alone.
 4. **Three-Layer Ordering (`backend -> midend -> frontend`) & Frontend Purity:**
    Respect the three project layers and their distinct optimization targets; evidence flows `backend -> midend -> frontend`, and the human-facing `frontend` is refined last once backend/midend state is sound:
    - **`backend`** (raw experiments, logs, receipts, validation runs, scratch work): optimize correctness, reproducibility, and freedom for authorized investigation.
    - **`midend`** (maintained code, tests, schemas, skills, control stacks, technical reports): optimize correctness, completeness, compactness, and one canonical home per fact.
    - **`frontend`** (human-facing manuscripts, figures, slides, supplements, public READMEs, interfaces): prioritize **compact, smooth, highly readable human exposition**, cleanly separated from internal backend/midend machinery.
 5. **Full-Sweep Task Construction, Execution & Independent Evaluation (`PREE: Plan -> Review -> Execute -> Evaluate`):**
-   Once the project is fully mapped, construct a bounded, dependency-ordered sweep of reversible tasks (red-first failing tests for defects; pass before/after for refactors; zero functionality loss). Execute in bounded `PREE` and `GDSS` blocks using standard agent roles (`orchestrator`, `keeper`, `reviewer`, `worker`, `checker`, `critic`, `helper`), verify with local gates plus independent non-writer `VERDICT: ACCEPT`, reconcile `artifacts/`, and iterate circularly until convergence.
+   Once the project is fully mapped, construct a bounded, dependency-ordered sweep of reversible tasks (red-first failing tests for defects; pass before/after for refactors; zero functionality loss). Execute in bounded `PREE` and `GDSS` blocks using standard agent roles (`orchestrator`, `keeper`, `reviewer`, `worker`, `checker`, `critic`, `helper`), verify with local gates plus independent non-writer `VERDICT: ACCEPT` (which includes the re-check of every repaired attack), reconcile `artifacts/`, and iterate circularly until convergence.
 
 ## Quality-Calibrated Convergence (`No-op stop rule`)
 
@@ -47,7 +49,8 @@ Each block emits the standard 11-field transition receipt ([formations/README.md
 
 ## Failure Modes & Guardrails
 
-- **Churn on already-clean projects:** Mitigated by the `No-op stop rule` and quality proportionality.
+- **Churn on already-clean projects:** Mitigated by the `No-op stop rule`, quality proportionality, and the defender's right to have an attack dismissed.
+- **Attack for its own sake:** Mitigated by requiring a rule and a locator, and by reporting the share of attacks dismissed.
 - **Leaf-before-root rework:** Mitigated by Stage 2 (`root` to `leaves` traversal).
 - **Frontend pollution:** Mitigated by Stage 4 (`backend -> midend -> frontend` separation).
 - **Silent capability loss:** Mitigated by Stage 5 red/green checks and non-writer `reviewer` verification.

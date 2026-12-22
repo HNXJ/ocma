@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import ast
+import copy
+import functools
 import itertools
 import json
 from pathlib import Path
@@ -36,9 +38,23 @@ from paper.ocma_p3.gate4_v2_benchmark import (
 )
 
 
+_fresh_build = build_benchmark
+_built = functools.lru_cache(maxsize=None)(_fresh_build)
+
+
+def build_benchmark(seed: int = 20261217, generator_version: str = "v2.0") -> dict:
+    """The build is deterministic (first test), so each seed and version is built once and copied."""
+    return copy.deepcopy(_built(seed, generator_version))
+
+
+@pytest.fixture(autouse=True)
+def _reuse_builds(monkeypatch):
+    monkeypatch.setattr("paper.ocma_p3.gate4_v2_benchmark.build_benchmark", build_benchmark)
+
+
 def test_gate4_v2_benchmark_deterministic_and_valid() -> None:
-    b1 = build_benchmark(seed=20261217)
-    b2 = build_benchmark(seed=20261217)
+    b1 = _fresh_build(seed=20261217)
+    b2 = _fresh_build(seed=20261217)
     assert b1["prompt_sha256"] == b2["prompt_sha256"]
     assert b1["smoke_manifest_sha256"] == b2["smoke_manifest_sha256"]
     assert b1["locked_manifest_sha256"] == b2["locked_manifest_sha256"]
@@ -490,8 +506,3 @@ def test_v22b_frozen_holdout_disjoint_and_420s_dry_run(tmp_path: Path) -> None:
             allow_shared_adjudicator_family=True,
             authorize_paid=False,
         )
-
-
-
-
-

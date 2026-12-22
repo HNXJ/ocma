@@ -2,7 +2,7 @@
 
 **Status:** Track of [`ocma-research`](../ocma-research/README.md) v3, new in v3. `prospective / empirically unvalidated`; no prospective evaluation yet.
 
-**Scope.** Work whose deliverable is a verified mathematical result or verified scientific software: derivations, proofs, numerical methods and algorithms; expanding a repository or package (models, modules, APIs); optimizing one (speed, memory, numerical accuracy). The claim is that the mathematics or code is correct and performs as stated, not a finding about the world; a study that uses the result runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop-v3).
+**Scope.** Work whose deliverable is a verified mathematical result or verified scientific software: derivations, proofs, numerical methods and algorithms; expanding a repository or package (models, modules, APIs); optimizing one (speed, memory, numerical accuracy). The claim is that the mathematics or code is correct and performs as stated, not a finding about the world. Mathematics and code are treated as one thing: statements that must follow from one another. There may be no paper at all; the subject is whether the result is right, general, and as good as it can be; a study that uses the result runs in [`ocma-research-science`](../ocma-research-science/README.md). Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop).
 
 Let $P$ denote the specification (problem and acceptance criteria), $K$ the codebase or package at a pinned commit, $L$ the theory and references that define the correct answer, and $T$ the existing tests and benchmarks.
 
@@ -16,11 +16,21 @@ Let $P$ denote the specification (problem and acceptance criteria), $K$ the code
    - **L2:** agreement with independent answers within declared tolerances (`L2-ORACLE`): analytical or manufactured solutions, convergence order, conservation laws, a reference implementation, and property-based tests over randomized and edge-case inputs (empty, NaN, extreme or stiff parameters). For mathematics: every derivation or proof step checked symbolically or numerically, plus a counterexample search; machine-checked where feasible. Agreement only with the writer's own earlier outputs is `L2-INTERNAL`.
    - **L3:** authentic full-scale workloads on $T_{\mathrm{held}}$ (accuracy and performance at production scale), and the test suites of downstream consumers still pass. For a proof: an independent check by a non-writer or a proof assistant.
 
+   State the time and memory complexity of each core operation the block writes or changes, next to the best known for the same result, and measure its scaling over at least three input sizes. A worse order than the best known is an open item with a reason or a repair, not a detail.
+
    An optimization claim reports the speedup with its uncertainty over repeated runs on named hardware, warm-up and compilation time separately, and any change in accuracy; accuracy is never traded for speed undeclared.
 
 **Packaging (Step 5).** Main: what changed and why, in plain prose (README, docs, changelog). Supplement: public API diff, tolerance and benchmark tables with hardware, proof appendix. Appendix: receipts.
 
-**Review and acceptance (Steps 6–8).** Full independent non-writer `S_code` review; reviewers try to break the change (adversarial and edge-case inputs, precision) as well as read it. Without a manuscript, Step 8 acceptance means every declared L1–L3 check passes and all reviewers return unconditional `ACCEPT`.
+**What reviewers attack (Step 6; rubric Track C, uncalibrated).** In this order; an upheld correctness attack makes the rest moot until it is repaired:
+
+1. **Correct?** A counterexample, a wrong step, unit, or edge case, a precision loss, a test that cannot fail.
+2. **Right idea?** The concept or intuition behind it is wrong, or it solves a different problem from the one specified.
+3. **General?** It holds only for the cases tried; an assumption is stronger than needed or never stated.
+4. **Optimal?** The same result is known at lower complexity, memory, or code size: an operation done in $O(n^3)$ where $O(n^2 \log n)$ exists. The attack names the better method and shows it by argument or benchmark, with accuracy unchanged.
+5. **New, if it says so?** It claims novelty but restates a known result, or an existing function already does it. Maintenance work that claims no novelty is judged on use.
+
+**Review and acceptance (Steps 6–8).** Full independent non-writer `S_code` review; reviewers try to break the change (adversarial and edge-case inputs, precision) as well as read it, and the author defends it with a proof, a test, or a measurement, never with an assurance. Without a manuscript, Step 8 acceptance means every declared L1–L3 check passes and all reviewers return unconditional `ACCEPT`.
 
 **Human gate (Step 9).** Merging to the default branch, tagging, releasing, and publishing a package stay owner-reserved.
 

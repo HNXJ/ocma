@@ -137,3 +137,7 @@ def test_malformed_field_is_a_finding_not_an_exception(tmp_path, path, value, fi
 def test_top_level_not_an_object_is_a_finding(tmp_path):
     res = _run(tmp_path, 5)
     assert any("object" in x for x in res), res
+
+
+def test_huge_group_range_is_rejected_without_being_built():
+    assert any("cover factors" in p for p in check_config.runner_problems({"keys": ["k"], "groups": {"g": [1, 10**15]}}, 1))

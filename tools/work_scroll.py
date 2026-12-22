@@ -15,10 +15,11 @@ VALID_OUTCOMES = frozenset(
 )
 VALID_VISIBILITIES = frozenset({"public", "private"})
 
+# These err toward refusing: "section A:/B" is taken for a drive path.
 _PRIVATE_PATTERNS = (
-    re.compile(r"(?:^|[\s`'\"(])/(?:home|Users|mnt)/", re.IGNORECASE),
-    re.compile(r"[A-Za-z]:\\"),
-    re.compile(r"\bhnxj/(?:jynx|jarness)\b", re.IGNORECASE),
+    re.compile(r"(?<![\w.-])/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
+    re.compile(r"\b[A-Za-z]:[\\/]"),
+    re.compile(r"\bhnxj/(?:jynx|jarness|ocma-private)\b", re.IGNORECASE),
 )
 
 
@@ -79,11 +80,9 @@ class WorkScroll:
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> WorkScroll:
         """Deserialize a WorkScroll from a JSON mapping."""
-        refs = tuple(str(x) for x in raw.get("evidence_refs", ()))
+        refs = _strings("evidence_refs", raw.get("evidence_refs", ()))
         failures_raw = raw.get("failures")
-        failures = (
-            tuple(str(x) for x in failures_raw) if failures_raw is not None else None
-        )
+        failures = _strings("failures", failures_raw) if failures_raw is not None else None
         costs_raw = raw.get("costs")
         costs = dict(costs_raw) if costs_raw is not None else None
         handoff_raw = raw.get("handoff")
@@ -106,6 +105,13 @@ class WorkScroll:
             source_record=raw.get("source_record"),
             handoff=handoff,
         )
+
+
+def _strings(name: str, raw: Any) -> tuple[str, ...]:
+    """A lone string would be split into characters, which no privacy check can read."""
+    if not isinstance(raw, (list, tuple)):
+        raise ValueError(f"{name} must be a list, not {raw!r}")
+    return tuple(str(x) for x in raw)
 
 
 def _iter_strings(obj: Any) -> list[str]:

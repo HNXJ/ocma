@@ -1,0 +1,1295 @@
+{
+ "work": "OCMA method, formations and tools, from 3690239 to the commit that adds this file",
+ "track": "mathcode",
+ "objective": "add attack, defence and ruling to OCMA's review, and repair and speed up its tools without changing results",
+ "author": "author",
+ "note": "Reviewers r1 and j1 read the code, r2 and j2 the method text, k1 both. Each was a separate agent of the author's model family, told to gain nothing by approving or objecting. Their probe scripts are not kept, and private names and paths in the examples are replaced. `label` is the name an attack had during the review, which the texts use. Round 1 locators refer to commit 86b8852, round 2 locators to f19942d, round 3 locators to the uncommitted tree that k1 read. r2 gave 74 without axes, so it is not under `blind`. Attacks on unpublished text are left out. One locator (`locator_as_given`) named a line past the end of its file; the line that holds the quoted text stands instead. No defects were planted, so misses are unknown.",
+ "attacks": [
+  {
+   "id": "A1",
+   "label": "code A1",
+   "round": 1,
+   "by": "r1",
+   "kind": "objective",
+   "rule": "method/review.js must return a record that passes tools/review_record.py",
+   "locator": "method/review.js:23",
+   "claim": "Schemas allow empty strings (text has no minLength) and nothing checks the record before return. Deno stub with schema-valid agent output (empty rebuttal/ruling evidence, final score charging a dismissed attack): review_record.py exits 1: 'A1: rebuttal cites no evidence', 'A1: ruling cites no evidence', 'r1: axis 1 charges A1, which was dismissed'. Clean round with first-round reasons ['A1']: 'axis 1 charges A1, which is not in the record'. Clean round with an axis below 20 and no reason: 'axis 1 loses 2 with no reason'. The test stub only plays well-behaved agents and never enforces the schema.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "review.js now lists what would break the record at each stage, asks once more with those faults, then fails; empty strings are refused by schema and by check; tests 'sloppy' and 'stubborn'."
+   },
+   "repair": {
+    "evidence": "review.js also checks the order of a line range and re-asks when an answer misses its schema",
+    "first_recheck": {
+     "by": "j1",
+     "outcome": "not_fixed",
+     "evidence": "The cited inputs now fail (test 'sloppy' passes, 43 tests pass). But review.js still returns a record review_record.py rejects: attack locator 'a.py:3-1' passes review.js:52 (regex has no first<=last test) and problems() returns \"A1: locator 'a.py:3-1' is not path:line or path:first-last\" (script drive.py case reversed_range, deno stub, calls attack:r1, attack:r2, defend, score:r1, score:r2, no retry). The check list in review.js:36-54 therefore does not match the checker."
+    },
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "review.js:55-58 isLocator tests first<=last, matching review_record.py LOCATOR+_locator_problem. drive.py: reversed_range and zero_line now re-ask attack:r1 (3 calls) instead of returning a record the checker refuses. test_review_script_refuses_what_the_checker_refuses_and_no_more fails on old code, passes on new."
+    }
+   }
+  },
+  {
+   "id": "A2",
+   "label": "code A2",
+   "round": 1,
+   "by": "r1",
+   "kind": "rule",
+   "rule": "ontology_core.md: misses are measured against planted defects; a dismissed attack is a false attack",
+   "locator": "tools/review_record.py:145",
+   "claim": "summary() counts a planted defect as caught when its attack id is non-null, whatever the attack's state. Record with planted {D1:A1, D2:A2} where A2 is dismissed: problems()==[] and planted_missed==[]. A defect 'found' only by a dismissed attack is a miss.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "summary() counts a planted defect as missed when the attack that found it was dismissed; test_defect_found_only_by_a_dismissed_attack_is_missed."
+   },
+   "repair": {
+    "evidence": "summary() counts a planted defect as missed when the attack that found it was dismissed; test_defect_found_only_by_a_dismissed_attack_is_missed.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "tools/review_record.py summary(): dropped set includes dismissed attack ids. Probe probe_rr.py: planted {D1:A1, D2:A2} with A2 dismissed gives planted_missed ['D2']. An open attack found no defect without a ruling is flagged 'contested but not ruled' so cannot count."
+    }
+   }
+  },
+  {
+   "id": "A3",
+   "label": "code A3",
+   "round": 1,
+   "by": "r1",
+   "kind": "rule",
+   "rule": "ontology_core.md Attack: evidence E is a locator (path:line)",
+   "locator": "tools/review_record.py:56",
+   "claim": "Without --root the locator is never checked for path:line form. Attack locator 'nowhere' gives problems()==[] and exit 0. The docstring says 'with --root' but the form check needs no root and review.js never passes one.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the path:line form is checked with or without --root; two new cases in test_each_planted_defect_is_caught."
+   },
+   "repair": {
+    "evidence": "the path:line form is checked with or without --root; two new cases in test_each_planted_defect_is_caught.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_rr.py without --root: 'nowhere', 'a.py:', ':3', 'a.py:x', 'a.py:3-', 'a.py:0', 'a.py:3-1', trailing space or newline all give 'is not path:line or path:first-last'. Residual minor: ' a.py:3' (leading space) and 'a.py:١' (Arabic-Indic digit) pass."
+    }
+   }
+  },
+  {
+   "id": "A4",
+   "label": "code A4",
+   "round": 1,
+   "by": "r1",
+   "kind": "rule",
+   "rule": "review_rubric.md: do not soften an upheld violation; ontology_core.md: Score after the rulings",
+   "locator": "tools/review_record.py:90",
+   "claim": "No check ties scores to upheld attacks. Record with A1 upheld and unrepaired, reviewer r1 (A1's own author) scoring [20,20,20,20,20] with no reasons: accepted, scores r1=100, outstanding=0 in that review's view. A reviewer who ignores an upheld attack passes.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "every review must charge each upheld, unrepaired attack to some axis; new case 'charges nothing to A1'."
+   },
+   "repair": {
+    "evidence": "the attack must be named on an axis that loses points",
+    "first_recheck": {
+     "by": "j1",
+     "outcome": "not_fixed",
+     "evidence": "The cited input (A1 upheld, unrepaired, no reasons) is now rejected ('charges nothing to A1'). But the tie is nominal: probe_rr.py 'A4 charged on a 20 axis': A1 upheld and unrepaired, both reviewers score [20,20,20,20,20] with reasons {'1':['A1']}: problems()==[], summary scores r1=100, r2=100, outstanding=1. review_record.py:126 tests only that the id appears in some reasons list, review.js:45 the same; neither requires the axis to lose a point. A reviewer who ignores an upheld attack still scores 100."
+    },
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "review_record.py:129 charged counts only axes scoring below 20; review.js:40 same. Planted case (A1 upheld, reasons {'3':['A1']} on axes all 20) now gives 'charges nothing to A1'; drive.py vacuous_charge re-asks then fails closed. New planted case fails on old code."
+    }
+   }
+  },
+  {
+   "id": "A5",
+   "label": "code A5",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "review_record.py docstring: sound record; reviews must be by distinct non-author reviewers",
+   "locator": "tools/review_record.py:127",
+   "claim": "Duplicate reviewer is accepted. A second review by 'r1' appended: problems()==[]; summary()['scores'] is a dict keyed by by, so one review silently overwrites the other while the record holds two.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "a reviewer named twice is a problem; new case 'reviews twice'."
+   },
+   "repair": {
+    "evidence": "a reviewer named twice is a problem; new case 'reviews twice'.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_rr.py: a second review by 'r1' gives 'r1 reviews twice'; a duplicate in blind also flagged. Case variant 'R1' is accepted (treated as a different reviewer), not a violation of the stated rule."
+    }
+   }
+  },
+  {
+   "id": "A6",
+   "label": "code A6",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "ontology_core.md Re-check: a repair is new work and counts only after check",
+   "locator": "tools/review_record.py:76",
+   "claim": "repair.evidence is never required. Popping 'evidence' from A1's repair: problems()==[] and closed==True. Also the locator range end is unchecked ('f.py:1-9999' on a 2-line file resolves; reversed '3-1' resolves) and _resolves counts lines with splitlines(), which also splits on form feed: a 3-line file containing \\x0c resolves 'f.py:4'.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "a repair must cite evidence; range ends are checked for order and against the file; lines are counted by newline only."
+   },
+   "repair": {
+    "evidence": "a repair must cite evidence; range ends are checked for order and against the file; lines are counted by newline only.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_rr.py with --root: repair without 'evidence' gives 'repair cites no evidence'; '1-9999' and '4' on a 3-line file without trailing newline do not resolve; '3-1' rejected; form feed, vertical tab, U+2028 and lone CR do not add lines (file 'a\\x0cb\\x0b<U+2028>c\\r\\nd\\r\\n' resolves :2, not :3); symlink to /etc/passwd and a directory do not resolve. Residual minor: repair evidence '  ' (whitespace) is accepted, as are defence and ruling evidence of whitespace (review_record.py:74,85,89 test truthiness only; review.js blank() catches it)."
+    }
+   }
+  },
+  {
+   "id": "A7",
+   "label": "code A7",
+   "round": 1,
+   "by": "r1",
+   "kind": "objective",
+   "rule": "lowest known cost (agents.md; formations mathcode: optimal)",
+   "locator": "tools/review_record.py:123",
+   "claim": "With --root, _resolves re-reads and re-splits the file for every attack. 3000 attacks on one 400 KB file: 8.5 s with root vs 0.16 s without; caching line counts per path is O(files). ids.count(i) inside the set comprehension is O(A^2); collections.Counter is O(A).",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "line counts are cached per path and ids counted with Counter."
+   },
+   "repair": {
+    "evidence": "line counts are cached per path and ids counted with Counter.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_rr.py: 3000 attacks on one 400 KB file with --root: problems() in 0.061 s (baseline in the attack: 8.5 s); line counts cached per path (review_record.py _locator_problem), ids counted with Counter."
+    }
+   }
+  },
+  {
+   "id": "A8",
+   "label": "code A8",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "ontology_graph.py _paths_overlap: path prefix semantics",
+   "locator": "tools/ontology_graph.py:307",
+   "claim": "str.lstrip('./') strips characters, not a prefix. _paths_overlap('.github/ci.yml','github') is True, ('../data/x','data') True, ('.env','env') True; a change to .github marks a watched path 'github' stale.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "_paths_overlap uses posixpath.normpath; six parametrized cases."
+   },
+   "repair": {
+    "evidence": "_paths_overlap uses posixpath.normpath; six parametrized cases.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_misc.py: _paths_overlap('.github/ci.yml','github'), ('../data/x','data'), ('.env','env') all False; ('a/../b/x','b'), ('./a//b/','a/b'), ('method/./x','method/x') True; empty and '.' do not match."
+    }
+   }
+  },
+  {
+   "id": "A9",
+   "label": "code A9",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "recover_host_telemetry.py docstring: deduplicated usage ('unique_messages')",
+   "locator": "tools/recover_host_telemetry.py:170",
+   "claim": "Deduplication by message.id is per file only. Two session files holding the same message id m1: dedup_tokens = {unique_messages: 2, input_tokens: 200} for one message of 100. A resumed or forked transcript that replays history (inferred) double counts.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "a message id counts once across files; test_message_repeated_in_another_file_counts_once_and_bad_lines_are_counted. No published number used this output."
+   },
+   "repair": {
+    "evidence": "a message id counts once across files; test_message_repeated_in_another_file_counts_once_and_bad_lines_are_counted. No published number used this output.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_misc.py: message id m1 in files under two different projects and again in a subagent file is counted once (unique_messages 2, input_tokens 105 for m1=100 plus m2=5); the dedup set is global across files and subagent files (recover_host_telemetry.py _tally). Repo attribution goes to the first file in sorted order, a stated choice."
+    }
+   }
+  },
+  {
+   "id": "A10",
+   "label": "code A10",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "fails closed",
+   "locator": "tools/recover_host_telemetry.py:186",
+   "claim": "Malformed JSONL lines are skipped with no count or warning (file with '{broken' line: result identical and unflagged). parse_iso_utc (line 30) treats a timestamp with no zone as local time: '2026-12-08T16:46:00' gives 1796766360.0 vs 1796748360.0 with Z under TZ=America/New_York. Also ts None messages are counted as pre-deploy (line 285).",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "malformed lines are counted and printed; a timestamp without a zone is read as UTC; counting messages without a timestamp as pre-deploy is stated in the docstring."
+   },
+   "repair": {
+    "evidence": "malformed lines are counted and printed; a timestamp without a zone is read as UTC; counting messages without a timestamp as pre-deploy is stated in the docstring.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_misc.py: parse_iso_utc('2026-12-08T16:46:00') == parse_iso_utc('...Z') == 1796748360.0 on a CST host; malformed JSON lines are counted in 'malformed_lines' and printed by render_markdown (recover_host_telemetry.py:537); docstring states ts None counts as pre-deploy. Residual minor: a line that is valid JSON but not an object ('[1]') raises AttributeError at rec.get (line 192) rather than being counted."
+    }
+   }
+  },
+  {
+   "id": "A11",
+   "label": "code A11",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "work_scroll.py privacy guard: public scroll must not leak private paths or repos",
+   "locator": "tools/work_scroll.py:18",
+   "claim": "Pattern needs whitespace/quote/paren before '/home'. validate_scroll accepts feedback 'file=/home/user/x.csv', 'see:/mnt/x/nwb', 'C:/Users/hn/x', '/root/secrets', '/Volumes/drive/x', and 'git@github.com:HNXJ/<private-repo>.git' (artifacts/agents.md names <private-repo> private); only '(/home/user/x)' is rejected.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the patterns match a private root wherever it starts a path, C:/ as well as C:\\, and <private-repo>; URLs such as https://example.org/home/x still pass."
+   },
+   "repair": {
+    "evidence": "the patterns match a private root wherever it starts a path, C:/ as well as C:\\, and <private-repo>; URLs such as https://example.org/home/x still pass.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_misc.py via validate_scroll: 'file=/home/user/x.csv', 'see:/mnt/x/nwb', 'C:/Users/hn/x', '/root/secrets', '/Volumes/drive/x', 'git@github.com:HNXJ/<private-repo>.git', 'file:///mnt/x/x', '/HOME/x' all REJECT; 'https://example.org/home/x', 'ssh://host/home/x', '../home/x' ACCEPT. Residual minor: false positive on 'see section A:/B' (work_scroll.py:20)."
+    }
+   }
+  },
+  {
+   "id": "A12",
+   "label": "code A12",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "work_scroll.py validate: evidence_refs non-empty locators",
+   "locator": "tools/work_scroll.py:82",
+   "claim": "from_dict does tuple(str(x) for x in raw['evidence_refs']): a string 'a.json' becomes ('a','.','j','s','o','n') and validate_scroll passes. None gives a bare TypeError.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "from_dict refuses evidence_refs that is not a list or tuple."
+   },
+   "repair": {
+    "evidence": "from_dict refuses evidence_refs that is not a list or tuple.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_ws.py: evidence_refs 'a.json', None, 5, {'a':1} all raise ValueError from from_dict. The same defect class survives on a sibling field, see new attack N1."
+    }
+   }
+  },
+  {
+   "id": "A13",
+   "label": "code A13",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "fails closed; unstable ratio (silent defaults)",
+   "locator": "tools/compute_clustered_cis.py:62",
+   "claim": "A missing cost_usd defaults to 0.0 (lines 105, 149) and the pass/$ ratio clamps with 1e-12. Arm A cost 0, arm B 0.5: e_agg_ratio=5e11 with CI [5e11,5e11], no flag. Integrity checks are assert statements (lines 111, 155) that vanish under python -O. The point estimate uses the unweighted mean of cluster means while Wilson uses pooled k/n; equal only for balanced clusters.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "cost_usd and wall_s are required, a zero cost raises, asserts became errors; output still equals the stored result (test_clustered_and_paired_cis_match_canonical_receipt)."
+   },
+   "repair": {
+    "evidence": "the clamp is gone: the ratio is null when undefined, and a NaN cost is refused",
+    "first_recheck": {
+     "by": "j1",
+     "outcome": "not_fixed",
+     "evidence": "Cost default and zero cost fixed: probe_ci.py zero or negative cost raises ValueError; asserts replaced with ValueError (python -O test passes, 2 passed). But the 1e-12 clamp the attack names is still at tools/compute_clustered_cis.py:66,78: arm B with zero passes and positive cost gives e_agg_ratio 6.67e11 and e_agg_ratio_ci95 [0.0, 1e12] with no flag (same symptom as the attack's 5e11). NaN cost also passes the guard (min(...)<=0 is False for NaN) and returns e_agg_ratio nan. Does not occur in the stored receipts (e_agg_ratio values 0.14 to 30.5)."
+    },
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "compute_clustered_cis.py:62 rejects non-positive and NaN cost; :66-79 no 1e-12 clamp, zero-pass arm gives e_agg_ratio None and CI [None, None] (test asserts it). compute_all output byte-identical to old (cmp). test_pass_per_dollar_ratio_needs_positive_costs fails on old."
+    }
+   }
+  },
+  {
+   "id": "A14",
+   "label": "code A14",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "adaptive_horizon.py: next_ready_task raises on invalid cost; reachable_horizon 'within budget'",
+   "locator": "tools/adaptive_horizon.py:143",
+   "claim": "The invalid-cost ValueError is unreachable when budget_remaining is given: a NaN-cost ready task returns ('RESOURCES_EXHAUSTED', None), the same input with no budget raises. reachable_horizon checks each task's cost against the budget alone: costs 6 and 6 with budget 10 both reachable.",
+   "defence": {
+    "by": "author",
+    "response": "rebut",
+    "evidence": "tools/test_adaptive_horizon.py:98 (test_nonfinite_cost_or_budget_fails_closed) declares it: with a budget, a task whose cost is unusable is not affordable, so the function stops with RESOURCES_EXHAUSTED and dispatches nothing. Without a budget there is nothing to compare, so it raises. Both fail closed."
+   },
+   "ruling": {
+    "by": "j1",
+    "outcome": "dismissed",
+    "evidence": "tools/test_adaptive_horizon.py:95-102 (unchanged since origin/dev, so not written for this review) asserts both behaviours the attack calls a violation: with budget_remaining a NaN-cost ready task gives ('RESOURCES_EXHAUSTED', None) and nothing is dispatched. Ran it: with budget, NaN and -1.0 cost both give RESOURCES_EXHAUSTED; with no budget both raise ValueError 'Invalid estimated_cost'; a NaN task beside a valid one still gives CONTINUE on the valid one. Both paths fail closed; the only 'rule' that next_ready_task raises is the code's own no-budget branch, with no document or test requiring it under a budget. Residual, not a rule break: no test covers the no-budget raise."
+   }
+  },
+  {
+   "id": "A15",
+   "label": "code A15",
+   "round": 1,
+   "by": "r1",
+   "kind": "objective",
+   "rule": "check_config.py fails closed at low cost",
+   "locator": "tools/check_config.py:86",
+   "claim": "runner.groups coverage builds list(range(lo,hi+1)) per group: groups {'g':[1,10**7]} takes 0.8 s (measured), linear in hi, so a config with 10**10 exhausts memory instead of being rejected. Sorted interval comparison is O(g log g).",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "group coverage compares sorted interval ends; test_huge_group_range_is_rejected_without_being_built uses [1, 10**15]."
+   },
+   "repair": {
+    "evidence": "group coverage compares sorted interval ends; test_huge_group_range_is_rejected_without_being_built uses [1, 10**15].",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "probe_misc.py: group [1,10**15] rejected in 0.0 s without building a range; gap, overlap, short, over, zero start, negative, empty dict, duplicate, unsorted-dict-order (accepted correctly), float, bool, lo>hi, single, no keys all give the expected result. tools/check_config.py:86-89 sorts interval ends."
+    }
+   }
+  },
+  {
+   "id": "A16",
+   "label": "code A16",
+   "round": 1,
+   "by": "r1",
+   "kind": "rule",
+   "rule": "evidence/ is frozen (task rules); docstring 'Read-only validation'",
+   "locator": "tools/validate_openscope_jnwb.py:123",
+   "claim": "Default --output is evidence/ocma1_cross_project/openscope_jnwb_validation_2026-12-09.json and is overwritten silently. The result labels session 'sub-649323_ses-1232959154_probe-1' and OLD_TO_NEW_OFFSET_S regardless of the files passed; empty onsets/epochs give IndexError/ValueError from np.stack; _clean silently drops array-valued keys. No test file exists for it. The same overwrite-the-frozen-file default is in compute_clustered_cis.py:13 (output is byte-identical, cmp, so harmless today).",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "--output is required in both scripts, so neither overwrites archived evidence by default; files of another subject, no onsets, and no full epochs raise clear errors; the docstring says array-valued fields are left out. Still no test: the script needs jnwb and two NWB files."
+   },
+   "repair": {
+    "evidence": "--output is required in both scripts, so neither overwrites archived evidence by default; files of another subject, no onsets, and no full epochs raise clear errors; the docstring says array-valued fields are left out. Still no test: the script needs jnwb and two NWB files.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "tools/validate_openscope_jnwb.py:131-134 and tools/compute_clustered_cis.py main(): --output is required=True, so neither default overwrites evidence/. Empty onsets, no full epoch, and a file name without sub-649323 raise ValueError. Residual minor: the session label stays hard-coded (line 99) and the subject check is a filename substring, so another session of sub-649323 is labelled ses-1232959154 with the same clock offset; still no test."
+    }
+   }
+  },
+  {
+   "id": "A17",
+   "label": "code A13b",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "fails closed; unstable ratio (silent defaults)",
+   "locator": "tools/compute_clustered_cis.py:62",
+   "claim": "compute_clustered_cis.py: the point estimate uses the unweighted mean of cluster means while the Wilson interval uses pooled k/n; equal only for balanced clusters. [split from A13]",
+   "defence": {
+    "by": "author",
+    "response": "rebut",
+    "evidence": "Every arm has the same number of trials per cluster (3 seeds per task in OCMA-1, 2 in Exp C, balanced in B6), so the two estimates are equal in all data the script reads. Check: count trials per task and arm in the three receipt files."
+   },
+   "ruling": {
+    "by": "j1",
+    "outcome": "dismissed",
+    "evidence": "Counted trials per task and arm in the three files compute_all reads (script count.py). evidence/ocma1_eval/confirmatory/receipts.jsonl: 378 rows, 7 arms x 18 tasks, every cluster 3 trials. evidence/ocma2_routing/b6_confirmatory/receipts.jsonl: 1080 rows, 5 arms x 108 tasks, every cluster 2. evidence/ocma3_escalation/exp_c_historical_receipts.jsonl: 60 rows, 3 arms x 10 commits, every cluster 2. All balanced, so mean of cluster means equals pooled k/n on every input the script reads. Caveat: the script does not check balance, so unbalanced future data would diverge silently."
+   }
+  },
+  {
+   "id": "A18",
+   "label": "code A14b",
+   "round": 1,
+   "by": "r1",
+   "kind": "logic",
+   "rule": "adaptive_horizon.py: next_ready_task raises on invalid cost; reachable_horizon 'within budget'",
+   "locator": "tools/adaptive_horizon.py:70",
+   "claim": "adaptive_horizon.py: reachable_horizon checks each task's cost against the budget alone, so two tasks of 6 are both reachable under a budget of 10. [split from A14]",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "The docstring now says each cost is held against the whole remaining budget on its own; choosing a set that fits is next_ready_task's job, one task at a time."
+   },
+   "repair": {
+    "evidence": "The docstring now says each cost is held against the whole remaining budget on its own; choosing a set that fits is next_ready_task's job, one task at a time.",
+    "recheck": {
+     "by": "j1",
+     "outcome": "fixed",
+     "evidence": "tools/adaptive_horizon.py reachable_horizon docstring now says each cost is held against the whole remaining budget on its own; probe_ah.py: costs 6 and 6, budget 10 give ['a','b'], as the docstring states. Claim now matches code."
+    }
+   }
+  },
+  {
+   "id": "A19",
+   "label": "text B1",
+   "round": 1,
+   "by": "r2",
+   "kind": "rule",
+   "rule": "EXPERIMENTAL_SPECIFICATION.md section 1 item 3 (no change to OCMA core during prospective execution) and section 7 title (append-only PRE-EXECUTION amendments)",
+   "locator": "paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md:456",
+   "claim": "Amendment v2.3 is declared while Phase 1 runs (its own status line says so) yet is filed under the section titled 'Append-Only Pre-Execution Protocol Amendments'. The same diff changes OCMA core text and scripts (method/ontology_core.md, review_rubric.md, council.js, new review.js, formations v3.1) while the Status line (line 3) says Phase 1 is running. Nothing in the diff records the ruling that 'core' in section 1 item 3 means only the pinned runner modules, or that P3 arms read the frozen df006a1 text. The Status header was also edited in place, not by amendment.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "v2.3 moved to a new section 8, 'Append-Only Addenda Declared During Execution'; item 5 logs the deviation from section 1 item 3 and says which modules the runner loads."
+   },
+   "repair": {
+    "evidence": "v2.3 moved to a new section 8, 'Append-Only Addenda Declared During Execution'; item 5 logs the deviation from section 1 item 3 and says which modules the runner loads.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md:456 new section 8 'Append-Only Addenda Declared During Execution' holds v2.3; item 5 (:465) logs the deviation from section 1 item 3 and names the runner's two imports. Verified: runner imports only tools.expenditure_guard and paper.ocma_p3.gate4_v2_benchmark (phase1_core.py:32, run_phase1_m03.py:63); git diff origin/dev --stat lists neither; 7 other tools/*.py changed = adaptive_horizon, check_config, compute_clustered_cis, ontology_graph, recover_host_telemetry, work_scroll, validate_openscope_jnwb (matches 'seven')."
+    }
+   }
+  },
+  {
+   "id": "A20",
+   "label": "text B2",
+   "round": 1,
+   "by": "r2",
+   "kind": "logic",
+   "rule": "ontology_core.md own definition: a point/objection that breaks no rule is a preference and costs nothing",
+   "locator": "method/review_rubric.md:7",
+   "claim": "The rubric lets points be lost for 'a stated limit of scope, novelty, or reach that breaks no rule', while ontology_core says an objection that breaks no rule costs nothing. The literature README lists 'Novelty: an earlier review already says this' as an attack, and the mathcode list has 'New?', yet novelty is not one of the four violation kinds unless the work claimed it. Which of these two costs points is undefined, so a reviewer can lose or keep points on the same finding.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "ontology_core.md now says it once: a stated limit of scope, novelty, or reach may lower a score with its reason; a preference costs nothing. review_rubric.md says the same."
+   },
+   "repair": {
+    "evidence": "ontology_core.md now says it once: a stated limit of scope, novelty, or reach may lower a score with its reason; a preference costs nothing. review_rubric.md says the same.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "method/ontology_core.md:112-114 and method/review_rubric.md:7 now say the same: a stated limit of scope, novelty or reach may lower a score with its reason; a preference costs nothing. Residual: literature README:32 and mathcode README:31 still list novelty under what reviewers 'attack' (new attack N4, minor)."
+    }
+   }
+  },
+  {
+   "id": "A21",
+   "label": "text B3",
+   "round": 1,
+   "by": "r2",
+   "kind": "rule",
+   "rule": "review_rubric.md rule 4 (preserve calibrated rubric; no new numerical thresholds before calibration) / truth about instrument",
+   "locator": "formations/ocma-research/README.md:42",
+   "claim": "Step 8 still gates acceptance on the 86/90 thresholds, but they were measured on blinded single-pass PDF-only reviews (rubric:52) and the added text itself says they 'have not been re-measured with a defence'. Step 8 now applies them to post-ruling re-scores of a different procedure (defence, rulings, re-scoring). 'What the Score Means' also redefines 100 as 'no violation and no limit worth naming' inside the calibrated rubric. The caveat is honest but the gate still uses the number, and the Strict Isolation section (blinded, manuscript only) is not reconciled with an author supplying rebuttal evidence.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "Step 8 applies the thresholds to the blind first scores, for which they were set, and reports changed scores beside them as uncalibrated; the rubric limits them the same way and says how isolation and defence fit together."
+   },
+   "repair": {
+    "evidence": "Step 8 applies the thresholds to the blind first scores, for which they were set, and reports changed scores beside them as uncalibrated; the rubric limits them the same way and says how isolation and defence fit together.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "formations/ocma-research/README.md:42 applies 86/90 to blind Step 6 scores; changed scores reported beside them as uncalibrated; method/review_rubric.md:58 limits the thresholds the same way; rubric:12 reconciles isolation with the defence round. Residual: README:42 lets a post-ruling score decide in one case (new attack N5, minor)."
+    }
+   }
+  },
+  {
+   "id": "A22",
+   "label": "text B4",
+   "round": 1,
+   "by": "r2",
+   "kind": "objective",
+   "rule": "honest about evidence; no over-claim",
+   "locator": "formations/ocma-research/README.md:72",
+   "claim": "The row attributes the failure to missing defence and ruling, but its own data single out the re-check: P3 M1/M2 (no re-check) 2/9 and 0/9, M3 (re-check) 6/9, and OCMA-1 C (with re-check) matched A2. No cell has a defence or a ruling. M3 also differs from M1/M2 by an adaptive PREE-GDSS loop and a different timeout gate (report line 101), so 6/9 is not a clean re-check contrast (the text concedes the rescues). Likewise the 30x cost (4.1189/0.1350 = 30.5, verified) compares arm C (Opus plan + Haiku exec + Sonnet review + repair + recheck, runner.py:275-308) with Haiku-only A2; arm B, the same without repair/re-check, is 3.5331 and 38/54, so the cost is the plan/model tier, not the 'review, optional repair, re-check' it is attached to.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the row is now 'Criticism that does not improve the work, or harms it'; it cites arm B's 26x beside arm C's 30x, says most of the cost is the larger models, and says no arm tested defence or ruling. It also gives how many runs the critic actually ran in."
+   },
+   "repair": {
+    "evidence": "the row is now 'Criticism that does not improve the work, or harms it'; it cites arm B's 26x beside arm C's 30x, says most of the cost is the larger models, and says no arm tested defence or ruling. It also gives how many runs the critic actually ran in.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "formations/ocma-research/README.md:72 retitled; counts verified against Phase 0 run records: critic ran in 6/9 M1 and 7/9 M2 (trial_meta.json critic_events; 5 skips all P3-08 timeouts); arm C 39/54 = A2 39/54; cost 4.1189/0.1350 = 30.5, arm B 3.5331/0.1350 = 26.2 (confirmatory_report_2026-12-03.md rows 22-24); says no arm tested defence or ruling."
+    }
+   }
+  },
+  {
+   "id": "A23",
+   "label": "text B5",
+   "round": 1,
+   "by": "r2",
+   "kind": "objective",
+   "rule": "honest about evidence (bogus = proxy label)",
+   "locator": "formations/ocma-research/README.md:72",
+   "claim": "'5/5 bogus counterexamples' is defined in exp_c_historical.py:716 only as 'the falsifier test fails against the historical fix_sha'. That is a reference-patch proxy, not a ruling that the objection was wrong (the new design's own standard would require a third-party ruling). The diff states 'bogus' as settled fact and uses it as motivation for rulings.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "'bogus' as a finding is gone from the revised text; it now says the validated counterexamples also failed on the historical fix. Quoted status codes in archived evidence stay."
+   },
+   "repair": {
+    "evidence": "'bogus' as a finding is gone from the revised text; it now says the validated counterexamples also failed on the historical fix. Quoted status codes in archived evidence stay.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "formations/ocma-research/README.md:72 now says all 5/5 validated counterexamples also failed the historical fix. Verified in exp_c_historical_receipts.jsonl: 5 VALIDATED_COUNTEREXAMPLE rows, all falsifier_passes_reference=False. Residue outside the attacked line: paper/main.md:23 (C5 row, unchanged) still reads '5/5 bogus escalations' (new attack N11)."
+    }
+   }
+  },
+  {
+   "id": "A24",
+   "label": "text B6",
+   "round": 1,
+   "by": "r2",
+   "kind": "logic",
+   "rule": "truth; version label",
+   "locator": "formations/ocma-research/README.md:1",
+   "claim": "Status says v3.1 'writes out Steps 6-8 ... which v2 and v3 already implied', yet the same section says no arm in OCMA lets the author rebut and a third party rule, and Step 8's gate now requires 'no upheld attack outstanding' and post-ruling re-scoring, which v3 did not. Steps 6-8 changed in substance. The H1 and the heading 'Shared 10-Step Loop (v3)' still say v3 while the index row and status say v3.1.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the status says v3.1 revises Steps 6-8; H1 says v3.1 and the heading carries no version."
+   },
+   "repair": {
+    "evidence": "the status says v3.1 revises Steps 6-8; H1 says v3.1 and the heading carries no version.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "formations/ocma-research/README.md:1 (H1 v3.1), :3 (status: 'v3.1 revises Steps 6-8'), :19 heading without version. Residual: three README links to the old anchor are now broken (new attack N2, minor)."
+    }
+   }
+  },
+  {
+   "id": "A25",
+   "label": "text B7",
+   "round": 1,
+   "by": "r2",
+   "kind": "definition",
+   "rule": "one term per concept (rules.md L0 rule 3)",
+   "locator": "method/ontology_core.md:109",
+   "claim": "'ontology' is used in two senses: the whole set an agent holds work against (definitions, rules, protocols, objectives, claims), which widens the existing factor/signed-scale/null ontology above it in the same file; and violation kind `ontology` (a definition, unit, scale, or construct boundary), a subset of the first. 'Violation of ontology' is therefore ambiguous. The new section is also not connected to the existing signed scale (-0.6 'present but disagrees') or to the council.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the violation kind is now `definition`; 'ontology' keeps the wide sense only."
+   },
+   "repair": {
+    "evidence": "formations/EXAMPLES.md uses the kind `definition` too",
+    "first_recheck": {
+     "by": "j2",
+     "outcome": "not_fixed",
+     "evidence": "Kind renamed to `definition` in method/ontology_core.md:106 and tools/review_record.py:23 KINDS, but formations/EXAMPLES.md:88 still reads 'names one of kind `ontology`'. That value fails the checker (review_record.py:62-63) and keeps the two-sense ambiguity. Fix: change it to `definition`."
+    },
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "formations/EXAMPLES.md:88 now 'kind `definition`'; grep for 'kind `ontology`' across md/py/js outside evidence and cases finds none."
+    }
+   }
+  },
+  {
+   "id": "A26",
+   "label": "text B8",
+   "round": 1,
+   "by": "r2",
+   "kind": "rule",
+   "rule": "calibrated W8 / rule 4 freeze boundary",
+   "locator": "method/council.js:77",
+   "claim": "The scorer prompt now says 'A score below 1 names what the result violates'. On the W8 scale 0.6 is 'present, partial', 0.2 'indirect', 0 'searched and absent': these are not violations in the new taxonomy, and the merge gate W >= 0.6 uses them. The prompt change pushes scorers to cast partial results as violations, without a check that W8 scores are unchanged.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "council.js is restored to its version on dev, so the calibrated scorer prompt is unchanged."
+   },
+   "locator_as_given": "method/council.js:105",
+   "repair": {
+    "evidence": "council.js is restored to its version on dev, so the calibrated scorer prompt is unchanged.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "method/council.js: git diff origin/dev lists no change; the scorer prompt is the dev version."
+    }
+   }
+  },
+  {
+   "id": "A27",
+   "label": "text B9",
+   "round": 1,
+   "by": "r2",
+   "kind": "objective",
+   "rule": "honest about evidence",
+   "locator": "method/ontology_core.md:136",
+   "claim": "The Stance says missed violations and false attacks 'are both measured', and the bullet says reviewers who only agree show up. Misses are measurable only where defects are planted; in ordinary use no one measures them, so agree-only reviewers are invisible there. Present tense overstates a prospective measure.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the text says false attacks can be counted in any review and misses only where defects were planted."
+   },
+   "repair": {
+    "evidence": "the text says false attacks can be counted in any review and misses only where defects were planted.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "method/ontology_core.md:124-125 and formations/ocma-research/README.md:53: false attacks countable in any review, misses only where defects were planted."
+    }
+   }
+  },
+  {
+   "id": "A28",
+   "label": "text B10",
+   "round": 1,
+   "by": "r2",
+   "kind": "objective",
+   "rule": "frozen/pinned manuscript scope; honest claim framing",
+   "locator": "paper/main.md:11",
+   "claim": "The OCMA-P2 central question is reworded post hoc as 'when does one agent's attack on another agent's work improve it', and C4/C5 are relabelled 'attack without defence'. Neither C4 nor C5 arms were designed to test attack-quality: the OCMA-1/2 arms have no rule-naming attacks, so the reading is interpretive. The sentence 'prospective, not tested here' limits it, but the framing change is not an evidenced finding.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the question is marked 'A reading adopted after the results (2026-12-21)' and Section 3 calls it an interpretation, not a tested contrast."
+   },
+   "repair": {
+    "evidence": "the question is marked 'A reading adopted after the results (2026-12-21)' and Section 3 calls it an interpretation, not a tested contrast.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "paper/main.md:11 'A reading adopted after the results (2026-12-21)'; paper/main.md:29 calls C4/C5 an interpretation, not a tested contrast."
+    }
+   }
+  },
+  {
+   "id": "A29",
+   "label": "text B11",
+   "round": 1,
+   "by": "r2",
+   "kind": "logic",
+   "rule": "internal consistency, brevity",
+   "locator": "method/review_rubric.md:47",
+   "claim": "Garbled sentence; the intended meaning (axis 5 judged on use alone) is unclear. Also formations/ocma-research/README.md evidence paragraph: 'a gain too small a sample to separate from the timeout rescues' is ungrammatical.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "both sentences rewritten."
+   },
+   "repair": {
+    "evidence": "both sentences rewritten.",
+    "recheck": {
+     "by": "j2",
+     "outcome": "fixed",
+     "evidence": "method/review_rubric.md:48 now 'For maintenance work that claims no novelty, score axis 5 on use alone'; formations/ocma-research/README.md:75 'a gain that three datasets cannot separate from the timeout rescues'."
+    }
+   }
+  },
+  {
+   "id": "A30",
+   "label": "text B1b",
+   "round": 1,
+   "by": "r2",
+   "kind": "rule",
+   "rule": "EXPERIMENTAL_SPECIFICATION.md section 1 item 3 (no change to OCMA core during prospective execution) and section 7 title (append-only PRE-EXECUTION amendments)",
+   "locator": "paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md:3",
+   "claim": "The Status header of the specification was edited in place, not by amendment. [split from B1]",
+   "defence": {
+    "by": "author",
+    "response": "rebut",
+    "evidence": "The status line reports progress and declares nothing; it was edited in place before for the same purpose (commit 31f6332), and the freeze covers cards, endpoints, arms, seeds, contrasts, and budgets."
+   },
+   "ruling": {
+    "by": "j2",
+    "outcome": "dismissed",
+    "evidence": "Observed: spec line 3 (Status) differs between 31f6332, c8f6324 and 86b8852, so in-place status edits are the practice. The rules cited (spec 1 item 3: no change to JNWB/OCMA core framework modules; section 2 non-relaxation: thresholds, allowlists, estimands, multiplicity; section 7: amendments of protocol) do not cover a progress line. Line 3 declares no card, endpoint, arm, seed, contrast or budget; git diff 86b8852 leaves line 3 untouched. No rule is broken, so it is not an attack by ontology_core.md:112."
+   }
+  },
+  {
+   "id": "A31",
+   "label": "text B7b",
+   "round": 1,
+   "by": "r2",
+   "kind": "definition",
+   "rule": "one term per concept (rules.md L0 rule 3)",
+   "locator": "method/ontology_core.md:101",
+   "claim": "The new section on violations is not connected to the signed scale (-0.6 'present but disagrees') or to the council. [split from B7]",
+   "defence": {
+    "by": "author",
+    "response": "rebut",
+    "evidence": "They answer different questions: the signed scale scores how a source bears on a hypothesis, a violation says that work under review breaks a rule. A negative score is evidence about the hypothesis, not a fault of the work, so tying them would be an error. council.js scores sources; review.js reviews work."
+   },
+   "ruling": {
+    "by": "j2",
+    "outcome": "dismissed",
+    "evidence": "ontology_core.md:99-130 reuses no term of the signed scale (line 21, -0.6 'present but disagrees') for a different concept; L0 rule 3 (one term per concept) needs a duplicated term, and none is duplicated. The scale scores how a source bears on a hypothesis; Violates(X, r | K, E) says the work under review breaks a rule. The section claims no link to the council or the scale, so no stated rule is broken. Absence of a cross-reference is a preference."
+   }
+  },
+  {
+   "id": "A32",
+   "label": "code N1",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "work_scroll.py privacy guard: public scroll must not leak private paths (same defect class as A12)",
+   "locator": "tools/work_scroll.py:86-88",
+   "claim": "from_dict turns a string 'failures' into a tuple of single characters. failures='/home/user/secret.csv' gives ('/','h','o','m','e',...) and validate_scroll ACCEPTS the public scroll, because the privacy scan sees one character at a time (probe_ws.py). A list ['/home/user/secret.csv'] is rejected. The A12 repair covered evidence_refs only. 'costs' and 'handoff' as strings raise ValueError/AttributeError, 'owner_interventions' string is accepted unchecked.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "one helper builds both string lists and refuses a lone string; test_a_path_in_a_single_failure_string_does_not_pass_the_privacy_check"
+   },
+   "repair": {
+    "evidence": "one helper builds both string lists and refuses a lone string; test_a_path_in_a_single_failure_string_does_not_pass_the_privacy_check",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "work_scroll.py:83-84,110 _strings used for evidence_refs and failures. probe_ws.py: failures='/home/user/secret.csv' ACCEPTED on old, ValueError on new; list form still rejected by the privacy check. Test file cannot import on old (append_scrolls missing)."
+    }
+   }
+  },
+  {
+   "id": "A33",
+   "label": "code N2",
+   "round": 2,
+   "by": "j1",
+   "kind": "rule",
+   "rule": "review_record.py is the authority for what review.js may return (review.js:34 comment); review.js promises each answer that would break the record is asked again",
+   "locator": "method/review.js:52",
+   "claim": "Locator regex has no first<=last check: 'a.py:3-1' passes review.js and is rejected by review_record.py:47-49 (same as A1 not_fixed). Opposite direction: concede with blank evidence is refused twice by review.js:58 and aborts the whole run ('no usable defence'), though the checker does not require evidence on a concession; the prompt asks for the repair as evidence, so this is an inconsistency, not a record break.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "review.js checks the order of a line range and asks for evidence only where the checker does; test 'slips'"
+   },
+   "repair": {
+    "evidence": "review.js checks the order of a line range and asks for evidence only where the checker does; test 'slips'",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "Reversed range now matches the checker (see c:A1). Concede with blank evidence: review.js answerFaults mustCite skips concessions; drive.py concede_blank returns a record with problems=[] and no re-ask; the 'slips' test covers it."
+    }
+   }
+  },
+  {
+   "id": "A34",
+   "label": "code N3",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "review_rubric.md: every point lost has a reason; ontology_core.md: reviewer must not soften an upheld violation",
+   "locator": "tools/review_record.py:126",
+   "claim": "An upheld unrepaired attack satisfies the charge check when named on an axis scored 20 (A4 not_fixed). Fix: require the axis that charges it to score below 20.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "an upheld attack must be named on an axis that loses points, in the checker and in review.js; new case in test_each_planted_defect_is_caught"
+   },
+   "repair": {
+    "evidence": "an upheld attack must be named on an axis that loses points, in the checker and in review.js; new case in test_each_planted_defect_is_caught",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "Same change as c:A4: review_record.py:129 and review.js:40. The 20-point axis charge is refused by checker and script."
+    }
+   }
+  },
+  {
+   "id": "A35",
+   "label": "code N4",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "fails closed; unstable ratio",
+   "locator": "tools/compute_clustered_cis.py:66",
+   "claim": "The 1e-12 clamp on e_b and obs_e_b still turns a zero-pass arm into a ratio near 1e12 with no flag, and NaN cost bypasses the positive-cost guard at line 62 (A13 not_fixed). Not reached by the stored receipts.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the ratio is reported as null when the other arm never passes, and a NaN cost is refused; test_pass_per_dollar_ratio_needs_positive_costs"
+   },
+   "repair": {
+    "evidence": "the ratio is reported as null when the other arm never passes, and a NaN cost is refused; test_pass_per_dollar_ratio_needs_positive_costs",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "Same as c:A13: the clamp is gone and NaN cost raises (test loops over 0.0 and nan). Both fail on old code."
+    }
+   }
+  },
+  {
+   "id": "A36",
+   "label": "code N5",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "review_record.py docstring: evidence cited",
+   "locator": "tools/review_record.py:74",
+   "claim": "Whitespace-only evidence passes in defence, ruling and repair (truthiness test); ' a.py:3' and 'a.py:<Arabic-Indic digit>' pass the locator form. review.js blank() is stricter than the checker.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "blank evidence, names and claims are refused, and a locator starts without a space and uses ASCII digits; seven new cases"
+   },
+   "repair": {
+    "evidence": "blank evidence, names and claims are refused, and a locator starts without a space and uses ASCII digits; seven new cases",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "review_record.py:33,68,78,82 _blank on evidence, claim, by; LOCATOR uses [^\\s:] and [0-9]. New planted cases: whitespace repair/ruling/defence evidence, ' pkg/lagcorr.py:3', U+0661 line. 9 of them fail on old, all pass on new."
+    }
+   }
+  },
+  {
+   "id": "A37",
+   "label": "code N6",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "tests must fail on the old code",
+   "locator": "tools/test_recover_host_telemetry.py:114",
+   "claim": "test_timestamp_without_a_zone_is_utc passes on the old code when the host time zone is UTC (old code read a naive time as local). Observed TZ here is CST, so it fails there on old code; it needs TZ pinned (monkeypatch TZ and time.tzset) to fail everywhere.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the test sets a time zone other than UTC"
+   },
+   "repair": {
+    "evidence": "the test sets a time zone other than UTC",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "test_recover_host_telemetry.py:117 sets TZ=America/Chicago and tzset. Run with TZ=UTC against origin/dev code (naive time read as local): fails; HEAD and working code: passes. Fails on the buggy code on any host zone."
+    }
+   }
+  },
+  {
+   "id": "A38",
+   "label": "code N7",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "fails closed",
+   "locator": "tools/recover_host_telemetry.py:192",
+   "claim": "A transcript line that is valid JSON but not an object ('[1]') crashes with AttributeError instead of being counted as unreadable like a broken line (pre-existing).",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "a row that is not an object counts as unreadable, and the second reader skips it"
+   },
+   "repair": {
+    "evidence": "a row that is not an object counts as unreadable, and the second reader skips it",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "recover_host_telemetry.py:191-194 and :407 count non-object JSON lines as malformed ('[1]'). Updated test expects malformed_lines 2 and fails on old (AttributeError path)."
+    }
+   }
+  },
+  {
+   "id": "A39",
+   "label": "code N8",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "validate_openscope_jnwb.py: session label and clock offset hold for one session",
+   "locator": "tools/validate_openscope_jnwb.py:99",
+   "claim": "Subject check is a filename substring; session id and probe-1 offset stay hard-coded, so a different session of sub-649323 is mislabelled. No test.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "both file names must start with the session, and the LFP file with its probe; tools/test_validate_openscope_jnwb.py"
+   },
+   "repair": {
+    "evidence": "both file names must start with the session, and the LFP file with its probe; tools/test_validate_openscope_jnwb.py",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "validate_openscope_jnwb.py:22-24 requires the file name to start with sub-649323_ses-1232959154_probe-1_ (lfp) or ..._ses-..._ (ogen); label built from SESSION and PROBE. test_validate_openscope_jnwb.py: 5 passed with jnwb python; 3 of them fail on old code."
+    }
+   }
+  },
+  {
+   "id": "A40",
+   "label": "code N9",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "work_scroll privacy guard false positives",
+   "locator": "tools/work_scroll.py:20",
+   "claim": "r'\\b[A-Za-z]:[\\\\/]' rejects ordinary prose such as 'section A:/B'.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "kept, because a privacy check should err toward refusing; the comment now says so"
+   },
+   "repair": {
+    "evidence": "kept, because a privacy check should err toward refusing; the comment now says so",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "work_scroll.py:18 comment states the guard errs toward refusing ('section A:/B'). Behaviour unchanged (still refuses); fixed only as a stated limit, no test. Counts as fixed because a stated limit is not a violation."
+    }
+   }
+  },
+  {
+   "id": "A41",
+   "label": "code N10",
+   "round": 2,
+   "by": "j1",
+   "kind": "logic",
+   "rule": "review.js handles agent answers by schema",
+   "locator": "method/review.js:38",
+   "claim": "The fault functions assume schema-complete objects; an answer missing 'reasons' or 'defences' throws TypeError ('Cannot read properties of null') and ends the run instead of being asked again (drive.py defend_empty_obj). Depends on whether the runner enforces the schema (unknown).",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "an answer that misses its schema is asked again like any other fault; test 'slips'"
+   },
+   "repair": {
+    "evidence": "an answer that misses its schema is asked again like any other fault; test 'slips'",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "review.js:69 ask() wraps check in try/catch and re-asks. drive2.py: attack answer missing 'reasons' or 'attacks' gives a re-ask (3 calls) on new, TypeError abort on old. The 'slips' test (rule returns {}) fails on old."
+    }
+   }
+  },
+  {
+   "id": "A42",
+   "label": "text N2",
+   "round": 2,
+   "by": "j2",
+   "kind": "logic",
+   "rule": "internal links resolve (consequence of the B6 repair)",
+   "locator": "formations/ocma-research-literature/README.md:5",
+   "claim": "Anchor '#shared-10-step-loop-v3' is dead after the heading became 'Shared 10-Step Loop' (formations/ocma-research/README.md:19); same in ocma-research-science/README.md:5 and ocma-research-mathcode/README.md:5.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the three links point to the renamed heading"
+   },
+   "repair": {
+    "evidence": "the three links point to the renamed heading",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "Anchor '#shared-10-step-loop' in literature, science and mathcode README:5 matches heading 'Shared 10-Step Loop' (ocma-research/README.md:19). No '-v3' anchor remains (grep)."
+    }
+   }
+  },
+  {
+   "id": "A43",
+   "label": "text N3",
+   "round": 2,
+   "by": "j2",
+   "kind": "logic",
+   "rule": "conclusion no wider than evidence; nulls and contrary signals kept",
+   "locator": "method/ontology_core.md:132",
+   "claim": "'adding reviewers did not beat a lean single pass' omits the exploratory OCMA-1 coupled-task cut (D1 12/18, D2 11/18 vs A2 8/18) that P2 now reports. The overall statement is true; the public text carries no qualifier.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the exploratory cut on coupled tasks, and that it did not repeat, are stated"
+   },
+   "repair": {
+    "evidence": "the exploratory cut on coupled tasks, and that it did not repeat, are stated",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "ontology_core.md:132-134 now says 'overall' and gives the exploratory coupled cut: OCMA-1 D1 12/18, D2 11/18 vs A2 8/18 (confirmatory_report_2026-12-03.md table), OCMA-2 D2* 55/72 vs A2 58/72 (b6 report line 31). Numbers checked."
+    }
+   }
+  },
+  {
+   "id": "A44",
+   "label": "text N4",
+   "round": 2,
+   "by": "j2",
+   "kind": "logic",
+   "rule": "ontology_core.md:112-114: an objection that breaks no rule is not an attack",
+   "locator": "formations/ocma-research-literature/README.md:32",
+   "claim": "Literature README lists 'Novelty' and mathcode README:31 lists 'New?' under what reviewers attack, but the core now calls a novelty limit a score limit, not an attack. Which rule a novelty objection breaks is not stated.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "novelty is listed as an attack only where the work claims it"
+   },
+   "repair": {
+    "evidence": "novelty is listed as an attack only where the work claims it",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "literature README:32 'Novelty claimed' says a modest contribution is a limit, not a violation; mathcode README:31 'New, if it says so?' attacks only a claimed novelty. Consistent with ontology_core.md:112-114 and rubric:48."
+    }
+   }
+  },
+  {
+   "id": "A45",
+   "label": "text N5",
+   "round": 2,
+   "by": "j2",
+   "kind": "logic",
+   "rule": "review_rubric.md:58: thresholds do not transfer to changed scores",
+   "locator": "formations/ocma-research/README.md:42",
+   "claim": "Step 8 lets an uncalibrated post-ruling score decide acceptance when a dismissed attack alone held the first below the threshold. This is disclosed and the human is told; it still applies the threshold to a score the rubric says it was not measured for. Label: design preference.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "a score changed after the rulings decides nothing; the case goes to the human"
+   },
+   "repair": {
+    "evidence": "a score changed after the rulings decides nothing; the case goes to the human",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "ocma-research/README.md:42 now: a changed score is uncalibrated, reported beside the first, decides nothing; dismissed-only shortfall goes to Step 9 with a note. Matches review_rubric.md:58 (thresholds for first blind score)."
+    }
+   }
+  },
+  {
+   "id": "A46",
+   "label": "text N6",
+   "round": 2,
+   "by": "j2",
+   "kind": "rule",
+   "rule": "no mention of manuscripts' drafts in the public repo (packet)",
+   "locator": "formations/ocma-research/README.md:65",
+   "claim": "Rows at :65 and :69 cite 'OCMA-P2 multi-round draft self-review (author-reported, pending public archival)' and 'OCMA-P2 draft self-review' as evidence. This is unverifiable draft evidence from an unpublished manuscript. Present in origin/dev already, so not introduced by this change; replace with a public source or drop the rows.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the rows no longer cite an unpublished draft and are marked as author-reported with no public record"
+   },
+   "repair": {
+    "evidence": "the rows no longer cite an unpublished draft and are marked as author-reported with no public record",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "README.md rows at :65, :69, :70 no longer name OCMA-P2 or a draft self-review; header says author-reported where marked, no public record. grep 'P2 draft' in method/ formations/ paper/main.md finds none. Residual: the author-reported claims themselves remain unsourced."
+    }
+   }
+  },
+  {
+   "id": "A47",
+   "label": "text N11",
+   "round": 2,
+   "by": "j2",
+   "kind": "objective",
+   "rule": "honest about evidence (B5 standard: bogus is a proxy label, no third party ruled)",
+   "locator": "paper/main.md:23",
+   "claim": "The public C5 row still says 5/5 bogus escalations as a finding. Bogus means the falsifier test failed on the historical fix_sha (exp_c_historical.py proxy). Replace with also failed the historical fix, as README:72 now does.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the row now says that the counterexamples also failed the historical fix"
+   },
+   "repair": {
+    "evidence": "the row now says that the counterexamples also failed the historical fix",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "paper/main.md:23 C5 now 'all 5/5 validated counterexamples also failed the historical fix'; no '5/5 bogus' left outside evidence/ and cases/."
+    }
+   }
+  },
+  {
+   "id": "A48",
+   "label": "code K1",
+   "round": 3,
+   "by": "k1",
+   "kind": "logic",
+   "rule": "the change claims deep chains no longer hit the recursion limit",
+   "locator": "tools/adaptive_horizon.py:74",
+   "claim": "reachable_horizon.is_reachable is still recursive: a 3000-task pending chain raises RecursionError in the new tree (probe_ah.py), only next_ready_task, admit_task and complete_task now pass. The new test covers next_ready_task only.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "reachable_horizon walks the tasks in dependency order without recursion; test_long_dependency_chain_is_scheduled"
+   },
+   "repair": {
+    "evidence": "reachable_horizon walks the tasks in dependency order without recursion; test_long_dependency_chain_is_scheduled",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "probe_ah.py on the new tree: reachable_horizon and next_ready_task both pass a 3000-task pending chain; pickled results of 4000 random task sets (cycles, self-dependency, unknown and duplicate ids) are byte-identical to the original tree. test_long_dependency_chain_is_scheduled fails on old with RecursionError."
+    }
+   }
+  },
+  {
+   "id": "A49",
+   "label": "code K2",
+   "round": 3,
+   "by": "k1",
+   "kind": "logic",
+   "rule": "a check that cannot fail proves nothing",
+   "locator": "tools/test_ontology_graph.py:514",
+   "claim": "test_long_dependency_chain_is_evaluated_and_its_cycle_named passes on the old code: edges run P_i to P_(i-1) and the old DFS starts at the sorted first node, so depth stays under 11. probe_deep.py: old code raises RecursionError only for edges P_i to P_(i+1). Fix: reverse the edge direction in _chain.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the chain in the test runs the other way; it now fails on the old code with RecursionError"
+   },
+   "repair": {
+    "evidence": "the chain in the test runs the other way; it now fails on the old code with RecursionError",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "New test_ontology_graph.py copied onto the old tree: test_long_dependency_chain_is_evaluated_and_its_cycle_named fails with RecursionError at ontology_graph.py:111; passes on the working tree."
+    }
+   }
+  },
+  {
+   "id": "A50",
+   "label": "code K3",
+   "round": 3,
+   "by": "k1",
+   "kind": "objective",
+   "rule": "an optimization must not change behaviour",
+   "locator": "tools/recover_host_telemetry.py:232",
+   "claim": "collect_claude_telemetry now starts a ProcessPoolExecutor from 64 files up. A script that imports it and calls it without an if __name__ == '__main__' guard fails with BrokenProcessPool under the forkserver default (observed with a 300-file root); the old code ran. The module's own main and tests are guarded.",
+   "defence": {
+    "by": "author",
+    "response": "concede",
+    "evidence": "the process pool is gone: on 6.8 GB of cached transcripts it saved 5 of 12 seconds"
+   },
+   "repair": {
+    "evidence": "the process pool is gone: on 6.8 GB of cached transcripts it saved 5 of 12 seconds",
+    "recheck": {
+     "by": "k1",
+     "outcome": "fixed",
+     "evidence": "grep: no ProcessPoolExecutor, _scan_all or pool test left in recover_host_telemetry.py or its test; the diff against HEAD is only the non-object row handling. 104 tests pass in the six touched test files."
+    }
+   }
+  }
+ ],
+ "blind": [
+  {
+   "by": "r1",
+   "axes": [
+    14,
+    15,
+    15,
+    17,
+    17
+   ],
+   "reasons": {
+    "1": [
+     "limit: reasons are the attacks above: planted counted via dismissed attack; review.js can emit a failing record; lstrip bug; cross-file dedup; privacy regex gaps; string evidence_refs"
+    ],
+    "2": [
+     "limit: review_record checks form only (as ontology_core.md says) but does not tie scores to upheld attacks; locator form unchecked without --root; validate_openscope_jnwb hard-codes one session"
+    ],
+    "3": [
+     "limit: O(A^2) ids.count and per-attack file re-read in review_record.py (8.5 s on 3000 attacks); range list in check_config.py is O(hi)"
+    ],
+    "4": [
+     "limit: docstrings of review_record.py and its tests state their checks exactly; tools run and 85 tests pass (review_record, adaptive_horizon, check_config, clustered_cis, work_scroll, ontology_graph); compute_clustered_cis output reproduces byte-identically; recover_host_telemetry repeats the token block four times"
+    ],
+    "5": [
+     "limit: maintenance tools claiming no novelty; review_record.py is the only checker for this record form and is used by review.js"
+    ]
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "by": "j1",
+   "axes": [
+    15,
+    17,
+    19,
+    18,
+    19
+   ],
+   "reasons": {
+    "1": [
+     "A1",
+     "A4",
+     "A13",
+     "A32",
+     "A33"
+    ],
+    "2": [
+     "A34",
+     "A35",
+     "limit: sibling-field sweep after the A12 repair was not done, and the 1e-12 clamp was only removed on the cost path"
+    ],
+    "3": [
+     "limit: review.js re-asks once and then fails the whole panel, so one stubborn answer discards every other agent's work; a cost the design accepts, not a rule break"
+    ],
+    "4": [
+     "A36",
+     "A37",
+     "limit: review.js comment says every record-breaking answer is asked again, true except reversed locator ranges and schema-incomplete answers (N10)"
+    ],
+    "5": [
+     "limit: maintenance and tooling work; scored on use alone, and the review_record/review.js pair is prospective (no arm yet run end to end on a real review)"
+    ]
+   }
+  },
+  {
+   "by": "j2",
+   "axes": [
+    16,
+    17,
+    17,
+    16,
+    16
+   ],
+   "reasons": {
+    "1": [
+     "A25",
+     "A42",
+     "A43"
+    ],
+    "2": [
+     "limit: defence and ruling untested; no arm has run them",
+     "A44"
+    ],
+    "3": [
+     "limit: review.js repeats the checker's rules in a second place, by design"
+    ],
+    "4": [
+     "A45",
+     "A46",
+     "A47"
+    ],
+    "5": [
+     "limit: prospective; its novelty over published debate work is stated but unmeasured"
+    ]
+   }
+  },
+  {
+   "by": "k1",
+   "axes": [
+    18,
+    18,
+    19,
+    18,
+    19
+   ],
+   "reasons": {
+    "1": [
+     "A48",
+     "A50"
+    ],
+    "2": [
+     "limit: review.js and council.js are tested only against stubs; the real runtime's pipeline and parallel semantics, and a null worker report, are not reached"
+    ],
+    "3": [
+     "limit: the parallel transcript scan holds every file's parsed messages at once; not measured on the 7.2 GB host set"
+    ],
+    "4": [
+     "A49",
+     "limit: the JavaScript tests skip when neither node nor deno is on PATH"
+    ],
+    "5": [
+     "limit: maintenance and tooling work, scored on use alone; the review_record and review.js pair has not been run end to end on a real review"
+    ]
+   }
+  }
+ ]
+}

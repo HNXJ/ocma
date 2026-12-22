@@ -91,6 +91,54 @@ An ontology must separate experimental observables and task-state confounders fr
   - High-confidence mechanistic factors require discriminative controls separating competing accounts (canonical subtractive microcircuits vs. predictive routing vs. adaptation release): matched-stimulus/position control blocks, parametric deviance scaling, matched inter-repetition intervals, pre- vs. post-stimulus dissociation, no-report baselines, and laminar/cell-type interrogation.
   - Because components can dissociate across areas, layers, bands, and paradigms, `Contradicts(E, P_universal | A, M)` records remain preserved to scope or revise the model rather than forcing heterogeneous observables into a universal prediction-error scheme.
 
+## Violations, attack, and defence
+
+The ontology is everything an agent is given to hold a piece of work against: definitions, units, rules of inference,
+instructions, protocols, objectives, and the claims the work makes for itself. It does more than direct the agent that
+writes. It gives every other agent grounds to object: *given what I know, this is a violation.* Independent review in
+OCMA means trying to break the work on those grounds, while its author tries to defend it.
+
+`Violates(X, r | K, E)`: part $X$ of the work breaks rule $r$ of ontology $K$, as evidence $E$ shows. The kind of violation
+follows from where $r$ comes from:
+
+| Kind | The rule broken | Example |
+|---|---|---|
+| `definition` | a definition, unit, scale, or construct boundary | adaptation release reported as prediction error |
+| `rule` | a declared procedure | held-out data used for tuning; a family of tests left uncorrected |
+| `logic` | a step that does not follow | a circular test; a proof gap; a conclusion wider than its evidence |
+| `objective` | the work's own goal or claim | a review that lists studies but integrates nothing; $O(n^3)$ code where $O(n^2 \log n)$ gives the same result |
+
+1. **Attack.** A reviewer who did not write the work names $X$, $r$, and $E$ (a locator), and what is wrong. An objection that
+   breaks no rule is not an attack and needs no answer: a stated limit of scope, novelty, or reach may lower a score with
+   its reason; a preference costs nothing.
+2. **Defence.** The author, or an agent defending the work, answers every attack: *concede* and repair, or *rebut* with
+   evidence. An unanswered attack is conceded. Narrowing a claim to escape an attack is a concession and is recorded as one.
+3. **Ruling.** Someone who neither wrote, attacked, nor defended settles each rebutted attack from the evidence: `upheld`,
+   `dismissed`, or `open`. Open attacks go to the human, not to a vote.
+4. **Re-check.** A repair is new work. It counts only after someone other than the author has checked it.
+5. **Score.** Each reviewer scores the work 0–100 after the rulings, giving a reason for every point lost
+   ([review_rubric.md](review_rubric.md)).
+
+**Stance.** Tell every agent the same thing: this is ongoing work, these are its objectives, this is how the work is done,
+and how good is it? Nobody gains by passing it, failing it, agreeing, or raising more objections. Finding no violation is a
+complete review. A missed violation and a false attack are both errors. False attacks can be counted in
+any review, as the share of settled attacks that were dismissed; misses only where defects were planted.
+
+**Prior work.** Two agents arguing before a judge is an old proposal for overseeing AI ([Irving et al. 2018](https://arxiv.org/abs/1805.00899)), and
+debate between language models has helped weaker judges answer questions
+([Khan et al. 2024](https://arxiv.org/abs/2402.06782)). What differs here: an attack must name a rule of a declared ontology and a
+locator, neither side is rewarded for winning, and an attack ends in a repair that is re-checked.
+
+**Status: prospective.** In `OCMA-1` and `OCMA-2`, adding reviewers did not beat a lean single pass overall, with or
+without a re-check of repairs (an exploratory cut on coupled tasks favoured two multi-agent arms in `OCMA-1`,
+`12/18` and `11/18` against `8/18`; `OCMA-2` did not reproduce it, `55/72` against `58/72`). No arm so far let the author rebut and a third party rule
+([ocma-research evidence table](../formations/ocma-research/README.md#cross-project-evidence-behind-the-loop)). Use it where being
+wrong is costly, not on routine work.
+
+[review.js](review.js) runs one such review, and `tools/review_record.py` checks its record: an attack must name a rule and a
+locator, nobody rules on their own attack or defence, no score charges a dismissed attack, and no repair counts
+without a re-check. The checker tests the record's form, not whether a ruling is right.
+
 ## Critique properties (no permanent roles or compulsory formations)
 
 Independent criticism relies on three empirical properties rather than fixed reviewer personas or consensus:

@@ -2,7 +2,7 @@
 
 **Status:** Track of [`ocma-research`](../ocma-research/README.md) v3. Steps 1–4 are the v2 Steps 1–4 in substance; the clauses shared by all tracks moved to the shared loop. `prospective / empirically unvalidated` end-to-end; its empirical replication leg is evaluated prospectively in `OCMA-P3` (v2 text at `ocma@df006a1`).
 
-**Scope.** Studies that produce new empirical or computational findings from data, where the experimental and analysis design belongs to the study. Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop-v3).
+**Scope.** Studies that produce new empirical or computational findings from data, where the experimental and analysis design belongs to the study. The object under review is the study itself, from background to discussion; the paper is only its report. Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop).
 
 Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
 
@@ -17,5 +17,17 @@ Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
    - **L1:** operational execution + physical invariants.
    - **L2:** deterministic rerun + synthetic/analytical recovery (`L2-ORACLE` vs. `L2-INTERNAL`).
    - **L3:** authentic full-scale held-out scientific criteria.
+
+**What reviewers attack (Step 6; rubric Track A).** Each link of the study, against the ontology and the study's own declarations:
+
+| Link | A violation is |
+|---|---|
+| Background → hypotheses | a hypothesis the background does not motivate, a known rival left out, an assumption never stated |
+| Hypotheses → design | a paradigm or control that cannot tell the hypotheses apart; the wrong inferential unit; a design changed after seeing outcomes |
+| Data → method | wrong units, clocks, or alignment; exclusions without a rule; $D_{\mathrm{confirm}}$ touched before confirmation |
+| Method → results | a declared test not run or replaced; an exploratory finding presented as confirmatory; missing falsifier, multiplicity correction, or uncertainty; a null left out |
+| Results → interpretation | a conclusion wider than the contrast, an unexcluded rival, a cause claimed from a correlation |
+
+The author defends each link: why this design answers this question, and what the result would have looked like had the hypothesis been false. An exploratory study is defended as exploration and is not faulted for having no hypothesis.
 
 Example: [../EXAMPLES.md](../EXAMPLES.md) §7.

@@ -1,6 +1,6 @@
 # OCMA-P3 — Prospective Empirical Replication Experimental Specification
 
-**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification active on `P3-09`, `P3-08`, `P3-02`; `Phase 1` `n = 6` untouched; `P3-01` quarantined as calibration anchor)  
+**Status:** Preregistered specification (`Gate 4 v2.2b PASS` `2026-12-20`; `Phase 0` `M0–M3` qualification on `P3-09`, `P3-08`, `P3-02` complete, `Gate 6 ACCEPT` `2026-12-21`, [PHASE0_M03_QUALIFICATION_REPORT.md](PHASE0_M03_QUALIFICATION_REPORT.md); `Phase 1` `n = 6` running; `P3-01` quarantined as calibration anchor)  
 **Date:** 2026-12-16  
 **Pinned Software & Manuscript Baselines:**
 - **OCMA-P2 Manuscript (Qualified Baseline):** External companion manuscript checkpoint (`paper/ocma-p2/README.md` public placeholder; historical git checkpoint `17b1fc0f`)
@@ -451,9 +451,6 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
        --ledger <ledger_path> --out <receipt_path>
      ```
 
-
-
-
 ---
 
 ## 8. Append-Only Addenda Declared During Execution
@@ -473,8 +470,18 @@ On `2026-12-21` the project owner (HN) was asked "Do you sign OCMA-P3 amendment 
 - **Not covered.** No §5.3 ceiling is raised.
 - The writer of this entry has not opened any `Phase 1` outcome.
 
+### Amendment `v2.3` (2026-12-21, EXPLORATORY ONLY — Attack Audit of Critic Objections; no frozen card, endpoint, arm, seed, contrast, or budget changes)
+**STATUS: DECLARED WHILE `Phase 1` WAS RUNNING.** The writer of this amendment had read the `Phase 0` report and records but no `Phase 1` outcome. The analysis below was prompted by `Phase 0`, so it is exploratory in both phases and enters no preregistered contrast.
+
+1. **Why.** In `Phase 0`, one round of critique and repair without a re-check scored below the lean arm on the primary endpoint (`M1` `2/9`, `M2` `0/9`, `M0` `4/9`), and critique with a re-check scored above it (`M3` `6/9`, two of the six being timeout rescues; report §3.1, §5). The critic ran in only `6/9` `M1` and `7/9` `M2` runs, because on `P3-08` the writer timed out in all six and the critic was skipped in five (`critic_events` in the run records). With 3 datasets this is descriptive. It raises a question the frozen endpoints do not answer: how many of the critic's objections were right?
+2. **What "verified defects" means.** In the `M2`/`M3` runner a defect counts as verified when its **locator resolves** (the cited line or receipt key exists). That does not show that the objection is correct. `M0–M3` also give the writer no way to rebut: every located defect is passed on as something to fix. The protocol therefore has attack, repair, and (in `M3`) re-check, but no defence and no ruling.
+3. **Attack audit (exploratory, descriptive).** After all `Phase 1` cells are locked and the preregistered analysis is reported, two raters who neither wrote nor criticized a cell, and who are blind to arm and verdict, rule each located `M2`/`M3` defect `upheld`, `dismissed`, or `open` from the retained defect text, code, and receipts ([../../method/ontology_core.md](../../method/ontology_core.md), "Violations, attack, and defence"). Report per arm and per dataset: attacks, upheld share, false-attack share (dismissed over upheld plus dismissed), rater agreement, and repairs that introduced a new defect. A defect whose pre-repair code was not kept is ruled `open`, never guessed; the protocol saves no such copy, and in `Phase 0` `10` of `22` repaired runs hold one that the writer left. `M1` stored defect counts without text and is not audited.
+4. **Limits.** The audit cannot show what a defence step would have changed. An arm in which the writer may rebut and a third agent rules would be a new experiment with its own preregistration, not part of `OCMA-P3`.
+5. **Deviation from §1 item 3.** On `2026-12-21`, while `Phase 1` was running, this repository's method text, formations, and `method/review.js` and `tools/review_record.py` were revised at the owner's direction (HN), as were seven other `tools/*.py`. No arm reads them: the arms' prompts are in the runner, whose only imports from this repository, `tools/expenditure_guard.py` and `paper/ocma_p3/gate4_v2_benchmark.py`, are unchanged, as is `JNWB v0.3.1`. The deviation is logged because §1 item 3 makes no such exception.
+6. **Critic trigger, recorded late.** The `Phase 0` report (§5 item 5) left open whether `M3` alone would rescue a timed-out writer. The `Phase 1` runner settles it: in `M1`, `M2`, and `M3` alike the critic runs whenever the writer has left an `analysis.py` (`run_phase1_m03.py`, comment "Equalized critic trigger across M1, M2, and M3"). `M3` alone still executes the analysis before the first critique. This item was read from the runner's code on `2026-12-21`, without opening any `Phase 1` outcome; the decision was not in the public record before.
+
 ### Amendment `v2.4` (2026-12-21, DRAFT, EXPLORATORY ONLY — Writer-Timeout Sensitivity; no frozen card, endpoint, arm, seed, contrast, or budget changes)
-**STATUS: DRAFT, NOT YET APPROVED BY THE OWNER. WRITTEN WHILE `Phase 1` WAS REPORTED AS RUNNING.** The writer had read the `Phase 0` report and run records and the `Phase 1` runner and analysis code, but no `Phase 1` outcome. The approval entry must state whether the approver had seen any `Phase 1` outcome; if so, the item 5 reading rule is post hoc. (`v2.3` is on the unmerged branch `_temp_attack_defence`.)
+**STATUS: DRAFT, NOT YET APPROVED BY THE OWNER. WRITTEN WHILE `Phase 1` WAS REPORTED AS RUNNING.** The writer had read the `Phase 0` report and run records and the `Phase 1` runner and analysis code, but no `Phase 1` outcome. The approval entry must state whether the approver had seen any `Phase 1` outcome; if so, the item 5 reading rule is post hoc.
 
 1. **Question.** How much of any `M3 − M0` difference depends on runs whose first writer call hit its time limit? After a timeout, `M1`, `M2`, and `M3` go on to further model calls whenever an `analysis.py` exists; `M0` has none. In `Phase 0`, `M1` and `M2` went on only when a receipt existed; in `Phase 1`, `M3` alone also runs the script before its first critique. The primary analysis counts those later passes, and that stays the practical estimand. This analysis asks what remains without them.
 2. **Definitions.** Timeout status comes from `trial_meta.json`, ratings from the adjudication file. A cell is *timed out* if `writer_usage.error` of its recorded writer call starts with `TIMEOUT_`; a rerun cell is judged on the recorded attempt. Its limit is the runner's `TASK_TIMEOUT_S` for that dataset. The endpoint is the primary one: `L3 == PASS` and `min(R1, R2) == 1`.
@@ -485,13 +492,14 @@ On `2026-12-21` the project owner (HN) was asked "Do you sign OCMA-P3 amendment 
 4. **Always report, by arm and dataset:** cells timed out, and timed-out cells that met the endpoint, split into *no revision call* (`revision_events` empty, so the interrupted writer's own script passed) and *revised* (at least one revision call, whether or not it changed the script). Give the model time and cost of each.
 5. **Reading rule, fixed now.** `0.15` is the `v2.1` minimum meaningful effect.
 
-   | Primary mean `M3 − M0` | S1 mean `M3 − M0` | Reading |
-   |---|---|---|
-   | `>= 0.15` | `>= 0.15` | the difference does not rest on passes made after a timeout; unequal timeout rates between arms can still produce it |
-   | `>= 0.15` | `< 0.15` | the difference falls below `0.15` without passes from timed-out cells; claim no advantage of that size for criticism or ontology outside timed-out cells, and report from item 4 how many of those passes were revised |
-   | `< 0.15` | any | S1 cannot rescue the primary result |
+   | Primary mean `M3 − M0` | S1 mean | S2 mean | Reading |
+   |---|---|---|---|
+   | `>= 0.15` | `>= 0.15` | `>= 0.15` | the difference does not rest on passes made after a writer failure; unequal failure rates between arms can still produce it |
+   | `>= 0.15` | `>= 0.15` | `< 0.15` | the difference falls below `0.15` without passes from cells whose writer call failed for any reason; claim no advantage of that size for criticism or ontology outside those cells, and report how many of those passes were revised |
+   | `>= 0.15` | `< 0.15` | any | the difference falls below `0.15` without passes from timed-out cells; claim no advantage of that size for criticism or ontology outside timed-out cells, and report how many of those passes were revised |
+   | `< 0.15` | any | any | S1 and S2 cannot rescue the primary result |
 
-   Every view keeps all cells in the denominator, so an arm's timed-out failures still count against it. If the primary mean is `>= 0.15` and either S1 or S2 gives a mean below `0.15`, the second row applies and both means are reported. If fewer than six datasets are complete, give `n` and apply no row. The rows compare point estimates (with six datasets, one cell moves a mean by `0.056`), and none is confirmatory. The frozen `M3 − M0` test is reported unchanged whatever they show.
+   If fewer than six datasets are complete, give `n` and apply no row. Every view keeps all cells in the denominator, so an arm's failed cells still count against it. Report all three means. The rows compare point estimates (with six datasets, one cell moves a mean by `0.056`), and none is confirmatory. The frozen `M3 − M0` test is reported unchanged whatever they show.
 6. **Check on `Phase 0` (quarantined, descriptive, 3 datasets).**
 
    | View | `M0` | `M1` | `M2` | `M3` | Mean `M3 − M0` |

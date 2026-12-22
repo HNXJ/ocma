@@ -59,12 +59,14 @@ def paired_cluster_contrast(
     d_wall = (a_wall[idx] - b_wall[idx]).mean(axis=1)
 
     # Aggregate pass/$ ratio = (mean pass_A / mean usd_A) / (mean pass_B / mean usd_B)
-    e_a = a_pass[idx].mean(axis=1) / np.maximum(a_usd[idx].mean(axis=1), 1e-12)
-    e_b = b_pass[idx].mean(axis=1) / np.maximum(b_usd[idx].mean(axis=1), 1e-12)
-    e_ratio = e_a / np.maximum(e_b, 1e-12)
-
-    obs_e_a = a_pass.mean() / max(a_usd.mean(), 1e-12)
-    obs_e_b = b_pass.mean() / max(b_usd.mean(), 1e-12)
+    if not np.concatenate([a_usd, b_usd]).min() > 0:  # also true of NaN
+        raise ValueError("pass/$ needs a positive cost in every cluster of both arms")
+    e_a = a_pass[idx].mean(axis=1) / a_usd[idx].mean(axis=1)
+    e_b = b_pass[idx].mean(axis=1) / b_usd[idx].mean(axis=1)
+    # Undefined, and reported as None, where arm B passes nothing
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio_ci = np.percentile(e_a / e_b, [2.5, 97.5])
+        obs_ratio = (a_pass.mean() / a_usd.mean()) / (b_pass.mean() / b_usd.mean())
     return {
         "n_clusters": n_clusters,
         "delta_pass_rate": float(a_pass.mean() - b_pass.mean()),
@@ -73,9 +75,14 @@ def paired_cluster_contrast(
         "delta_usd_per_trial_ci95": [float(np.percentile(d_usd, 2.5)), float(np.percentile(d_usd, 97.5))],
         "delta_wall_s_per_trial": float(a_wall.mean() - b_wall.mean()),
         "delta_wall_s_per_trial_ci95": [float(np.percentile(d_wall, 2.5)), float(np.percentile(d_wall, 97.5))],
-        "e_agg_ratio": float(obs_e_a / max(obs_e_b, 1e-12)),
-        "e_agg_ratio_ci95": [float(np.percentile(e_ratio, 2.5)), float(np.percentile(e_ratio, 97.5))],
+        "e_agg_ratio": float(obs_ratio) if np.isfinite(obs_ratio) else None,
+        "e_agg_ratio_ci95": [float(q) if np.isfinite(q) else None for q in ratio_ci],
     }
+
+
+def _check_passes(name: str, counted: int, expected: int) -> None:
+    if counted != expected:
+        raise ValueError(f"{name}: {counted} passes in the receipts, {expected} in the summary")
 
 
 def compute_all(root: Path = ROOT) -> dict[str, object]:
@@ -102,13 +109,13 @@ def compute_all(root: Path = ROOT) -> dict[str, object]:
             if r["arm"] == arm:
                 strict_pass = int(bool(r["l1_l2_pass"]) and not bool(r["budget_exhausted"]))
                 by_task[r["task_id"]].append(
-                    (strict_pass, float(r.get("cost_usd", 0.0)), float(r.get("wall_s", 0.0)))
+                    (strict_pass, float(r["cost_usd"]), float(r["wall_s"]))
                 )
         ocma1_by_arm[arm] = by_task
         k_sum = sum(x[0] for v in by_task.values() for x in v)
         n_sum = sum(len(v) for v in by_task.values())
         expected_k = ocma1_summary[arm]["passes"]
-        assert k_sum == expected_k, f"OCMA-1 {arm}: {k_sum} != {expected_k}"
+        _check_passes(f"OCMA-1 {arm}", k_sum, expected_k)
         cluster_means = [sum(x[0] for x in v) / len(v) for v in by_task.values()]
         w_lo, w_hi = wilson_ci(k_sum, n_sum)
         c_lo, c_hi = cluster_bootstrap_ci(cluster_means, rng)
@@ -146,13 +153,13 @@ def compute_all(root: Path = ROOT) -> dict[str, object]:
             if r["arm"] == arm:
                 strict_pass = int(bool(r["l1_l2_pass"]) and not bool(r["budget_exhausted"]))
                 by_task[r["task_id"]].append(
-                    (strict_pass, float(r.get("cost_usd", 0.0)), float(r.get("wall_s", 0.0)))
+                    (strict_pass, float(r["cost_usd"]), float(r["wall_s"]))
                 )
         b6_by_arm[arm] = by_task
         k_sum = sum(x[0] for v in by_task.values() for x in v)
         n_sum = sum(len(v) for v in by_task.values())
         expected_k = b6_summary[arm]["strict_passes"]
-        assert k_sum == expected_k, f"B6 {arm}: {k_sum} != {expected_k}"
+        _check_passes(f"B6 {arm}", k_sum, expected_k)
         cluster_means = [sum(x[0] for x in v) / len(v) for v in by_task.values()]
         w_lo, w_hi = wilson_ci(k_sum, n_sum)
         c_lo, c_hi = cluster_bootstrap_ci(cluster_means, rng)
@@ -187,13 +194,13 @@ def compute_all(root: Path = ROOT) -> dict[str, object]:
         for r in expc_rows:
             if r["arm"] == arm:
                 by_task[r["task_id"]].append(
-                    (int(bool(r["final_hidden_pass"])), float(r.get("total_cost_usd", r.get("cost_usd", 0.0))), float(r.get("wall_s", 0.0)))
+                    (int(bool(r["final_hidden_pass"])), float(r["cost_usd"]), float(r["wall_s"]))
                 )
         expc_by_arm[arm] = by_task
         k_sum = sum(x[0] for v in by_task.values() for x in v)
         n_sum = sum(len(v) for v in by_task.values())
         expected_k = expc_expected[arm]
-        assert k_sum == expected_k, f"Exp C {arm}: {k_sum} != {expected_k}"
+        _check_passes(f"Exp C {arm}", k_sum, expected_k)
         cluster_means = [sum(x[0] for x in v) / len(v) for v in by_task.values()]
         w_lo, w_hi = wilson_ci(k_sum, n_sum)
         c_lo, c_hi = cluster_bootstrap_ci(cluster_means, rng)
@@ -217,7 +224,7 @@ def compute_all(root: Path = ROOT) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--output", type=Path, required=True, help=f"the archived result is {DEFAULT_OUT.name}")
     args = parser.parse_args()
     out = compute_all(ROOT)
     args.output.parent.mkdir(parents=True, exist_ok=True)

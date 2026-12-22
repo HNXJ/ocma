@@ -4,6 +4,8 @@
 
 Canonical machine-readable provenance: [phase0_deterministic_summary.json](phase0_deterministic_summary.json).
 
+> **Update (`2026-12-21`):** `Phase 0` `M0–M3` qualification is complete and `Gate 6` returned `ACCEPT`: [PHASE0_M03_QUALIFICATION_REPORT.md](PHASE0_M03_QUALIFICATION_REPORT.md). The text below is the record as of `2026-12-20`.
+
 ---
 
 ## 1. Phase 0 Gate Readiness (`Phase 1` Held)

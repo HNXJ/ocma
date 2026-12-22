@@ -10,17 +10,26 @@ import numpy as np
 from scipy.signal import welch
 import jnwb
 
-OLD_TO_NEW_OFFSET_S = 3.566102131079461  # DANDI 000253 sub-649323 probe-1 clock offset
+SESSION, PROBE = "sub-649323_ses-1232959154", "probe-1"  # DANDI 000253
+OLD_TO_NEW_OFFSET_S = 3.566102131079461  # clock offset of that session and probe only
 
 
 def validate_session(lfp_nwb: Path, ogen_nwb: Path) -> dict[str, object]:
-    """Compute VISpm grating-aligned ERPs and evaluate legacy vs Option A CSD and vflip2."""
+    """Compute VISpm grating-aligned ERPs and evaluate legacy vs Option A CSD and vflip2.
+
+    Array-valued fields of the CSD results are left out of the report.
+    """
+    for path, needed in ((lfp_nwb, f"{SESSION}_{PROBE}_"), (ogen_nwb, f"{SESSION}_")):
+        if not path.name.startswith(needed):
+            raise ValueError(f"{path.name} does not start with {needed!r}; the clock offset would be wrong")
     with h5py.File(ogen_nwb, "r") as f_og:
         ig = f_og["intervals/init_grating_presentations"]
         st = ig["start_time"][:]
         ori = ig["orientation"][:]
         valid = np.isfinite(ori)
         onsets_s = np.sort(st[valid])[:500]
+    if not len(onsets_s):
+        raise ValueError("no grating onset with a finite orientation")
 
     with h5py.File(lfp_nwb, "r") as f_lfp:
         g = f_lfp["acquisition/probe_1_lfp/probe_1_lfp_data"]
@@ -56,6 +65,8 @@ def validate_session(lfp_nwb: Path, ogen_nwb: Path) -> dict[str, object]:
             ep = data_uv[c - pre_n : c + post_n + 1, :].T
             bl = ep[:, times_ms < 0.0].mean(axis=1, keepdims=True)
             epochs.append(ep - bl)
+    if not epochs:
+        raise ValueError("no onset has a full epoch inside the LFP recording")
     epochs_arr = np.stack(epochs, axis=0)
     erp = epochs_arr.mean(axis=0)
 
@@ -85,7 +96,7 @@ def validate_session(lfp_nwb: Path, ogen_nwb: Path) -> dict[str, object]:
 
     return {
         "jnwb_version": jnwb.__version__,
-        "session": "sub-649323_ses-1232959154_probe-1",
+        "session": f"{SESSION}_{PROBE}",
         "n_vispm_channels": len(order),
         "pitch_um": 40.0,
         "ordered_locs": ordered_locs,
@@ -120,10 +131,8 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path(__file__).resolve().parents[1]
-        / "evidence"
-        / "ocma1_cross_project"
-        / "openscope_jnwb_validation_2026-12-09.json",
+        required=True,
+        help="the archived result is evidence/ocma1_cross_project/openscope_jnwb_validation_2026-12-09.json",
     )
     args = parser.parse_args()
     result = validate_session(args.lfp_nwb, args.ogen_nwb)
