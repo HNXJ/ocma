@@ -28,4 +28,4 @@ CI: none; push gate = local suite + independent review.
 
 ## Next action
 
-- Let `OCMA-P3` `Phase 1` finish and lock; report the preregistered `M3 − M0` contrast, then the exploratory attack audit (Amendment `v2.3`).
+- Let `OCMA-P3` `Phase 1` finish and lock; report the preregistered `M3 − M0` contrast, then the writer-timeout sensitivity (Amendment `v2.4`) and the attack audit (Amendment `v2.3`), both exploratory.
