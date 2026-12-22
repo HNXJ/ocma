@@ -13,4 +13,4 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Agent-eligible
 
-- task-repro-check Verify G-5 clean-clone reproducibility on the first naturally eligible todo item with a command-form closing check; no artificial task. A fresh agent starts from a clean clone, discovers and claims the item without guidance, runs its closing command, records the result, and closes the item only if its conditions pass. Closes when: an independent checker re-runs that closing command at the recorded SHA and confirms the result and repository state. Blocked by: none.
+None.

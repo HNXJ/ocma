@@ -19,6 +19,6 @@ Rules:
    is needed (factors 17-21), use the reference row's own description and the repo's source records; if neither
    says, use null.
 5. A departure the repo documents (a "departs from" note, a failed criterion) scores -0.6, and so does a scored result
-   that fails the paper's claim (factor 12). A mechanism the core refuses (factor 8) or a lane refused or withdrawn
-   (factor 14) scores -1.0. Papers are never called "failed" in prose; record the score only.
+   that fails the paper's claim (factor 12). A mechanism the core refuses, or a lane refused or withdrawn, scores -1.0.
+   Papers are never called "failed" in prose; record the score only.
 6. Edit nothing. Run no simulations. Report only through the structured output.

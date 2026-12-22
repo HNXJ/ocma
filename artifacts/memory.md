@@ -23,3 +23,7 @@ Verified lessons the code and git do not show. This project only.
   `tools/ontology_graph.py` that made one layout faster made another about 400 times slower, and the next attempt covered only
   some layouts. Evidence: `evidence/ocma_review/mathcode_review_2026-12-21.json` (`introduced_by_repairs`). Repair: compare old and
   new on several input shapes, the ones that were fast before included, and have a non-writer try others. Scope: every repair here.
+- Trigger: a proposal put to the owner for a ruling. Cause: it was written from the place where the fault was reported, so the first
+  `J24.2` draft changed the glossary and left rule 5 of the prompt saying the opposite, and the first `P-5` draft covered one of the two
+  modes of `method/council.js`. Evidence: `f2a860f` against `b559e74` (2026-12-22, found by the reviewer). Repair: before asking, search
+  for every file and mode that states or uses the rule, and list each one in the proposal. Scope: every ruling asked of the owner.
