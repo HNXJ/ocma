@@ -52,6 +52,12 @@ def test_sound_record_passes_and_is_summarized():
     assert s["closed"] is True
 
 
+def test_a_reviewer_may_rule_on_an_attack_they_had_no_part_in():
+    """HN's ruling of 2026-12-22 (P-10): what bars a ruler is their part in that attack, not having attacked elsewhere."""
+    assert _record()["attacks"][0]["by"] == "r1"
+    assert _broken(lambda r: r["attacks"][1]["ruling"].update(by="r1")) == []
+
+
 @pytest.mark.parametrize("change, expected", [
     (lambda r: r["attacks"][0].update(rule=""), "names no rule"),
     (lambda r: r["attacks"][0].update(locator=""), "names no locator"),

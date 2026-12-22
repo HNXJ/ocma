@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from summarize import action, groups  # noqa: E402
-from validate import KEYS, ROOT, cite_ok, clean_scores, no_root, read_records, repo_head  # noqa: E402
+from validate import KEYS, ROOT, bare_paper_ok, cite_ok, clean_scores, no_root, read_records, repo_head  # noqa: E402
 
 GROUPS = {"H1": KEYS[0:8], "H2": KEYS[8:16], "H3": KEYS[16:24]}
 
@@ -29,11 +29,11 @@ GROUPS = {"H1": KEYS[0:8], "H2": KEYS[8:16], "H3": KEYS[16:24]}
 def load(path, keep=None):
     """{line: {key: value or None}} with uncited non-zero scores set to None and scale enforced; also dropped count.
     keep: optional set of lines; other rows are skipped before validation."""
-    out, dropped = {}, 0
+    out, dropped, bare_ok = {}, 0, bare_paper_ok(path)
     for p in read_records(path):
         if keep is not None and p["line"] not in keep:
             continue
-        clean, d = clean_scores(p["scores"], p.get("evidence", {}), cite_fn=cite_ok)
+        clean, d = clean_scores(p["scores"], p.get("evidence", {}), cite_fn=cite_ok, bare_ok=bare_ok)
         out[p["line"]] = clean
         dropped += d
     return out, dropped

@@ -29,7 +29,8 @@ names where the evidence lives.
 
 Every non-zero score cites at least one locator that a script can check (a `path:line` relative to the
 repository root, a dataset id, a receipt path). The case's validator rejects a score whose locator does not
-resolve. Factors about the unit's source document may cite the source instead; the glossary lists them.
+resolve. Factors about the unit's source document may cite the source instead, but must cite something; the glossary
+lists them.
 
 ## Council and agreement
 
@@ -113,8 +114,9 @@ follows from where $r$ comes from:
    its reason; a preference costs nothing.
 2. **Defence.** The author, or an agent defending the work, answers every attack: *concede* and repair, or *rebut* with
    evidence. An unanswered attack is conceded. Narrowing a claim to escape an attack is a concession and is recorded as one.
-3. **Ruling.** Someone who neither wrote, attacked, nor defended settles each rebutted attack from the evidence: `upheld`,
-   `dismissed`, or `open`. Open attacks go to the human, not to a vote.
+3. **Ruling.** Someone with no part in it (not the work's author, nor whoever made or defended that attack) settles each
+   rebutted attack from the evidence: `upheld`, `dismissed`, or `open`. Having attacked elsewhere in the work bars nobody.
+   Open attacks go to the human, not to a vote.
 4. **Re-check.** A repair is new work. It counts only after someone other than the author has checked it.
 5. **Score.** Each reviewer scores the work 0–100 when attacking it, blind, with a reason for every point lost. A score
    changed after the rulings is reported beside the first and decides nothing ([review_rubric.md](review_rubric.md)).
@@ -136,7 +138,7 @@ without a re-check of repairs (an exploratory cut on coupled tasks favoured two 
 wrong is costly, not on routine work.
 
 [review.js](review.js) runs one such review, and `tools/review_record.py` checks its record: an attack must name a rule and a
-locator, nobody rules on their own attack or defence, no score given after the rulings charges a dismissed attack, and no repair counts
+locator, nobody rules on their own work, attack, or defence, no score given after the rulings charges a dismissed attack, and no repair counts
 without a re-check. The checker tests the record's form, not whether a ruling is right.
 
 ## Critique properties (no permanent roles or compulsory formations)

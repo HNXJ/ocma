@@ -57,11 +57,42 @@ def test_only_the_values_of_the_scale_are_scores():
     assert not any(validate.valid_score(v) for v in (0.37, 0.5, -0.2, 2, True, "1", float("nan")))
 
 
-def test_a_paper_factor_without_any_evidence_is_said_not_counted(tmp_path, capsys):
-    rec = {**NULLS, "scores": {**NULLS["scores"], "Named target": 1, "Cheap run": 1}, "evidence": {"Cheap run": "Sec. 2"}}
-    assert validate.main([_write(tmp_path, "r.json", {"papers": [rec]})]) == 0
+@pytest.mark.parametrize("factor", sorted(validate.PAPER_OK))
+@pytest.mark.parametrize("text, problems", [(None, 1), (" ", 1), ("Sec. 2", 0)])
+def test_a_new_council_gives_evidence_for_a_paper_factor(tmp_path, capsys, factor, text, problems):
+    """HN's ruling of 2026-12-22 (P-8): the paper may be the evidence, nothing may not."""
+    import agreement
+    import summarize
+    f = _write(tmp_path, "rA.json", {"papers": [{**NULLS, "scores": {**NULLS["scores"], factor: 1}, "evidence": {factor: text}}]})
+    assert validate.main([f]) == problems
     got = capsys.readouterr()
-    assert "0 problems" in got.out and "1 score" in got.err
+    assert (f"{factor!r}=1 without any evidence" in got.out) == bool(problems) and not got.err
+    scores, nulled = agreement.load(f)
+    assert (scores[3][factor], nulled) == ((None, 1) if problems else (1, 0))
+    assert summarize.main([f]) == 0
+    assert f"uncited scores set null: {problems}" in capsys.readouterr().out
+
+
+def test_only_the_two_archived_files_keep_their_bare_paper_scores(tmp_path, capsys):
+    import agreement
+    council = pathlib.Path(__file__).resolve().parents[1] / "council"
+    files = [f for f in council.rglob("r?*.json") if f.name.startswith(("rA", "rB", "rC", "rG"))]
+    assert len(files) >= 19
+    assert sorted(str(f.relative_to(council)) for f in files if validate.bare_paper_ok(f)) == ["full/rA.json", "full/rB.json"]
+    for name, bare in (("rA.json", 3), ("rB.json", 4)):
+        f = council / "full" / name
+        validate.main([str(f)])
+        got = capsys.readouterr()
+        assert f"{bare} score(s)" in got.err and "without any evidence" not in got.out
+        kept = agreement.load(f)[0]
+        data = json.loads(f.read_text(encoding="utf-8"))
+        assert all(kept[p["line"]][k] == p["scores"][k] for p in data["papers"] for k in validate.PAPER_OK)
+        edited = tmp_path / name
+        edited.write_bytes(f.read_bytes().replace(b"\n", b"\r\n"))  # a checkout with other line ends is the same file
+        assert validate.bare_paper_ok(edited)
+        edited.write_bytes(f.read_bytes() + b"\n")
+        validate.main([str(edited)])
+        assert capsys.readouterr().out.count("without any evidence") == bare
 
 
 def test_a_cited_file_needs_no_extension(tmp_path, monkeypatch):

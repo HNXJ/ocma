@@ -4,11 +4,12 @@ Usage: python cases/jaxfne/tools/validate.py <council.json> [...]
 Citations resolve against $OCMA_REPO, which must name the rated repository.
 Each file holds {"papers": [{"line": int, "scores": {key: float|null}, "evidence": {key: str}}]}, each line once.
 Checks: all 24 keys, values on the 7-point scale (null included), every non-zero score has evidence naming at least one
-`path:line` whose file exists and has that line (factors 17-21 may cite the paper instead; how many of them give no
-evidence at all is said on stderr and not counted as a problem).
+`path:line` whose file exists and has that line (factors 17-21 may cite the paper instead, but must cite something; the
+two archived files that predate this rule are exempt, and their bare scores are counted on stderr).
 Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input or no $OCMA_REPO.
 """
 import functools
+import hashlib
 import json
 import os
 import posixpath
@@ -42,6 +43,10 @@ KEYS = [
     "Scorer exists", "Publishable", "Core-check fit",
 ]
 PAPER_OK = {"Named target", "Estimand from core", "Criterion from paper", "Oracle available", "Cheap run"}
+# sha256 of council/full/rA.json and rB.json, archived with 3 and 4 paper factors scored on no evidence. HN ruled
+# (2026-12-22) that these stand and that every other council file must give some.
+ARCHIVED = {"424c9a2a0bd78eb7261d545ac9da7ebbcdd2de0de8675aa2d8347ce3328c5d9d",
+            "a70b5fcfb537773ffbc642b54388c9cbc375845d8fa352ee6220f7232f2f3409"}
 SCALE = (-1, -0.6, 0, 0.2, 0.6, 1)
 CITE = re.compile(r"([A-Za-z0-9_./\-]+):(\d{1,18})(?!\d)")
 
@@ -113,7 +118,21 @@ def read_records(path):
     return records
 
 
-def clean_scores(scores, evidence, cite_fn=None):
+def bare_paper_ok(path):
+    """Whether this council file may score factors 17-21 on no evidence: only the archived ones, whatever their line ends."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() in ARCHIVED
+
+
+def unsupported(k, v, text, cite_fn, bare_ok=False):
+    """What a valid score lacks to stand on its evidence `text`, None if nothing."""
+    if not v:  # null and 0 need no evidence
+        return None
+    if k not in PAPER_OK:
+        return None if cite_fn(text) else "an existing path:line"
+    return None if bare_ok or (text or "").strip() else "any evidence"
+
+
+def clean_scores(scores, evidence, cite_fn=None, bare_ok=False):
     fn = cite_ok if cite_fn is None else cite_fn
     clean, dropped = {}, 0
     for k in KEYS:
@@ -122,7 +141,7 @@ def clean_scores(scores, evidence, cite_fn=None):
         v = scores[k]
         if not valid_score(v):
             raise ValueError(f"{k!r} out of scale: {v!r}")
-        if v is not None and v != 0 and k not in PAPER_OK and not fn(evidence.get(k)):
+        if unsupported(k, v, evidence.get(k), fn, bare_ok):
             v, dropped = None, dropped + 1
         clean[k] = v
     return clean, dropped
@@ -149,7 +168,7 @@ def main(paths):
     problems, papers, bare = [], 0, 0
     for f in paths:
         try:
-            records = read_records(f)
+            records, bare_ok = read_records(f), bare_paper_ok(f)
         except (OSError, ValueError) as e:
             print(f"unreadable {f}: {e}")
             return 2
@@ -157,7 +176,7 @@ def main(paths):
             papers += 1
             tag = f"{Path(f).name} L{p['line']}"
             s, ev = p["scores"], p.get("evidence", {})
-            bare += sum(1 for k in PAPER_OK if s.get(k) and not (ev.get(k) or "").strip())
+            bare += bare_ok and sum(1 for k in PAPER_OK if s.get(k) and not (ev.get(k) or "").strip())
             for k in KEYS:
                 if k not in s:
                     problems.append(f"{tag}: missing key {k!r}")
@@ -167,15 +186,15 @@ def main(paths):
                     continue
                 if not valid_score(v):
                     problems.append(f"{tag}: {k!r} out of scale: {v!r}")
-                elif v != 0 and k not in PAPER_OK and not cite_ok(ev.get(k)):
-                    problems.append(f"{tag}: {k!r}={v} without an existing path:line")
+                elif lack := unsupported(k, v, ev.get(k), cite_ok, bare_ok):
+                    problems.append(f"{tag}: {k!r}={v} without {lack}")
             for k in s:
                 if k not in KEYS:
                     problems.append(f"{tag}: unknown key {k!r}")
     for line in problems:
         print(line)
     if bare:
-        print(f"{bare} score(s) on factors 17-21 give no evidence at all, not even the paper", file=sys.stderr)
+        print(f"{bare} score(s) on factors 17-21 give no evidence at all; archived, so not counted", file=sys.stderr)
     print(f"repo: {ROOT} (HEAD {repo_head(ROOT)})")
     print(f"validated {papers} paper records in {len(paths)} files: {len(problems)} problems")
     return 1 if problems else 0

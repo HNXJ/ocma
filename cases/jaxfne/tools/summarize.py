@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-from validate import KEYS, ROOT, clean_scores, no_root, read_records, repo_head
+from validate import KEYS, ROOT, bare_paper_ok, clean_scores, no_root, read_records, repo_head
 
 
 def mean(xs):
@@ -52,8 +52,9 @@ def main(paths):
     by_paper, nulled = {}, 0
     for f in paths:
         try:
-            for p in read_records(f):
-                clean, dropped = clean_scores(p["scores"], p.get("evidence", {}))
+            records, bare_ok = read_records(f), bare_paper_ok(f)
+            for p in records:
+                clean, dropped = clean_scores(p["scores"], p.get("evidence", {}), bare_ok=bare_ok)
                 by_paper.setdefault(p["line"], []).append((Path(f).name, clean))
                 nulled += dropped
         except (OSError, ValueError) as e:
