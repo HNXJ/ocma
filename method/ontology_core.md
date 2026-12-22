@@ -136,7 +136,7 @@ without a re-check of repairs (an exploratory cut on coupled tasks favoured two 
 wrong is costly, not on routine work.
 
 [review.js](review.js) runs one such review, and `tools/review_record.py` checks its record: an attack must name a rule and a
-locator, nobody rules on their own attack or defence, no score charges a dismissed attack, and no repair counts
+locator, nobody rules on their own attack or defence, no score given after the rulings charges a dismissed attack, and no repair counts
 without a re-check. The checker tests the record's form, not whether a ruling is right.
 
 ## Critique properties (no permanent roles or compulsory formations)
