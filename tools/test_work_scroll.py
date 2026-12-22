@@ -196,14 +196,15 @@ def test_optional_handoff_and_numeric_costs_validation(tmp_path) -> None:
 @pytest.mark.parametrize("text", [
     "file=/home/user/x.csv", "see:/mnt/f/data", "file:///home/user/x", "C:/Users/user/x", "/root/secrets",
     "/Volumes/drive/x", "git@github.com:HNXJ/ocma-private.git",
-    "gcc -I/home/user/x a.c", "../../../home/user/x.py", "see ../mnt/d/x",
+    "gcc -I/home/user/x a.c", "gcc -isystem/home/user/x a.c", "../../../home/user/x.py", "see ../mnt/d/x", "../../media/user/drive/x",
 ])
 def test_private_paths_are_rejected_wherever_they_stand(text: str) -> None:
     raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", visibility="public", outcome="completed",
                evidence_refs=["docs/x.md"], feedback=text)
     with pytest.raises(ValueError, match="leaks private"):
         validate_scroll(WorkScroll.from_dict(raw))
-    for fine in ("https://example.org/home/x and docs/home/y.md", "docs-a/home/x.md"):
+    for fine in ("https://example.org/home/x and docs/home/y.md", "docs-a/home/x.md", "./media/fig1.png", "../media/fig1.png",
+                 "./home/index.md", "../home/index.md", "![f](../media/f.png)"):
         validate_scroll(WorkScroll.from_dict({**raw, "feedback": fine}))
 
 
@@ -248,3 +249,17 @@ def test_a_path_in_a_single_failure_string_does_not_pass_the_privacy_check() -> 
     raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", visibility="public", outcome="failed", evidence_refs=[])
     with pytest.raises(ValueError, match="failures"):
         WorkScroll.from_dict({**raw, "failures": "/home/someone/secret.csv"})
+
+
+@pytest.mark.parametrize("trace", [{}, {"outcome": None}])
+def test_a_trace_without_an_outcome_gives_a_valid_scroll_that_says_unknown(trace) -> None:
+    scroll = adapt_jaxfne_trace_to_scroll({"campaign": "t", "rc_sha": "b2", **trace}, source_ref="docs/x.md")
+    validate_scroll(scroll)
+    assert scroll.outcome == "unknown"
+
+
+@pytest.mark.parametrize("line", ["5", "null", '"x"', "[]"])
+def test_a_line_that_is_not_an_object_is_refused(tmp_path, line) -> None:
+    (tmp_path / "s.jsonl").write_text(line + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="object"):
+        load_scrolls(tmp_path / "s.jsonl")

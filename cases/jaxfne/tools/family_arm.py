@@ -5,7 +5,8 @@ Usage: python cases/jaxfne/tools/family_arm.py --ref rA.json rB.json rC.json --a
 Citations resolve against $OCMA_REPO (validate.py). Uncited non-zero scores are set null (agreement.py load).
 Each set gets alpha per group H1-H3 and its shuffled 95th percentile, with the rng seeded fresh per set, so the
 reference set reproduces agreement.py's round-1 values. Also the mean |difference| per rater pair over units both
-scored; n/a where one is undefined. Exit 0, 2 on missing input or when $OCMA_REPO does not name the rated repository.
+scored; n/a where one is undefined. Exit 0, 2 on missing or unreadable input, when no row is selected, or when $OCMA_REPO
+does not name the rated repository.
 """
 import argparse
 import json
@@ -60,9 +61,16 @@ def main():
         if not Path(f).exists():
             print(f"missing {f}")
             return 2
-    keep = set(json.loads(Path(a.lines).read_text(encoding="utf-8")))
-    report = {"seed": a.seed, "draws": a.draws,
-              "ref": score_set(a.ref, keep, a.draws, a.seed), "arm": score_set(a.arm, keep, a.draws, a.seed)}
+    try:
+        keep = set(json.loads(Path(a.lines).read_text(encoding="utf-8")))
+        report = {"seed": a.seed, "draws": a.draws,
+                  "ref": score_set(a.ref, keep, a.draws, a.seed), "arm": score_set(a.arm, keep, a.draws, a.seed)}
+    except (OSError, ValueError, TypeError) as e:
+        print(f"unreadable: {e}")
+        return 2
+    if not report["ref"]["papers"] or not report["arm"]["papers"]:
+        print("no row selected")
+        return 2
     for g in GROUPS:
         r, m = report["ref"][g], report["arm"][g]
         report.setdefault("delta", {})[g] = None if r["alpha"] is None or m["alpha"] is None else m["alpha"] - r["alpha"]

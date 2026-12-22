@@ -3,7 +3,8 @@
 Usage: python cases/jaxfne/tools/split_council.py <workflow output> <out dir>
 Reads raters that return {"papers": [...]}; a method/council.js result holds "units" and goes to collect_round.py.
 Writes <out dir>/r<k>.json (round 1) and r<k>.rev.json (feedback round), k = A, B, C, ...
-Exit 0 written with no gaps, 1 written although a batch or rater is null, 2 unreadable input, with nothing written.
+Exit 0 written with no gaps, 1 written although a batch, a rater or a rater's second round is missing, 2 unreadable input,
+with nothing written.
 """
 import json
 import sys
@@ -19,18 +20,23 @@ def main(src, out):
         return 2
     data = data.get("result", data) if isinstance(data, dict) else None
     full = isinstance(data, dict) and isinstance(data.get("batches"), list)
-    batches = data["batches"] if full else [data]
-    if not full and (not isinstance(data, dict) or not isinstance(data.get("first"), list)):
-        print("no 'first' list")
+    batches = data["batches"] if full else [data if isinstance(data, dict) else {}]
+    if not batches or not all(b is None or (isinstance(b, dict) and isinstance(b.get("first"), list)
+                                            and isinstance(b.get("second", []), list)) for b in batches):
+        print("no batch, or one without a 'first' list and a 'second' list")
         return 2
     files, gaps = {}, 0
     for b in batches:  # each rater's papers across the batches, one record list per round
-        if not b:
+        if b is None:
             print("a batch is null")
             gaps += 1
             continue
-        for tag, key in (("", "first"), (".rev", "second")):
-            for i, rater in enumerate(b.get(key) or []):
+        first, second = b["first"], b.get("second", [])
+        if len(first) != len(second):
+            print(f"{len(first)} raters in the first round, {len(second)} in the second")
+            gaps += 1
+        for tag, key, raters in (("", "first", first), (".rev", "second", second)):
+            for i, rater in enumerate(raters):
                 if rater is None:
                     print(f"{key}[{i}] is null" if not full else f"batch {b.get('lines')} {key}[{i}] is null")
                     gaps += 1

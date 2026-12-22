@@ -19,8 +19,10 @@ _OPTIONAL_TEXT = ("formation", "timestamp_utc", "feedback", "source_record")
 
 # These err toward refusing: "section A:/B" is taken for a drive path.
 _PRIVATE_PATTERNS = (
-    # not inside a longer path ("docs/home/x"), but after "../" or a compiler flag ("-I/home/x")
-    re.compile(r"(?:(?<!\w)|(?<![\w-])-\w)/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
+    # not inside a longer path ("docs/home/x", "./media/x"), but also right after a compiler flag ("-I/home/x")
+    re.compile(r"(?:(?<![\w.])|(?<![\w./-])--?[A-Za-z]\w*)/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
+    # "../" up to a root and down into it ("../../home/user/"); "../home/index.md" and "../media/x.png" stay in the repository
+    re.compile(r"\.\./(?:home|Users|mnt|media|root|Volumes)/[^/\s]+/", re.IGNORECASE),
     re.compile(r"\b[A-Za-z]:[\\/]"),
     re.compile(r"\bhnxj/(?:jynx|jarness|ocma-private)\b", re.IGNORECASE),
 )
@@ -83,6 +85,8 @@ class WorkScroll:
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> WorkScroll:
         """Deserialize a WorkScroll from a JSON mapping; a missing or mistyped field is refused, never filled in."""
+        if not isinstance(raw, Mapping):
+            raise ValueError(f"a WorkScroll must be a JSON object, not {raw!r}")
         failures = raw.get("failures")
         scroll = cls(
             **{k: raw.get(k) for k in (*_REQUIRED, *_OPTIONAL_TEXT, "costs", "owner_interventions", "handoff")},
@@ -232,7 +236,7 @@ def adapt_jaxfne_trace_to_scroll(
         objective=objective,
         baseline_rev=baseline_rev,
         result_rev=result_rev,
-        outcome=trace.get("outcome", "unknown"),
+        outcome=trace.get("outcome") or "unknown",
         evidence_refs=refs,
         visibility=visibility,
         formation=trace.get("formation"),

@@ -61,11 +61,12 @@ def _index_tasks(tasks: Sequence[HorizonTask]) -> dict[str, HorizonTask]:
 
 def _is_affordable(estimated_cost: float, budget_remaining: float | None) -> bool:
     """No budget means no limit; a spent budget pays for nothing, not even a free task."""
-    if budget_remaining is None:
-        return True
-    if math.isnan(budget_remaining):
+    return budget_remaining is None or (budget_remaining > 0 and estimated_cost <= budget_remaining)
+
+
+def _check_budget(budget_remaining: float | None) -> None:
+    if budget_remaining is not None and math.isnan(budget_remaining):
         raise ValueError("budget_remaining is NaN")
-    return budget_remaining > 0 and estimated_cost <= budget_remaining
 
 
 def reachable_horizon(
@@ -77,6 +78,7 @@ def reachable_horizon(
 
     Each task's cost is held against the whole remaining budget on its own, not cumulatively.
     """
+    _check_budget(budget_remaining)
     by_id = _index_tasks(tasks)
     reachable: dict[str, bool] = {}
     for tid, task in by_id.items():
@@ -95,6 +97,7 @@ def next_ready_task(
     budget_remaining: float | None = None,
 ) -> tuple[str, HorizonTask | None]:
     """Select the next immediately executable task and return (state, task_or_none)."""
+    _check_budget(budget_remaining)
     by_id = _index_tasks(tasks)
     if all(task.status == "done" for task in tasks):
         return ("COMPLETE", None)

@@ -54,7 +54,7 @@ def _resolve_repo_locator(locator: str, repo_root: Path, files: _FileFacts) -> N
     body = locator[len("repo:") :]
     if ":" in body:
         rel_path, line_str = body.rsplit(":", 1)
-        if not re.fullmatch(r"[0-9]+", line_str) or int(line_str) < 1:
+        if not re.fullmatch(r"(?=0*[1-9])[0-9]{1,18}", line_str):
             raise OntologyGraphError(f"Invalid line number in locator {locator!r}")
         line_no = int(line_str)
     else:
@@ -91,12 +91,16 @@ def _validate_str_list(val: Any, context: str) -> None:
         raise OntologyGraphError(f"{context} must be a list of non-empty strings")
 
 
-def _validate_paths(val: Any, context: str) -> None:
-    """Paths are relative to the repository root and literal: any other form would never match a changed path."""
+def _validate_paths(val: Any, context: str, refuse: str = "\\") -> None:
+    """Paths are relative to the repository root; one in any other form, or with a character in `refuse`, may never match."""
     _validate_str_list(val, context)
     for path in val:
-        if not path.strip() or path.startswith(("/", "repo:")) or re.search(r"[*?\\]|(^|/)\.\.(/|$)", path):
+        outside = path.startswith(("/", "repo:")) or posixpath.normpath(path).split("/")[0] == ".."
+        if not path.strip() or outside or any(c in path for c in refuse):
             raise OntologyGraphError(f"{context}: {path!r} is not a literal path inside the repository")
+
+
+_NO_GLOB = "\\*?"  # a watched path is compared literally, while a changed file may well have such a name
 
 
 def _collect_unique_ids(items: list[dict[str, Any]], kind: str) -> set[str]:
@@ -164,7 +168,7 @@ def _validate_sha256_map(val: Any, repo_root: Path, context: str, files: _FileFa
         raise OntologyGraphError(f"{context} must be a non-empty dict[str, 64-hex sha256]")
     root_resolved = repo_root.resolve()
     for rel_path, expected in val.items():
-        if not isinstance(rel_path, str) or not rel_path:
+        if not isinstance(rel_path, str) or not rel_path or "\0" in rel_path:
             raise OntologyGraphError(f"{context} key must be a non-empty relative path")
         if not isinstance(expected, str) or not _SHA256_RE.match(expected):
             raise OntologyGraphError(f"{context}[{rel_path!r}] must be lowercase 64-hex sha256")
@@ -187,7 +191,7 @@ def _validate_indirect_dependencies(val: Any, context: str) -> None:
         if not isinstance(dep.get("version"), str) or not dep["version"]:
             raise OntologyGraphError(f"{context}[{idx}] missing non-empty 'version'")
         if "watched_paths" in dep:
-            _validate_paths(dep["watched_paths"], f"{context}[{idx}].watched_paths")
+            _validate_paths(dep["watched_paths"], f"{context}[{idx}].watched_paths", _NO_GLOB)
 
 
 def _indirect_dependency_is_stale(
@@ -219,6 +223,8 @@ def _indirect_dependency_is_stale(
 def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | None = None) -> None:
     """Validate entities, typed relations, required attributes, acyclicity, and repo locators."""
     files = _FileFacts() if files is None else files
+    if not isinstance(graph, dict):
+        raise OntologyGraphError(f"a graph must be an object, got {type(graph).__name__}")
     for key in ("propositions", "evidence", "artifacts", "relations"):
         if key not in graph:
             raise OntologyGraphError(f"Missing top-level key: {key!r}")
@@ -237,7 +243,7 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
                 prop["required_tolerance"], f"proposition {prop['id']!r}.required_tolerance"
             )
         if "watched_paths" in prop:
-            _validate_paths(prop["watched_paths"], f"proposition {prop['id']!r}.watched_paths")
+            _validate_paths(prop["watched_paths"], f"proposition {prop['id']!r}.watched_paths", _NO_GLOB)
         if "required_units" in prop:
             _validate_unit_map(prop["required_units"], f"proposition {prop['id']!r}.required_units")
         if "indirect_dependencies" in prop:
@@ -348,16 +354,18 @@ def _evidence_in_force(
     """Return the nearest version with evidence, and all evidence on the same watched code as `version`.
 
     A change that touches no watched path leaves the code the evidence is about, so support and contradiction carry over
-    it alike, however many such changes lie between.
+    it alike, however many such changes lie between. The walk ends at the oldest version that has evidence.
     """
     same = {version: None}  # an ordered set, nearest first
     watched, curr = prop.get("watched_paths") or [], version
-    while watched and curr in version_changes:
+    sought = {r["version"] for r in edges} - {version}
+    while watched and sought and curr in version_changes:
         entry = version_changes[curr]
         curr = entry["base_version"]
         if curr in same or any(_paths_overlap(ch, wp) for ch in entry["changed_paths"] for wp in watched):
             break
         same[curr] = None
+        sought.discard(curr)
     in_force = [r for r in edges if r["version"] in same]
     dated = {r["version"] for r in in_force}
     return next((v for v in same if v in dated), version), in_force

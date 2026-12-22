@@ -68,6 +68,7 @@ def test_a_cited_file_needs_no_extension(tmp_path, monkeypatch):
     (tmp_path / "LICENSE").write_text("one\n", encoding="utf-8")
     monkeypatch.setattr(validate, "ROOT", tmp_path)
     assert validate.cite_ok("LICENSE:1") and not validate.cite_ok("LICENSE:2") and not validate.cite_ok("LICENCE:1")
+    assert not validate.cite_ok("LICENSE:" + "1" * 5000)
 
 
 def test_a_cited_file_is_read_once(tmp_path, monkeypatch):
@@ -104,6 +105,11 @@ def _rater(key="papers", line=3):
     ({"batches": [None, {"first": [_rater()], "second": [_rater()]}]}, 1),
     ({"batches": [{"first": [_rater(), None], "second": [_rater(), _rater()]}]}, 1),
     ({"first": [_rater(), None], "second": []}, 1),
+    ({"first": [_rater()]}, 1),
+    ({"batches": [{"first": [_rater()]}]}, 1),
+    ({"batches": []}, 2),
+    ({"batches": ["x"]}, 2),
+    ({"first": [_rater()], "second": 5}, 2),
     ({"batches": [{"first": [_rater("units")], "second": []}]}, 2),
     ({"first": [_rater("units")], "second": []}, 2),
     ({"result": "text"}, 2),

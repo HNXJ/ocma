@@ -118,6 +118,17 @@ def test_family_arm_prints_an_undefined_alpha(tmp_path, monkeypatch, capsys):
     assert "arm n/a" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("papers, lines", [
+    ("{", LINES[:1]), ([{**_paper(LINES[0], 1), "evidence": ["README.md:1"]}], LINES[:1]), ([1], LINES[:1]), ([{"scores": {}}], LINES[:1]),
+    ([_paper(LINES[0], 1)] * 2, LINES[:1]), ([_paper(LINES[0], 0.37)], LINES[:1]), ([_paper(LINES[0], 1)], 5), ([_paper(LINES[0], 1)], [])])
+def test_family_arm_exits_2_on_input_that_cannot_be_read(tmp_path, monkeypatch, papers, lines):
+    import family_arm
+    f = str(_council(tmp_path, papers, ["rA.json"]) / "rA.json")
+    (tmp_path / "lines.json").write_text(json.dumps(lines), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["family_arm.py", "--ref", f, f, "--arm", f, f, "--lines", str(tmp_path / "lines.json"), "--draws", "2"])
+    assert family_arm.main() == 2
+
+
 def test_a_selection_that_matches_no_row_exits_2(tmp_path, monkeypatch):
     (tmp_path / "lines.json").write_text(json.dumps([str(LINES[0])]), encoding="utf-8")
     assert _main(monkeypatch, tmp_path, _council(tmp_path, [_paper(LINES[0], 1)]), "--lines", str(tmp_path / "lines.json")) == 2

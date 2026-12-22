@@ -16,7 +16,7 @@ export const meta = {
 const TRACKS = ['science', 'literature', 'mathcode']
 const KINDS = ['definition', 'rule', 'logic', 'objective']
 const { ocma, repo, work, track, objective, author } = args
-for (const k of ['ocma', 'repo', 'work', 'objective', 'author']) if (!args[k]) throw new Error(`args.${k} is required`)
+for (const k of ['ocma', 'repo', 'work', 'objective', 'author']) if (typeof args[k] !== 'string' || !args[k].trim()) throw new Error(`args.${k} must be a non-empty string`)
 if (!TRACKS.includes(track)) throw new Error(`args.track must be one of ${TRACKS.join(', ')}`)
 if (!Array.isArray(args.rules) || !args.rules.length) throw new Error('args.rules must be a list naming at least one rule source')
 const panel = args.reviewers ?? 3

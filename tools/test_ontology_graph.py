@@ -587,7 +587,27 @@ def test_a_watched_path_that_can_never_match_is_refused(path):
     for prop in ({"watched_paths": [path]}, {"indirect_dependencies": dep}):
         with pytest.raises(OntologyGraphError, match="watched_paths"):
             validate_graph(_claim(**prop), ROOT)
-    validate_graph(_claim(watched_paths=["src", "src/", "./src/[id].js", ".", "a..b"]), ROOT)
+    validate_graph(_claim(watched_paths=["src", "src/", "./src/[id].js", ".", "a..b", "a/../src"]), ROOT)
+
+
+def test_paths_that_name_the_same_file_or_an_odd_one_still_match():
+    graph = _claim(watched_paths=["a/../src"])
+    graph["version_changes"] = {"v2": {"base_version": "v1", "changed_paths": ["src/what?.py", "src/*.py"]}}
+    validate_graph(graph, ROOT)
+    assert evaluate_statuses(_qualify(graph), {"P": "v2"}) == {"P": "STALE_VERSION"}
+
+
+def test_the_versions_before_the_oldest_evidence_are_not_walked(monkeypatch):
+    """Every proposition would otherwise compare its paths with every change ever made."""
+    from tools import ontology_graph
+    graph = _qualify(_claim(watched_paths=["src"]))
+    for r in graph["relations"]:
+        r["version"] = "v8"
+    graph["version_changes"] = {f"v{i}": {"base_version": f"v{i - 1}", "changed_paths": ["docs/x"]} for i in range(1, 10)}
+    compared, real = [], ontology_graph._paths_overlap
+    monkeypatch.setattr(ontology_graph, "_paths_overlap", lambda c, w: (compared.append(c), real(c, w))[1])
+    assert evaluate_statuses(graph, {"P": "v9"}) == {"P": "VERIFIED"}
+    assert len(compared) == 1
 
 
 def test_only_a_comparable_measurement_can_break_a_tolerance():
@@ -655,6 +675,9 @@ def test_a_pinned_repo_without_a_current_version_is_refused():
     {"evidence": [{"id": "E", "locators": ["repo:README.md:\u00b2"]}]},
     {"evidence": [{"id": "E", "locators": ["repo:README.md:99999"]}]},
     {"evidence": [{"id": "E", "locators": ["repo:README\x00.md"]}]},
+    {"evidence": [{"id": "E", "locators": ["repo:README.md:" + "9" * 5000]}]},
+    {"evidence": [{"id": "E", "locators": ["repo:README.md:" + "0" * 5000 + "1"]}]},
+    {"evidence": [{"id": "E", "locators": ["repo:README.md:1"], "sha256": {"a\x00b": "0" * 64}}]},
     {"relations": [{"type": "DependsOn", "source": "P", "target": ["P"]}]},
     {"relations": [{"type": "Supports", "source": "E", "target": "P", "assumptions": "a", "method": "m", "version": 1}]},
     {"current_versions": ["v1"]},
@@ -670,6 +693,13 @@ def test_a_malformed_graph_raises_the_documented_error(change):
         evaluate_report({**_claim(), **change}, ROOT)
 
 
+@pytest.mark.parametrize("graph", [5, None, "propositions", [], [{}]])
+def test_a_graph_that_is_not_an_object_raises_the_documented_error(graph):
+    for judge in (evaluate_report, validate_graph):
+        with pytest.raises(OntologyGraphError, match="object"):
+            judge(graph, ROOT)
+
+
 def test_a_locator_line_is_counted_in_newlines(tmp_path):
     (tmp_path / "f.txt").write_text("one\x0cstill one\u2028and still one\n", encoding="utf-8")
     graph = {**_claim(), "evidence": [{"id": "E", "locators": ["repo:f.txt:2"]}], "artifacts": []}
@@ -677,7 +707,7 @@ def test_a_locator_line_is_counted_in_newlines(tmp_path):
         validate_graph(graph, tmp_path)
 
 
-@pytest.mark.parametrize("text, code", [("{not json", 2), ("[]", 1), ("{}", 1)])
+@pytest.mark.parametrize("text, code", [("{not json", 2), ("[]", 1), ("{}", 1), ("5", 1), ("null", 1)])
 def test_the_command_reports_an_unusable_file_in_one_line(tmp_path, monkeypatch, capsys, text, code):
     from tools import ontology_graph
     f = tmp_path / "g.json"

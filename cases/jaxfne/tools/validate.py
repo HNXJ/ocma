@@ -43,7 +43,7 @@ KEYS = [
 ]
 PAPER_OK = {"Named target", "Estimand from core", "Criterion from paper", "Oracle available", "Cheap run"}
 SCALE = (-1, -0.6, 0, 0.2, 0.6, 1)
-CITE = re.compile(r"([A-Za-z0-9_./\-]+):(\d+)")
+CITE = re.compile(r"([A-Za-z0-9_./\-]+):(\d{1,18})(?!\d)")
 
 
 def no_root():

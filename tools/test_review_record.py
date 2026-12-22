@@ -219,7 +219,7 @@ const parallel = (fns) => Promise.all(fns.map(f => f()));
 const F = Object.getPrototypeOf(async function () {}).constructor;
 const args = { ocma: '/o', repo: '/r', work: 'a.py@1', track: 'science', objective: 'recover a known rate', author: 'writer', rules: ['method/ontology_core.md'], reviewers: 2 };
 Object.assign(args, { badtrack: { track: 'poetry' }, badrules: { rules: 'a.md' }, nopanel: { reviewers: -1 },
-  zeropanel: { reviewers: 0 }, badname: { author: ' R1' } }[scenario]);
+  zeropanel: { reviewers: 0 }, badname: { author: ' R1' }, numbername: { author: 5 } }[scenario]);
 new F('args', 'log', 'parallel', 'agent', body)(args, () => {}, parallel, agent)
   .then(record => console.log(JSON.stringify({ record, calls })), e => console.log(JSON.stringify({ error: e.message, calls })));
 """
@@ -269,6 +269,7 @@ def test_review_script_refuses_what_the_checker_refuses_and_no_more(run_js):
 
 @pytest.mark.parametrize("scenario, message", [
     ("lost", "r2"), ("badtrack", "track"), ("stubborn", "no ruling"), ("badrules", "args.rules must"),
-    ("nopanel", "args.reviewers"), ("zeropanel", "args.reviewers"), ("badname", "args.author")])
+    ("nopanel", "args.reviewers"), ("zeropanel", "args.reviewers"), ("badname", "args.author"),
+    ("numbername", "args.author")])
 def test_review_script_fails_closed(run_js, scenario, message):
     assert message in run_js("review.js", STUB, scenario)["error"]

@@ -113,9 +113,11 @@ def test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget(decide
 def test_a_budget_may_be_unlimited_but_not_unknown() -> None:
     task = HorizonTask(task_id="t", title="Valid cost", estimated_cost=1.0)
     assert next_ready_task([task], budget_remaining=float("inf")) == ("CONTINUE", task)
+    blocked = HorizonTask(task_id="t", title="Blocked", owner_blocked=True)
     for decide in (next_ready_task, reachable_horizon):
-        with pytest.raises(ValueError, match="budget_remaining"):
-            decide([task], budget_remaining=float("nan"))
+        for tasks in ([task], [blocked], []):
+            with pytest.raises(ValueError, match="budget_remaining"):
+                decide(tasks, budget_remaining=float("nan"))
 
 
 def test_admission_cannot_bring_in_a_task_that_skipped_its_gate() -> None:
