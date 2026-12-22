@@ -506,3 +506,19 @@ def test_v22b_frozen_holdout_disjoint_and_420s_dry_run(tmp_path: Path) -> None:
             allow_shared_adjudicator_family=True,
             authorize_paid=False,
         )
+
+
+def test_a_repeated_key_or_a_second_row_for_a_packet_is_never_settled_by_the_last_one() -> None:
+    raw = '{"packet_id": "CAL2-01", "pass": 0, "pass": 1, "defect_class": "NONE", "reason": "two verdicts"}'
+    res = parse_strict_adjudication_output(raw, "CAL2-01")
+    assert (res["status"], res["pass"], res["raw_output"]) == ("INVALID_TEST", None, raw)
+    assert "repeated key 'pass'" in res["invalid_reason"]
+    nested = '{"packet_id": "CAL2-01", "pass": 1, "defect_class": "NONE", "reason": "r", "extra": {"a": 1, "a": 2}}'
+    assert parse_strict_adjudication_output(nested, "CAL2-01")["status"] == "INVALID_TEST"
+
+    packets = [{"packet_id": "CAL2-01", "gt_pass": 1, "defect_class": "NONE"}]
+    row = {"packet_id": "CAL2-01", "status": "VALID", "pass": 1}
+    with pytest.raises(ValueError, match="CAL2-01"):
+        score_gate4_v2_run(packets, [row, row | {"pass": 0}], [row])
+    with pytest.raises(ValueError, match="CAL2-01"):
+        score_gate4_v2_run(packets, [row], [row, row])
