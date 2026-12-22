@@ -3,6 +3,9 @@
 Prevents budget overruns across retries, non-JSON preambles, process crashes /
 server restarts, and concurrent workers by enforcing reservation-before-dispatch
 against an fsync-persisted JSONL ledger serialized via POSIX flock.
+
+A channel with a cap needs a declared amount for every call; 0 declares a free one. The first successful open marks the
+lock file beside the ledger; from then on a deleted ledger is refused, not started afresh. An empty ledger is always refused.
 """
 
 from __future__ import annotations
@@ -89,8 +92,15 @@ class ExpenditureGuard:
         self.run_id = run_id or f"run-{uuid.uuid4().hex[:12]}"
 
         self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._exclusive_lock():
-            if not self.ledger_path.exists() or self.ledger_path.stat().st_size == 0:
+        with self._exclusive_lock() as lock_fd:
+            started = os.fstat(lock_fd).st_size > 0
+            exists = self.ledger_path.exists()
+            if (exists and self.ledger_path.stat().st_size == 0) or (started and not exists):
+                raise LedgerIntegrityError(
+                    f"{self.ledger_path} is empty or missing although a run may have used it, so what was spent is unknown: "
+                    "restore it, or give a new run a new path"
+                )
+            if not exists:
                 self._append_locked(
                     {
                         "type": "init",
@@ -125,14 +135,17 @@ class ExpenditureGuard:
                         f"Ledger monetary_overage_cap_usd mismatch: locked {state['monetary_overage_cap_usd']}, "
                         f"requested {self.monetary_overage_cap_usd}"
                     )
+            if not started:
+                os.write(lock_fd, b"ledger started\n")
+                os.fsync(lock_fd)
 
     @contextlib.contextmanager
-    def _exclusive_lock(self) -> Iterator[None]:
+    def _exclusive_lock(self) -> Iterator[int]:
         self.lock_path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o600)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX)
-            yield
+            yield fd
         finally:
             try:
                 fcntl.flock(fd, fcntl.LOCK_UN)
@@ -293,13 +306,22 @@ class ExpenditureGuard:
         units: float = 1.0,
         kind: str = "primary",
         metadata: dict[str, Any] | None = None,
-        reserved_credits: float = 0.0,
-        reserved_overage_usd: float = 0.0,
+        reserved_credits: float | None = None,
+        reserved_overage_usd: float | None = None,
     ) -> str:
-        """Atomically reserve units BEFORE dispatching an external call."""
+        """Atomically reserve units BEFORE dispatching an external call.
+
+        ValueError when a channel has a cap and the call does not declare what it may use of it.
+        """
+        for cap, amount, name in ((self.credit_cap, reserved_credits, "reserved_credits"),
+                                  (self.monetary_overage_cap_usd, reserved_overage_usd, "reserved_overage_usd")):
+            if cap is not None and amount is None:
+                raise ValueError(f"{name} must be declared for {call_key!r}: this ledger caps that channel (0 for a free call)")
         req_units = _validate_positive_finite(units, "units")
-        req_credits = _validate_nonneg_finite(reserved_credits, "reserved_credits")
-        req_overage = _validate_nonneg_finite(reserved_overage_usd, "reserved_overage_usd")
+        req_credits = _validate_nonneg_finite(0.0 if reserved_credits is None else reserved_credits, "reserved_credits")
+        req_overage = _validate_nonneg_finite(
+            0.0 if reserved_overage_usd is None else reserved_overage_usd, "reserved_overage_usd"
+        )
         if not isinstance(call_key, str) or not call_key.strip():
             raise ValueError("call_key must be a non-empty string")
         with self._exclusive_lock():
@@ -474,8 +496,8 @@ class ExpenditureGuard:
         units: float = 1.0,
         kind: str = "primary",
         metadata: dict[str, Any] | None = None,
-        reserved_credits: float = 0.0,
-        reserved_overage_usd: float = 0.0,
+        reserved_credits: float | None = None,
+        reserved_overage_usd: float | None = None,
     ) -> Iterator[dict[str, Any]]:
         """Reserve before yielding; auto-settle fail-closed if body exits without settling."""
         rid = self.reserve(

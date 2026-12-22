@@ -280,3 +280,53 @@ def test_three_channel_fail_closed_reconcile_cap_exceeded_and_reopen_mismatch(tm
         ExpenditureGuard(ledger, authorized_cap=10, unit="requests", credit_cap=99.0, monetary_overage_cap_usd=1.0)
 
 
+@pytest.mark.parametrize("caps, declared, missing", [
+    ({"credit_cap": 5.0}, {}, "reserved_credits"),
+    ({"monetary_overage_cap_usd": 0.0}, {}, "reserved_overage_usd"),
+    ({"credit_cap": 5.0, "monetary_overage_cap_usd": 1.0}, {"reserved_credits": 1.0}, "reserved_overage_usd"),
+])
+def test_a_call_that_declares_nothing_on_a_capped_channel_is_refused(tmp_path: Path, caps, declared, missing) -> None:
+    guard = ExpenditureGuard(tmp_path / "undeclared.jsonl", authorized_cap=50, unit="requests", **caps)
+    with pytest.raises(ValueError, match=missing):
+        guard.reserve("C1", units=1, **declared)
+    with pytest.raises(ValueError, match=missing), guard.guard_call("C1", units=1, **declared):
+        pytest.fail("the call was dispatched")
+    assert guard.summary()["total_reserved_events"] == 0
+    free = {"reserved_credits": 0.0, "reserved_overage_usd": 0.0}
+    guard.settle(guard.reserve("C2", units=1, **free), billed_units=1)  # a declared 0 is a free call
+
+
+def test_a_channel_without_a_cap_needs_no_declaration(tmp_path: Path) -> None:
+    guard = ExpenditureGuard(tmp_path / "uncapped.jsonl", authorized_cap=2, unit="requests")
+    guard.settle(guard.reserve("C1", units=1), billed_units=1)
+    assert guard.summary()["credits_billed"] == guard.summary()["overage_usd_billed"] == 0.0
+
+
+@pytest.mark.parametrize("lose", [lambda p: p.write_text(""), lambda p: p.unlink()], ids=["emptied", "deleted"])
+def test_a_lost_ledger_does_not_reopen_with_a_full_budget(tmp_path: Path, lose) -> None:
+    ledger = tmp_path / "lost.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=1, unit="credits")
+    guard.settle(guard.reserve("C1", units=1), billed_units=1)
+    lose(ledger)
+    for _ in range(2):
+        with pytest.raises(LedgerIntegrityError, match="empty or missing"):
+            ExpenditureGuard(ledger, authorized_cap=1, unit="credits")
+
+
+def test_a_ledger_from_before_the_mark_opens_and_is_then_protected(tmp_path: Path) -> None:
+    ledger = tmp_path / "older.jsonl"
+    guard = ExpenditureGuard(ledger, authorized_cap=1, unit="credits")
+    guard.settle(guard.reserve("C1", units=1), billed_units=1)
+    guard.lock_path.write_text("")  # what the older version left
+    assert ExpenditureGuard(ledger, authorized_cap=1, unit="credits").summary()["remaining_available"] == 0.0
+    ledger.unlink()
+    with pytest.raises(LedgerIntegrityError, match="empty or missing"):
+        ExpenditureGuard(ledger, authorized_cap=1, unit="credits")
+
+
+def test_guards_opened_at_once_share_one_new_ledger(tmp_path: Path) -> None:
+    ledger = tmp_path / "race.jsonl"
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        guards = list(ex.map(lambda _: ExpenditureGuard(ledger, authorized_cap=5, unit="credits"), range(32)))
+    assert len(guards) == 32
+    assert ledger.read_text().count('"type":"init"') == 1

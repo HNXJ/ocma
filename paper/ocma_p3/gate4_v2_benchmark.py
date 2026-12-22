@@ -1421,6 +1421,15 @@ def clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> tuple[float, floa
     return (round(lo, 4), round(hi, 4))
 
 
+def _object_without_repeats(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"repeated key {key!r}")
+        obj[key] = value
+    return obj
+
+
 def parse_strict_adjudication_output(raw_text: str, expected_packet_id: str) -> dict[str, Any]:
     """Strict JSON-only parser; preserves raw output verbatim and marks any violation INVALID_TEST."""
     if not isinstance(raw_text, str) or not raw_text.strip():
@@ -1452,7 +1461,7 @@ def parse_strict_adjudication_output(raw_text: str, expected_packet_id: str) -> 
             "raw_output": raw_text,
         }
     try:
-        obj = json.loads(stripped)
+        obj = json.loads(stripped, object_pairs_hook=_object_without_repeats)
     except Exception as exc:
         return {
             "status": "INVALID_TEST",
@@ -1532,6 +1541,10 @@ def score_gate4_v2_run(
     """Score Gate 4 v2.0 keeping every INVALID_TEST / malformed output in the exact denominators."""
     r1_by_id = {r["packet_id"]: r for r in r1_rows}
     r2_by_id = {r["packet_id"]: r for r in r2_rows}
+    for name, rows, by_id in (("R1", r1_rows, r1_by_id), ("R2", r2_rows, r2_by_id)):
+        if len(rows) != len(by_id):
+            ids = [r["packet_id"] for r in rows]
+            raise ValueError(f"{name} has more than one row for {sorted({i for i in ids if ids.count(i) > 1})}")
     n_pos = sum(1 for p in packets if p["gt_pass"] == 1)
     n_neg = sum(1 for p in packets if p["gt_pass"] == 0)
 
