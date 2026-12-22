@@ -125,6 +125,23 @@ MALFORMED = [
     (("runner", "groups", "H1"), 5, "runner.groups"),
     (("runner", "groups", "H1"), [1], "runner.groups"),
     (("runner", "paper_ok"), None, "runner.paper_ok"),
+    (("agreement", "feedback_spread"), None, "agreement.feedback_spread"),
+    (("agreement", "feedback_spread"), float("nan"), "agreement.feedback_spread"),
+    (("ontology", "version"), None, "ontology.version"),
+    (("round", "effort"), None, "round.effort"),
+    (("round", "model"), "claude-", "round model"),
+    (("round", "model"), "claude-latest", "round model"),
+    (("round", "model"), "claude-instant-1.2", "round model"),
+    (("modes", "rate"), None, "modes.rate"),
+    (("modes", "work"), None, "modes.work"),
+    (("modes", "work", "peer_scorers"), None, "modes.work.peer_scorers"),
+    (("modes", "work", "peer_scorers"), 17, "modes.work.peer_scorers"),
+    (("case",), "", "case"),
+    (("case",), "../..", "case"),
+    (("case",), "/tmp", "case"),
+    (("case",), "a\0b", "case"),
+    (("ontology", "core"), "/etc/hostname", "ontology.core"),
+    (("prompt",), "/etc/hostname", "prompt"),
 ]
 
 
@@ -137,6 +154,10 @@ def test_malformed_field_is_a_finding_not_an_exception(tmp_path, path, value, fi
 def test_top_level_not_an_object_is_a_finding(tmp_path):
     res = _run(tmp_path, 5)
     assert any("object" in x for x in res), res
+
+
+def test_a_number_too_large_for_a_float_is_still_compared(tmp_path):
+    assert _run(tmp_path, _set(_base(), ("agreement", "shuffles"), 10**400)) == []
 
 
 def test_huge_group_range_is_rejected_without_being_built():

@@ -30,7 +30,7 @@ $$\pi^* = \arg\max_{\pi} \mathbb{E}_{\pi}[\Delta V - \lambda C - \mu I]$$
 subject to hard constraints:
 - No task outside $\mathcal{A}_t$ is executed (owner-reserved actions remain deferred).
 - No mandatory verification or independent review gate is bypassed.
-- Dependency cycles are invalid and rejected.
+- A graph whose state cannot be told is rejected, not reported as blocked or exhausted: a dependency cycle, an unknown dependency or status, a `done` task whose mandatory gate did not pass, or a cost or budget that is not a number.
 
 ## 4. Six-Step Horizon Construction
 

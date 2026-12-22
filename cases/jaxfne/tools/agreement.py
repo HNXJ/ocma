@@ -8,7 +8,8 @@ to null before anything is computed (counted in the output). Alpha: interval met
 raters as coders, missing = null. Baseline: each rater's paper labels permuted independently (factor kept),
 `--draws` times; reported as the 95th percentile. Consensus: per factor the median of the valid feedback-round
 scores; groups and action as in glossary.md (J24.1) via summarize.py.
-Exit 0, 2 on missing input.
+An alpha is null, printed n/a, where no pair of scores differs or none can be compared.
+Exit 0, 2 on missing or unreadable input or when $OCMA_REPO does not name the rated repository; 2 writes nothing.
 """
 import argparse
 import json
@@ -20,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from summarize import action, groups  # noqa: E402
-from validate import KEYS, PAPER_OK, ROOT, cite_ok, clean_scores, repo_head  # noqa: E402
+from validate import KEYS, ROOT, cite_ok, clean_scores, no_root, read_records, repo_head  # noqa: E402
 
 GROUPS = {"H1": KEYS[0:8], "H2": KEYS[8:16], "H3": KEYS[16:24]}
 
@@ -29,7 +30,7 @@ def load(path, keep=None):
     """{line: {key: value or None}} with uncited non-zero scores set to None and scale enforced; also dropped count.
     keep: optional set of lines; other rows are skipped before validation."""
     out, dropped = {}, 0
-    for p in json.loads(Path(path).read_text(encoding="utf-8"))["papers"]:
+    for p in read_records(path):
         if keep is not None and p["line"] not in keep:
             continue
         clean, d = clean_scores(p["scores"], p.get("evidence", {}), cite_fn=cite_ok)
@@ -50,8 +51,13 @@ def alpha(matrix):
         return 2 * (len(xs) * sum(x * x for x in xs) - sum(xs) ** 2)
     do = sum(pairsq(u) / (len(u) - 1) for u in units) / n
     vals = [v for u in units for v in u]
-    de = pairsq(vals) / (n * (n - 1))
-    return None if de == 0 else 1 - do / de
+    if min(vals) == max(vals):  # nothing to disagree about; pairsq need not cancel to exactly 0 here
+        return None
+    return 1 - do / (pairsq(vals) / (n * (n - 1)))
+
+
+def show(x, spec=".3f"):
+    return "n/a" if x is None else format(x, spec)
 
 
 def group_alpha(raters, lines, keys, perm=None):
@@ -75,17 +81,28 @@ def main():
     ap.add_argument("--lines")
     a = ap.parse_args()
     d, out = Path(a.dir), Path(a.out)
-    keep = set(json.loads(Path(a.lines).read_text(encoding="utf-8"))) if a.lines else None
     rounds = {"round1": sorted(d.glob("r?.json")), "feedback": sorted(d.glob("r?.rev.json"))}
     if not rounds["round1"] or not rounds["feedback"]:
         print("missing r?.json or r?.rev.json")
         return 2
+    inv = {r["line"]: r for r in json.loads((HERE.parent / "data" / "inventory.json").read_text(encoding="utf-8"))}
+    try:
+        keep = set(json.loads(Path(a.lines).read_text(encoding="utf-8"))) if a.lines else None
+        read = {name: [load(f, keep) for f in files] for name, files in rounds.items()}
+    except (OSError, ValueError, TypeError) as e:
+        print(f"unreadable: {e}")
+        return 2
+    for name, loads in read.items():
+        lines = set().union(*(scores for scores, _ in loads))
+        if not lines or not lines <= inv.keys():
+            print(f"{name}: no row selected" if not lines else f"{name}: not in the inventory: {sorted(lines - inv.keys())}")
+            return 2
     rng = random.Random(a.seed)
     print(f"repo: {ROOT} (HEAD {repo_head(ROOT)})")
     report = {"seed": a.seed, "draws": a.draws, "rounds": {}}
     loaded = {}
     for name, files in rounds.items():
-        raters, dropped = zip(*(load(f, keep) for f in files))
+        raters, dropped = zip(*read[name])
         loaded[name] = raters
         lines = sorted(set().union(*raters))
         res = {"raters": [f.name for f in files], "papers": len(lines), "uncited_set_null": sum(dropped)}
@@ -101,13 +118,12 @@ def main():
             p95 = null[int(0.95 * (len(null) - 1))] if null else None
             res[g] = {"alpha": obs, "shuffle_p95": p95, "shuffle_mean": statistics.fmean(null) if null else None,
                       "above_p95": obs is not None and p95 is not None and obs > p95}
-            print(f"{name:8s} {g}: alpha {obs:.3f}  shuffle p95 {p95:.3f}  mean {res[g]['shuffle_mean']:.3f}")
+            print(f"{name:8s} {g}: alpha {show(obs)}  shuffle p95 {show(p95)}  mean {show(res[g]['shuffle_mean'])}")
         print(f"{name:8s} uncited scores set null: {sum(dropped)}")
         report["rounds"][name] = res
     out.mkdir(parents=True, exist_ok=True)
     (out / "agreement.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
 
-    inv = {r["line"]: r for r in json.loads((HERE.parent / "data" / "inventory.json").read_text(encoding="utf-8"))}
     raters = loaded["feedback"]
     cons = []
     for line in sorted(set().union(*raters)):
@@ -129,4 +145,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(no_root() or main())

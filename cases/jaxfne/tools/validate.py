@@ -1,14 +1,15 @@
 """OCMA stage D: validate council outputs against the J24 glossary and the repository.
 
 Usage: python cases/jaxfne/tools/validate.py <council.json> [...]
-Citations resolve against $OCMA_REPO (set $OCMA_REPO).
-Each file holds {"papers": [{"line": int, "scores": {key: float|null}, "evidence": {key: str}}]}.
-Checks: all 24 keys, values in [-1, 1] or null, every non-zero score has evidence naming at least one
-`path:line` whose file exists and has that line (factors 17-21 may cite the paper instead).
-Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input.
+Citations resolve against $OCMA_REPO, which must name the rated repository.
+Each file holds {"papers": [{"line": int, "scores": {key: float|null}, "evidence": {key: str}}]}, each line once.
+Checks: all 24 keys, values on the 7-point scale (null included), every non-zero score has evidence naming at least one
+`path:line` whose file exists and has that line (factors 17-21 may cite the paper instead; how many of them give no
+evidence at all is said on stderr and not counted as a problem).
+Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input or no $OCMA_REPO.
 """
+import functools
 import json
-import math
 import os
 import posixpath
 import re
@@ -41,7 +42,17 @@ KEYS = [
     "Scorer exists", "Publishable", "Core-check fit",
 ]
 PAPER_OK = {"Named target", "Estimand from core", "Criterion from paper", "Oracle available", "Cheap run"}
-CITE = re.compile(r"([A-Za-z0-9_./\-]+\.[A-Za-z0-9]+):(\d+)")
+SCALE = (-1, -0.6, 0, 0.2, 0.6, 1)
+CITE = re.compile(r"([A-Za-z0-9_./\-]+):(\d+)")
+
+
+def no_root():
+    """2, with the reason on stderr, unless $OCMA_REPO names a folder. Another tree would null every score it does not back."""
+    repo = os.environ.get("OCMA_REPO")
+    if repo and Path(repo).is_dir():
+        return 0
+    print(f"OCMA_REPO must name the rated repository, got {repo!r}", file=sys.stderr)
+    return 2
 
 
 def repo_head(root=None):
@@ -80,15 +91,35 @@ def _exact_file(root, rel):
 
 
 def valid_score(v):
-    return (v is None or
-            (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and -1 <= v <= 1))
+    return v is None or (type(v) in (int, float) and v in SCALE)
+
+
+def read_records(path):
+    """The records of one council file. ValueError (or OSError) when their shape or a repeated id leaves nothing to judge."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    records = data.get("papers") if isinstance(data, dict) else None
+    if not isinstance(records, list) or not records:
+        raise ValueError("no non-empty 'papers' list (not a council output)")
+    seen = set()
+    for i, r in enumerate(records, 1):
+        if not isinstance(r, dict) or type(r.get("line")) is not int or not isinstance(r.get("scores"), dict):
+            raise ValueError(f"record {i} needs a valid 'line' and an object 'scores'")
+        evidence = r.get("evidence", {})
+        if not isinstance(evidence, dict) or not all(isinstance(e, (str, type(None))) for e in evidence.values()):
+            raise ValueError(f"line {r['line']}: 'evidence' must map factors to text")
+        if r["line"] in seen:
+            raise ValueError(f"line {r['line']} is scored twice")
+        seen.add(r["line"])
+    return records
 
 
 def clean_scores(scores, evidence, cite_fn=None):
     fn = cite_ok if cite_fn is None else cite_fn
     clean, dropped = {}, 0
     for k in KEYS:
-        v = scores.get(k)
+        if k not in scores:
+            raise ValueError(f"{k!r} is missing")
+        v = scores[k]
         if not valid_score(v):
             raise ValueError(f"{k!r} out of scale: {v!r}")
         if v is not None and v != 0 and k not in PAPER_OK and not fn(evidence.get(k)):
@@ -97,34 +128,36 @@ def clean_scores(scores, evidence, cite_fn=None):
     return clean, dropped
 
 
+@functools.lru_cache(maxsize=None)
+def _line_count(root, rel):
+    """Lines of the file that `rel` names under `root`, 0 if none. A council cites the same files over and over."""
+    p = _exact_file(root, rel)
+    if p is None:
+        return 0
+    try:
+        with p.open(encoding="utf-8", errors="ignore") as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
+
+
 def cite_ok(text):
-    for path, line in CITE.findall(text or ""):
-        p = _exact_file(ROOT, path)
-        if p is not None:
-            try:
-                n = sum(1 for _ in p.open(encoding="utf-8", errors="ignore"))
-            except OSError:
-                continue
-            if 1 <= int(line) <= n:
-                return True
-    return False
+    return any(1 <= int(line) <= _line_count(ROOT, path) for path, line in CITE.findall(text or ""))
 
 
 def main(paths):
-    problems, papers = [], 0
+    problems, papers, bare = [], 0, 0
     for f in paths:
         try:
-            data = json.loads(Path(f).read_text(encoding="utf-8"))
+            records = read_records(f)
         except (OSError, ValueError) as e:
             print(f"unreadable {f}: {e}")
             return 2
-        if not isinstance(data, dict) or not isinstance(data.get("papers"), list) or not data["papers"]:
-            print(f"unreadable {f}: no non-empty 'papers' list (not a council output)")
-            return 2
-        for p in data["papers"]:
+        for p in records:
             papers += 1
-            tag = f"{Path(f).name} L{p.get('line')}"
-            s, ev = p.get("scores", {}), p.get("evidence", {})
+            tag = f"{Path(f).name} L{p['line']}"
+            s, ev = p["scores"], p.get("evidence", {})
+            bare += sum(1 for k in PAPER_OK if s.get(k) and not (ev.get(k) or "").strip())
             for k in KEYS:
                 if k not in s:
                     problems.append(f"{tag}: missing key {k!r}")
@@ -141,6 +174,8 @@ def main(paths):
                     problems.append(f"{tag}: unknown key {k!r}")
     for line in problems:
         print(line)
+    if bare:
+        print(f"{bare} score(s) on factors 17-21 give no evidence at all, not even the paper", file=sys.stderr)
     print(f"repo: {ROOT} (HEAD {repo_head(ROOT)})")
     print(f"validated {papers} paper records in {len(paths)} files: {len(problems)} problems")
     return 1 if problems else 0
@@ -150,4 +185,4 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(no_root() or main(sys.argv[1:]))

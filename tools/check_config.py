@@ -6,6 +6,7 @@ Paths in the config are relative to the ocma repository root (the parent of tool
 """
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,19 @@ REQUIRED = ("id", "subject", "subject_repo", "subject_branch", "keeper", "execut
             "tooling_outside_rated_tree", "round_record")
 ROUND_MIN, ROUND_MAX = 8, 16
 MODES = ("rate", "work")
+MODEL = re.compile(r"claude-(?:haiku|sonnet|opus|fable)-[0-9]+(?:-[0-9]+)*")  # the families method/council.js can run
+
+
+def _is_count(n: object, top: object) -> bool:
+    return type(n) is int and type(top) is int and 1 <= n <= top
+
+
+def _resolves(rel: object, exists=Path.is_file) -> bool:
+    """`rel` names something inside the repository, not the repository itself or a path that leaves it."""
+    if not isinstance(rel, str) or not rel.strip() or "\0" in rel:
+        return False
+    path = (ROOT / rel).resolve()
+    return path != ROOT and path.is_relative_to(ROOT) and exists(path)
 
 
 def problems(path: Path) -> list[str]:
@@ -36,31 +50,37 @@ def problems(path: Path) -> list[str]:
         out.append(f"id {c['id']!r} must be ocma-<subject> and match the file name {path.stem!r}")
     r = c["round"]
     lo, hi = r.get("agents_min"), r.get("agents_max")
-    if not (isinstance(lo, int) and isinstance(hi, int) and ROUND_MIN <= lo <= hi <= ROUND_MAX):
+    if not (type(lo) is int and type(hi) is int and ROUND_MIN <= lo <= hi <= ROUND_MAX):
         out.append(f"round agents {lo}..{hi} outside {ROUND_MIN}..{ROUND_MAX} or min > max")
-    if not str(r.get("model", "")).startswith("claude-"):
+    if not MODEL.fullmatch(str(r.get("model"))):
         out.append(f"round model {r.get('model')!r} is not a pinned model id")
+    for block, k in (("round", "effort"), ("ontology", "version")):
+        if not isinstance(c[block].get(k), str) or not c[block][k].strip():
+            out.append(f"{block}.{k} must be a non-empty string")
     for k in ("core", "glossary"):
-        p = c["ontology"].get(k)
-        if not isinstance(p, str) or not p or not (ROOT / p).is_file():
-            out.append(f"ontology.{k} {p!r} does not resolve")
-    if not isinstance(c["case"], str) or not (ROOT / c["case"]).is_dir():
+        if not _resolves(c["ontology"].get(k)):
+            out.append(f"ontology.{k} {c['ontology'].get(k)!r} does not resolve")
+    if not _resolves(c["case"], Path.is_dir):
         out.append(f"case {c['case']!r} does not resolve")
     for k in ("prompt", "validator"):
         if c[k] is None:
             continue
         if not isinstance(c[k], str) or not c[k].split():
             out.append(f"{k} must be a non-empty string or null")
-        elif not (ROOT / c[k].split()[0]).exists():
+        elif not _resolves(c[k].split()[0], Path.exists):
             out.append(f"{k} {c[k]!r} does not resolve")
     if c["ontology"].get("frozen") and (c["prompt"] is None or c["validator"] is None):
         out.append("a frozen ontology needs a prompt and a validator")
     missing = [m for m in MODES if m not in c["modes"]]
     if missing:
         out.append(f"modes missing {missing}")
-    s = c["agreement"].get("shuffles", 0)
-    if isinstance(s, bool) or not isinstance(s, (int, float)) or not math.isfinite(s) or s < 1000:
-        out.append("agreement.shuffles below 1000 or not a number")
+    out += [f"modes.{m} must be an object" for m in MODES if not isinstance(c["modes"].get(m, {}), dict)]
+    if isinstance(c["modes"].get("work"), dict) and not _is_count(peers := c["modes"]["work"].get("peer_scorers"), hi):
+        out.append(f"modes.work.peer_scorers {peers!r} outside 1..round.agents_max")
+    for k, least in (("shuffles", 1000), ("feedback_spread", 0)):
+        v = c["agreement"].get(k)
+        if type(v) not in (int, float) or not least <= v < math.inf:
+            out.append(f"agreement.{k} below {least} or not a number")
     if c["tooling_outside_rated_tree"] is not True:
         out.append("tooling must sit outside the rated tree (case 1 method finding)")
     if "runner" in c:
@@ -92,8 +112,7 @@ def runner_problems(r: dict, agents_max) -> list[str]:
         out.append("runner.paper_ok must be a list of strings")
     elif not set(paper_ok) <= set(keys):
         out.append("runner.paper_ok names a factor outside runner.keys")
-    n = r.get("raters_per_unit")
-    if not (isinstance(n, int) and not isinstance(n, bool) and isinstance(agents_max, int) and not isinstance(agents_max, bool) and 1 <= n <= agents_max):
+    if not _is_count(n := r.get("raters_per_unit"), agents_max):
         out.append(f"runner.raters_per_unit {n!r} outside 1..round.agents_max")
     upp = r.get("units_per_packet")
     if not (isinstance(upp, int) and not isinstance(upp, bool) and upp >= 1):

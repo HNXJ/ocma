@@ -22,7 +22,7 @@ at `bd37c52a` the folder is `artifacts/etudes/meta/ocma/`).
 Reproduce the citation validation against the frozen tree, never the live checkout (its paths and lines
 move): `git -C <jaxfne> worktree add --detach <dir> bd37c52a`, then `OCMA_REPO=<dir> python -B
 tools/validate.py council/full/r{A,B,C}.json` gives 17, 13 and 16 problems (46, round 1) and the `.rev.json`
-files 8, 6 and 2 (16, after feedback); these are the uncited scores set null below (checked 2026-11-23).
+files 8, 6 and 2 (16, after feedback); these are the uncited scores set null below (checked 2026-11-23, 2026-12-21).
 Against jaxfne `f146932c` the same files give 56 and 25.
 
 Difference from the Sci Rep 2026 design: the evidence is a code repository, searchable exhaustively, so the

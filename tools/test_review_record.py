@@ -89,6 +89,12 @@ def test_sound_record_passes_and_is_summarized():
     (lambda r: r["attacks"][0].update(locator=" pkg/lagcorr.py:3"), "is not path:line"),
     (lambda r: r["attacks"][0].update(locator="pkg/lagcorr.py:\u0661"), "is not path:line"),
     (lambda r: r.update(blind=[{"by": "r1", "axes": [20, 20, 20, 20], "reasons": {}}]), "0-20"),
+    (lambda r: r["attacks"][1]["defence"].pop("by"), "names no defender"),
+    (lambda r: r["attacks"][1]["ruling"].update(by="r2 "), "ruled by"),
+    (lambda r: r["attacks"][1]["ruling"].update(by=" Writer"), "ruled by"),
+    (lambda r: r["attacks"][0].update(by="Writer"), "attacked by the author"),
+    (lambda r: r["attacks"][0]["repair"]["recheck"].update(by="WRITER"), "re-checked by the author"),
+    (lambda r: r["reviews"][1].update(by="R1"), "reviews twice"),
     (lambda r: r.update(track="poetry"), "track"),
     (lambda r: r.update(objective=""), "objective"),
     (lambda r: r["planted"].update(D1="A9"), "planted D1"),
@@ -212,7 +218,8 @@ const agent = async (prompt, o) => {
 const parallel = (fns) => Promise.all(fns.map(f => f()));
 const F = Object.getPrototypeOf(async function () {}).constructor;
 const args = { ocma: '/o', repo: '/r', work: 'a.py@1', track: 'science', objective: 'recover a known rate', author: 'writer', rules: ['method/ontology_core.md'], reviewers: 2 };
-if (scenario === 'badtrack') args.track = 'poetry';
+Object.assign(args, { badtrack: { track: 'poetry' }, badrules: { rules: 'a.md' }, nopanel: { reviewers: -1 },
+  zeropanel: { reviewers: 0 }, badname: { author: ' R1' } }[scenario]);
 new F('args', 'log', 'parallel', 'agent', body)(args, () => {}, parallel, agent)
   .then(record => console.log(JSON.stringify({ record, calls })), e => console.log(JSON.stringify({ error: e.message, calls })));
 """
@@ -260,6 +267,8 @@ def test_review_script_refuses_what_the_checker_refuses_and_no_more(run_js):
         "attack:r1": 2, "defend": 1, "rule": 2, "score:r2": 2}
 
 
-@pytest.mark.parametrize("scenario, message", [("lost", "r2"), ("badtrack", "track"), ("stubborn", "no ruling")])
+@pytest.mark.parametrize("scenario, message", [
+    ("lost", "r2"), ("badtrack", "track"), ("stubborn", "no ruling"), ("badrules", "args.rules must"),
+    ("nopanel", "args.reviewers"), ("zeropanel", "args.reviewers"), ("badname", "args.author")])
 def test_review_script_fails_closed(run_js, scenario, message):
     assert message in run_js("review.js", STUB, scenario)["error"]

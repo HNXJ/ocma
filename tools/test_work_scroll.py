@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from tools.work_scroll import (
@@ -85,7 +87,12 @@ def test_adapt_jaxfne_trace_and_observational_summary() -> None:
     summary = summarize_natural_scrolls([scroll])
     assert summary["evidence_kind"] == "observational_non_comparative"
     assert summary["total_scrolls"] == 1
-    assert summary["by_outcome"] == {"accepted": 1}
+    assert summary["by_outcome"] == {"unknown": 1}, "the trace names no outcome, so none may be invented"
+    assert scroll.formation is None
+    said = adapt_jaxfne_trace_to_scroll({**sample_trace, "outcome": "failed", "formation": "A2"}, source_ref="docs/x.md")
+    assert (said.outcome, said.formation) == ("failed", "A2")
+    with pytest.raises(ValueError, match="evidence_refs"):
+        adapt_jaxfne_trace_to_scroll(sample_trace, source_ref="docs/x.md", evidence_refs="/home/user/s.json")
     assert summary["known_owner_interventions"] == 1
     assert summary["known_cost_records"] == 1
     assert summary["unknown_cost_records"] == 0
@@ -189,23 +196,55 @@ def test_optional_handoff_and_numeric_costs_validation(tmp_path) -> None:
 @pytest.mark.parametrize("text", [
     "file=/home/user/x.csv", "see:/mnt/f/data", "file:///home/user/x", "C:/Users/user/x", "/root/secrets",
     "/Volumes/drive/x", "git@github.com:HNXJ/ocma-private.git",
+    "gcc -I/home/user/x a.c", "../../../home/user/x.py", "see ../mnt/d/x",
 ])
 def test_private_paths_are_rejected_wherever_they_stand(text: str) -> None:
-    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="completed",
+    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", visibility="public", outcome="completed",
                evidence_refs=["docs/x.md"], feedback=text)
     with pytest.raises(ValueError, match="leaks private"):
         validate_scroll(WorkScroll.from_dict(raw))
-    validate_scroll(WorkScroll.from_dict({**raw, "feedback": "https://example.org/home/x and docs/home/y.md"}))
+    for fine in ("https://example.org/home/x and docs/home/y.md", "docs-a/home/x.md"):
+        validate_scroll(WorkScroll.from_dict({**raw, "feedback": fine}))
+
+
+RAW = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="completed",
+           evidence_refs=["docs/x.md"], visibility="public")
+
+
+@pytest.mark.parametrize("field", ["event_id", "project", "objective", "baseline_rev", "result_rev", "outcome", "visibility"])
+def test_a_required_field_is_never_filled_in(field: str) -> None:
+    for raw in ({**RAW, field: None}, {k: v for k, v in RAW.items() if k != field}):
+        with pytest.raises(ValueError, match=field):
+            WorkScroll.from_dict(raw)
+
+
+@pytest.mark.parametrize("field, value", [
+    ("evidence_refs", [None]), ("failures", [None]), ("owner_interventions", -3), ("owner_interventions", True),
+    ("owner_interventions", "2"), ("feedback", 5), ("costs", ["usd"]), ("costs", {"usd": "1"}),
+    ("handoff", {"from": None, "to": "b", "artifact": "c", "check": "d"}), ("handoff", "x"),
+])
+def test_a_field_of_the_wrong_type_is_refused(field: str, value: object) -> None:
+    with pytest.raises(ValueError, match=field.rstrip("s")):
+        validate_scroll(WorkScroll.from_dict({**RAW, field: value}))
+
+
+def test_append_keeps_a_ledger_whose_last_line_is_unfinished_readable(tmp_path) -> None:
+    path = tmp_path / "scrolls.jsonl"
+    first = WorkScroll.from_dict({**RAW, "feedback": "a\u2028b"})
+    path.write_text(json.dumps(first.to_dict(), ensure_ascii=False), encoding="utf-8")  # no final newline
+    second = WorkScroll.from_dict({**RAW, "event_id": "f"})
+    assert append_scroll(path, second) is True
+    assert load_scrolls(path) == (first, second)
 
 
 def test_a_single_string_is_not_a_list_of_references() -> None:
-    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="completed",
+    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", visibility="public", outcome="completed",
                evidence_refs="a.json")
     with pytest.raises(ValueError, match="evidence_refs"):
         WorkScroll.from_dict(raw)
 
 
 def test_a_path_in_a_single_failure_string_does_not_pass_the_privacy_check() -> None:
-    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", outcome="failed", evidence_refs=[])
+    raw = dict(event_id="e", project="p", objective="o", baseline_rev="a", result_rev="b", visibility="public", outcome="failed", evidence_refs=[])
     with pytest.raises(ValueError, match="failures"):
         WorkScroll.from_dict({**raw, "failures": "/home/someone/secret.csv"})

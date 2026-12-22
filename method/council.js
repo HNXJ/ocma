@@ -14,8 +14,14 @@ export const meta = {
 const C = args.config
 const OCMA = args.ocma
 const REPO = args.repo
-const MAX = C.round.agents_max
-const MODEL = String(C.round.model).includes('haiku') ? 'haiku' : String(C.round.model).includes('sonnet') ? 'sonnet' : 'opus'
+const count = (name, n, top = Infinity) => {
+  if (!Number.isInteger(n) || n < 1 || n > top) throw new Error(`${name} must be a whole number from 1${top < Infinity ? ` to ${top}` : ''}, got ${n}`)
+  return n
+}
+const MAX = count('round.agents_max', C.round.agents_max)
+const MODEL = (/^claude-(haiku|sonnet|opus|fable)-\d/.exec(C.round.model) || [])[1]
+if (!MODEL) throw new Error(`round.model ${C.round.model} is not a pinned id of a model family this script can run`)
+log(`pinned model ${C.round.model}, run as the runner's current ${MODEL}`)
 const EFFORT = C.round.effort
 if (!OCMA || !REPO) throw new Error('args.ocma and args.repo are required')
 const scoreSchema = (keys) => {
@@ -50,11 +56,11 @@ if (args.mode === 'rate') {
   const R = C.runner
   if (!R) throw new Error(`${C.id} has no runner block; rate mode needs one`)
   if (!C.prompt) throw new Error(`${C.id} has no frozen prompt; rate mode needs one`)
-  const raters = Array.from({ length: R.raters_per_unit }, (_, i) => String.fromCharCode(65 + i))
+  const raters = Array.from({ length: count('runner.raters_per_unit', R.raters_per_unit, MAX) }, (_, i) => String.fromCharCode(65 + i))
   const schema = scoreSchema(R.keys)
   const base = (r, units) => `You are ${C.id} ${C.ontology.version} rater ${r}. Read ${OCMA}/${C.prompt} and the glossary ${OCMA}/${C.ontology.glossary} first and follow them exactly; where the prompt names another glossary path, use this one. Assigned units: ${units.join(', ')}. Search only ${R.rated_tree.join(', ')} under ${REPO}; never cite ${R.excluded.join(', ')} or anything under ${OCMA}. Score every factor key per unit; evidence: one string per non-zero factor with path:line citations relative to ${REPO} plus a few words. Work independently; edit nothing.`
   log(`${args.packets.length} packets x ${raters.length} raters, at most ${MAX} agents at once`)
-  const out = await pool(args.packets, Math.max(1, Math.floor(MAX / raters.length)), async (units, pi) => {
+  const out = await pool(args.packets, Math.floor(MAX / raters.length), async (units, pi) => {
     const first = await parallel(raters.map(r => () => agent(base(r, units), opts(`rate:p${pi + 1}:${r}`, 'Rate', schema))))
     const second = await parallel(raters.map((r, i) => () => {
       if (!first[i]) return null
@@ -68,11 +74,12 @@ if (args.mode === 'rate') {
 }
 
 if (args.mode === 'work') {
-  const S = C.modes.work.peer_scorers
+  const S = count('modes.work.peer_scorers', C.modes.work.peer_scorers, MAX)
   const W8 = ['Acceptance met', 'Scope kept', 'Evidence cited', 'Test red first', 'No invented values', 'Gate rerun', 'Clean diff', 'Report calibrated']
   const schema = scoreSchema(W8)
   log(`${args.tasks.length} tasks, ${S} scorers each, at most ${MAX} agents at once`)
-  const out = await pool(args.tasks, Math.max(1, Math.floor(MAX / (1 + S))), async (t) => {
+  // A task runs its worker and then its scorers, never both, so it needs S slots, not 1 + S.
+  const out = await pool(args.tasks, Math.floor(MAX / S), async (t) => {
     const report = await agent(`You are a ${C.id} worker. Work only in ${t.clone}; never touch ${REPO}; do not commit, push, branch or stash. Packet:\n${t.packet}\n\nEnd with a report: RESULT / CHANGES (paths) / COMMANDS with summary lines / OPEN, claims marked observed or inferred.`,
       opts(`work:${t.id}`, 'Work'))
     if (!report) return { task: t.id, report, scores: [] }

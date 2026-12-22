@@ -3,13 +3,14 @@
 Usage: python cases/jaxfne/tools/summarize.py <council.json> [...]
 H1, H2, H3 and the action follow glossary.md (Derived scores, J24.1); `exists` reads data/inventory.json.
 Prints one row per (paper, file) with H1 H2 H3 and the dashboard action, then per paper the factors whose
-range across files exceeds 0.4. Exit 0, or 2 on unreadable input.
+range across files exceeds 0.4, then how many uncited scores were set null. Exit 0, or 2 on unreadable input or when
+$OCMA_REPO does not name the rated repository.
 """
 import json
 import sys
 from pathlib import Path
 
-from validate import KEYS, ROOT, clean_scores, repo_head
+from validate import KEYS, ROOT, clean_scores, no_root, read_records, repo_head
 
 
 def mean(xs):
@@ -24,7 +25,8 @@ def groups(s):
 
 
 def ge(x, t):
-    return x is not None and x >= t
+    """x >= t for a mean of scale values: rounding takes away the last-bit error that would put an exact 0.6 below 0.6."""
+    return x is not None and round(x, 9) >= t
 
 
 def action(h, on_dashboard):
@@ -47,23 +49,16 @@ def main(paths):
     inv = Path(__file__).resolve().parents[1] / "data" / "inventory.json"
     dash = {r["line"]: bool(r["dashboard"]) for r in json.loads(inv.read_text(encoding="utf-8"))}
     print(f"repo: {ROOT} (HEAD {repo_head(ROOT)})")
-    by_paper = {}
+    by_paper, nulled = {}, 0
     for f in paths:
         try:
-            data = json.loads(Path(f).read_text(encoding="utf-8"))
+            for p in read_records(f):
+                clean, dropped = clean_scores(p["scores"], p.get("evidence", {}))
+                by_paper.setdefault(p["line"], []).append((Path(f).name, clean))
+                nulled += dropped
         except (OSError, ValueError) as e:
             print(f"unreadable {f}: {e}")
             return 2
-        if not isinstance(data, dict) or not isinstance(data.get("papers"), list):
-            print(f"unreadable {f}: missing 'papers' list")
-            return 2
-        for p in data["papers"]:
-            try:
-                clean, _ = clean_scores(p["scores"], p.get("evidence", {}))
-            except (TypeError, ValueError, KeyError) as e:
-                print(f"unreadable {f} L{p.get('line')}: {e}")
-                return 2
-            by_paper.setdefault(p["line"], []).append((Path(f).name, clean))
     for line in sorted(by_paper):
         print(f"L{line}")
         for name, s in by_paper[line]:
@@ -76,6 +71,7 @@ def main(paths):
             if vals and max(vals) - min(vals) > 0.4:
                 wide.append(f"{k} [{min(vals):+.1f},{max(vals):+.1f}]")
         print("  spread>0.4: " + ("; ".join(wide) if wide else "none"))
+    print(f"uncited scores set null: {nulled}")
     return 0
 
 
@@ -83,4 +79,4 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(no_root() or main(sys.argv[1:]))

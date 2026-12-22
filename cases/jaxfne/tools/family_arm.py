@@ -5,7 +5,7 @@ Usage: python cases/jaxfne/tools/family_arm.py --ref rA.json rB.json rC.json --a
 Citations resolve against $OCMA_REPO (validate.py). Uncited non-zero scores are set null (agreement.py load).
 Each set gets alpha per group H1-H3 and its shuffled 95th percentile, with the rng seeded fresh per set, so the
 reference set reproduces agreement.py's round-1 values. Also the mean |difference| per rater pair over units both
-scored. Exit 0, 2 on missing input.
+scored; n/a where one is undefined. Exit 0, 2 on missing input or when $OCMA_REPO does not name the rated repository.
 """
 import argparse
 import json
@@ -17,8 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from agreement import GROUPS, group_alpha, load  # noqa: E402
-from validate import KEYS  # noqa: E402
+from agreement import GROUPS, group_alpha, load, show  # noqa: E402
+from validate import KEYS, no_root  # noqa: E402
 
 
 def score_set(files, keep, draws, seed):
@@ -66,11 +66,11 @@ def main():
     for g in GROUPS:
         r, m = report["ref"][g], report["arm"][g]
         report.setdefault("delta", {})[g] = None if r["alpha"] is None or m["alpha"] is None else m["alpha"] - r["alpha"]
-        print(f"{g}: ref {r['alpha']:.3f} (p95 {r['shuffle_p95']:.3f})  arm {m['alpha']:.3f} "
-              f"(p95 {m['shuffle_p95']:.3f})  delta {report['delta'][g]:+.3f}")
+        print(f"{g}: ref {show(r['alpha'])} (p95 {show(r['shuffle_p95'])})  arm {show(m['alpha'])} "
+              f"(p95 {show(m['shuffle_p95'])})  delta {show(report['delta'][g], '+.3f')}")
     for name in ("ref", "arm"):
         for p, v in report[name]["pairs"].items():
-            print(f"{name} {p}: mean |diff| {v['mean_abs_diff']:.3f} (n {v['n']})")
+            print(f"{name} {p}: mean |diff| {show(v['mean_abs_diff'])} (n {v['n']})")
         print(f"{name} uncited set null: {report[name]['uncited_set_null']}")
     if a.out:
         Path(a.out).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -78,4 +78,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(no_root() or main())

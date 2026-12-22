@@ -92,14 +92,36 @@ def test_terminal_conditions_complete_owner_blocked_and_resources_exhausted() ->
     assert (state, task) == ("RESOURCES_EXHAUSTED", None)
 
 
-def test_nonfinite_cost_or_budget_fails_closed() -> None:
-    nan_task = HorizonTask(task_id="t1", title="NaN cost", estimated_cost=float("nan"))
-    assert reachable_horizon([nan_task], budget_remaining=5.0) == ()
-    assert next_ready_task([nan_task], budget_remaining=5.0) == ("RESOURCES_EXHAUSTED", None)
+@pytest.mark.parametrize("decide", [next_ready_task, reachable_horizon])
+@pytest.mark.parametrize("fields, match", [
+    ({"estimated_cost": float("nan")}, "estimated_cost"),
+    ({"estimated_cost": float("inf")}, "estimated_cost"),
+    ({"estimated_cost": -1.0}, "estimated_cost"),
+    ({"priority": float("nan")}, "priority"),
+    ({"dependencies": ("tpyo",)}, "unknown task.*tpyo"),
+    ({"status": "Done"}, "status 'Done'"),
+    ({"status": "failed"}, "status 'failed'"),
+    ({"status": "done", "requires_gate": True, "gate_passed": False}, "without its mandatory gate"),
+])
+def test_a_task_that_cannot_be_judged_is_refused_with_or_without_a_budget(decide, fields, match) -> None:
+    tasks = [HorizonTask(task_id="ok", title="Ready"), HorizonTask(task_id="bad", title="Malformed", **fields)]
+    for budget in (None, 5.0):
+        with pytest.raises(ValueError, match=match):
+            decide(tasks, budget_remaining=budget)
 
-    ok_task = HorizonTask(task_id="t2", title="Valid cost", estimated_cost=1.0)
-    assert reachable_horizon([ok_task], budget_remaining=float("nan")) == ()
-    assert next_ready_task([ok_task], budget_remaining=float("nan")) == ("RESOURCES_EXHAUSTED", None)
+
+def test_a_budget_may_be_unlimited_but_not_unknown() -> None:
+    task = HorizonTask(task_id="t", title="Valid cost", estimated_cost=1.0)
+    assert next_ready_task([task], budget_remaining=float("inf")) == ("CONTINUE", task)
+    for decide in (next_ready_task, reachable_horizon):
+        with pytest.raises(ValueError, match="budget_remaining"):
+            decide([task], budget_remaining=float("nan"))
+
+
+def test_admission_cannot_bring_in_a_task_that_skipped_its_gate() -> None:
+    skipped = HorizonTask(task_id="t2", title="Claimed done", status="done")
+    with pytest.raises(ValueError, match="without its mandatory gate"):
+        admit_task([HorizonTask(task_id="t1", title="Base")], skipped)
 
 
 def test_long_dependency_chain_is_scheduled() -> None:

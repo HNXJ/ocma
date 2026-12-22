@@ -1,8 +1,10 @@
 """method/council.js: the agent cap holds, no slot waits for a wave, and results keep the order of the input."""
+import json
+
 import pytest
 
 STUB = r"""
-const [script, mode] = cliArgs;
+const [script, mode, patch] = cliArgs;
 const body = files.readFileSync(script, 'utf8').replace('export const meta', 'const meta');
 let clock = 0, running = 0, peak = 0;
 const starts = {}, waiting = [];
@@ -22,6 +24,10 @@ const parallel = (fns) => Promise.all(fns.map(f => Promise.resolve().then(f).cat
 const config = { id: 'c', prompt: 'p.md', ontology: { version: 'v', glossary: 'g.md', core: 'o.md' }, agreement: { feedback_spread: 0.4 },
   round: { agents_max: 6, model: 'claude-haiku-5-5', effort: 'medium' }, modes: { work: { peer_scorers: 2 } },
   runner: { keys: ['k'], raters_per_unit: 3, rated_tree: ['x/'], excluded: ['y/'] } };
+for (const [path, value] of Object.entries(JSON.parse(patch || '{}'))) {
+  const keys = path.split('.'), last = keys.pop();
+  keys.reduce((d, k) => d[k], config)[last] = value ?? undefined;
+}
 const args = { config, ocma: '/o', repo: '/r', mode, packets: [[1], [2], [3], [4], [5]],
   tasks: [1, 2, 3, 4].map(i => ({ id: `t${i}`, packet: 'do', clone: '/c' })) };
 const F = Object.getPrototypeOf(async function () {}).constructor;
@@ -47,6 +53,26 @@ def test_work_mode_keeps_order_and_scores_no_missing_report(run_js):
     assert [r and r["task"] for r in results] == ["t1", None, "t3", "t4"]
     assert [len(r["scores"]) for r in results if r] == [2, 0, 2]
     assert not any(label.startswith("score:t3") for label in out["starts"])
+
+
+def test_work_mode_uses_every_slot_the_cap_allows(run_js):
+    """A task runs its worker and then its scorers, never both, so 6 agents and 2 scorers make 3 lanes, not 2."""
+    out = run_js("council.js", STUB, "work")
+    assert [out["starts"][f"work:t{i}"] for i in (1, 2, 3)] == [0, 0, 0]
+
+
+@pytest.mark.parametrize("mode, patch, match", [
+    ("work", {"round.agents_max": None}, "round.agents_max"),
+    ("rate", {"round.agents_max": 0}, "round.agents_max"),
+    ("work", {"modes.work.peer_scorers": None}, "modes.work.peer_scorers"),
+    ("work", {"modes.work.peer_scorers": 10}, "modes.work.peer_scorers"),
+    ("rate", {"runner.raters_per_unit": 7}, "runner.raters_per_unit"),
+    ("rate", {"round.model": "claude-instant-1.2"}, "round.model"),
+    ("work", {"round.model": None}, "round.model"),
+])
+def test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused(run_js, mode, patch, match):
+    with pytest.raises(AssertionError, match=match):
+        run_js("council.js", STUB, mode, json.dumps(patch))
 
 
 def test_an_unknown_mode_is_refused(run_js):

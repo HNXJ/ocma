@@ -36,6 +36,12 @@ def test_matches_pairwise_definition():
     assert abs(alpha(m) - naive(m)) < 1e-12
 
 
+@pytest.mark.parametrize("value", [-1, -0.6, 0, 0.2, 0.6, 1])
+def test_equal_scores_leave_alpha_undefined_whatever_the_value_and_count(value):
+    for n in range(1, 60):
+        assert alpha([[value] * 3] * n) is None, n
+
+
 def test_random_near_zero():
     rng = random.Random(5)
     m = [[rng.choice([-1, 0, 0.2, 0.6, 1]) for _ in range(3)] for _ in range(3000)]
@@ -66,8 +72,69 @@ def test_load_sets_uncited_nonzero_to_none_and_counts_dropped(tmp_path, monkeypa
     assert out[1]["Publishable"] == 0
 
 
+LINES = [r["line"] for r in json.loads((Path(ag.__file__).parents[1] / "data" / "inventory.json").read_text(encoding="utf-8"))]
+
+
+def _council(tmp_path, papers, names=("rA.json", "rB.json", "rA.rev.json", "rB.rev.json")):
+    d = tmp_path / "council"
+    d.mkdir(exist_ok=True)
+    for name in names:
+        (d / name).write_text(papers if isinstance(papers, str) else json.dumps({"papers": papers}), encoding="utf-8")
+    return d
+
+
+def _main(monkeypatch, tmp_path, d, *extra):
+    monkeypatch.setattr(ag, "cite_ok", lambda text: True)
+    monkeypatch.setattr(sys, "argv", ["agreement.py", str(d), "--draws", "2", "--out", str(tmp_path / "out"), *extra])
+    return ag.main()
+
+
+def _paper(line, value, **change):
+    return {"line": line, "scores": {**dict.fromkeys(validate.KEYS, value), **change}, "evidence": {}}
+
+
+def test_an_undefined_alpha_is_printed_and_written_not_a_crash(tmp_path, monkeypatch, capsys):
+    assert _main(monkeypatch, tmp_path, _council(tmp_path, [_paper(LINES[0], 1), _paper(LINES[1], 1)])) == 0
+    assert "alpha n/a" in capsys.readouterr().out
+    assert json.loads((tmp_path / "out/agreement.json").read_text())["rounds"]["round1"]["H1"]["alpha"] is None
+
+
+@pytest.mark.parametrize("papers", ["{", {"3": 1}, ["x"], [{"line": 3, "scores": None}], [{"scores": {}}],
+                                    [{"line": 3, "scores": {"Scored": 1}}], [{"line": 10**6}]])
+def test_input_that_cannot_be_read_exits_2_and_writes_nothing(tmp_path, monkeypatch, papers):
+    if isinstance(papers, list) and papers[0] == {"line": 10**6}:
+        papers = [_paper(10**6, 1)]  # a line the inventory does not have
+    assert _main(monkeypatch, tmp_path, _council(tmp_path, papers)) == 2
+    assert not (tmp_path / "out").exists()
+
+
+def test_family_arm_prints_an_undefined_alpha(tmp_path, monkeypatch, capsys):
+    import family_arm
+    f = str(_council(tmp_path, [_paper(LINES[0], 1), _paper(LINES[1], 1)], ["rA.json"]) / "rA.json")
+    (tmp_path / "lines.json").write_text(json.dumps(LINES[:2]), encoding="utf-8")
+    monkeypatch.setattr(ag, "cite_ok", lambda text: True)
+    monkeypatch.setattr(sys, "argv", ["family_arm.py", "--ref", f, f, "--arm", f, f, "--lines", str(tmp_path / "lines.json"), "--draws", "2"])
+    assert family_arm.main() == 0
+    assert "arm n/a" in capsys.readouterr().out
+
+
+def test_a_selection_that_matches_no_row_exits_2(tmp_path, monkeypatch):
+    (tmp_path / "lines.json").write_text(json.dumps([str(LINES[0])]), encoding="utf-8")
+    assert _main(monkeypatch, tmp_path, _council(tmp_path, [_paper(LINES[0], 1)]), "--lines", str(tmp_path / "lines.json")) == 2
+
+
+def test_load_refuses_a_line_scored_twice_and_a_missing_factor(tmp_path):
+    d = _council(tmp_path, [_paper(3, 1), _paper(3, 0)], ["rA.json"])
+    with pytest.raises(ValueError, match="line 3 is scored twice"):
+        ag.load(d / "rA.json")
+    paper = _paper(3, 0)
+    del paper["scores"]["Scored"]
+    with pytest.raises(ValueError, match="'Scored' is missing"):
+        ag.load(_council(tmp_path, [paper], ["rA.json"]) / "rA.json")
+
+
 def test_load_enforces_scale(tmp_path):
-    for bad in (2.0, -1.5, True, "bad", float("nan")):
+    for bad in (2.0, -1.5, 0.37, True, "bad", float("nan")):
         scores = {k: None for k in validate.KEYS}
         scores["Scored"] = bad
         f = tmp_path / f"bad_{bad}.json"

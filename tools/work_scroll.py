@@ -14,10 +14,13 @@ VALID_OUTCOMES = frozenset(
     {"accepted", "completed", "partial", "blocked", "failed", "unknown"}
 )
 VALID_VISIBILITIES = frozenset({"public", "private"})
+_REQUIRED = ("event_id", "project", "objective", "baseline_rev", "result_rev", "outcome", "visibility")
+_OPTIONAL_TEXT = ("formation", "timestamp_utc", "feedback", "source_record")
 
 # These err toward refusing: "section A:/B" is taken for a drive path.
 _PRIVATE_PATTERNS = (
-    re.compile(r"(?<![\w.-])/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
+    # not inside a longer path ("docs/home/x"), but after "../" or a compiler flag ("-I/home/x")
+    re.compile(r"(?:(?<!\w)|(?<![\w-])-\w)/(?:home|Users|mnt|media|root|Volumes)/", re.IGNORECASE),
     re.compile(r"\b[A-Za-z]:[\\/]"),
     re.compile(r"\bhnxj/(?:jynx|jarness|ocma-private)\b", re.IGNORECASE),
 )
@@ -79,39 +82,40 @@ class WorkScroll:
 
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> WorkScroll:
-        """Deserialize a WorkScroll from a JSON mapping."""
-        refs = _strings("evidence_refs", raw.get("evidence_refs", ()))
-        failures_raw = raw.get("failures")
-        failures = _strings("failures", failures_raw) if failures_raw is not None else None
-        costs_raw = raw.get("costs")
-        costs = dict(costs_raw) if costs_raw is not None else None
-        handoff_raw = raw.get("handoff")
-        handoff = {str(k): str(v) for k, v in handoff_raw.items()} if handoff_raw is not None else None
-        return cls(
-            event_id=str(raw["event_id"]),
-            project=str(raw["project"]),
-            objective=str(raw["objective"]),
-            baseline_rev=str(raw["baseline_rev"]),
-            result_rev=str(raw["result_rev"]),
-            outcome=str(raw["outcome"]),
-            evidence_refs=refs,
-            visibility=str(raw.get("visibility", "public")),
-            formation=raw.get("formation"),
-            timestamp_utc=raw.get("timestamp_utc"),
-            costs=costs,
-            failures=failures,
-            owner_interventions=raw.get("owner_interventions"),
-            feedback=raw.get("feedback"),
-            source_record=raw.get("source_record"),
-            handoff=handoff,
+        """Deserialize a WorkScroll from a JSON mapping; a missing or mistyped field is refused, never filled in."""
+        failures = raw.get("failures")
+        scroll = cls(
+            **{k: raw.get(k) for k in (*_REQUIRED, *_OPTIONAL_TEXT, "costs", "owner_interventions", "handoff")},
+            evidence_refs=_strings("evidence_refs", raw.get("evidence_refs")),
+            failures=None if failures is None else _strings("failures", failures),
         )
+        _check_types(scroll)
+        return scroll
 
 
 def _strings(name: str, raw: Any) -> tuple[str, ...]:
     """A lone string would be split into characters, which no privacy check can read."""
-    if not isinstance(raw, (list, tuple)):
-        raise ValueError(f"{name} must be a list, not {raw!r}")
-    return tuple(str(x) for x in raw)
+    if not isinstance(raw, (list, tuple)) or not all(isinstance(x, str) for x in raw):
+        raise ValueError(f"{name} must be a list of strings, not {raw!r}")
+    return tuple(raw)
+
+
+def _check_types(scroll: WorkScroll) -> None:
+    for name in _REQUIRED:
+        value = getattr(scroll, name)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"WorkScroll field {name!r} must be a non-empty string, not {value!r}")
+    for name in _OPTIONAL_TEXT:
+        if not isinstance(getattr(scroll, name), (str, type(None))):
+            raise ValueError(f"WorkScroll field {name!r} must be a string or null")
+    _strings("evidence_refs", scroll.evidence_refs)
+    _strings("failures", scroll.failures or ())
+    n = scroll.owner_interventions
+    if n is not None and (type(n) is not int or n < 0):
+        raise ValueError(f"owner_interventions must be a count or null, not {n!r}")
+    for name in ("costs", "handoff"):
+        if not isinstance(getattr(scroll, name), (Mapping, type(None))):
+            raise ValueError(f"Invalid {name}: expected an object or null")
 
 
 def _iter_strings(obj: Any) -> list[str]:
@@ -133,15 +137,7 @@ def _iter_strings(obj: Any) -> list[str]:
 
 def validate_scroll(scroll: WorkScroll) -> None:
     """Validate required fields, enums, and public privacy boundaries."""
-    for field_name in (
-        "event_id",
-        "project",
-        "objective",
-        "baseline_rev",
-        "result_rev",
-    ):
-        if not getattr(scroll, field_name).strip():
-            raise ValueError(f"WorkScroll field {field_name!r} must be non-empty")
+    _check_types(scroll)
     if scroll.outcome not in VALID_OUTCOMES:
         raise ValueError(f"Invalid outcome: {scroll.outcome!r}")
     if scroll.visibility not in VALID_VISIBILITIES:
@@ -150,11 +146,11 @@ def validate_scroll(scroll: WorkScroll) -> None:
         raise ValueError("evidence_refs must contain at least one non-empty locator")
     if scroll.costs is not None:
         for k, v in scroll.costs.items():
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)) or float(v) < 0.0:
+            if type(v) not in (int, float) or not 0 <= v < math.inf:
                 raise ValueError(f"Invalid cost {k!r}={v!r}: expected finite non-negative number")
     if scroll.handoff is not None:
         required_handoff = ("from", "to", "artifact", "check")
-        missing = [k for k in required_handoff if k not in scroll.handoff or not str(scroll.handoff[k]).strip()]
+        missing = [k for k in required_handoff if not isinstance(scroll.handoff.get(k), str) or not scroll.handoff[k].strip()]
         if missing:
             raise ValueError(f"Invalid handoff: missing/empty keys {missing}")
     if scroll.visibility == "public":
@@ -171,7 +167,7 @@ def load_scrolls(path: Path) -> tuple[WorkScroll, ...]:
     if not path.is_file():
         return ()
     out: list[WorkScroll] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").split("\n"):  # splitlines() would also split inside a string at U+2028
         if line.strip():
             out.append(WorkScroll.from_dict(json.loads(line)))
     return tuple(out)
@@ -185,6 +181,8 @@ def append_scroll(path: Path, scroll: WorkScroll) -> bool:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(scroll.to_dict(), sort_keys=True) + "\n"
+    if path.is_file() and path.read_bytes()[-1:] not in (b"", b"\n"):
+        line = "\n" + line
     with path.open("a", encoding="utf-8") as fh:
         fh.write(line)
     return True
@@ -208,13 +206,13 @@ def adapt_jaxfne_trace_to_scroll(
     evidence_refs: Sequence[str] | None = None,
     feedback: str | None = None,
 ) -> WorkScroll:
-    """Adapt an existing JaxFNE execution trace JSON dict into a WorkScroll."""
+    """Adapt a JaxFNE execution trace into a WorkScroll; an outcome or formation it does not name stays unknown."""
     objective = str(trace["campaign"])
     result_rev = str(trace["rc_sha"])
     blocks = trace.get("blocks", ())
     baseline_rev = str(blocks[0]["sha"]) if blocks else "unknown"
     refs = (
-        tuple(evidence_refs)
+        _strings("evidence_refs", evidence_refs)
         if evidence_refs is not None
         else (source_ref,)
     )
@@ -234,10 +232,10 @@ def adapt_jaxfne_trace_to_scroll(
         objective=objective,
         baseline_rev=baseline_rev,
         result_rev=result_rev,
-        outcome="accepted",
+        outcome=trace.get("outcome", "unknown"),
         evidence_refs=refs,
         visibility=visibility,
-        formation="PREE+GDSS",
+        formation=trace.get("formation"),
         timestamp_utc=str(trace["date"]) if trace.get("date") else None,
         costs=costs,
         failures=tuple(failures) if failures else None,

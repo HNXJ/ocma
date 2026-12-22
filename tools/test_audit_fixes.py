@@ -60,16 +60,17 @@ def test_adaptive_horizon_rejects_negative_or_nan_cost_when_budget_unbounded():
         adaptive_horizon.next_ready_task([t_nan], budget_remaining=None)
 
 
-def test_ontology_graph_evaluate_report_handles_missing_proposition_version(tmp_path: Path):
+def test_ontology_graph_evaluate_report_refuses_a_proposition_without_a_version(tmp_path: Path):
     graph = {
         "propositions": [{"id": "P1", "claim": "demo"}],
         "evidence": [],
         "artifacts": [],
         "relations": [],
     }
-    report = ontology_graph.evaluate_report(graph, tmp_path)
-    assert report["ok"] is True
-    assert report["diagnostics"]["P1"]["requested_version"] == "v1"
+    with pytest.raises(ontology_graph.OntologyGraphError, match="no current version for 'P1'"):
+        ontology_graph.evaluate_report(graph, tmp_path)
+    graph["propositions"][0]["version"] = "v2"
+    assert ontology_graph.evaluate_report(graph, tmp_path)["diagnostics"]["P1"]["requested_version"] == "v2"
 
 
 def test_ontology_graph_cli_handles_error_cleanly(tmp_path: Path):

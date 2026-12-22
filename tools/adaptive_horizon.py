@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 from graphlib import CycleError, TopologicalSorter
-from typing import Mapping, Sequence
+from typing import Sequence
 
 TERMINAL_STATES = (
     "CONTINUE",
@@ -13,6 +13,7 @@ TERMINAL_STATES = (
     "ALL_REMAINING_OWNER_BLOCKED",
     "RESOURCES_EXHAUSTED",
 )
+STATUSES = ("pending", "done")
 
 
 @dataclass(frozen=True)
@@ -32,30 +33,39 @@ class HorizonTask:
 
 
 def _index_tasks(tasks: Sequence[HorizonTask]) -> dict[str, HorizonTask]:
+    """Map id to task, dependencies first. Raise ValueError on a task or graph that no state could describe truly:
+    reporting such a task as blocked, unaffordable or done would tell the agent to stop, or to skip a gate."""
     by_id: dict[str, HorizonTask] = {}
     for task in tasks:
         if task.task_id in by_id:
             raise ValueError(f"Duplicate task_id: {task.task_id!r}")
         by_id[task.task_id] = task
-    return by_id
-
-
-def _dependency_order(by_id: Mapping[str, HorizonTask]) -> tuple[str, ...]:
-    """Return the task ids, dependencies first; raise ValueError on a cycle."""
-    known = {tid: [dep for dep in task.dependencies if dep in by_id] for tid, task in by_id.items()}
+    for task in tasks:
+        name = f"Task {task.task_id!r}"
+        if unknown := [dep for dep in task.dependencies if dep not in by_id]:
+            raise ValueError(f"{name} depends on unknown task(s) {unknown}")
+        if task.status not in STATUSES:
+            raise ValueError(f"{name} has status {task.status!r}, not one of {STATUSES}")
+        if task.status == "done" and task.requires_gate and not task.gate_passed:
+            raise ValueError(f"{name} is done without its mandatory gate")
+        if not 0 <= task.estimated_cost < math.inf:
+            raise ValueError(f"{name} has invalid estimated_cost {task.estimated_cost!r}")
+        if math.isnan(task.priority):
+            raise ValueError(f"{name} has no comparable priority")
     try:
-        return tuple(TopologicalSorter(known).static_order())
+        order = TopologicalSorter({tid: task.dependencies for tid, task in by_id.items()}).static_order()
+        return {tid: by_id[tid] for tid in order}
     except CycleError as exc:
         raise ValueError(f"Dependency cycle detected at {exc.args[1][0]!r}") from None
 
 
 def _is_affordable(estimated_cost: float, budget_remaining: float | None) -> bool:
-    """Return True when cost is valid and within any finite positive budget."""
-    if not math.isfinite(estimated_cost) or estimated_cost < 0:
-        return False
+    """No budget means no limit; a spent budget pays for nothing, not even a free task."""
     if budget_remaining is None:
         return True
-    return math.isfinite(budget_remaining) and budget_remaining > 0 and estimated_cost <= budget_remaining
+    if math.isnan(budget_remaining):
+        raise ValueError("budget_remaining is NaN")
+    return budget_remaining > 0 and estimated_cost <= budget_remaining
 
 
 def reachable_horizon(
@@ -69,14 +79,12 @@ def reachable_horizon(
     """
     by_id = _index_tasks(tasks)
     reachable: dict[str, bool] = {}
-    for tid in _dependency_order(by_id):
-        task = by_id[tid]
+    for tid, task in by_id.items():
         reachable[tid] = task.status == "done" or (
-            task.status == "pending"
-            and task.authorized
+            task.authorized
             and not task.owner_blocked
             and _is_affordable(task.estimated_cost, budget_remaining)
-            and all(reachable.get(dep, False) for dep in task.dependencies)
+            and all(reachable[dep] for dep in task.dependencies)
         )
     return tuple(task for task in tasks if task.status == "pending" and reachable[task.task_id])
 
@@ -88,39 +96,21 @@ def next_ready_task(
 ) -> tuple[str, HorizonTask | None]:
     """Select the next immediately executable task and return (state, task_or_none)."""
     by_id = _index_tasks(tasks)
-    _dependency_order(by_id)
-
     if all(task.status == "done" for task in tasks):
         return ("COMPLETE", None)
 
-    deps_done = [
+    ready = [
         task
         for task in tasks
         if task.status == "pending"
         and task.authorized
         and not task.owner_blocked
-        and all(
-            dep in by_id and by_id[dep].status == "done" for dep in task.dependencies
-        )
+        and all(by_id[dep].status == "done" for dep in task.dependencies)
     ]
-
-    affordable = [
-        task
-        for task in deps_done
-        if _is_affordable(task.estimated_cost, budget_remaining)
-    ]
+    affordable = [task for task in ready if _is_affordable(task.estimated_cost, budget_remaining)]
     if affordable:
-        affordable.sort(key=lambda t: (-t.priority, t.task_id))
-        return ("CONTINUE", affordable[0])
-
-    if deps_done and budget_remaining is not None:
-        return ("RESOURCES_EXHAUSTED", None)
-
-    invalid_cost = [t for t in deps_done if not math.isfinite(t.estimated_cost) or t.estimated_cost < 0]
-    if invalid_cost:
-        raise ValueError(f"Invalid estimated_cost on ready task {invalid_cost[0].task_id!r}: {invalid_cost[0].estimated_cost!r}")
-
-    return ("ALL_REMAINING_OWNER_BLOCKED", None)
+        return ("CONTINUE", min(affordable, key=lambda t: (-t.priority, t.task_id)))
+    return ("RESOURCES_EXHAUSTED" if ready else "ALL_REMAINING_OWNER_BLOCKED", None)
 
 
 def admit_task(
@@ -133,8 +123,7 @@ def admit_task(
             f"Task {new_task.task_id!r} exceeds active authority; defer to open_stack."
         )
     updated = tuple(tasks) + (new_task,)
-    by_id = _index_tasks(updated)
-    _dependency_order(by_id)
+    _index_tasks(updated)
     return updated
 
 
@@ -144,7 +133,6 @@ def complete_task(
 ) -> tuple[HorizonTask, ...]:
     """Mark a task done after enforcing authority, dependency, and mandatory-gate checks."""
     by_id = _index_tasks(tasks)
-    _dependency_order(by_id)
     if task_id not in by_id:
         raise KeyError(f"Unknown task_id: {task_id!r}")
 
@@ -155,9 +143,7 @@ def complete_task(
         raise PermissionError(f"Task {task_id!r} is owner-blocked.")
     if task.requires_gate and not task.gate_passed:
         raise RuntimeError(f"Mandatory gate not passed for {task_id!r}.")
-    unmet = [
-        dep for dep in task.dependencies if dep not in by_id or by_id[dep].status != "done"
-    ]
+    unmet = [dep for dep in task.dependencies if by_id[dep].status != "done"]
     if unmet:
         raise RuntimeError(f"Task {task_id!r} has unmet dependencies: {unmet}")
 

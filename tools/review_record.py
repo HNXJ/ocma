@@ -31,6 +31,11 @@ def _blank(text: object) -> bool:
     return not str(text or "").strip()
 
 
+def _who(name: object) -> str:
+    """A name as compared: case and surrounding space do not make a second person."""
+    return str(name or "").strip().casefold()
+
+
 def state(attack: dict) -> str:
     """upheld, dismissed or open. An attack nobody answers is conceded; a rebuttal stands only if ruled."""
     if (attack.get("defence") or {}).get("response") != "rebut":
@@ -66,12 +71,14 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
     if a.get("kind") not in KINDS:
         out.append(f"{name}: kind {a.get('kind')!r} is not one of {KINDS}")
     out += [f"{name}: names no {k}" for k in ("rule", "locator", "claim", "by") if _blank(a.get(k))]
-    if a.get("by") == author:
+    if _who(a.get("by")) == _who(author):
         out.append(f"{name}: attacked by the author")
     if a.get("locator") and (bad := _locator_problem(a["locator"], root, lines)):
         out.append(f"{name}: {bad}")
     defence, ruling, repair = a.get("defence"), a.get("ruling"), a.get("repair")
     if defence:
+        if _blank(defence.get("by")):
+            out.append(f"{name}: names no defender")
         if defence.get("response") not in RESPONSES:
             out.append(f"{name}: response {defence.get('response')!r} is not one of {RESPONSES}")
         elif defence["response"] == "rebut":
@@ -84,7 +91,7 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
             out.append(f"{name}: ruled but not contested")
         if ruling.get("outcome") not in OUTCOMES:
             out.append(f"{name}: ruling {ruling.get('outcome')!r} is not one of {OUTCOMES}")
-        if _blank(ruling.get("by")) or ruling["by"] in (author, a.get("by"), (defence or {}).get("by")):
+        if _blank(ruling.get("by")) or _who(ruling["by"]) in map(_who, (author, a.get("by"), (defence or {}).get("by"))):
             out.append(f"{name}: ruled by {ruling.get('by')!r}, who is unnamed or a party to it")
         if _blank(ruling.get("evidence")):
             out.append(f"{name}: ruling cites no evidence")
@@ -97,7 +104,7 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
         else:
             if recheck.get("outcome") not in RECHECKS:
                 out.append(f"{name}: re-check {recheck.get('outcome')!r} is not one of {RECHECKS}")
-            if _blank(recheck.get("by")) or recheck["by"] == author:
+            if _blank(recheck.get("by")) or _who(recheck["by"]) == _who(author):
                 out.append(f"{name}: re-checked by the author or by nobody named")
             if _blank(recheck.get("evidence")):
                 out.append(f"{name}: re-check cites no evidence")
@@ -107,7 +114,7 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
 def _review_problems(r: dict, author: str, states: dict[str, str], owed: tuple = ()) -> list[str]:
     """`owed`: upheld attacks not yet repaired, which every review must charge to an axis that loses points."""
     out, name, axes = [], r.get("by"), r.get("axes")
-    if _blank(name) or name == author:
+    if _blank(name) or _who(name) == _who(author):
         out.append("reviewed by the author or by nobody named")
     if not (isinstance(axes, list) and len(axes) == 5
             and all(type(x) in (int, float) and 0 <= x <= 20 for x in axes)):
@@ -150,7 +157,7 @@ def problems(rec: dict, root: Path | None = None) -> list[str]:
     for r in rec.get("blind") or []:  # scored before the rulings, so no attack was dismissed yet
         out += [f"blind: {p}" for p in _review_problems(r, author, dict.fromkeys(states, "open"))]
     for panel in (reviews, rec.get("blind") or []):
-        out += [f"{n} reviews twice" for n, k in Counter(r.get("by") for r in panel).items() if k > 1]
+        out += [f"{n} reviews twice" for n, k in Counter(_who(r.get("by")) for r in panel).items() if k > 1]
     out += [f"planted {d} names {a}, which is not in the record"
             for d, a in (rec.get("planted") or {}).items() if a is not None and a not in states]
     return out

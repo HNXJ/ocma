@@ -26,6 +26,10 @@ def main(src, out):
         return 2
     files, gaps = {}, 0
     for b in res["batches"]:
+        if b is None:  # council.js gives null for a packet that failed
+            print("a batch is null")
+            gaps += 1
+            continue
         want = {int(u) for u in b["units"]}
         for rnd, suffix in (("first", ".json"), ("second", ".rev.json")):
             for i, rater in enumerate(b.get(rnd) or []):

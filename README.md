@@ -13,7 +13,8 @@ Requires Python `>=3.11`:
 python3 -B tools/check_config.py configs/*.json
 python3 -B -m pytest -q -p no:cacheprovider tools/
 
-# Full suite (requires optional numpy, scipy; 8–9 min on two cores; tests of an absent repository or package are skipped)
+# Full suite (requires optional numpy, scipy; 8–9 min on two cores; tests of an absent repository or package are skipped;
+# without node or deno on PATH the tests of method/council.js and method/review.js are skipped too, so read the -rsx lines)
 python3 -B -m pytest -p no:cacheprovider -q -rsx
 ```
 

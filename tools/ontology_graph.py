@@ -1,4 +1,9 @@
-"""Executable validator and status-propagation engine for OCMA ontology graphs."""
+"""Executable validator and status-propagation engine for OCMA ontology graphs.
+
+Usage: python tools/ontology_graph.py <graph.json> [--repo-root DIR]
+Prints a JSON report. Exit codes: 0 the graph is structurally valid and declares nothing it does not show, 1 it is not
+(one line on stderr), 2 unreadable or usage error.
+"""
 
 from __future__ import annotations
 
@@ -12,7 +17,7 @@ import sys
 from collections import defaultdict
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 VALID_RELATIONS = {"Supports", "Contradicts", "DependsOn", "Qualifies"}
 VALID_STATUSES = {
@@ -38,17 +43,18 @@ class _FileFacts(dict):
 
     def __missing__(self, path: Path) -> tuple[int, str]:
         raw = path.read_bytes()
-        facts = self[path] = (len(raw.decode("utf-8", "replace").splitlines()), hashlib.sha256(raw).hexdigest())
+        lines = raw.count(b"\n") + (raw != b"" and not raw.endswith(b"\n"))
+        facts = self[path] = (lines, hashlib.sha256(raw).hexdigest())
         return facts
 
 
 def _resolve_repo_locator(locator: str, repo_root: Path, files: _FileFacts) -> None:
-    if not isinstance(locator, str) or not locator.startswith("repo:"):
+    if not isinstance(locator, str) or not locator.startswith("repo:") or "\0" in locator:
         raise OntologyGraphError(f"Locator must use 'repo:<relpath>[:<line>]' form, got {locator!r}")
     body = locator[len("repo:") :]
     if ":" in body:
         rel_path, line_str = body.rsplit(":", 1)
-        if not line_str.isdigit() or int(line_str) < 1:
+        if not re.fullmatch(r"[0-9]+", line_str) or int(line_str) < 1:
             raise OntologyGraphError(f"Invalid line number in locator {locator!r}")
         line_no = int(line_str)
     else:
@@ -76,13 +82,21 @@ def _validate_tolerance_map(tol: Any, context: str) -> None:
             raise OntologyGraphError(f"{context} has invalid metric key {metric!r}")
         if isinstance(bound, bool) or not isinstance(bound, (int, float)):
             raise OntologyGraphError(f"{context}[{metric!r}] must be numeric, got {bound!r}")
-        if not math.isfinite(bound) or bound < 0.0:
+        if not 0.0 <= bound < math.inf:
             raise OntologyGraphError(f"{context}[{metric!r}] must be finite >= 0.0, got {bound!r}")
 
 
 def _validate_str_list(val: Any, context: str) -> None:
     if not isinstance(val, list) or any(not isinstance(item, str) or not item for item in val):
         raise OntologyGraphError(f"{context} must be a list of non-empty strings")
+
+
+def _validate_paths(val: Any, context: str) -> None:
+    """Paths are relative to the repository root and literal: any other form would never match a changed path."""
+    _validate_str_list(val, context)
+    for path in val:
+        if not path.strip() or path.startswith(("/", "repo:")) or re.search(r"[*?\\]|(^|/)\.\.(/|$)", path):
+            raise OntologyGraphError(f"{context}: {path!r} is not a literal path inside the repository")
 
 
 def _collect_unique_ids(items: list[dict[str, Any]], kind: str) -> set[str]:
@@ -97,7 +111,8 @@ def _collect_unique_ids(items: list[dict[str, Any]], kind: str) -> set[str]:
     return seen
 
 
-def _check_depends_on_acyclic(prop_ids: set[str], relations: list[dict[str, Any]]) -> None:
+def _dependency_order(prop_ids: Iterable[str], relations: list[dict[str, Any]]) -> list[str]:
+    """Return the proposition ids, upstreams first; raise on a DependsOn cycle."""
     adj: dict[str, list[str]] = {pid: [] for pid in prop_ids}
     for rel in relations:
         if rel["type"] == "DependsOn":
@@ -107,7 +122,7 @@ def _check_depends_on_acyclic(prop_ids: set[str], relations: list[dict[str, Any]
             adj[src].append(dst)
 
     try:
-        TopologicalSorter(adj).prepare()
+        return list(TopologicalSorter(adj).static_order())
     except CycleError as exc:  # its cycle lists each node before the one that depends on it
         raise OntologyGraphError(f"Circular DependsOn cycle detected: {' -> '.join(reversed(exc.args[1]))}") from None
 
@@ -121,16 +136,17 @@ def _validate_version_changes(version_changes: Any) -> None:
         base_ver = entry.get("base_version")
         if not isinstance(base_ver, str) or not base_ver:
             raise OntologyGraphError(f"version_changes[{ver!r}] missing 'base_version'")
-        _validate_str_list(entry.get("changed_paths"), f"version_changes[{ver!r}].changed_paths")
+        _validate_paths(entry.get("changed_paths"), f"version_changes[{ver!r}].changed_paths")
 
-    for start in version_changes:
-        seen: set[str] = set()
-        curr: str | None = start
-        while curr in version_changes:
-            if curr in seen:
+    ends: set[str] = set()  # versions whose chain is known to end
+    for curr in version_changes:
+        chain: set[str] = set()
+        while curr in version_changes and curr not in ends:
+            if curr in chain:
                 raise OntologyGraphError(f"Circular version_changes base_version chain at {curr!r}")
-            seen.add(curr)
+            chain.add(curr)
             curr = version_changes[curr]["base_version"]
+        ends |= chain
 
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -171,7 +187,7 @@ def _validate_indirect_dependencies(val: Any, context: str) -> None:
         if not isinstance(dep.get("version"), str) or not dep["version"]:
             raise OntologyGraphError(f"{context}[{idx}] missing non-empty 'version'")
         if "watched_paths" in dep:
-            _validate_str_list(dep["watched_paths"], f"{context}[{idx}].watched_paths")
+            _validate_paths(dep["watched_paths"], f"{context}[{idx}].watched_paths")
 
 
 def _indirect_dependency_is_stale(
@@ -181,8 +197,8 @@ def _indirect_dependency_is_stale(
 ) -> bool:
     repo = dep["repo"]
     pinned = dep["version"]
-    curr = current_external_versions.get(repo)
-    if not curr or curr == pinned:
+    curr = current_external_versions[repo]
+    if curr == pinned:
         return False
     watched = dep.get("watched_paths") or []
     if not watched:
@@ -206,6 +222,8 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
     for key in ("propositions", "evidence", "artifacts", "relations"):
         if key not in graph:
             raise OntologyGraphError(f"Missing top-level key: {key!r}")
+        if not isinstance(graph[key], list) or not all(isinstance(x, dict) for x in graph[key]):
+            raise OntologyGraphError(f"{key} must be a list of objects")
 
     prop_ids = _collect_unique_ids(graph["propositions"], "propositions")
     ev_ids = _collect_unique_ids(graph["evidence"], "evidence")
@@ -219,7 +237,7 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
                 prop["required_tolerance"], f"proposition {prop['id']!r}.required_tolerance"
             )
         if "watched_paths" in prop:
-            _validate_str_list(prop["watched_paths"], f"proposition {prop['id']!r}.watched_paths")
+            _validate_paths(prop["watched_paths"], f"proposition {prop['id']!r}.watched_paths")
         if "required_units" in prop:
             _validate_unit_map(prop["required_units"], f"proposition {prop['id']!r}.required_units")
         if "indirect_dependencies" in prop:
@@ -246,6 +264,11 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
             _validate_sha256_map(art["sha256"], repo_root, f"artifact {art['id']!r}.sha256", files)
 
     for idx, rel in enumerate(graph["relations"]):
+        for k in ("type", "source", "target", "version", "outcome", "expected_status"):
+            if k in rel and not isinstance(rel[k], str):
+                raise OntologyGraphError(f"relations[{idx}] {k} must be a string, got {rel[k]!r}")
+        if not isinstance(rel.get("stage", 1), int):
+            raise OntologyGraphError(f"relations[{idx}] stage must be an integer, got {rel['stage']!r}")
         rtype = rel.get("type")
         if rtype not in VALID_RELATIONS:
             raise OntologyGraphError(f"relations[{idx}] invalid type {rtype!r}")
@@ -285,9 +308,11 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
                     f"relations[{idx}] expected_status must be in {sorted(VALID_STATUSES)}, got {rel['expected_status']!r}"
                 )
 
-    _check_depends_on_acyclic(prop_ids, graph["relations"])
+    _dependency_order(prop_ids, graph["relations"])
     if "version_changes" in graph:
         _validate_version_changes(graph["version_changes"])
+    if "current_versions" in graph:
+        _validate_unit_map(graph["current_versions"], "current_versions")
     if "current_external_versions" in graph:
         _validate_unit_map(graph["current_external_versions"], "current_external_versions")
     if "external_version_changes" in graph:
@@ -302,118 +327,125 @@ def validate_graph(graph: dict[str, Any], repo_root: Path, files: _FileFacts | N
 
 def _paths_overlap(changed: str, watched: str) -> bool:
     c, w = posixpath.normpath(changed), posixpath.normpath(watched)
-    return c == w or c.startswith(w + "/") or w.startswith(c + "/")
+    return c == w or "." in (c, w) or c.startswith(w + "/") or w.startswith(c + "/")
 
 
-def _relations_by_target(relations: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """Group relations by the proposition they bear on, so that a status reads only its own."""
+def _evidence_by_target(relations: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Group the evidence edges by the proposition they bear on, so that a status reads only its own."""
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for rel in relations:
-        grouped[rel["target"]].append(rel)
+        if rel["type"] != "DependsOn":
+            grouped[rel["target"]].append(rel)
     return grouped
 
 
-def _resolve_effective_version(
+def _evidence_in_force(
     prop: dict[str, Any],
     version: str,
-    relations: list[dict[str, Any]],
+    edges: list[dict[str, Any]],
     version_changes: dict[str, dict[str, Any]],
-) -> str:
-    pid = prop["id"]
-    has_direct = any(
-        r["type"] in {"Contradicts", "Supports", "Qualifies"}
-        and r["target"] == pid
-        and r["version"] == version
-        for r in relations
-    )
-    if has_direct:
-        return version
+) -> tuple[str, list[dict[str, Any]]]:
+    """Return the nearest version with evidence, and all evidence on the same watched code as `version`.
 
-    watched = prop.get("watched_paths") or []
-    if not watched or version not in version_changes:
-        return version
-
-    curr = version
-    seen: set[str] = set()
-    while curr in version_changes and curr not in seen:
-        seen.add(curr)
+    A change that touches no watched path leaves the code the evidence is about, so support and contradiction carry over
+    it alike, however many such changes lie between.
+    """
+    same = {version: None}  # an ordered set, nearest first
+    watched, curr = prop.get("watched_paths") or [], version
+    while watched and curr in version_changes:
         entry = version_changes[curr]
-        if any(_paths_overlap(ch, wp) for ch in entry["changed_paths"] for wp in watched):
-            return version
         curr = entry["base_version"]
-        if any(r["type"] == "Contradicts" and r["target"] == pid and r["version"] == curr for r in relations):
-            return curr
-        if any(
-            r["type"] in {"Supports", "Qualifies"} and r["target"] == pid and r["version"] == curr
-            for r in relations
-        ):
-            return curr
-    return version
+        if curr in same or any(_paths_overlap(ch, wp) for ch in entry["changed_paths"] for wp in watched):
+            break
+        same[curr] = None
+    in_force = [r for r in edges if r["version"] in same]
+    dated = {r["version"] for r in in_force}
+    return next((v for v in same if v in dated), version), in_force
 
 
 def _base_status(
     prop: dict[str, Any],
-    eff_version: str,
-    relations: list[dict[str, Any]],
-    current_external_versions: dict[str, str] | None = None,
-    external_version_changes: dict[str, dict[str, Any]] | None = None,
+    in_force: list[dict[str, Any]],
+    has_older: bool,
+    current_external_versions: dict[str, str],
+    external_version_changes: dict[str, dict[str, Any]],
 ) -> str:
-    pid = prop["id"]
-    contradicts_at_v = any(
-        r["type"] == "Contradicts" and r["target"] == pid and r["version"] == eff_version
-        for r in relations
-    )
-    if contradicts_at_v:
+    """Status from the evidence in force alone; `has_older` says that there is evidence on other code."""
+    qualifies_edges = [r for r in in_force if r["type"] == "Qualifies"]
+    if any(r["type"] == "Contradicts" for r in in_force) or any(q.get("outcome") == "FAIL" for q in qualifies_edges):
         return "INVALIDATED_BY_CONTRADICTION"
-
-    supports_at_v = any(
-        r["type"] == "Supports" and r["target"] == pid and r["version"] == eff_version
-        for r in relations
-    )
-    qualifies_edges = [
-        r for r in relations if r["type"] == "Qualifies" and r["target"] == pid and r["version"] == eff_version
-    ]
-    if any(q.get("outcome") == "FAIL" for q in qualifies_edges):
-        return "INVALIDATED_BY_CONTRADICTION"
-    if supports_at_v and qualifies_edges:
+    if qualifies_edges and any(r["type"] == "Supports" for r in in_force):
         req_domain = set(prop.get("required_domain") or [])
         req_tol = prop.get("required_tolerance") or {}
         req_units = prop.get("required_units") or {}
         any_satisfies = False
-        any_explicit_fail = False
+        any_breaks = False
         for q in qualifies_edges:
             measured = q.get("measured_tolerance") or {}
-            measured_units = q.get("measured_units") or {}
-            explicit_fail = q.get("outcome") == "FAIL" or any(
-                k in measured and measured[k] > bound for k, bound in req_tol.items()
-            )
-            satisfies = (
-                q.get("outcome", "PASS") != "FAIL"
-                and req_domain.issubset(set(q.get("domain_tags") or []))
+            units = q.get("measured_units") or {}
+            tags = set(q.get("domain_tags") or [])
+            any_satisfies |= (
+                req_domain <= tags
                 and all(k in measured and measured[k] <= bound for k, bound in req_tol.items())
-                and all(measured_units.get(k) == u for k, u in req_units.items())
+                and all(units.get(k) == u for k, u in req_units.items())
             )
-            any_satisfies = any_satisfies or satisfies
-            any_explicit_fail = any_explicit_fail or explicit_fail
+            # Excess counts unless the measurement says it is of something else: another unit, or a domain wholly
+            # outside the required one. A unit or domain left unstated does not excuse it.
+            outside = bool(tags and req_domain) and req_domain.isdisjoint(tags)
+            any_breaks |= not outside and any(
+                k in measured and measured[k] > bound and units.get(k, req_units.get(k)) == req_units.get(k, units.get(k))
+                for k, bound in req_tol.items()
+            )
 
-        if any_satisfies and any_explicit_fail:
+        if any_satisfies and any_breaks:
             return "INVALIDATED_BY_CONTRADICTION"
         if any_satisfies:
-            ext_cur = current_external_versions or {}
-            ext_vc = external_version_changes or {}
             if any(
-                _indirect_dependency_is_stale(dep, ext_cur, ext_vc)
+                _indirect_dependency_is_stale(dep, current_external_versions, external_version_changes)
                 for dep in (prop.get("indirect_dependencies") or [])
             ):
                 return "STALE_DEPENDENCY"
             return "VERIFIED"
         return "SCOPE_MISMATCH"
 
-    any_other_version = any(
-        r["type"] in {"Supports", "Qualifies", "Contradicts"} and r["target"] == pid and r["version"] != eff_version
-        for r in relations
-    )
-    return "STALE_VERSION" if any_other_version else "UNQUALIFIED"
+    return "STALE_VERSION" if has_older else "UNQUALIFIED"
+
+
+def _evaluate_own_evidence(
+    graph: dict[str, Any],
+    current_versions: dict[str, str],
+    version_changes: dict[str, dict[str, Any]],
+) -> dict[str, tuple[str, str]]:
+    """Map each proposition to (effective version, status from its own evidence); refuse one with no version to judge."""
+    ext_cur = graph.get("current_external_versions", {})
+    ext_vc = graph.get("external_version_changes", {})
+    by_target = _evidence_by_target(graph["relations"])
+    own: dict[str, tuple[str, str]] = {}
+    for prop in graph["propositions"]:
+        pid = prop["id"]
+        if not isinstance(current_versions.get(pid), str):
+            raise OntologyGraphError(f"no current version for {pid!r}")
+        for dep in prop.get("indirect_dependencies") or []:
+            if dep["repo"] not in ext_cur:
+                raise OntologyGraphError(f"no current version for external repo {dep['repo']!r}, which {pid!r} depends on")
+        effective, in_force = _evidence_in_force(prop, current_versions[pid], by_target[pid], version_changes)
+        has_older = len(in_force) < len(by_target[pid])
+        own[pid] = (effective, _base_status(prop, in_force, has_older, ext_cur, ext_vc))
+    return own
+
+
+def _propagate(graph: dict[str, Any], own: dict[str, tuple[str, str]]) -> dict[str, str]:
+    """Degrade each verified proposition that has an upstream whose status is not the one its edge expects."""
+    statuses = {pid: status for pid, (_, status) in own.items()}
+    deps: dict[str, list[tuple[str, str]]] = {pid: [] for pid in statuses}
+    for r in graph["relations"]:
+        if r["type"] == "DependsOn":
+            deps[r["source"]].append((r["target"], r.get("expected_status", "VERIFIED")))
+    # Upstreams first: a status is final once theirs are, whatever each edge expects and however the lists are ordered.
+    for pid in _dependency_order(statuses, graph["relations"]):
+        if statuses[pid] == "VERIFIED" and any(statuses[up] != expected for up, expected in deps[pid]):
+            statuses[pid] = "STALE_DEPENDENCY"
+    return statuses
 
 
 def evaluate_statuses(
@@ -422,35 +454,29 @@ def evaluate_statuses(
     version_changes: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, str]:
     """Compute epistemic status for every proposition, propagating DependsOn staleness."""
-    relations = graph["relations"]
     vc = version_changes if version_changes is not None else graph.get("version_changes", {})
-    ext_cur = graph.get("current_external_versions", {})
-    ext_vc = graph.get("external_version_changes", {})
-    prop_ids = [p["id"] for p in graph["propositions"]]
-    deps: dict[str, list[tuple[str, str]]] = {pid: [] for pid in prop_ids}
-    for r in relations:
-        if r["type"] == "DependsOn":
-            deps[r["source"]].append((r["target"], r.get("expected_status", "VERIFIED")))
+    return _propagate(graph, _evaluate_own_evidence(graph, current_versions, vc))
 
-    by_target = _relations_by_target(relations)
-    statuses: dict[str, str] = {}
-    for prop in graph["propositions"]:
-        pid = prop["id"]
-        eff_v = _resolve_effective_version(prop, current_versions[pid], by_target[pid], vc)
-        statuses[pid] = _base_status(prop, eff_v, by_target[pid], ext_cur, ext_vc)
 
-    changed = True
-    while changed:
-        changed = False
-        for pid in prop_ids:
-            if statuses[pid] != "VERIFIED":
-                continue
-            for upstream, expected_status in deps[pid]:
-                if statuses[upstream] != expected_status:
-                    statuses[pid] = "STALE_DEPENDENCY"
-                    changed = True
-                    break
-    return statuses
+def _false_verified(graph: dict[str, Any], evaluated: dict[str, str]) -> list[str]:
+    return [
+        f"Proposition {p['id']!r} declares VERIFIED but evaluates to {evaluated[p['id']]!r}"
+        for p in graph["propositions"]
+        if p.get("declared_status") == "VERIFIED" and evaluated[p["id"]] != "VERIFIED"
+    ]
+
+
+def _reject_false_verified(graph: dict[str, Any], evaluated: dict[str, str]) -> None:
+    if found := _false_verified(graph, evaluated):
+        raise OntologyGraphError("; ".join(found))
+
+
+def _negatives(graph: dict[str, Any], kind: str) -> set[tuple[str, str, str]]:
+    return {
+        (r["source"], r["target"], r["version"])
+        for r in graph["relations"]
+        if r["type"] == kind and (kind == "Contradicts" or r.get("outcome") == "FAIL")
+    }
 
 
 def validate_transition(
@@ -459,27 +485,13 @@ def validate_transition(
     current_versions: dict[str, str],
 ) -> dict[str, str]:
     """Verify negative-baseline preservation and reject false VERIFIED declarations."""
-    prev_contra = {
-        (r["source"], r["target"], r["version"])
-        for r in prev_graph["relations"]
-        if r["type"] == "Contradicts"
-    }
-    next_contra = {
-        (r["source"], r["target"], r["version"])
-        for r in next_graph["relations"]
-        if r["type"] == "Contradicts"
-    }
-    missing = prev_contra - next_contra
-    if missing:
-        raise OntologyGraphError(f"Transition deleted recorded Contradicts edge(s): {sorted(missing)}")
+    for kind, name in (("Contradicts", "Contradicts"), ("Qualifies", "failed Qualifies")):
+        missing = _negatives(prev_graph, kind) - _negatives(next_graph, kind)
+        if missing:
+            raise OntologyGraphError(f"Transition deleted recorded {name} edge(s): {sorted(missing)}")
 
     evaluated = evaluate_statuses(next_graph, current_versions)
-    for prop in next_graph["propositions"]:
-        declared = prop.get("declared_status")
-        if declared == "VERIFIED" and evaluated[prop["id"]] != "VERIFIED":
-            raise OntologyGraphError(
-                f"Proposition {prop['id']!r} declares VERIFIED but evaluates to {evaluated[prop['id']]!r}"
-            )
+    _reject_false_verified(next_graph, evaluated)
     return evaluated
 
 
@@ -492,10 +504,15 @@ def replay_trajectory(graph: dict[str, Any], repo_root: Path) -> list[dict[str, 
     results: list[dict[str, Any]] = []
     prev_graph: dict[str, Any] | None = None
     files = _FileFacts()
-    for stage in trajectory:
-        max_stage = stage["max_relation_stage"]
-        versions = stage["versions"]
-        expected = stage["expected_statuses"]
+    ids = {p["id"] for p in graph["propositions"]}
+    for idx, stage in enumerate(trajectory):
+        if not isinstance(stage, dict) or not {"stage", "max_relation_stage", "versions", "expected_statuses"} <= stage.keys():
+            raise OntologyGraphError(f"trajectory[{idx}] needs stage, max_relation_stage, versions and expected_statuses")
+        max_stage, versions, expected = stage["max_relation_stage"], stage["versions"], stage["expected_statuses"]
+        if not isinstance(max_stage, int) or not isinstance(versions, dict):
+            raise OntologyGraphError(f"trajectory[{idx}] max_relation_stage must be an integer and versions an object")
+        if not isinstance(expected, dict) or expected.keys() != ids:
+            raise OntologyGraphError(f"trajectory[{idx}].expected_statuses must name every proposition once")
 
         stage_graph = {k: v for k, v in graph.items() if k != "trajectory"}
         stage_graph["relations"] = [
@@ -508,11 +525,7 @@ def replay_trajectory(graph: dict[str, Any], repo_root: Path) -> list[dict[str, 
         validate_graph(stage_graph, repo_root, files)
         if prev_graph is None:
             evaluated = evaluate_statuses(stage_graph, versions)
-            for prop in stage_graph["propositions"]:
-                if prop.get("declared_status") == "VERIFIED" and evaluated[prop["id"]] != "VERIFIED":
-                    raise OntologyGraphError(
-                        f"Stage {stage['stage']!r}: {prop['id']!r} declares VERIFIED but evaluated to {evaluated[prop['id']]!r}"
-                    )
+            _reject_false_verified(stage_graph, evaluated)
         else:
             evaluated = validate_transition(prev_graph, stage_graph, versions)
 
@@ -531,36 +544,33 @@ def evaluate_report(
     repo_root: Path,
     current_versions: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Validate graph and return structured status report distinguishing structure from truth."""
+    """Validate graph and return structured status report distinguishing structure from truth.
+
+    `ok` is false when a proposition declares VERIFIED and is not; `false_verified` lists each one.
+    """
     validate_graph(graph, repo_root)
     versions = (
         current_versions
         if current_versions is not None
-        else graph.get("current_versions", {p["id"]: p.get("version", "v1") for p in graph["propositions"]})
+        else graph.get("current_versions", {p["id"]: p.get("version") for p in graph["propositions"]})
     )
-    vc = graph.get("version_changes", {})
-    ext_cur = graph.get("current_external_versions", {})
-    ext_vc = graph.get("external_version_changes", {})
-    by_target = _relations_by_target(graph["relations"])
-    statuses = evaluate_statuses(graph, versions, vc)
-    diagnostics = {}
-    for prop in graph["propositions"]:
-        pid = prop["id"]
-        eff_v = _resolve_effective_version(prop, versions[pid], by_target[pid], vc)
-        diagnostics[pid] = {
-            "requested_version": versions[pid],
-            "effective_version": eff_v,
-            "base_status": _base_status(prop, eff_v, by_target[pid], ext_cur, ext_vc),
-            "status": statuses[pid],
-        }
+    own = _evaluate_own_evidence(graph, versions, graph.get("version_changes", {}))
+    statuses = _propagate(graph, own)
+    false_verified = _false_verified(graph, statuses)
+    diagnostics = {
+        pid: {"requested_version": versions[pid], "effective_version": eff_v, "base_status": base, "status": statuses[pid]}
+        for pid, (eff_v, base) in own.items()
+    }
     report: dict[str, Any] = {
-        "ok": True,
+        "ok": not false_verified,
         "structural_valid": True,
         "semantic_truth_certified": False,
         "epistemic_scope_note": EPISTEMIC_SCOPE_NOTE,
         "statuses": statuses,
         "diagnostics": diagnostics,
     }
+    if false_verified:
+        report["false_verified"] = false_verified
     if "trajectory" in graph:
         report["trajectory"] = replay_trajectory(graph, repo_root)
     return report
@@ -576,13 +586,20 @@ def main() -> None:
         help="Repository root for resolving repo: locators",
     )
     args = parser.parse_args()
-    data = json.loads(args.graph.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(args.graph.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: unreadable {args.graph}: {exc}", file=sys.stderr)
+        sys.exit(2)
     try:
         report = evaluate_report(data, args.repo_root)
     except OntologyGraphError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
     print(json.dumps(report, indent=2))
+    if not report["ok"]:
+        print(f"ERROR: {'; '.join(report['false_verified'])}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import copy
 import json
+import random
 from pathlib import Path
 import pytest
 
 from tools.ontology_graph import (
+    VALID_STATUSES,
     OntologyGraphError,
     evaluate_report,
     evaluate_statuses,
@@ -493,6 +495,7 @@ def test_contradicts_preserved_as_stale_across_versions_and_qualifies_fail_inval
     (".github/ci.yml", "github", False),
     ("../data/x", "data", False),
     (".env", "env", False),
+    ("src/a.py", ".", True),
     ("methods/a.md", "method", False),
 ])
 def test_paths_overlap_compares_path_components(changed, watched, expected):
@@ -518,6 +521,172 @@ def test_long_dependency_chain_is_evaluated_and_its_cycle_named():
     graph["relations"].append({"type": "DependsOn", "source": "P2", "target": "P0"})
     with pytest.raises(OntologyGraphError, match="cycle detected: (P0 -> P1 -> P2 -> P0|P1 -> P2 -> P0 -> P1|P2 -> P0 -> P1 -> P2)"):
         validate_graph(graph, ROOT)
+
+
+def test_status_follows_the_definition_whatever_the_list_order():
+    """A verified proposition stays so iff each upstream has the status its edge expects; the answer is one per graph."""
+    rng = random.Random(0)
+    for _ in range(3000):
+        n = rng.randint(2, 7)
+        verified = [rng.random() < 0.7 for _ in range(n)]
+        ups = [[(j, rng.choice(["VERIFIED", "VERIFIED", *sorted(VALID_STATUSES)])) for j in range(i) if rng.random() < 0.4]
+               for i in range(n)]
+        want: list[str] = []
+        for i in range(n):  # edges point to earlier nodes, so this order settles every upstream first
+            met = all(want[j] == expected for j, expected in ups[i])
+            want.append(("VERIFIED" if met else "STALE_DEPENDENCY") if verified[i] else "UNQUALIFIED")
+        rels = [{"type": "DependsOn", "source": f"P{i}", "target": f"P{j}", "expected_status": s} for i in range(n) for j, s in ups[i]]
+        rels += [{"type": t, "target": f"P{i}", "version": "v1"} for i in range(n) if verified[i] for t in ("Supports", "Qualifies")]
+        props = [{"id": f"P{i}"} for i in range(n)]
+        rng.shuffle(props), rng.shuffle(rels)
+        got = evaluate_statuses({"propositions": props, "relations": rels}, {p["id"]: "v1" for p in props})
+        assert got == {f"P{i}": s for i, s in enumerate(want)}
+
+
+def _claim(**prop) -> dict:
+    """One supported proposition P at v1, for a test to add qualifications to."""
+    return {"propositions": [{"id": "P", **prop}],
+            "evidence": [{"id": "E", "locators": ["repo:README.md:1"]}],
+            "artifacts": [{"id": "A", "locators": ["repo:README.md"]}],
+            "relations": [{"type": "Supports", "source": "E", "target": "P", "assumptions": "a", "method": "m", "version": "v1"}],
+            "current_versions": {"P": "v1"}}
+
+
+def _qualify(graph: dict, **fields) -> dict:
+    graph["relations"].append({"type": "Qualifies", "source": "A", "target": "P", "domain": "d", "tolerance": "t",
+                               "version": "v1", **fields})
+    return graph
+
+
+def _edges(version: str, *types: str) -> list[dict]:
+    return [{"type": t, "source": "A" if t == "Qualifies" else "E", "target": "P", "assumptions": "a", "method": "m",
+             "domain": "d", "tolerance": "t", "version": version} for t in types]
+
+
+@pytest.mark.parametrize("edges, changed, status, effective", [
+    # v2 left the watched code alone, so what was shown at v1 bears on v2 as well
+    (_edges("v1", "Contradicts") + _edges("v2", "Supports", "Qualifies"), "docs/x", "INVALIDATED_BY_CONTRADICTION", "v2"),
+    (_edges("v1", "Supports", "Qualifies") + _edges("v2", "Supports"), "docs/x", "VERIFIED", "v2"),
+    (_edges("v1", "Supports") + _edges("v2", "Qualifies"), "docs/x", "VERIFIED", "v2"),
+    (_edges("v1", "Supports", "Qualifies"), "docs/x", "VERIFIED", "v1"),
+    # v2 changed the watched code, so only what was shown at v2 counts
+    (_edges("v1", "Contradicts") + _edges("v2", "Supports", "Qualifies"), "src/a.py", "VERIFIED", "v2"),
+    (_edges("v1", "Supports", "Qualifies") + _edges("v2", "Supports"), "src/a.py", "STALE_VERSION", "v2"),
+    (_edges("v1", "Supports", "Qualifies"), "src/a.py", "STALE_VERSION", "v2"),
+])
+def test_evidence_carries_over_a_change_that_leaves_the_watched_code_alone(edges, changed, status, effective):
+    graph = {**_claim(watched_paths=["src"]), "relations": edges, "current_versions": {"P": "v2"},
+             "version_changes": {"v2": {"base_version": "v1", "changed_paths": [changed]}}}
+    rep = evaluate_report(graph, ROOT)["diagnostics"]["P"]
+    assert (rep["status"], rep["effective_version"]) == (status, effective)
+
+
+@pytest.mark.parametrize("path", ["/src", "src/*.py", "src/?.py", "repo:src", "../src", "src/../../x", " "])
+def test_a_watched_path_that_can_never_match_is_refused(path):
+    dep = [{"repo": "jaxfne", "version": "1", "watched_paths": [path]}]
+    for prop in ({"watched_paths": [path]}, {"indirect_dependencies": dep}):
+        with pytest.raises(OntologyGraphError, match="watched_paths"):
+            validate_graph(_claim(**prop), ROOT)
+    validate_graph(_claim(watched_paths=["src", "src/", "./src/[id].js", ".", "a..b"]), ROOT)
+
+
+def test_only_a_comparable_measurement_can_break_a_tolerance():
+    def status(second):
+        g = _claim(required_tolerance={"rt": 3.0}, required_units={"rt": "s"}, required_domain=["float64"])
+        _qualify(g, measured_tolerance={"rt": 1.0}, measured_units={"rt": "s"}, domain_tags=["float64"])
+        return evaluate_statuses(_qualify(g, **second), {"P": "v1"})["P"]
+
+    bad = {"measured_tolerance": {"rt": 2000.0}}
+    assert status({**bad, "measured_units": {"rt": "ms"}, "domain_tags": ["float64"]}) == "VERIFIED"  # 2000 ms is 2 s
+    assert status({**bad, "measured_units": {"rt": "s"}, "domain_tags": ["float32"]}) == "VERIFIED"  # outside the domain
+    assert status({**bad, "measured_units": {"rt": "s"}, "domain_tags": ["float64"]}) == "INVALIDATED_BY_CONTRADICTION"
+    # what is not stated cannot excuse a failure
+    assert status({**bad, "domain_tags": ["float64"]}) == "INVALIDATED_BY_CONTRADICTION"
+    assert status({**bad, "measured_units": {"rt": "s"}}) == "INVALIDATED_BY_CONTRADICTION"
+
+
+def test_a_report_with_a_false_verified_declaration_is_not_ok(tmp_path, monkeypatch, capsys):
+    from tools import ontology_graph
+    bad, good = _claim(declared_status="VERIFIED"), _qualify(_claim(declared_status="VERIFIED"))
+    rep = evaluate_report(bad, ROOT)
+    assert (rep["ok"], rep["statuses"]) == (False, {"P": "UNQUALIFIED"})
+    assert rep["false_verified"] == ["Proposition 'P' declares VERIFIED but evaluates to 'UNQUALIFIED'"]
+    rep = evaluate_report(good, ROOT)
+    assert rep["ok"] is True and "false_verified" not in rep
+    f = tmp_path / "g.json"
+    f.write_text(json.dumps(bad), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["ontology_graph.py", str(f)])
+    with pytest.raises(SystemExit) as e:
+        ontology_graph.main()
+    assert e.value.code == 1 and "declares VERIFIED" in capsys.readouterr().err
+
+
+def test_a_failed_qualification_cannot_be_deleted():
+    prev = _qualify(_qualify(_claim()), outcome="FAIL")
+    kept = copy.deepcopy(prev)
+    assert validate_transition(prev, kept, {"P": "v1"}) == {"P": "INVALIDATED_BY_CONTRADICTION"}
+    with pytest.raises(OntologyGraphError, match="deleted recorded"):
+        validate_transition(prev, _qualify(_claim()), {"P": "v1"})
+
+
+@pytest.mark.parametrize("versions, match", [({}, "no current version for 'P'"), ({"P": None}, "no current version for 'P'")])
+def test_a_missing_version_is_refused_not_invented(versions, match):
+    graph = _qualify(_claim())
+    with pytest.raises(OntologyGraphError, match=match):
+        evaluate_statuses(graph, versions)
+    del graph["current_versions"]
+    with pytest.raises(OntologyGraphError, match=match):
+        evaluate_report(graph, ROOT)
+
+
+def test_a_pinned_repo_without_a_current_version_is_refused():
+    graph = _qualify(_claim(indirect_dependencies=[{"repo": "jaxfne", "version": "0.5.12"}]))
+    with pytest.raises(OntologyGraphError, match="no current version for external repo 'jaxfne'"):
+        evaluate_statuses({**graph, "current_external_versions": {"jaxfen": "0.5.16"}}, {"P": "v1"})
+    graph["current_external_versions"] = {"jaxfne": "0.5.12"}
+    assert evaluate_statuses(graph, {"P": "v1"}) == {"P": "VERIFIED"}
+
+
+@pytest.mark.parametrize("change", [
+    {"propositions": ["P"]},
+    {"propositions": {"P": {}}},
+    {"relations": ["x"]},
+    {"relations": [{"type": ["Supports"], "source": "E", "target": "P"}]},
+    {"evidence": [{"id": "E", "locators": ["repo:README.md:\u00b2"]}]},
+    {"evidence": [{"id": "E", "locators": ["repo:README.md:99999"]}]},
+    {"evidence": [{"id": "E", "locators": ["repo:README\x00.md"]}]},
+    {"relations": [{"type": "DependsOn", "source": "P", "target": ["P"]}]},
+    {"relations": [{"type": "Supports", "source": "E", "target": "P", "assumptions": "a", "method": "m", "version": 1}]},
+    {"current_versions": ["v1"]},
+    {"trajectory": [{"stage": "s", "versions": {"P": "v1"}, "expected_statuses": {"P": "UNQUALIFIED"}}]},
+    {"trajectory": [{"stage": "s", "max_relation_stage": 1, "versions": {"P": "v1"}, "expected_statuses": {}}]},
+    {"trajectory": ["s"]},
+    {"trajectory": [{"stage": "s", "max_relation_stage": 1, "versions": 5, "expected_statuses": {"P": "UNQUALIFIED"}}]},
+    {"trajectory": [{"stage": "s", "max_relation_stage": [], "versions": {}, "expected_statuses": {"P": "UNQUALIFIED"}}]},
+    {"relations": [{"type": "DependsOn", "source": "P", "target": "P", "stage": "1"}]},
+])
+def test_a_malformed_graph_raises_the_documented_error(change):
+    with pytest.raises(OntologyGraphError):
+        evaluate_report({**_claim(), **change}, ROOT)
+
+
+def test_a_locator_line_is_counted_in_newlines(tmp_path):
+    (tmp_path / "f.txt").write_text("one\x0cstill one\u2028and still one\n", encoding="utf-8")
+    graph = {**_claim(), "evidence": [{"id": "E", "locators": ["repo:f.txt:2"]}], "artifacts": []}
+    with pytest.raises(OntologyGraphError, match="exceeds file length 1"):
+        validate_graph(graph, tmp_path)
+
+
+@pytest.mark.parametrize("text, code", [("{not json", 2), ("[]", 1), ("{}", 1)])
+def test_the_command_reports_an_unusable_file_in_one_line(tmp_path, monkeypatch, capsys, text, code):
+    from tools import ontology_graph
+    f = tmp_path / "g.json"
+    f.write_text(text, encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["ontology_graph.py", str(f)])
+    with pytest.raises(SystemExit) as e:
+        ontology_graph.main()
+    err = capsys.readouterr().err
+    assert e.value.code == code and err.startswith("ERROR: ") and err.count("\n") == 1
 
 
 def test_each_file_is_read_once(monkeypatch):

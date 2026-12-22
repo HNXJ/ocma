@@ -2,13 +2,13 @@
 
 Usage: python cases/jnwb/tools/validate.py <council.json> [...]
 Citations resolve against $OCMA_REPO (required when running outside the subject checkout).
-Each file holds {"units": [{"unit": str|int, "scores": {key: float|null}, "evidence": {key: str}}]}.
-Checks: all 24 keys, values in [-1, 1] or null, every non-null non-zero score outside the paper_ok set has evidence
+Each file holds {"units": [{"unit": str|int, "scores": {key: float|null}, "evidence": {key: str}}]}, each unit once.
+Checks: all 24 keys, values on the 7-point scale (null included), every non-null non-zero score outside the paper_ok set has evidence
 naming at least one `path:line` whose file exists and has that line (paper_ok factors may cite the inventory row).
 Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input.
 """
+import functools
 import json
-import math
 import os
 import posixpath
 import re
@@ -41,7 +41,8 @@ KEYS = [
     "Frozen functions", "Limitations stated",
 ]
 PAPER_OK = {"Named target", "Publishable", "Cheap run", "Dataset identified"}
-CITE = re.compile(r"([A-Za-z0-9_./\-]+\.[A-Za-z0-9]+):(\d+)")
+SCALE = (-1, -0.6, 0, 0.2, 0.6, 1)
+CITE = re.compile(r"([A-Za-z0-9_./\-]+):(\d+)")
 
 
 def repo_head(root=None):
@@ -80,35 +81,57 @@ def _exact_file(root, rel):
 
 
 def valid_score(v):
-    return (v is None or
-            (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and -1 <= v <= 1))
+    return v is None or (type(v) in (int, float) and v in SCALE)
+
+
+def read_records(path):
+    """The records of one council file. ValueError (or OSError) when their shape or a repeated id leaves nothing to judge."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    records = data.get("units") if isinstance(data, dict) else None
+    if not isinstance(records, list) or not records:
+        raise ValueError("no non-empty 'units' list (not a council output)")
+    seen = set()
+    for i, r in enumerate(records, 1):
+        if not isinstance(r, dict) or type(r.get("unit")) not in (int, str) or not isinstance(r.get("scores"), dict):
+            raise ValueError(f"record {i} needs a valid 'unit' and an object 'scores'")
+        evidence = r.get("evidence", {})
+        if not isinstance(evidence, dict) or not all(isinstance(e, (str, type(None))) for e in evidence.values()):
+            raise ValueError(f"unit {r['unit']}: 'evidence' must map factors to text")
+        if r["unit"] in seen:
+            raise ValueError(f"unit {r['unit']} is scored twice")
+        seen.add(r["unit"])
+    return records
+
+
+@functools.lru_cache(maxsize=None)
+def _line_count(root, rel):
+    """Lines of the file that `rel` names under `root`, 0 if none. A council cites the same files over and over."""
+    p = _exact_file(root, rel)
+    if p is None:
+        return 0
+    try:
+        with p.open(encoding="utf-8", errors="ignore") as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
 
 
 def cite_ok(text):
-    for path, line in CITE.findall(text or ""):
-        p = _exact_file(ROOT, path)
-        if p is not None:
-            try:
-                n = sum(1 for _ in p.open(encoding="utf-8", errors="ignore"))
-            except OSError:
-                continue
-            if 1 <= int(line) <= n:
-                return True
-    return False
+    return any(1 <= int(line) <= _line_count(ROOT, path) for path, line in CITE.findall(text or ""))
 
 
 def main(paths):
     problems, units = [], 0
     for f in paths:
         try:
-            data = json.loads(Path(f).read_text(encoding="utf-8"))
+            records = read_records(f)
         except (OSError, ValueError) as e:
             print(f"unreadable {f}: {e}")
             return 2
-        for u in data.get("units", []):
+        for u in records:
             units += 1
-            tag = f"{Path(f).name} unit {u.get('unit')}"
-            s, ev = u.get("scores", {}), u.get("evidence", {})
+            tag = f"{Path(f).name} unit {u['unit']}"
+            s, ev = u["scores"], u.get("evidence", {})
             for k in KEYS:
                 if k not in s:
                     problems.append(f"{tag}: missing key {k!r}")

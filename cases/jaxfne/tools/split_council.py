@@ -1,8 +1,9 @@
 """Split a council workflow result ({"first": [rater...], "second": [rater...]}) into one file per rater and round.
 
 Usage: python cases/jaxfne/tools/split_council.py <workflow output> <out dir>
+Reads raters that return {"papers": [...]}; a method/council.js result holds "units" and goes to collect_round.py.
 Writes <out dir>/r<k>.json (round 1) and r<k>.rev.json (feedback round), k = A, B, C, ...
-Exit 0 written, 2 unreadable input or no "first" list.
+Exit 0 written with no gaps, 1 written although a batch or rater is null, 2 unreadable input, with nothing written.
 """
 import json
 import sys
@@ -10,46 +11,41 @@ from pathlib import Path
 
 
 def main(src, out):
-    text = Path(src).read_text(encoding="utf-8")
-    start = text.find("{")
     try:
-        data = json.loads(text[start:])
-    except ValueError as e:
+        text = Path(src).read_text(encoding="utf-8")
+        data = json.loads(text[text.find("{"):])
+    except (OSError, ValueError) as e:
         print(f"unreadable {src}: {e}")
         return 2
-    data = data.get("result", data)
-    if isinstance(data.get("batches"), list):
-        # full council: merge each rater's papers across batches into one record list per round
-        merged = {"first": [], "second": []}
-        for b in data["batches"]:
-            if not b:
-                print("a batch is null")
-                continue
-            for key in merged:
-                for i, rater in enumerate(b.get(key) or []):
-                    while len(merged[key]) <= i:
-                        merged[key].append({"papers": []})
-                    if rater is None:
-                        print(f"batch {b.get('lines')} {key}[{i}] is null")
-                        continue
-                    merged[key][i]["papers"].extend(rater.get("papers", []))
-        data = merged
-    if not isinstance(data.get("first"), list):
+    data = data.get("result", data) if isinstance(data, dict) else None
+    full = isinstance(data, dict) and isinstance(data.get("batches"), list)
+    batches = data["batches"] if full else [data]
+    if not full and (not isinstance(data, dict) or not isinstance(data.get("first"), list)):
         print("no 'first' list")
         return 2
+    files, gaps = {}, 0
+    for b in batches:  # each rater's papers across the batches, one record list per round
+        if not b:
+            print("a batch is null")
+            gaps += 1
+            continue
+        for tag, key in (("", "first"), (".rev", "second")):
+            for i, rater in enumerate(b.get(key) or []):
+                if rater is None:
+                    print(f"{key}[{i}] is null" if not full else f"batch {b.get('lines')} {key}[{i}] is null")
+                    gaps += 1
+                elif not isinstance(rater, dict) or not isinstance(rater.get("papers"), list):
+                    print(f"{key}[{i}] has no 'papers' list; a method/council.js result goes to collect_round.py")
+                    return 2
+                else:
+                    kept = files.setdefault(f"r{chr(65 + i)}{tag}.json", {**({} if full else rater), "papers": []})
+                    kept["papers"] += rater["papers"]
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    n = 0
-    for tag, key in (("", "first"), (".rev", "second")):
-        for i, rater in enumerate(data.get(key) or []):
-            if rater is None:
-                print(f"{key}[{i}] is null")
-                continue
-            (out / f"r{chr(65 + i)}{tag}.json").write_text(
-                json.dumps(rater, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-            n += 1
-    print(f"wrote {n} files to {out}")
-    return 0
+    for name, rater in files.items():
+        (out / name).write_text(json.dumps(rater, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {len(files)} files to {out}")
+    return 1 if gaps else 0
 
 
 if __name__ == "__main__":

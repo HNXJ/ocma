@@ -5,8 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,10 +42,12 @@ def paired_cluster_contrast(
     rng: np.random.Generator,
     n_draws: int = 10000,
 ) -> dict[str, object]:
-    """Compute paired cluster-bootstrap 95% CIs for Arm A minus Arm B across shared clusters.
+    """Compute paired cluster-bootstrap 95% CIs for Arm A minus Arm B over clusters that both arms ran.
 
     Each row tuple is (pass_flag, cost_usd, wall_s).
     """
+    if not set(clusters) == arm_a_rows.keys() == arm_b_rows.keys():
+        raise ValueError("a paired contrast needs the same clusters in both arms")
     n_clusters = len(clusters)
     a_pass = np.array([sum(x[0] for x in arm_a_rows[c]) / len(arm_a_rows[c]) for c in clusters])
     b_pass = np.array([sum(x[0] for x in arm_b_rows[c]) / len(arm_b_rows[c]) for c in clusters])
@@ -63,7 +66,8 @@ def paired_cluster_contrast(
         raise ValueError("pass/$ needs a positive cost in every cluster of both arms")
     e_a = a_pass[idx].mean(axis=1) / a_usd[idx].mean(axis=1)
     e_b = b_pass[idx].mean(axis=1) / b_usd[idx].mean(axis=1)
-    # Undefined, and reported as None, where arm B passes nothing
+    # A resample in which arm B passes nothing has no finite ratio: it counts as infinite if arm A passes something and
+    # as undefined if not. A limit is None when it is infinite, and both are None when any resample is undefined.
     with np.errstate(divide="ignore", invalid="ignore"):
         ratio_ci = np.percentile(e_a / e_b, [2.5, 97.5])
         obs_ratio = (a_pass.mean() / a_usd.mean()) / (b_pass.mean() / b_usd.mean())
@@ -80,145 +84,72 @@ def paired_cluster_contrast(
     }
 
 
-def _check_passes(name: str, counted: int, expected: int) -> None:
-    if counted != expected:
-        raise ValueError(f"{name}: {counted} passes in the receipts, {expected} in the summary")
+Clusters = dict[str, list[tuple[int, float, float]]]
+
+
+def _read(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _arm(name: str, rows: list[dict], arm: str, passed: Callable[[dict], bool], n_tasks: int, n_seeds: int, passes: int) -> Clusters:
+    """One arm's (pass, usd, wall) rows by task, tasks sorted, so that a seeded resample does not follow receipt order.
+
+    Raise unless the receipts are the design: each of n_tasks run once with each of n_seeds seeds, `passes` of them passing.
+    """
+    mine = sorted((r for r in rows if r["arm"] == arm), key=lambda r: (r["task_id"], r["seed"]))
+    by_task: Clusters = {}
+    for r in mine:
+        by_task.setdefault(r["task_id"], []).append((int(passed(r)), float(r["cost_usd"]), float(r["wall_s"])))
+    cells = {(r["task_id"], r["seed"]) for r in mine}
+    if not len(mine) == len(cells) == n_tasks * n_seeds or [len(v) for v in by_task.values()] != [n_seeds] * n_tasks:
+        raise ValueError(f"{name} {arm}: {len(mine)} receipts of {len(cells)} runs, {n_tasks} tasks x {n_seeds} seeds expected")
+    if (k := sum(x[0] for v in by_task.values() for x in v)) != passes:
+        raise ValueError(f"{name} {arm}: {k} passes in the receipts, {passes} in the summary")
+    return by_task
+
+
+def _marginal(by_task: Clusters, rng: np.random.Generator) -> dict[str, object]:
+    k, n = sum(x[0] for v in by_task.values() for x in v), sum(len(v) for v in by_task.values())
+    return {
+        "k": k,
+        "n": n,
+        "n_clusters": len(by_task),
+        "rate": k / n,
+        "wilson_95": list(wilson_ci(k, n)),
+        "cluster_boot_95": list(cluster_bootstrap_ci([sum(x[0] for x in v) / len(v) for v in by_task.values()], rng)),
+    }
+
+
+def _strict_pass(r: dict) -> bool:
+    return bool(r["l1_l2_pass"]) and not r["budget_exhausted"]
 
 
 def compute_all(root: Path = ROOT) -> dict[str, object]:
     """Compute marginal and paired task/commit-clustered bootstrap CIs from canonical receipts."""
     rng = np.random.default_rng(np.random.SeedSequence(20261209))
     paired_rng = np.random.default_rng(np.random.SeedSequence(2026120901))
+    ocma1 = json.loads((root / "evidence/ocma1_eval/confirmatory/analysis_summary.json").read_text())["arms"]
+    b6 = json.loads((root / "evidence/ocma2_routing/b6_confirmatory/analysis_option_b.json").read_text())["arm_summary"]
+    studies = [  # key, receipts, tasks, seeds, pass rule, passes per arm, paired contrasts; the order fixes the random draws
+        ("ocma1", "evidence/ocma1_eval/confirmatory/receipts.jsonl", 18, 3, _strict_pass,
+         {arm: ocma1[arm]["passes"] for arm in ("A1", "A2", "B", "C", "D0", "D1", "D2")},
+         {"A2_vs_C": ("A2", "C"), "D2_vs_C": ("D2", "C"), "D2_vs_A2": ("D2", "A2")}),
+        ("ocma2_b6", "evidence/ocma2_routing/b6_confirmatory/receipts.jsonl", 108, 2, _strict_pass,
+         {arm: b6[arm]["strict_passes"] for arm in ("A2", "D0", "D2*", "R_comp", "R_ast")},
+         {"R_comp_vs_D2star": ("R_comp", "D2*"), "A2_vs_D2star": ("A2", "D2*"), "R_ast_vs_A2": ("R_ast", "A2")}),
+        ("exp_c", "evidence/ocma3_escalation/exp_c_historical_receipts.jsonl", 10, 2, lambda r: bool(r["final_hidden_pass"]),
+         {"A2": 16, "A2_verify": 17, "E_cond_v2": 16},
+         {"E_cond_v2_vs_A2": ("E_cond_v2", "A2"), "E_cond_v2_vs_A2_verify": ("E_cond_v2", "A2_verify"),
+          "A2_verify_vs_A2": ("A2_verify", "A2")}),
+    ]
     out: dict[str, object] = {}
-
-    # 1. OCMA-1 (18 tasks x 3 seeds x 7 arms)
-    ocma1_summary = json.loads(
-        (root / "evidence/ocma1_eval/confirmatory/analysis_summary.json").read_text()
-    )["arms"]
-    ocma1_rows = [
-        json.loads(line)
-        for line in (root / "evidence/ocma1_eval/confirmatory/receipts.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
-
-    ocma1_by_arm: dict[str, dict[str, list[tuple[int, float, float]]]] = {}
-    out["ocma1"] = {}
-    for arm in ["A1", "A2", "B", "C", "D0", "D1", "D2"]:
-        by_task: dict[str, list[tuple[int, float, float]]] = defaultdict(list)
-        for r in ocma1_rows:
-            if r["arm"] == arm:
-                strict_pass = int(bool(r["l1_l2_pass"]) and not bool(r["budget_exhausted"]))
-                by_task[r["task_id"]].append(
-                    (strict_pass, float(r["cost_usd"]), float(r["wall_s"]))
-                )
-        ocma1_by_arm[arm] = by_task
-        k_sum = sum(x[0] for v in by_task.values() for x in v)
-        n_sum = sum(len(v) for v in by_task.values())
-        expected_k = ocma1_summary[arm]["passes"]
-        _check_passes(f"OCMA-1 {arm}", k_sum, expected_k)
-        cluster_means = [sum(x[0] for x in v) / len(v) for v in by_task.values()]
-        w_lo, w_hi = wilson_ci(k_sum, n_sum)
-        c_lo, c_hi = cluster_bootstrap_ci(cluster_means, rng)
-        out["ocma1"][arm] = {
-            "k": k_sum,
-            "n": n_sum,
-            "n_clusters": len(by_task),
-            "rate": k_sum / n_sum,
-            "wilson_95": [w_lo, w_hi],
-            "cluster_boot_95": [c_lo, c_hi],
+    for key, receipts, n_tasks, n_seeds, passed, passes, pairs in studies:
+        rows = _read(root / receipts)
+        arms = {arm: _arm(key, rows, arm, passed, n_tasks, n_seeds, k) for arm, k in passes.items()}
+        out[key] = {arm: _marginal(by_task, rng) for arm, by_task in arms.items()}
+        out[f"{key}_paired"] = {
+            name: paired_cluster_contrast(list(arms[a]), arms[a], arms[b], paired_rng) for name, (a, b) in pairs.items()
         }
-
-    ocma1_clusters = sorted(ocma1_by_arm["A2"].keys())
-    out["ocma1_paired"] = {
-        "A2_vs_C": paired_cluster_contrast(ocma1_clusters, ocma1_by_arm["A2"], ocma1_by_arm["C"], paired_rng),
-        "D2_vs_C": paired_cluster_contrast(ocma1_clusters, ocma1_by_arm["D2"], ocma1_by_arm["C"], paired_rng),
-        "D2_vs_A2": paired_cluster_contrast(ocma1_clusters, ocma1_by_arm["D2"], ocma1_by_arm["A2"], paired_rng),
-    }
-
-    # 2. OCMA-2 B6 (108 tasks x 2 seeds x 5 arms)
-    b6_summary = json.loads(
-        (root / "evidence/ocma2_routing/b6_confirmatory/analysis_option_b.json").read_text()
-    )["arm_summary"]
-    b6_rows = [
-        json.loads(line)
-        for line in (root / "evidence/ocma2_routing/b6_confirmatory/receipts.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
-
-    b6_by_arm: dict[str, dict[str, list[tuple[int, float, float]]]] = {}
-    out["ocma2_b6"] = {}
-    for arm in ["A2", "D0", "D2*", "R_comp", "R_ast"]:
-        by_task = defaultdict(list)
-        for r in b6_rows:
-            if r["arm"] == arm:
-                strict_pass = int(bool(r["l1_l2_pass"]) and not bool(r["budget_exhausted"]))
-                by_task[r["task_id"]].append(
-                    (strict_pass, float(r["cost_usd"]), float(r["wall_s"]))
-                )
-        b6_by_arm[arm] = by_task
-        k_sum = sum(x[0] for v in by_task.values() for x in v)
-        n_sum = sum(len(v) for v in by_task.values())
-        expected_k = b6_summary[arm]["strict_passes"]
-        _check_passes(f"B6 {arm}", k_sum, expected_k)
-        cluster_means = [sum(x[0] for x in v) / len(v) for v in by_task.values()]
-        w_lo, w_hi = wilson_ci(k_sum, n_sum)
-        c_lo, c_hi = cluster_bootstrap_ci(cluster_means, rng)
-        out["ocma2_b6"][arm] = {
-            "k": k_sum,
-            "n": n_sum,
-            "n_clusters": len(by_task),
-            "rate": k_sum / n_sum,
-            "wilson_95": [w_lo, w_hi],
-            "cluster_boot_95": [c_lo, c_hi],
-        }
-
-    b6_clusters = sorted(b6_by_arm["A2"].keys())
-    out["ocma2_b6_paired"] = {
-        "R_comp_vs_D2star": paired_cluster_contrast(b6_clusters, b6_by_arm["R_comp"], b6_by_arm["D2*"], paired_rng),
-        "A2_vs_D2star": paired_cluster_contrast(b6_clusters, b6_by_arm["A2"], b6_by_arm["D2*"], paired_rng),
-        "R_ast_vs_A2": paired_cluster_contrast(b6_clusters, b6_by_arm["R_ast"], b6_by_arm["A2"], paired_rng),
-    }
-
-    # 3. Exp C (10 historical commits x 2 seeds x 3 arms)
-    expc_expected = {"A2": 16, "A2_verify": 17, "E_cond_v2": 16}
-    expc_rows = [
-        json.loads(line)
-        for line in (root / "evidence/ocma3_escalation/exp_c_historical_receipts.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
-
-    expc_by_arm: dict[str, dict[str, list[tuple[int, float, float]]]] = {}
-    out["exp_c"] = {}
-    for arm in ["A2", "A2_verify", "E_cond_v2"]:
-        by_task = defaultdict(list)
-        for r in expc_rows:
-            if r["arm"] == arm:
-                by_task[r["task_id"]].append(
-                    (int(bool(r["final_hidden_pass"])), float(r["cost_usd"]), float(r["wall_s"]))
-                )
-        expc_by_arm[arm] = by_task
-        k_sum = sum(x[0] for v in by_task.values() for x in v)
-        n_sum = sum(len(v) for v in by_task.values())
-        expected_k = expc_expected[arm]
-        _check_passes(f"Exp C {arm}", k_sum, expected_k)
-        cluster_means = [sum(x[0] for x in v) / len(v) for v in by_task.values()]
-        w_lo, w_hi = wilson_ci(k_sum, n_sum)
-        c_lo, c_hi = cluster_bootstrap_ci(cluster_means, rng)
-        out["exp_c"][arm] = {
-            "k": k_sum,
-            "n": n_sum,
-            "n_clusters": len(by_task),
-            "rate": k_sum / n_sum,
-            "wilson_95": [w_lo, w_hi],
-            "cluster_boot_95": [c_lo, c_hi],
-        }
-
-    expc_clusters = sorted(expc_by_arm["A2"].keys())
-    out["exp_c_paired"] = {
-        "E_cond_v2_vs_A2": paired_cluster_contrast(expc_clusters, expc_by_arm["E_cond_v2"], expc_by_arm["A2"], paired_rng),
-        "E_cond_v2_vs_A2_verify": paired_cluster_contrast(expc_clusters, expc_by_arm["E_cond_v2"], expc_by_arm["A2_verify"], paired_rng),
-        "A2_verify_vs_A2": paired_cluster_contrast(expc_clusters, expc_by_arm["A2_verify"], expc_by_arm["A2"], paired_rng),
-    }
     return out
 
 

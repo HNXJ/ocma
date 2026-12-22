@@ -18,9 +18,11 @@ const KINDS = ['definition', 'rule', 'logic', 'objective']
 const { ocma, repo, work, track, objective, author } = args
 for (const k of ['ocma', 'repo', 'work', 'objective', 'author']) if (!args[k]) throw new Error(`args.${k} is required`)
 if (!TRACKS.includes(track)) throw new Error(`args.track must be one of ${TRACKS.join(', ')}`)
-if (!args.rules || !args.rules.length) throw new Error('args.rules must name at least one rule source')
-const names = Array.from({ length: args.reviewers || 3 }, (_, i) => `r${i + 1}`)
-if ([...names, 'defender', 'judge'].includes(author)) throw new Error(`args.author ${author} is the name of an agent in this review`)
+if (!Array.isArray(args.rules) || !args.rules.length) throw new Error('args.rules must be a list naming at least one rule source')
+const panel = args.reviewers ?? 3
+if (!Number.isInteger(panel) || panel < 1) throw new Error(`args.reviewers must be a whole number from 1, got ${panel}`)
+const names = Array.from({ length: panel }, (_, i) => `r${i + 1}`)
+if ([...names, 'defender', 'judge'].includes(author.trim().toLowerCase())) throw new Error(`args.author ${author} is the name of an agent in this review`)
 
 const text = { type: 'string', minLength: 1 }
 const obj = (properties, required = Object.keys(properties)) => ({ type: 'object', properties, required })

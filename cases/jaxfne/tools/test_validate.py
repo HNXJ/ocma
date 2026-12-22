@@ -1,8 +1,12 @@
 """validate.py must refuse input it cannot validate instead of passing it with 0 records."""
 import importlib.util
 import json
+import os
 import pathlib
+import subprocess
 import sys
+
+import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validate  # noqa: E402
@@ -35,6 +39,97 @@ def test_file_without_papers_is_unreadable(tmp_path, capsys):
 
 def test_empty_papers_list_is_unreadable(tmp_path):
     assert validate.main([_write(tmp_path, "e.json", {"papers": []})]) == 2
+
+
+NULLS = {"line": 3, "scores": dict.fromkeys(validate.KEYS), "evidence": {}}
+
+
+@pytest.mark.parametrize("papers", [["x"], [1], [{**NULLS, "scores": None}], [{**NULLS, "evidence": ["README.md:1"]}],
+                                    [{**NULLS, "evidence": {"Scored": ["README.md:1"]}}], [{**NULLS, "line": None}],
+                                    [{**NULLS, "line": "3"}], [NULLS, NULLS]])
+def test_a_record_that_cannot_be_judged_is_unreadable_not_a_traceback(tmp_path, capsys, papers):
+    assert validate.main([_write(tmp_path, "r.json", {"papers": papers})]) == 2
+    assert "unreadable" in capsys.readouterr().out
+
+
+def test_only_the_values_of_the_scale_are_scores():
+    assert all(validate.valid_score(v) for v in (None, -1, -1.0, -0.6, 0, 0.2, 0.6, 1, 1.0))
+    assert not any(validate.valid_score(v) for v in (0.37, 0.5, -0.2, 2, True, "1", float("nan")))
+
+
+def test_a_paper_factor_without_any_evidence_is_said_not_counted(tmp_path, capsys):
+    rec = {**NULLS, "scores": {**NULLS["scores"], "Named target": 1, "Cheap run": 1}, "evidence": {"Cheap run": "Sec. 2"}}
+    assert validate.main([_write(tmp_path, "r.json", {"papers": [rec]})]) == 0
+    got = capsys.readouterr()
+    assert "0 problems" in got.out and "1 score" in got.err
+
+
+def test_a_cited_file_needs_no_extension(tmp_path, monkeypatch):
+    (tmp_path / "LICENSE").write_text("one\n", encoding="utf-8")
+    monkeypatch.setattr(validate, "ROOT", tmp_path)
+    assert validate.cite_ok("LICENSE:1") and not validate.cite_ok("LICENSE:2") and not validate.cite_ok("LICENCE:1")
+
+
+def test_a_cited_file_is_read_once(tmp_path, monkeypatch):
+    (tmp_path / "a.py").write_text("x\n" * 9, encoding="utf-8")
+    monkeypatch.setattr(validate, "ROOT", tmp_path)
+    opened, real = [], pathlib.Path.open
+    monkeypatch.setattr(pathlib.Path, "open", lambda self, *a, **k: (opened.append(self.name), real(self, *a, **k))[1])
+    assert all(validate.cite_ok(f"a.py:{i}") for i in range(1, 10))
+    assert opened == ["a.py"]
+
+
+@pytest.mark.parametrize("tool", ["validate", "summarize", "agreement"])
+def test_the_commands_refuse_to_guess_the_rated_repository(tmp_path, tool):
+    here = pathlib.Path(__file__).resolve().parent
+    line = json.loads((here.parent / "data" / "inventory.json").read_text(encoding="utf-8"))[0]["line"]
+    for name in ("rA.json", "rA.rev.json"):
+        _write(tmp_path, name, {"papers": [{**NULLS, "line": line}]})
+    target = [str(tmp_path), "--draws", "1", "--out", str(tmp_path / "o")] if tool == "agreement" else [str(tmp_path / "rA.json")]
+    env = {k: v for k, v in os.environ.items() if k != "OCMA_REPO"}
+    for repo, code in ((None, 2), (str(tmp_path / "none"), 2), (str(tmp_path), 0)):
+        done = subprocess.run([sys.executable, "-B", str(here / f"{tool}.py"), *target], cwd=tmp_path, text=True,
+                              env={**env, **({"OCMA_REPO": repo} if repo else {})}, capture_output=True)
+        assert done.returncode == code, (repo, done.stdout, done.stderr)
+        assert code == 0 or "OCMA_REPO" in done.stderr
+
+
+def _rater(key="papers", line=3):
+    return {key: [{"line": line, "unit": line, "scores": {}, "evidence": {}}]}
+
+
+@pytest.mark.parametrize("result, code", [
+    ({"first": [_rater()], "second": [_rater()]}, 0),
+    ({"result": {"batches": [{"first": [_rater()], "second": [_rater()]}]}}, 0),
+    ({"batches": [None, {"first": [_rater()], "second": [_rater()]}]}, 1),
+    ({"batches": [{"first": [_rater(), None], "second": [_rater(), _rater()]}]}, 1),
+    ({"first": [_rater(), None], "second": []}, 1),
+    ({"batches": [{"first": [_rater("units")], "second": []}]}, 2),
+    ({"first": [_rater("units")], "second": []}, 2),
+    ({"result": "text"}, 2),
+    ({"result": None}, 2),
+    ([], 2),
+])
+def test_split_council_writes_what_it_read_or_says_what_is_missing(tmp_path, capsys, result, code):
+    import split_council
+    assert split_council.main(_write(tmp_path, "w.json", result), tmp_path / "out") == code
+    assert code != 2 or not (tmp_path / "out").exists()
+    if "units" in json.dumps(result) and code == 2:
+        assert "collect_round.py" in capsys.readouterr().out
+
+
+def test_split_council_reports_a_missing_file(tmp_path):
+    import split_council
+    assert split_council.main(tmp_path / "none.json", tmp_path / "out") == 2
+
+
+def test_collect_round_counts_a_packet_council_js_lost(tmp_path):
+    """method/council.js returns null for a packet whose agents failed."""
+    import collect_round
+    good = {"units": [3], "first": [_rater("units")], "second": [_rater("units")]}
+    src = _write(tmp_path, "w.json", {"mode": "rate", "batches": [None, good]})
+    assert collect_round.main(src, tmp_path / "out") == 1
+    assert len(json.loads((tmp_path / "out/rA.json").read_text())["papers"]) == 1
 
 
 def test_null_scores_record_is_clean(tmp_path):
@@ -101,6 +196,10 @@ def test_jnwb_validate_guards_traversal_case_and_prints_repo(tmp_path, monkeypat
     f = _write(tmp_path, "jnwb.json", {"units": [rec]})
     assert mod.main([f]) == 0
     assert f"repo: {root} (HEAD " in capsys.readouterr().out
+    assert not mod.valid_score(0.37) and mod.valid_score(-0.6)
+    for units in ([], ["x"], [{**rec, "scores": None}], [{**rec, "unit": None}], [rec, rec], [{**rec, "evidence": {"Scored": [1]}}]):
+        assert mod.main([_write(tmp_path, "bad.json", {"units": units})]) == 2, units
+    assert mod.main([_write(tmp_path, "list.json", [rec])]) == 2
 
 
 def test_resolve_root_prefers_env_and_avoids_cwd_prefix(tmp_path, monkeypatch):
