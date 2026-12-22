@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@2bd98e2 · 2026-12-21 (full suite `280 passed, 3 skipped` in `474.65s`; both configs clean; independent review `ACCEPT`). `main` was at `d8caefe` when this was stamped; tag and GitHub Release `v0.1.0` are at `bc0830a`; each on HN's per-SHA word (2026-12-21). Zenodo: record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
+Stamp: ocma@dev@2b17298 · 2026-12-21 (full suite at `2bd98e2`, before a one-word README change: `280 passed, 3 skipped` in `474.65s`; both configs clean; independent review `ACCEPT`). `main` was at `d8caefe` when this was stamped; tag and GitHub Release `v0.1.0` are at `bc0830a`; each on HN's per-SHA word (2026-12-21). Zenodo: record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
 Frozen (`2026-11-23`): `J24.1` IDs/scores/glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-21`): public `HNXJ/ocma` `v0.1.0` released (tag, GitHub Release, Zenodo DOI); `OCMA-P3` `Phase 1` running independently.
 
 CI: none; push gate = local suite + independent review.
