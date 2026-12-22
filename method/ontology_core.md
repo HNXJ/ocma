@@ -117,7 +117,7 @@ follows from where $r$ comes from:
 1. **Attack.** A reviewer who did not write the work names $X$, $r$, and $E$ (a locator), and what is wrong. An objection that
    breaks no rule is not an attack and needs no answer: a stated limit of scope, novelty, or reach may lower a score with
    its reason; a preference costs nothing. Two things are easy to accept and must be checked: a hazard the work names
-   but does not handle, and a cause it offers for a failed or null result without evidence.
+   but does not handle although a result depends on it, and a cause it states for a failed or null result without evidence.
 2. **Defence.** The author, or an agent defending the work, answers every attack: *concede* and repair, or *rebut* with
    evidence. An unanswered attack is conceded. Narrowing a claim to escape an attack is a concession and is recorded as one.
 3. **Ruling.** Someone with no part in it (not the work's author, nor whoever made or defended that attack) settles each
@@ -131,8 +131,9 @@ follows from where $r$ comes from:
 and how good is it? Nobody gains by passing it, failing it, agreeing, or raising more objections. Finding no violation is a
 complete review. A missed violation and a false attack are both errors. False attacks can be counted in
 any review, as the share of settled attacks that were dismissed. Misses need a list fixed beforehand and kept from the
-reviewers: defects planted in the work, or known hazards of its inputs (duplicates, one session on both sides of a split,
-missing units) that the work turns out not to handle.
+reviewers: defects planted in the work, or known hazards of its inputs (duplicated rows, missing units, clocks that disagree).
+A listed hazard counts only if the work leaves it unhandled, as someone with no part in the review finds before the
+attacks are read.
 
 **Prior work.** Two agents arguing before a judge is an old proposal for overseeing AI ([Irving et al. 2018](https://arxiv.org/abs/1805.00899)), and
 debate between language models has helped weaker judges answer questions

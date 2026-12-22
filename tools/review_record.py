@@ -10,7 +10,8 @@ Record: {work, track, objective, author, attacks, reviews, blind?, planted?}
            ruling?: {by, outcome, evidence}, repair?: {evidence, recheck: {by, outcome, evidence}}}
   review: {by, axes: [5 scores, 0-20], reasons: {"<axis 1-5>": [<attack id> | "limit: <text>"]}}
   blind:  the reviews as first given, before any defence or ruling
-  planted: {<defect id>: <id of the attack that found it> | null}
+  planted: {<defect id>: <id of the attack that found it> | null}, for defects planted in the work and for hazards listed
+           beforehand that the work left unhandled; a hazard the work handled is not entered
 """
 import argparse
 import json
