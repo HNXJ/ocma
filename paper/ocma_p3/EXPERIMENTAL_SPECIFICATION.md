@@ -472,3 +472,32 @@ On `2026-12-21` the project owner (HN) was asked "Do you sign OCMA-P3 amendment 
 - **Later amendments stand.** `v2.2` and `v2.2b` changed parts of `v2.1`, and this entry does not reopen them: the critic is `claude-opus-5-5`, from the writer's own model family, where `v2.1` item 1 asked for a disjoint one; and the `Gate 4` prompt, seed, manifests, and run envelope in item 7 were replaced, as were the raters.
 - **Not covered.** No §5.3 ceiling is raised.
 - The writer of this entry has not opened any `Phase 1` outcome.
+
+### Amendment `v2.4` (2026-12-21, DRAFT, EXPLORATORY ONLY — Writer-Timeout Sensitivity; no frozen card, endpoint, arm, seed, contrast, or budget changes)
+**STATUS: DRAFT, NOT YET APPROVED BY THE OWNER. WRITTEN WHILE `Phase 1` WAS REPORTED AS RUNNING.** The writer had read the `Phase 0` report and run records and the `Phase 1` runner and analysis code, but no `Phase 1` outcome. The approval entry must state whether the approver had seen any `Phase 1` outcome; if so, the item 5 reading rule is post hoc. (`v2.3` is on the unmerged branch `_temp_attack_defence`.)
+
+1. **Question.** How much of any `M3 − M0` difference depends on runs whose first writer call hit its time limit? After a timeout, `M1`, `M2`, and `M3` go on to further model calls whenever an `analysis.py` exists; `M0` has none. In `Phase 0`, `M1` and `M2` went on only when a receipt existed; in `Phase 1`, `M3` alone also runs the script before its first critique. The primary analysis counts those later passes, and that stays the practical estimand. This analysis asks what remains without them.
+2. **Definitions.** Timeout status comes from `trial_meta.json`, ratings from the adjudication file. A cell is *timed out* if `writer_usage.error` of its recorded writer call starts with `TIMEOUT_`; a rerun cell is judged on the recorded attempt. Its limit is the runner's `TASK_TIMEOUT_S` for that dataset. The endpoint is the primary one: `L3 == PASS` and `min(R1, R2) == 1`.
+   - **S1 (main sensitivity):** every timed-out cell scores `0`, in all four arms.
+   - **S2 (wider):** every cell with `writer_ok == false` scores `0`, whatever the cause.
+   - The runner's own `timeout_rescue` flag is not used for scoring: it fires on any writer failure, not only timeouts, and ignores the raters.
+3. **Computation.** Same datasets, denominators, and seeds as the primary analysis; only the cells above change. Recompute `M3 − M0` and the three component contrasts from integer pass counts, so ties stay exact. Report the per-dataset differences, their mean, `k_0`, and the cluster bootstrap interval, with the exact two-sided sign-flip `p` and its floor `p_min(k_0)` marked descriptive.
+4. **Always report, by arm and dataset:** cells timed out, and timed-out cells that met the endpoint, split into *no revision call* (`revision_events` empty, so the interrupted writer's own script passed) and *revised* (at least one revision call, whether or not it changed the script). Give the model time and cost of each.
+5. **Reading rule, fixed now.** `0.15` is the `v2.1` minimum meaningful effect.
+
+   | Primary mean `M3 − M0` | S1 mean `M3 − M0` | Reading |
+   |---|---|---|
+   | `>= 0.15` | `>= 0.15` | the difference does not rest on passes made after a timeout; unequal timeout rates between arms can still produce it |
+   | `>= 0.15` | `< 0.15` | the difference falls below `0.15` without passes from timed-out cells; claim no advantage of that size for criticism or ontology outside timed-out cells, and report from item 4 how many of those passes were revised |
+   | `< 0.15` | any | S1 cannot rescue the primary result |
+
+   Every view keeps all cells in the denominator, so an arm's timed-out failures still count against it. If the primary mean is `>= 0.15` and either S1 or S2 gives a mean below `0.15`, the second row applies and both means are reported. If fewer than six datasets are complete, give `n` and apply no row. The rows compare point estimates (with six datasets, one cell moves a mean by `0.056`), and none is confirmatory. The frozen `M3 − M0` test is reported unchanged whatever they show.
+6. **Check on `Phase 0` (quarantined, descriptive, 3 datasets).**
+
+   | View | `M0` | `M1` | `M2` | `M3` | Mean `M3 − M0` |
+   |---|---|---|---|---|---|
+   | Primary (strict ceiling) | `4/9` | `2/9` | `0/9` | `6/9` | `+0.22` |
+   | S1 (S2 is identical) | `4/9` | `1/9` | `0/9` | `4/9` | `0.00` |
+
+   The whole `M3 − M0` difference came from two revised timed-out cells on `P3-08`. The report disclosed those two but not a third timed-out pass, `P3-08 M1 202603`, which had no critic or revision call.
+7. **Limits.** S1 is strict: it also fails a script that was finished when time ran out. The cutoff is sharp: the third `P3-08 M3` run finished at `899.1 s` of `900 s`. S1 cannot separate criticism from extra model time; that needs a time- or cost-matched arm. It can move the difference either way, because `M0` cells can time out and pass too.
