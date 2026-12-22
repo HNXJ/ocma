@@ -3,7 +3,8 @@
 Usage: OCMA_REPO=<jaxfne at bd37c52a> python -B cases/jaxfne/council/stats/what_if.py [--out FILE]
 `feedback_scope`: the second round re-asks only contested cells, and every other cell keeps its first-round score.
 A cell (paper, factor) is contested when the first-round scores differ by more than 0.4 or when some raters give a
-number and others null.
+number and others null, judged on the scores as given, before the citation rule. A first-round score without a citation
+that stays is therefore still set to null, even where the second round cited something.
 `failed_comparison`: a -1 in factor 12 (a scored result that failed the paper's claim) becomes -0.6, as in
 J24.2_PROPOSAL.md.
 Alphas and actions are computed as in tools/agreement.py. Exit 0, 2 without $OCMA_REPO or on unreadable input.
