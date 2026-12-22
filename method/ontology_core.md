@@ -116,7 +116,8 @@ follows from where $r$ comes from:
 
 1. **Attack.** A reviewer who did not write the work names $X$, $r$, and $E$ (a locator), and what is wrong. An objection that
    breaks no rule is not an attack and needs no answer: a stated limit of scope, novelty, or reach may lower a score with
-   its reason; a preference costs nothing.
+   its reason; a preference costs nothing. Two things are easy to accept and must be checked: a hazard the work names
+   but does not handle, and a cause it offers for a failed or null result without evidence.
 2. **Defence.** The author, or an agent defending the work, answers every attack: *concede* and repair, or *rebut* with
    evidence. An unanswered attack is conceded. Narrowing a claim to escape an attack is a concession and is recorded as one.
 3. **Ruling.** Someone with no part in it (not the work's author, nor whoever made or defended that attack) settles each
@@ -129,12 +130,17 @@ follows from where $r$ comes from:
 **Stance.** Tell every agent the same thing: this is ongoing work, these are its objectives, this is how the work is done,
 and how good is it? Nobody gains by passing it, failing it, agreeing, or raising more objections. Finding no violation is a
 complete review. A missed violation and a false attack are both errors. False attacks can be counted in
-any review, as the share of settled attacks that were dismissed; misses only where defects were planted.
+any review, as the share of settled attacks that were dismissed. Misses need a list fixed beforehand and kept from the
+reviewers: defects planted in the work, or known hazards of its inputs (duplicates, one session on both sides of a split,
+missing units) that the work turns out not to handle.
 
 **Prior work.** Two agents arguing before a judge is an old proposal for overseeing AI ([Irving et al. 2018](https://arxiv.org/abs/1805.00899)), and
 debate between language models has helped weaker judges answer questions
 ([Khan et al. 2024](https://arxiv.org/abs/2402.06782)). What differs here: an attack must name a rule of a declared ontology and a
-locator, neither side is rewarded for winning, and an attack ends in a repair that is re-checked.
+locator, neither side is rewarded for winning, and an attack ends in a repair that is re-checked. Evidence that a checking
+agent helps remains thin. In [Gao et al. 2026](https://arxiv.org/abs/2612.25603), 4 of 75 runs failed with an auditor that
+checked each reply against the run's logs and 11 of 75 without it (Fisher's exact test, $p = 0.10$, computed here from
+their Table 4), and one model did the work, played the users, and graded the runs.
 
 **Status: prospective.** In `OCMA-1` and `OCMA-2`, adding reviewers did not beat a lean single pass overall, with or
 without a re-check of repairs (an exploratory cut on coupled tasks favoured two multi-agent arms in `OCMA-1`,

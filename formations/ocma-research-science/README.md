@@ -24,7 +24,7 @@ Let $D$ denote experimental data, $M$ metadata, and $L$ related literature.
 |---|---|
 | Background → hypotheses | a hypothesis the background does not motivate, a known rival left out, an assumption never stated |
 | Hypotheses → design | a paradigm or control that cannot tell the hypotheses apart; the wrong inferential unit; a design changed after seeing outcomes |
-| Data → method | wrong units, clocks, or alignment; exclusions without a rule; $D_{\mathrm{confirm}}$ touched before confirmation |
+| Data → method | wrong units, clocks, or alignment; exclusions without a rule; $D_{\mathrm{confirm}}$ touched before confirmation; the same animal, session, or trial on both sides of a split, or scaling or selection fitted on test data |
 | Method → results | a declared test not run or replaced; an exploratory finding presented as confirmatory; missing falsifier, multiplicity correction, or uncertainty; a null left out |
 | Results → interpretation | a conclusion wider than the contrast, an unexcluded rival, a cause claimed from a correlation |
 
