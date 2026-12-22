@@ -6,6 +6,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 
 ## OCMA scientific invariants
 
+- `J24.2` (`cases/jaxfne/J24.2.md`; adopted by HN, 2026-12-22) is the glossary and prompt of the first case 1 council after round 4; it has no scores yet.
 - Frozen (`2026-11-23`): `J24.1` identifiers, scores, and glossary (`cases/jaxfne/glossary.md`, `configs/ocma-jaxfne.json` `frozen: true`), council outputs, signed criteria, historical results, and `OCMA-P1`.
 - Execution vs assessment: analysis and modeling are execution; assessment is evidence evaluation; execution stays separate from assessment.
 - Evidence classes: `L1` executed check with receipt; `L2` re-execution with separate code; `L3` council assessment; `L0` documentation without receipt.
@@ -25,8 +26,8 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 - Configs & full suite: `python3 -B -m pytest -p no:cacheprovider -q -rsx` runs the full test suite (needs `numpy`/`scipy`, and `node` or `deno` on `PATH` for `method/*.js`, whose tests are otherwise skipped; `pyproject.toml` sets `pythonpath = ["."]`); `python3 -B tools/check_config.py configs/*.json` and `python3 -B -m pytest -q -p no:cacheprovider tools/` run lightweight checks.
 - Review records: `python3 -B tools/review_record.py <record.json> [--root DIR]` (exit 0 sound, 1 problems, 2 unreadable input).
 - Case 1 validation: `python3 cases/jaxfne/tools/validate.py <council json> [...]` (exit 0 clean, 1 problems, 2 unreadable input or no `$OCMA_REPO`). Citations resolve against `$OCMA_REPO` checked out at the rated commit (`cases/jaxfne/README.md`); `summarize.py`, `agreement.py`, and `family_arm.py` refuse to run without it too. Tests: `cases/jaxfne/tools/test_validate.py`.
-- Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples). `python3 -B cases/jaxfne/council/stats/what_if.py` recomputes what two proposed rules would have changed (`$OCMA_REPO` checked out at `bd37c52a`).
-- Tests the full suite skips on most machines: `tools/test_validate_openscope_jnwb.py` needs `h5py`, `scipy` and `jnwb`; the two in `cases/jaxfne/council/stats/test_h6_summary.py` need `$OCMA_REPO` with jaxfne commits `bd37c52a` and `880bf114`. Run each where its needs are met before calling a full suite complete.
+- Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples). `python3 -B cases/jaxfne/council/stats/what_if.py` recomputes what two rules for later councils would have changed in the archive (`$OCMA_REPO` checked out at `bd37c52a`).
+- Tests the full suite skips on most machines: `tools/test_validate_openscope_jnwb.py` needs `h5py`, `scipy` and `jnwb`; the two in `cases/jaxfne/council/stats/test_h6_summary.py` need `$OCMA_REPO` with jaxfne commits `bd37c52a` and `880bf114`. Run each where its needs are met before calling a full suite complete. A closing command whose tests all skip still exits 0: without `node` or `deno` on `PATH`, nothing in `method/*.js` is tested, so read the skip lines (`-rs`) too.
 
 ## Laws and stop conditions
 
@@ -40,6 +41,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 Working state lives in this folder: `goal_stack.md`, `todo_stack.md`, `open_stack.md`, `fact_stack.md`, `state.md`, `memory.md`.
 
 - Start: read `open_stack.md`, then the top goal and `todo_stack.md`. Trust git over the `state.md` stamp.
+- Claim: an item is claimed by pushing a branch `_temp_<topic>` whose first commit names it; look at `git ls-remote` before taking one. On the branch, delete the item once its closing command passes; it is closed when an independent review has passed and `dev` has the commit.
 - Problems: add a row in `open_stack.md` with evidence, and its fix in `todo_stack.md`.
 - Facts and goals: maintainer-owned.
 - End: commit verified work, update `state.md` with the commit stamp, and run the local test suite.

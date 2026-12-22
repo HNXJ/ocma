@@ -49,9 +49,9 @@ def problems(path: Path) -> list[str]:
     if c["id"] != f"ocma-{c['subject']}" or path.stem != c["id"]:
         out.append(f"id {c['id']!r} must be ocma-<subject> and match the file name {path.stem!r}")
     r = c["round"]
-    lo, hi = r.get("agents_min"), r.get("agents_max")
-    if not (type(lo) is int and type(hi) is int and ROUND_MIN <= lo <= hi <= ROUND_MAX):
-        out.append(f"round agents {lo}..{hi} outside {ROUND_MIN}..{ROUND_MAX} or min > max")
+    hi = r.get("agents_max")
+    if not (type(hi) is int and ROUND_MIN <= hi <= ROUND_MAX):
+        out.append(f"round.agents_max {hi!r} outside {ROUND_MIN}..{ROUND_MAX}")
     if not MODEL.fullmatch(str(r.get("model"))):
         out.append(f"round model {r.get('model')!r} is not a pinned model id")
     for block, k in (("round", "effort"), ("ontology", "version")):

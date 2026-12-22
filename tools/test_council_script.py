@@ -49,16 +49,22 @@ def test_rate_mode_fills_a_free_slot_at_once(run_js):
 def test_work_mode_keeps_order_and_scores_no_missing_report(run_js):
     out = run_js("council.js", STUB, "work")
     results = out["result"]["results"]
-    assert out["peak"] <= 6
     assert [r and r["task"] for r in results] == ["t1", None, "t3", "t4"]
     assert [len(r["scores"]) for r in results if r] == [2, 0, 2]
     assert not any(label.startswith("score:t3") for label in out["starts"])
 
 
-def test_work_mode_uses_every_slot_the_cap_allows(run_js):
-    """A task runs its worker and then its scorers, never both, so 6 agents and 2 scorers make 3 lanes, not 2."""
-    out = run_js("council.js", STUB, "work")
-    assert [out["starts"][f"work:t{i}"] for i in (1, 2, 3)] == [0, 0, 0]
+@pytest.mark.parametrize("agents_max, scorers, peak", [(6, 2, 3), (16, 3, 3), (2, 2, 2), (6, 5, 3)])
+def test_work_mode_fills_three_lanes_and_no_more_whatever_the_config_allows(run_js, agents_max, scorers, peak):
+    """Workers write and scorers review them, so both count towards the 3-lane cap of formations/ (HN, 2026-12-22)."""
+    out = run_js("council.js", STUB, "work", json.dumps({"round.agents_max": agents_max, "modes.work.peer_scorers": scorers}))
+    assert out["peak"] == peak
+    assert [out["starts"][f"work:t{i}"] for i in range(1, peak + 1)] == [0] * peak
+    assert [r and len(r["scores"]) for r in out["result"]["results"]] == [scorers, None, 0, scorers]
+
+
+def test_rate_mode_may_run_more_than_three(run_js):
+    assert run_js("council.js", STUB, "rate")["peak"] == 6
 
 
 @pytest.mark.parametrize("mode, patch, match", [
@@ -154,10 +160,14 @@ def test_feedback_scope_contested_asks_nobody_when_nothing_is_contested(run_js):
 
 
 def test_feedback_scope_contested_holds_what_the_second_round_leaves_out(run_js):
-    """A unit left out keeps its first-round scores and is logged; a second round that fails stays null."""
+    """A unit left out keeps its first-round scores, and the record says so; a second round that fails stays null."""
     out = _feedback(run_js, _table(lambda r: None if r == "B" else [_rating(2, [-1.0] * 5, "second")]))
     first, second = out["batch"]["first"], out["batch"]["second"]
-    assert second == [first[0], None, first[2]]
+    assert second[1] is None
+    for i in (0, 2):
+        one, two = second[i]["units"]
+        assert one == first[i]["units"][0] | {"notes": "first; no second-round answer for this unit, so its first-round scores stand"}
+        assert two == first[i]["units"][1]
     assert any("feedback:p1:A" in m and "unit 1" in m for m in out["logs"]), out["logs"]
 
 

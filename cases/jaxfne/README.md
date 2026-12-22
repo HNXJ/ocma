@@ -13,6 +13,7 @@ at `bd37c52a` the folder is `artifacts/etudes/meta/ocma/`).
 |---|---|
 | Plan, stages A-H | `PLAN.md` |
 | Ontology (24 factors, 3 hypothesis groups), versions J24 -> J24.1 | `glossary.md` |
+| Wording for the next council (J24.2, adopted 2026-12-22, not yet used) | `glossary_j24.2.md`, `prompt_j24.2.md`; reasons in `J24.2.md` |
 | Rater prompt (J24.1, frozen; it names the glossary at its jaxfne path of the run) | `prompt.md` |
 | Inventory (117 rows) and scope (88 in, 29 out) | `tools/inventory.py`, `tools/scope.py` -> `data/` |
 | Validation, splitting, summaries, agreement | `tools/validate.py`, `split_council.py`, `summarize.py`, `agreement.py` (+ `test_agreement.py`) |

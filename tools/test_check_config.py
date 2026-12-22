@@ -28,13 +28,13 @@ def _planted(tmp_path, edit):
 def test_round_size_outside_8_to_16_is_caught(tmp_path):
     def e(c):
         c["round"]["agents_max"] = 17
-    assert any("round agents" in x for x in _planted(tmp_path, e))
+    assert any("round.agents_max" in x for x in _planted(tmp_path, e))
+    assert any("round.agents_max" in x for x in _planted(tmp_path, lambda c: c["round"].update(agents_max=7)))
 
 
-def test_min_above_max_is_caught(tmp_path):
-    def e(c):
-        c["round"]["agents_min"], c["round"]["agents_max"] = 12, 9
-    assert any("round agents" in x for x in _planted(tmp_path, e))
+def test_a_round_needs_no_minimum_because_no_script_reads_one(tmp_path):
+    assert _planted(tmp_path, lambda c: c["round"].pop("agents_min", None)) == []
+    assert "agents_min" not in json.loads((check_config.ROOT / "configs/ocma-jnwb.json").read_text(encoding="utf-8"))["round"]
 
 
 def test_unresolved_glossary_is_caught(tmp_path):

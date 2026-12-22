@@ -104,7 +104,7 @@ Record one concise receipt per block in `artifacts/state.md` or `evidence/` cont
 - `next formation / effort / focus and reason, or terminal state` (`COMPLETE` | `BLOCKED` | `DEFERRED_TO_OWNER`)
 
 ### Boundaries and non-claims
-- Reuse standard agent roles and context tiers, risk-proportional verification (`S_code` full independent non-writer review for code/rules/skills/science/security/release; `S_docs`/`S_state` deterministic gates + non-writer diff read for docs/state-only changes), global 3-concurrent-lane cap (including reviewers), isolated branch/clone hygiene, and independent non-writer checks.
+- Reuse standard agent roles and context tiers, risk-proportional verification (`S_code` full independent non-writer review for code/rules/skills/science/security/release; `S_docs`/`S_state` deterministic gates + non-writer diff read for docs/state-only changes), global 3-concurrent-lane cap (including reviewers; the `rate` mode of [../method/council.js](../method/council.js) is exempt, because its raters only read and write no file: HN, 2026-12-22), isolated branch/clone hygiene, and independent non-writer checks.
 - Owner authorization remains mandatory for goal or scientific acceptance changes, publications, releases, tags, and default-branch pushes (`owner-reserved boundaries`).
 - Never weaken tests, assertions, or verification gates for speed or token savings.
 - Comparative superiority over single-formation workflows or single-agent baselines and runtime performance remain unvalidated until empirically measured under matched gates.

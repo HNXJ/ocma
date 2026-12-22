@@ -9,7 +9,8 @@ export const meta = {
 //         mode: 'rate' | 'work',
 //         packets: [[unit, ...], ...]          (rate; the keeper builds them from modes.rate.inventory, runner.units_per_packet)
 //         tasks: [{ id, packet, clone }] }     (work; packet text; clone = the worker's own `_temp_` clone)
-// At most round.agents_max agents run at once; the next packet or task starts as soon as one finishes.
+// Rate mode only reads: at most round.agents_max agents run at once. In work mode agents write and review, so the 3-lane cap
+// of formations/ holds as well (HN, 2026-12-22). The next packet, worker or scorer starts as soon as a place is free.
 // Rate mode needs the optional `runner` block (keys, raters_per_unit, rated_tree, excluded; tools/check_config.py).
 const C = args.config
 const OCMA = args.ocma
@@ -50,6 +51,20 @@ const pool = async (items, n, fn) => {
   }))
   return out
 }
+// lane(fn) runs fn as soon as fewer than n others run, first come first served.
+const lanes = (n) => {
+  const waiting = []
+  let free = n
+  return async (fn) => {
+    if (free > 0) free--
+    else await new Promise(go => waiting.push(go))
+    try { return await fn() } finally {
+      const go = waiting.shift()
+      if (go) go()
+      else free++
+    }
+  }
+}
 const opts = (label, phase, schema) => ({ label, phase, model: MODEL, effort: EFFORT, ...(schema ? { schema } : {}) })
 
 if (args.mode === 'rate') {
@@ -81,7 +96,10 @@ if (args.mode === 'rate') {
     const keys = asked[u.unit]
     if (!keys) return u
     const v = again.units.find(x => String(x.unit) === String(u.unit))
-    if (!v) { log(`${label} did not return contested unit ${u.unit}; its first-round scores stand`); return u }
+    if (!v) {
+      log(`${label} did not return contested unit ${u.unit}; its first-round scores stand`)
+      return { ...u, notes: [u.notes, 'no second-round answer for this unit, so its first-round scores stand'].filter(Boolean).join('; ') }
+    }
     const scores = { ...u.scores }, evidence = { ...u.evidence }
     for (const k of keys) {
       scores[k] = v.scores[k]
@@ -116,15 +134,16 @@ if (args.mode === 'work') {
   const S = count('modes.work.peer_scorers', C.modes.work.peer_scorers, MAX)
   const W8 = ['Acceptance met', 'Scope kept', 'Evidence cited', 'Test red first', 'No invented values', 'Gate rerun', 'Clean diff', 'Report calibrated']
   const schema = scoreSchema(W8)
-  log(`${args.tasks.length} tasks, ${S} scorers each, at most ${MAX} agents at once`)
-  // A task runs its worker and then its scorers, never both, so it needs S slots, not 1 + S.
-  const out = await pool(args.tasks, Math.floor(MAX / S), async (t) => {
-    const report = await agent(`You are a ${C.id} worker. Work only in ${t.clone}; never touch ${REPO}; do not commit, push, branch or stash. Packet:\n${t.packet}\n\nEnd with a report: RESULT / CHANGES (paths) / COMMANDS with summary lines / OPEN, claims marked observed or inferred.`,
-      opts(`work:${t.id}`, 'Work'))
+  const cap = Math.min(MAX, 3)
+  const lane = lanes(cap)
+  log(`${args.tasks.length} tasks, ${S} scorers each, at most ${cap} agents at once`)
+  const out = await pool(args.tasks, cap, async (t) => {
+    const report = await lane(() => agent(`You are a ${C.id} worker. Work only in ${t.clone}; never touch ${REPO}; do not commit, push, branch or stash. Packet:\n${t.packet}\n\nEnd with a report: RESULT / CHANGES (paths) / COMMANDS with summary lines / OPEN, claims marked observed or inferred.`,
+      opts(`work:${t.id}`, 'Work')))
     if (!report) return { task: t.id, report, scores: [] }
     const scores = await parallel(Array.from({ length: S }, (_, k) => () =>
-      agent(`You are ${C.id} scorer ${k + 1} for task ${t.id}. Read ${OCMA}/method/work_ontology.md and ${OCMA}/${C.ontology.core}; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\n${t.packet}\n\nWorker report:\n${report}\n\nInspect the diff with git -C ${t.clone} diff and the cited files; re-run the acceptance command only if it takes under 2 minutes, else score "Gate rerun" null. Edit nothing. Return one unit with unit = "${t.id}".`,
-        opts(`score:${t.id}:${k + 1}`, 'Score', schema))))
+      lane(() => agent(`You are ${C.id} scorer ${k + 1} for task ${t.id}. Read ${OCMA}/method/work_ontology.md and ${OCMA}/${C.ontology.core}; score each W8 factor on their scale, citing path:line or a command and its output for every non-zero score. Packet:\n${t.packet}\n\nWorker report:\n${report}\n\nInspect the diff with git -C ${t.clone} diff and the cited files; re-run the acceptance command only if it takes under 2 minutes, else score "Gate rerun" null. Edit nothing. Return one unit with unit = "${t.id}".`,
+        opts(`score:${t.id}:${k + 1}`, 'Score', schema)))))
     return { task: t.id, report, scores }
   })
   return { mode: 'work', config: C.id, results: out }

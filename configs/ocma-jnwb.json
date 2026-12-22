@@ -18,7 +18,6 @@
   "round": {
     "model": "claude-haiku-5-5",
     "effort": "high",
-    "agents_min": 8,
     "agents_max": 16
   },
   "agreement": {
