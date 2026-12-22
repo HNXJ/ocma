@@ -166,7 +166,7 @@ def test_locators_resolve_under_root(tmp_path):
 
 @pytest.mark.parametrize("name, counts", [
     ("self_review_2026-12-21.json", dict(attacks=50, upheld=46, dismissed=4, open=0, outstanding=0, closed=True)),
-    ("mathcode_review_2026-12-21.json", dict(attacks=88, upheld=82, dismissed=3, open=3, outstanding=2, closed=False)),
+    ("mathcode_review_2026-12-21.json", dict(attacks=88, upheld=82, dismissed=6, open=0, outstanding=0, closed=True)),
 ])
 def test_stored_reviews_are_sound_and_say_whether_they_are_closed(name, counts):
     stored = Path(__file__).resolve().parents[1] / "evidence/ocma_review" / name

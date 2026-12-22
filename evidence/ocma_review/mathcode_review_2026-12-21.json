@@ -3,7 +3,7 @@
   "track": "mathcode",
   "objective": "OCMA's tools decide whether a record, a graph, a config, a council score, or a statistic is sound. They must do what the method and their own docstrings say: the same answer for the same content whatever its order, a refusal where the input cannot be decided, every committed number reproduced, and no more time, memory, or code than the result needs.",
   "author": "author",
-  "note": "One round of ocma-research-mathcode under mathcode_spec_2026-12-21.md, which was fixed before anyone read the code. Reviewers m1, m2 and m3 worked blind to each other at a58b0200, and their scores there are under `blind`; `reviews` holds their scores after the rulings and the first two re-checks. Locators and claims refer to a58b0200. `label` is the number an attack had in its reviewer's report; a report item whose parts had different answers is split (a, b, ...). j1 ruled and k1 re-checked; neither wrote, attacked or defended. All are Claude models, so shared blind spots are possible, and no defects were planted, so misses are unknown. A5 and A36 are not repaired in case 1: the specification says both that no upheld attack stays without a re-checked repair and that a statistics file is repaired only if no committed result moves, and here the two conflict; the owner decides. m3 charged both because the record format requires it and says it did not judge them. `introduced_by_repairs` lists what the re-checks found wrong with the repairs themselves. `passed_on` lists what the reviewers found in sealed or in-use files: the specification has those reported, not repaired, so they were neither answered nor ruled on, and `reproduced` says whether the author saw the behaviour. In the rebuttal to A57 the pointer to method/review_rubric.md:9 is wrong; the sentence meant is method/ontology_core.md:119-120. When scoring again, m1 noted, without filing it as an attack, that next_ready_task accepts a done task whose dependency is still pending; it is left as it was. Reviewers' probe scripts are not kept.",
+  "note": "One round of ocma-research-mathcode under mathcode_spec_2026-12-21.md, which was fixed before anyone read the code. Reviewers m1, m2 and m3 worked blind to each other at a58b0200, and their scores there are under `blind`; `reviews` holds their scores after all rulings and re-checks. Locators and claims refer to a58b0200. `label` is the number an attack had in its reviewer's report; a report item whose parts had different answers is split (a, b, ...). j1 ruled and k1 re-checked; neither wrote, attacked or defended. The owner (HN) ruled on what j1 left open, as step 3 of the method provides. All the agents are Claude models, so shared blind spots are possible, and no defects were planted, so misses are unknown. Two points went to the owner, who ruled on 2026-12-22. A5 and A36: the specification said both that no upheld attack stays without a re-checked repair and that a statistics file is repaired only if no committed result moves; the ruling exempts the two archived files and holds every other council file to the rule, which meets both. A27, A56 and A71: j1 had left them open (`first_ruling`) and the owner dismissed them. k1 then re-checked, and m1, m2 and m3 scored again; their scores before that are under `reviews_before_owner_ruling`. These last steps reused the same agents and ran the affected test folders, not a fourth full suite. `introduced_by_repairs` lists what the re-checks found wrong with the repairs themselves. `passed_on` lists what the reviewers found in sealed or in-use files: the specification has those reported, not repaired, so they were neither answered nor ruled on, and `reproduced` says whether the author saw the behaviour. In the rebuttal to A57 the pointer to method/review_rubric.md:9 is wrong; the sentence meant is method/ontology_core.md:119-120. When scoring again, m1 noted, without filing it as an attack, that next_ready_task accepts a done task whose dependency is still pending; it is left as it was. Reviewers' probe scripts are not kept.",
   "changed_behaviour": [
     "tools/ontology_graph.py: exit 1 and `false_verified` when a graph declares VERIFIED falsely; exit 2 for a file that cannot be read; refuses missing versions, watched paths that cannot match, and malformed shapes; statuses can differ where order used to decide them, where evidence lies on an older version of unchanged code, and where a tolerance is exceeded only in another unit or outside the required domain (no longer a contradiction); a transition that drops a failed Qualifies edge is refused; the lines of a cited file are counted by newlines alone",
     "tools/adaptive_horizon.py: ValueError for an unknown dependency or status, a done task without its gate, or an invalid cost, priority or budget; an infinite budget is allowed",
@@ -11,7 +11,7 @@
     "tools/review_record.py: an answer must name its defender; names are compared without case and surrounding space",
     "tools/check_config.py: more refusals (keys council.js reads, model families, paths outside the repository)",
     "tools/compute_clustered_cis.py: refuses receipts that are not the design; output unchanged",
-    "cases/jaxfne/tools: validate, summarize, agreement and family_arm exit 2 without $OCMA_REPO; malformed input, a repeated line and a score off the 7-point scale are refused; a citation of a file without an extension (`LICENSE:1`) counts; a mean that equals a threshold up to rounding reaches it, which can change the printed action; agreement prints n/a and writes null where alpha is undefined; summarize prints one more line; validate may print one line on stderr; split_council exits 1 for a missing batch, rater or round and 2 for council.js output or no rater at all",
+    "cases/jaxfne/tools: validate, summarize, agreement and family_arm exit 2 without $OCMA_REPO; malformed input, a repeated line and a score off the 7-point scale are refused; a citation of a file without an extension (`LICENSE:1`) counts; a mean that equals a threshold up to rounding reaches it, which can change the printed action; agreement prints n/a and writes null where alpha is undefined; summarize prints one more line; a paper factor scored on no evidence is a problem in validate and null in summarize and agreement, except in the two archived files, where validate counts it on stderr; split_council exits 1 for a missing batch, rater or round and 2 for council.js output or no rater at all",
     "cases/jnwb/tools/validate.py: the same input checks and extensionless citations, and a paper factor needs some evidence",
     "method/council.js: throws on a bad cap, panel or model; work mode runs more tasks at once under the same cap",
     "method/review.js: throws on a bad `rules` or `reviewers` argument and on a required argument that is not text"
@@ -116,19 +116,24 @@
       "defence": {
         "by": "author",
         "response": "concede",
-        "evidence": "Case 2 (cases/jnwb/tools/validate.py), which has scored nothing yet, now refuses such a score. Case 1 is frozen and holds 7 of them (3 in rA, 4 in rB), so counting them would move the committed 17 and 13 problems: its validator reports their number on stderr, its docstring says so, and the count is left to HN's ruling (open stack). Tests cases/jaxfne/tools/test_validate.py::test_jnwb_validate_guards_traversal_case_and_prints_repo, cases/jaxfne/tools/test_validate.py::test_a_paper_factor_without_any_evidence_is_said_not_counted."
+        "evidence": "Case 2 (cases/jnwb/tools/validate.py), which has scored nothing yet, now refuses such a score. Case 1 is frozen and holds 7 of them (3 in rA, 4 in rB), so counting them would move the committed 17 and 13 problems: its validator reports their number on stderr, its docstring says so, and the count is left to HN's ruling (open stack). Tests cases/jaxfne/tools/test_validate.py::test_jnwb_validate_guards_traversal_case_and_prints_repo, cases/jaxfne/tools/test_validate.py::test_a_paper_factor_without_any_evidence_is_said_not_counted (replaced at 5d16cf0)."
       },
       "repair": {
-        "evidence": "Case 2 (cases/jnwb/tools/validate.py), which has scored nothing yet, now refuses such a score. Case 1 is frozen and holds 7 of them (3 in rA, 4 in rB), so counting them would move the committed 17 and 13 problems: its validator reports their number on stderr, its docstring says so, and the count is left to HN's ruling (open stack). Tests cases/jaxfne/tools/test_validate.py::test_jnwb_validate_guards_traversal_case_and_prints_repo, cases/jaxfne/tools/test_validate.py::test_a_paper_factor_without_any_evidence_is_said_not_counted.",
+        "evidence": "HN ruled on 2026-12-22 that the archived case 1 files stand and that every other council file must give some evidence. cases/jaxfne/tools/validate.py now refuses a paper factor scored on nothing, and agreement.py and summarize.py set it null; the two archived files with 7 such scores (full/rA.json 3, full/rB.json 4) are exempt by content hash, so the committed counts, agreement and consensus are unchanged. Case 2 has refused such scores since 40656d0. Tests cases/jaxfne/tools/test_validate.py::test_a_new_council_gives_evidence_for_a_paper_factor, ::test_only_the_two_archived_files_keep_their_bare_paper_scores.",
         "first_recheck": {
           "by": "k1",
           "outcome": "not_fixed",
           "evidence": "Case 2 now enforces (4 problems on my unit). Case 1 still reports 0 problems, exit 0, for a record whose five paper factors are 1 with evidence {}; only a stderr line was added. The rule asks for enforcement and new (unfrozen) councils go through this validator, so the notice does not answer it."
         },
-        "recheck": {
+        "second_recheck": {
           "by": "k1",
           "outcome": "not_fixed",
           "evidence": "Five paper factors at 1 with evidence {} still give '0 problems', exit 0, from the case 1 validator. Not repaired further; the ruling is with the owner (P-8)."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Five paper factors at 1 with evidence {}, blank or null give 5 problems and exit 1 in validate.py, 5 nulled scores in agreement.load and 'uncited scores set null: 5' in summarize.py. An edited or new file cannot get the exemption. The six full files still give 17, 13, 16, 8, 6 and 2 problems, and agreement.json and consensus.json equal jaxfne's apart from line ends. Any non-blank text is accepted: the rule asks for some evidence, not a checked citation."
         }
       }
     },
@@ -613,6 +618,11 @@
         "evidence": "The method bars a ruler from their own attack or defence, not from an attack they had no part in: method/ontology_core.md:138-139 \"nobody rules on their own attack or defence\"; step 3 speaks of settling \"each rebutted attack\", so wrote, attacked and defended refer to that attack. The committed review (evidence/ocma_review/self_review_2026-12-21.json) has j1 and j2 rule A14, A17, A30 and A31 and file attacks of their own later; the rule claimed here would make that record unsound. method/review.js always uses a separate judge."
       },
       "ruling": {
+        "by": "HN",
+        "outcome": "dismissed",
+        "evidence": "Owner's ruling of 2026-12-22, on the choice j1 left open: a ruler is barred by having written the work, or having made or defended that attack, not by an attack elsewhere. tools/review_record.py enforces this; method/ontology_core.md step 3 now says it, and tools/test_review_record.py::test_a_reviewer_may_rule_on_an_attack_they_had_no_part_in holds it."
+      },
+      "first_ruling": {
         "by": "j1",
         "outcome": "open",
         "evidence": "method/ontology_core.md:116 (\"Someone who neither wrote, attacked, nor defended settles each rebutted attack\") can mean no attacker of the work or no party to that attack; ontology_core.md:139 (\"nobody rules on their own attack or defence\") and formations/ocma-research/README.md:39 (\"A non-party to the attack and the defence\") support the per-attack reading, while method/review.js:109 tells the judge \"You wrote neither the work nor any attack or defence\". A probe confirms tools/review_record.py:87-88 returns no problem when r2, author of A2, rules r1's A1, so only the owner can say whether that is a defect."
@@ -813,16 +823,21 @@
         "evidence": "As A5: enforced in case 2, reported and left to HN's ruling in frozen case 1."
       },
       "repair": {
-        "evidence": "As A5: enforced in case 2, reported and left to HN's ruling in frozen case 1.",
+        "evidence": "As A5. HN ruled on 2026-12-22 that the archived case 1 files stand and that every other council file must give some evidence. cases/jaxfne/tools/validate.py now refuses a paper factor scored on nothing, and agreement.py and summarize.py set it null; the two archived files with 7 such scores (full/rA.json 3, full/rB.json 4) are exempt by content hash, so the committed counts, agreement and consensus are unchanged. Case 2 has refused such scores since 40656d0. Tests cases/jaxfne/tools/test_validate.py::test_a_new_council_gives_evidence_for_a_paper_factor, ::test_only_the_two_archived_files_keep_their_bare_paper_scores.",
         "first_recheck": {
           "by": "k1",
           "outcome": "not_fixed",
           "evidence": "Same repair and same probe as A5: Case 2 now enforces (4 problems on my unit). Case 1 still reports 0 problems, exit 0, for a record whose five paper factors are 1 with evidence {}; only a stderr line was added. The rule asks for enforcement and new (unfrozen) councils go through this validator, so the notice does not answer it."
         },
-        "recheck": {
+        "second_recheck": {
           "by": "k1",
           "outcome": "not_fixed",
           "evidence": "Same probe as A5: case 1 only reports such scores on stderr."
+        },
+        "recheck": {
+          "by": "k1",
+          "outcome": "fixed",
+          "evidence": "Same probe as A5. Five paper factors at 1 with evidence {}, blank or null give 5 problems and exit 1 in validate.py, 5 nulled scores in agreement.load and 'uncited scores set null: 5' in summarize.py. An edited or new file cannot get the exemption. The six full files still give 17, 13, 16, 8, 6 and 2 problems, and agreement.json and consensus.json equal jaxfne's apart from line ends. Any non-blank text is accepted: the rule asks for some evidence, not a checked citation."
         }
       }
     },
@@ -1263,6 +1278,11 @@
         "evidence": "The method bars a ruler from their own attack or defence, not from an attack they had no part in: method/ontology_core.md:138-139 \"nobody rules on their own attack or defence\"; step 3 speaks of settling \"each rebutted attack\", so wrote, attacked and defended refer to that attack. The committed review (evidence/ocma_review/self_review_2026-12-21.json) has j1 and j2 rule A14, A17, A30 and A31 and file attacks of their own later; the rule claimed here would make that record unsound. method/review.js always uses a separate judge."
       },
       "ruling": {
+        "by": "HN",
+        "outcome": "dismissed",
+        "evidence": "Owner's ruling of 2026-12-22, on the choice j1 left open: a ruler is barred by having written the work, or having made or defended that attack, not by an attack elsewhere. tools/review_record.py enforces this; method/ontology_core.md step 3 now says it, and tools/test_review_record.py::test_a_reviewer_may_rule_on_an_attack_they_had_no_part_in holds it."
+      },
+      "first_ruling": {
         "by": "j1",
         "outcome": "open",
         "evidence": "Same point and same evidence as A27: ontology_core.md:116 supports both readings, ontology_core.md:139 and formations/ocma-research/README.md:39 lean per-attack, method/review.js:109 applies the stricter one. The behaviour is as claimed (probe: r1 ruling on r2's A2 gives problems() == [] in a two-reviewer record)."
@@ -1584,6 +1604,11 @@
         "evidence": "The method bars a ruler from their own attack or defence, not from an attack they had no part in: method/ontology_core.md:138-139 \"nobody rules on their own attack or defence\"; step 3 speaks of settling \"each rebutted attack\", so wrote, attacked and defended refer to that attack. The committed review (evidence/ocma_review/self_review_2026-12-21.json) has j1 and j2 rule A14, A17, A30 and A31 and file attacks of their own later; the rule claimed here would make that record unsound. method/review.js always uses a separate judge."
       },
       "ruling": {
+        "by": "HN",
+        "outcome": "dismissed",
+        "evidence": "Owner's ruling of 2026-12-22, on the choice j1 left open: a ruler is barred by having written the work, or having made or defended that attack, not by an attack elsewhere. tools/review_record.py enforces this; method/ontology_core.md step 3 now says it, and tools/test_review_record.py::test_a_reviewer_may_rule_on_an_attack_they_had_no_part_in holds it."
+      },
+      "first_ruling": {
         "by": "j1",
         "outcome": "open",
         "evidence": "Same point and same evidence as A27: \"neither wrote, attacked, nor defended\" (ontology_core.md:116) has no object, so it can bar every attacker or only the attack's own; ontology_core.md:139 and formations/ocma-research/README.md:39 point one way, method/review.js:109 the other. tools/review_record.py:87-88 enforces only the per-attack reading."
@@ -2130,20 +2155,14 @@
     {
       "by": "m1",
       "axes": [
-        18,
-        17,
+        20,
+        19,
         19,
         18,
         17
       ],
       "reasons": {
-        "1": [
-          "A5",
-          "A36"
-        ],
         "2": [
-          "A5",
-          "A27",
           "limit: the pinned round.model id is logged but the runner takes only family names, so the run is not held to the pinned version"
         ],
         "3": [
@@ -2156,71 +2175,65 @@
           "limit: the real council runtime and the jaxfne bd37c52a held-out inputs were not reached by me, and findings on sealed or in-use files are passed on, not repaired"
         ]
       },
-      "verdict": "REVISE",
-      "why": "My attacks' repairs hold except A5, which is still upheld: five paper factors with empty evidence give \"0 problems\", exit 0. The specification allows leaving it because repair would move committed numbers, but also says no upheld attack in the first three groups stays without a re-checked repair, so the owner has to settle that before acceptance."
+      "verdict": "ACCEPT"
     },
     {
       "by": "m2",
       "axes": [
-        17,
-        18,
         19,
-        18,
-        18
+        19,
+        19,
+        19,
+        19
       ],
       "reasons": {
         "1": [
-          "A5",
-          "A36"
+          "limit: the held-out checks at jaxfne bd37c52a and the full suite are others' runs; I checked the repairs with my own probes and single test files only"
         ],
         "2": [
-          "A56",
-          "limit: two reviewers' findings on sealed or in-use files (router, complexity, stats_audit, expenditure_guard) were passed on, so the result covers the first three groups only"
+          "limit: findings on sealed or in-use files (router, complexity, stats_audit, expenditure_guard) were passed on, so the result covers the first three groups only"
         ],
         "3": [
           "limit: speed was shown on synthetic chains and citation lists, not on a workload from real use"
         ],
         "4": [
-          "A56",
-          "limit: the council.js and review.js tests need a JavaScript runtime and are skipped without one, as the README now says"
+          "limit: the council.js and review.js tests need a JavaScript runtime and are skipped without one (14 skipped in my run), as the README says"
         ],
         "5": [
-          "A36",
-          "limit: novelty is not claimed; the review scripts have run only against stubs, not the real agent runner, in what I could check"
+          "limit: novelty is not claimed, and the review scripts have run only against stubs in what I could check"
         ]
       },
-      "verdict": "REVISE",
-      "why": "Every repair of my conceded attacks holds except A36: the case 1 validator still prints '0 problems' and exits 0 for a paper factor scored 1.0 with no evidence. The specification's acceptance criterion allows no upheld attack in the first three groups without a repair, although its scope table says statistics files are repaired only if no committed result moves. That conflict is the owner's to settle; a ruling on A5/A36, with the criterion met or explicitly waived, is the only thing I am holding ACCEPT for."
+      "verdict": "ACCEPT",
+      "why": "Axes 1 and 5 rise because A5/A36 is repaired: a new file with a bare paper factor now gives 1 problem (own probe), and the two exempt hashes match the archived files, the only ones where m2 had found bare paper scores. Axes 2 and 4 rise because A56 is dismissed and step 3 now states the rule plainly. Axis 3 is unchanged. No new violation."
     },
     {
       "by": "m3",
       "axes": [
-        17,
-        16,
+        18,
+        18,
         17,
         16,
         17
       ],
       "reasons": {
         "1": [
-          "A5",
-          "A36"
+          "limit: the bare-score exemption is keyed to the sha256 of two archived files, so any re-saved copy with different bytes is counted"
         ],
         "2": [
-          "A71"
+          "limit: the paper-evidence rule is written for this round's council files only"
         ],
         "3": [
-          "limit: no speed claim was made or timed this round"
+          "limit: no speed claim was made or timed"
         ],
         "4": [
-          "limit: 14 tests skip in the default venv (no node, no numpy); the JS tests were not run here"
+          "limit: 14 tests skip in the default venv (no node, no numpy); the diff's new tests were not run here"
         ],
         "5": [
           "limit: maintenance tools, no novelty claimed"
         ]
       },
-      "verdict": "REVISE",
-      "why": "Re-checks I read show my A69, A72, A73, A78, A79, A83 and A88 repaired and the rulings dismissed A70 and A87, so I do not charge them. I did not read A5 or A36 and charge them as the rule requires, without judging them. A71 stays open and is charged to axis 2."
+      "verdict": "ACCEPT",
+      "why": "A5 and A36 are not charged: the diff keeps the archived scores and requires evidence for factors 17-21 elsewhere, which closes both. No new violation. The diff was checked by reading; m3 did not run the tests."
     }
   ],
   "blind": [
@@ -2393,6 +2406,103 @@
           "A75"
         ]
       }
+    }
+  ],
+  "reviews_before_owner_ruling": [
+    {
+      "by": "m1",
+      "axes": [
+        18,
+        17,
+        19,
+        18,
+        17
+      ],
+      "reasons": {
+        "1": [
+          "A5",
+          "A36"
+        ],
+        "2": [
+          "A5",
+          "A27",
+          "limit: the pinned round.model id is logged but the runner takes only family names, so the run is not held to the pinned version"
+        ],
+        "3": [
+          "limit: I re-timed only the ontology_graph operations (deps, version chain, carry-over), not the other tools"
+        ],
+        "4": [
+          "limit: no node or deno on PATH for me, so council.js and review.js were checked by reading only and their tests skip on such a host"
+        ],
+        "5": [
+          "limit: the real council runtime and the jaxfne bd37c52a held-out inputs were not reached by me, and findings on sealed or in-use files are passed on, not repaired"
+        ]
+      },
+      "verdict": "REVISE",
+      "why": "My attacks' repairs hold except A5, which is still upheld: five paper factors with empty evidence give \"0 problems\", exit 0. The specification allows leaving it because repair would move committed numbers, but also says no upheld attack in the first three groups stays without a re-checked repair, so the owner has to settle that before acceptance."
+    },
+    {
+      "by": "m2",
+      "axes": [
+        17,
+        18,
+        19,
+        18,
+        18
+      ],
+      "reasons": {
+        "1": [
+          "A5",
+          "A36"
+        ],
+        "2": [
+          "A56",
+          "limit: two reviewers' findings on sealed or in-use files (router, complexity, stats_audit, expenditure_guard) were passed on, so the result covers the first three groups only"
+        ],
+        "3": [
+          "limit: speed was shown on synthetic chains and citation lists, not on a workload from real use"
+        ],
+        "4": [
+          "A56",
+          "limit: the council.js and review.js tests need a JavaScript runtime and are skipped without one, as the README now says"
+        ],
+        "5": [
+          "A36",
+          "limit: novelty is not claimed; the review scripts have run only against stubs, not the real agent runner, in what I could check"
+        ]
+      },
+      "verdict": "REVISE",
+      "why": "Every repair of my conceded attacks holds except A36: the case 1 validator still prints '0 problems' and exits 0 for a paper factor scored 1.0 with no evidence. The specification's acceptance criterion allows no upheld attack in the first three groups without a repair, although its scope table says statistics files are repaired only if no committed result moves. That conflict is the owner's to settle; a ruling on A5/A36, with the criterion met or explicitly waived, is the only thing I am holding ACCEPT for."
+    },
+    {
+      "by": "m3",
+      "axes": [
+        17,
+        16,
+        17,
+        16,
+        17
+      ],
+      "reasons": {
+        "1": [
+          "A5",
+          "A36"
+        ],
+        "2": [
+          "A71"
+        ],
+        "3": [
+          "limit: no speed claim was made or timed this round"
+        ],
+        "4": [
+          "limit: 14 tests skip in the default venv (no node, no numpy); the JS tests were not run here"
+        ],
+        "5": [
+          "limit: maintenance tools, no novelty claimed"
+        ]
+      },
+      "verdict": "REVISE",
+      "why": "Re-checks I read show my A69, A72, A73, A78, A79, A83 and A88 repaired and the rulings dismissed A70 and A87, so I do not charge them. I did not read A5 or A36 and charge them as the rule requires, without judging them. A71 stays open and is charged to axis 2."
     }
   ]
 }

@@ -9,7 +9,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 - Frozen (`2026-11-23`): `J24.1` identifiers, scores, and glossary (`cases/jaxfne/glossary.md`, `configs/ocma-jaxfne.json` `frozen: true`), council outputs, signed criteria, historical results, and `OCMA-P1`.
 - Execution vs assessment: analysis and modeling are execution; assessment is evidence evaluation; execution stays separate from assessment.
 - Evidence classes: `L1` executed check with receipt; `L2` re-execution with separate code; `L3` council assessment; `L0` documentation without receipt.
-- Citation rule: every nonzero score needs a resolvable locator (`path:line`, dataset id, or receipt path; `method/ontology_core.md`). Case 1 `cases/jaxfne/tools/validate.py` requires an existing `path:line` resolved under `$OCMA_REPO`, except the paper-citable factors 17-21.
+- Citation rule: every nonzero score needs a resolvable locator (`path:line`, dataset id, or receipt path; `method/ontology_core.md`). Case 1 `cases/jaxfne/tools/validate.py` requires an existing `path:line` resolved under `$OCMA_REPO`, except the paper-citable factors 17-21, which may cite the paper but must cite something (HN, 2026-12-22; the two archived files that predate this are exempt by hash).
 - Council agreement: Krippendorff's alpha per hypothesis group against a shuffled null (1000 draws, unit labels permuted), before and after feedback; post-feedback alpha is not an independent estimate (`method/ontology_core.md`).
 
 ## Layout
