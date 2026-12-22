@@ -5,14 +5,14 @@
   "author": "author",
   "note": "One round of ocma-research-mathcode under mathcode_spec_2026-12-21.md, which was fixed before anyone read the code. Reviewers m1, m2 and m3 worked blind to each other at a58b0200, and their scores there are under `blind`; `reviews` holds their scores after the rulings and the first two re-checks. Locators and claims refer to a58b0200. `label` is the number an attack had in its reviewer's report; a report item whose parts had different answers is split (a, b, ...). j1 ruled and k1 re-checked; neither wrote, attacked or defended. All are Claude models, so shared blind spots are possible, and no defects were planted, so misses are unknown. A5 and A36 are not repaired in case 1: the specification says both that no upheld attack stays without a re-checked repair and that a statistics file is repaired only if no committed result moves, and here the two conflict; the owner decides. m3 charged both because the record format requires it and says it did not judge them. `introduced_by_repairs` lists what the re-checks found wrong with the repairs themselves. `passed_on` lists what the reviewers found in sealed or in-use files: the specification has those reported, not repaired, so they were neither answered nor ruled on, and `reproduced` says whether the author saw the behaviour. In the rebuttal to A57 the pointer to method/review_rubric.md:9 is wrong; the sentence meant is method/ontology_core.md:119-120. When scoring again, m1 noted, without filing it as an attack, that next_ready_task accepts a done task whose dependency is still pending; it is left as it was. Reviewers' probe scripts are not kept.",
   "changed_behaviour": [
-    "tools/ontology_graph.py: exit 1 and `false_verified` when a graph declares VERIFIED falsely; exit 2 for a file that cannot be read; refuses missing versions, watched paths that cannot match, and malformed shapes; statuses can differ where order used to decide them or where evidence lies on an older version of unchanged code",
+    "tools/ontology_graph.py: exit 1 and `false_verified` when a graph declares VERIFIED falsely; exit 2 for a file that cannot be read; refuses missing versions, watched paths that cannot match, and malformed shapes; statuses can differ where order used to decide them, where evidence lies on an older version of unchanged code, and where a tolerance is exceeded only in another unit or outside the required domain (no longer a contradiction); a transition that drops a failed Qualifies edge is refused; the lines of a cited file are counted by newlines alone",
     "tools/adaptive_horizon.py: ValueError for an unknown dependency or status, a done task without its gate, or an invalid cost, priority or budget; an infinite budget is allowed",
-    "tools/work_scroll.py: refuses missing, null or wrongly typed fields and more forms of private path, among them '../' chains that reach a home or mount folder; the trace adapter reports `unknown` when the trace gives no outcome",
+    "tools/work_scroll.py: refuses missing, null or wrongly typed fields and more forms of private path, among them '../' chains that reach a home or mount folder; the trace adapter reports `unknown` when the trace gives no outcome, and no formation when it names none (it used to fill in both)",
     "tools/review_record.py: an answer must name its defender; names are compared without case and surrounding space",
     "tools/check_config.py: more refusals (keys council.js reads, model families, paths outside the repository)",
     "tools/compute_clustered_cis.py: refuses receipts that are not the design; output unchanged",
-    "cases/jaxfne/tools: validate, summarize, agreement and family_arm exit 2 without $OCMA_REPO; malformed input, a repeated line and a score off the 7-point scale are refused; summarize prints one more line; validate may print one line on stderr; split_council exits 1 for a missing batch, rater or round and 2 for council.js output or no rater at all",
-    "cases/jnwb/tools/validate.py: the same input checks, and a paper factor needs some evidence",
+    "cases/jaxfne/tools: validate, summarize, agreement and family_arm exit 2 without $OCMA_REPO; malformed input, a repeated line and a score off the 7-point scale are refused; a citation of a file without an extension (`LICENSE:1`) counts; a mean that equals a threshold up to rounding reaches it, which can change the printed action; agreement prints n/a and writes null where alpha is undefined; summarize prints one more line; validate may print one line on stderr; split_council exits 1 for a missing batch, rater or round and 2 for council.js output or no rater at all",
+    "cases/jnwb/tools/validate.py: the same input checks and extensionless citations, and a paper factor needs some evidence",
     "method/council.js: throws on a bad cap, panel or model; work mode runs more tasks at once under the same cap",
     "method/review.js: throws on a bad `rules` or `reviewers` argument and on a required argument that is not text"
   ],
@@ -2009,7 +2009,7 @@
       "severity": "minor",
       "locator": "tools/work_scroll.py",
       "claim": "Private paths that 95a40c6 refused were accepted again, as at the base: '../../home/user', and at b462648 still '../home/user/.ssh/key'.",
-      "outcome": "fixed in b462648 and 3156515",
+      "outcome": "fixed for these paths in b462648 and 3156515; one step up, a bare '../Users/user' and a folder name with a space are still accepted, as at the base",
       "rechecked_by": "k2"
     },
     {
