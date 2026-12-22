@@ -455,6 +455,21 @@ Logged following the `Gate 4 v2.0` Stage A halt (`PHASE0_INTERIM_CHECKPOINT.md` 
 
 ## 8. Append-Only Addenda Declared During Execution
 
+### Owner Authorization of `Phase 1` (recorded 2026-12-21; no frozen card, endpoint, arm, seed, contrast, or budget changes)
+On `2026-12-21` the project owner (HN) was asked "Have you authorized OCMA-P3 Phase 1?" and answered "Yes, record it". This records the owner half of §5.2 criterion 6 and lifts the owner hold on `Phase 1` in Amendment `v2.1` item 7(c).
+
+- **Recorded late.** `Phase 1` had already been reported as running when this was written, and the answer gave no earlier date for the authorization.
+- **Not covered.** The other §5.2 criteria, including the independent `ACCEPT` on `Phase 0`, rest on their own receipts. This entry does not sign Amendment `v2.1`, whose heading still reads "unsigned draft", and does not raise any §5.3 ceiling.
+- The writer of this entry has not opened any `Phase 1` outcome.
+
+### Owner Signature of Amendment `v2.1` (recorded 2026-12-21; no frozen card, endpoint, arm, seed, contrast, or budget changes)
+On `2026-12-21` the project owner (HN) was asked "Do you sign OCMA-P3 amendment v2.1?" and answered "Yes, sign it". Amendment `v2.1` is signed as written. §7 is append-only, so its heading and status line still read "UNSIGNED DRAFT"; this entry supersedes those words.
+
+- **Late signature, earlier text.** `Phase 1` had already been reported as running. The text of `v2.1` has not changed since commit `9f3d267` (`2026-12-19`), before `Gate 4 v2.2b` ran and unblocked `Phase 0`.
+- **Later amendments stand.** `v2.2` and `v2.2b` changed parts of `v2.1`, and this entry does not reopen them: the critic is `claude-opus-5-5`, from the writer's own model family, where `v2.1` item 1 asked for a disjoint one; and the `Gate 4` prompt, seed, manifests, and run envelope in item 7 were replaced, as were the raters.
+- **Not covered.** No §5.3 ceiling is raised.
+- The writer of this entry has not opened any `Phase 1` outcome.
+
 ### Amendment `v2.3` (2026-12-21, EXPLORATORY ONLY — Attack Audit of Critic Objections; no frozen card, endpoint, arm, seed, contrast, or budget changes)
 **STATUS: DECLARED WHILE `Phase 1` WAS RUNNING.** The writer of this amendment had read the `Phase 0` report and records but no `Phase 1` outcome. The analysis below was prompted by `Phase 0`, so it is exploratory in both phases and enters no preregistered contrast.
 
