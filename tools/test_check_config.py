@@ -162,3 +162,14 @@ def test_a_number_too_large_for_a_float_is_still_compared(tmp_path):
 
 def test_huge_group_range_is_rejected_without_being_built():
     assert any("cover factors" in p for p in check_config.runner_problems({"keys": ["k"], "groups": {"g": [1, 10**15]}}, 1))
+
+
+@pytest.mark.parametrize("value", ["contsted", "", None, True])
+def test_feedback_scope_other_than_contested_is_a_finding(tmp_path, value):
+    res = _run(tmp_path, _set(_base(), ("agreement", "feedback_scope"), value))
+    assert any("agreement.feedback_scope" in x for x in res), res
+
+
+def test_feedback_scope_is_taken_by_jnwb_and_not_by_the_frozen_jaxfne():
+    scope = {p.stem: json.loads(p.read_text(encoding="utf-8"))["agreement"].get("feedback_scope", "absent") for p in CONFIGS}
+    assert (scope["ocma-jnwb"], scope["ocma-jaxfne"]) == ("contested", "absent")

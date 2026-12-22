@@ -78,3 +78,101 @@ def test_a_config_that_would_run_nobody_or_too_many_or_another_model_is_refused(
 def test_an_unknown_mode_is_refused(run_js):
     with pytest.raises(AssertionError, match="args.mode"):
         run_js("council.js", STUB, "poetry")
+
+
+# One packet, three raters, each call answered from a table: {label: agent output or null}.
+FEEDBACK_STUB = r"""
+const [script, agreement, table] = cliArgs;
+const body = files.readFileSync(script, 'utf8').replace('export const meta', 'const meta');
+const answers = JSON.parse(table), prompts = {}, logs = [];
+const agent = async (prompt, o) => { prompts[o.label] = prompt; return answers[o.label] ?? null; };
+const parallel = (fns) => Promise.all(fns.map(f => Promise.resolve().then(f).catch(() => null)));
+const config = { id: 'c', prompt: 'p.md', ontology: { version: 'v', glossary: 'g.md' }, agreement: JSON.parse(agreement),
+  round: { agents_max: 6, model: 'claude-haiku-5-5', effort: 'medium' },
+  runner: { keys: ['close', 'edge', 'far', 'mixed', 'none'], raters_per_unit: 3, rated_tree: ['x/'], excluded: ['y/'] } };
+const args = { config, ocma: '/o', repo: '/r', mode: 'rate', packets: [[1, 2]] };
+const F = Object.getPrototypeOf(async function () {}).constructor;
+const result = await new F('args', 'log', 'parallel', 'agent', body)(args, m => logs.push(m), parallel, agent);
+console.log(JSON.stringify({ batch: result.batches[0], prompts, logs }));
+"""
+
+KEYS = ["close", "edge", "far", "mixed", "none"]
+CONTESTED = {"feedback_spread": 0.4, "feedback_scope": "contested"}
+FIRST = {  # unit 1: "far" spreads 0.6 and "mixed" is a number for some raters only; "close" and "edge" spread exactly 0.4
+    "A": [0.2, 0.6, 0.0, None, None],
+    "B": [0.6, 1.0, 0.6, 0.0, None],
+    "C": [0.6, 1.0, 0.6, 0.0, None],
+}
+
+
+def _rating(unit, values, tag):
+    """One unit as a rater returns it, with a line of evidence that names the round for every non-null score."""
+    scores = dict(zip(KEYS, values))
+    return {"unit": unit, "scores": scores, "notes": tag,
+            "evidence": {k: f"{tag}/{k}.py:1" for k, v in scores.items() if v is not None}}
+
+
+def _table(second_of=lambda r: [_rating(1, [-1.0] * 5, "second"), _rating(2, [-1.0] * 5, "second")]):
+    """Unit 1 is scored as FIRST; all raters agree on unit 2. Rater C writes its unit ids as strings."""
+    table = {}
+    for r, values in FIRST.items():
+        ids = ("1", "2") if r == "C" else (1, 2)
+        table[f"rate:p1:{r}"] = {"units": [_rating(ids[0], values, "first"), _rating(ids[1], [1.0] * 5, "first")]}
+        second = second_of(r)
+        table[f"feedback:p1:{r}"] = None if second is None else {"units": second}
+    return table
+
+
+def _feedback(run_js, table, agreement=CONTESTED):
+    return run_js("council.js", FEEDBACK_STUB, json.dumps(agreement), json.dumps(table))
+
+
+def test_feedback_scope_contested_keeps_first_round_scores_and_evidence_in_every_other_cell(run_js):
+    out = _feedback(run_js, _table())
+    for (r, values), rater in zip(FIRST.items(), out["batch"]["second"]):
+        one, two = rater["units"]
+        assert one["scores"] == {**dict(zip(KEYS, values)), "far": -1.0, "mixed": -1.0}, r
+        assert one["evidence"]["far"] == "second/far.py:1" and one["evidence"]["mixed"] == "second/mixed.py:1", r
+        assert one["evidence"]["close"] == "first/close.py:1" and "none" not in one["evidence"], r
+        assert two == out["batch"]["first"]["ABC".index(r)]["units"][1], r
+
+
+def test_feedback_scope_contested_asks_only_about_the_contested_cells(run_js):
+    prompts = _feedback(run_js, _table())["prompts"]
+    for r in FIRST:
+        assert 'Contested cells, by unit: {"1":["far","mixed"]}' in prompts[f"feedback:p1:{r}"], r
+        assert "For every factor where your score differs" not in prompts[f"feedback:p1:{r}"], r
+
+
+def test_feedback_scope_contested_asks_nobody_when_nothing_is_contested(run_js):
+    table = _table()
+    for r in FIRST:
+        table[f"rate:p1:{r}"] = table["rate:p1:A"]
+    out = _feedback(run_js, table)
+    assert not any(label.startswith("feedback:") for label in out["prompts"])
+    assert out["batch"]["second"] == out["batch"]["first"]
+
+
+def test_feedback_scope_contested_holds_what_the_second_round_leaves_out(run_js):
+    """A unit left out keeps its first-round scores and is logged; a second round that fails stays null."""
+    out = _feedback(run_js, _table(lambda r: None if r == "B" else [_rating(2, [-1.0] * 5, "second")]))
+    first, second = out["batch"]["first"], out["batch"]["second"]
+    assert second == [first[0], None, first[2]]
+    assert any("feedback:p1:A" in m and "unit 1" in m for m in out["logs"]), out["logs"]
+
+
+def test_feedback_scope_absent_behaves_as_before(run_js):
+    table = _table()
+    out = _feedback(run_js, table, {"feedback_spread": 0.4})
+    assert out["batch"]["second"] == [table[f"feedback:p1:{r}"] for r in FIRST]
+    assert all("For every factor where your score differs from another rater's by more than 0.4" in
+               out["prompts"][f"feedback:p1:{r}"] for r in FIRST)
+
+
+@pytest.mark.parametrize("agreement, match", [
+    ({"feedback_spread": 0.4, "feedback_scope": "contsted"}, "agreement.feedback_scope"),
+    ({"feedback_scope": "contested"}, "agreement.feedback_spread"),
+])
+def test_feedback_scope_that_cannot_be_applied_is_refused(run_js, agreement, match):
+    with pytest.raises(AssertionError, match=match):
+        _feedback(run_js, _table(), agreement)

@@ -25,6 +25,7 @@
     "metric": "krippendorff_alpha",
     "shuffles": 1000,
     "feedback_spread": 0.4,
+    "feedback_scope": "contested",
     "feedback_rounds": 1
   },
   "modes": {
