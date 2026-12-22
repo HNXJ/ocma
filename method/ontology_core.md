@@ -116,8 +116,8 @@ follows from where $r$ comes from:
 3. **Ruling.** Someone who neither wrote, attacked, nor defended settles each rebutted attack from the evidence: `upheld`,
    `dismissed`, or `open`. Open attacks go to the human, not to a vote.
 4. **Re-check.** A repair is new work. It counts only after someone other than the author has checked it.
-5. **Score.** Each reviewer scores the work 0–100 after the rulings, giving a reason for every point lost
-   ([review_rubric.md](review_rubric.md)).
+5. **Score.** Each reviewer scores the work 0–100 when attacking it, blind, with a reason for every point lost. A score
+   changed after the rulings is reported beside the first and decides nothing ([review_rubric.md](review_rubric.md)).
 
 **Stance.** Tell every agent the same thing: this is ongoing work, these are its objectives, this is how the work is done,
 and how good is it? Nobody gains by passing it, failing it, agreeing, or raising more objections. Finding no violation is a
