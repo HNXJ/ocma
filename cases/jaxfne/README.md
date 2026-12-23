@@ -17,6 +17,7 @@ at `bd37c52a` the folder is `artifacts/etudes/meta/ocma/`).
 | Rater prompt (J24.1, frozen; it names the glossary at its jaxfne path of the run) | `prompt.md` |
 | Inventory (117 rows) and scope (88 in, 29 out) | `tools/inventory.py`, `tools/scope.py` -> `data/` |
 | Validation, splitting, summaries, agreement | `tools/validate.py`, `split_council.py`, `summarize.py`, `agreement.py` (+ `test_agreement.py`) |
+| Rater packets for a second model family, and collecting their results | `tools/family_packets.py`, `tools/family_collect.py` |
 | Pilot: anchors and glossary defects | `PILOT.md`, ratings `council/pilot/` |
 | Full council ratings; agreement and consensus | `council/full/`; outputs and `RESULT.md` in jaxfne |
 

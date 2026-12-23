@@ -13,7 +13,7 @@ Executor: `jnwb-critic` on a host with the empirical corpus; integration and pus
 | Card schema and build | jnwb `scripts/dashboard/data.schema.json`, `scripts/build_dashboard.py` |
 | Rater prompt | `cases/jnwb/prompt.md` |
 | Validator | `cases/jnwb/tools/validate.py` |
-| Council outputs | `cases/jnwb/council/r1/` (scaffolding; council not started) |
+| Council outputs | `cases/jnwb/council/r1/` (one `work` round, 2026-11-14: `RESULT.md`; the rating council has not started) |
 
 ## Inventory
 

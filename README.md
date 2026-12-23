@@ -26,8 +26,8 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 | [formations/](formations/README.md) | Multi-agent formations in three categories: `ocma-research-*` (structured research loop for peer-review-sensitive work), `ocma-tournament-*` (goal-directed expansion, review sweeps, debugging), and `ocma-aux-*` (`PREE`/`GDSS` primitives, experiment variants, and contracts) |
 | [method/review_rubric.md](method/review_rubric.md) | Scoring from 0 to 100 for studies, syntheses, and mathematics or code; one review runs with [method/review.js](method/review.js) in an agent runner |
 | [tools/](tools/) | Config validator, executable ontology graph, review-record checker, and expenditure guard |
-| [paper/](paper/main.md) | Manuscripts, preregistered study protocols, and bibliography |
-| [cases/](cases/) & [evidence/](evidence/) | Reproducible benchmarks, council outputs, and experimental receipts |
+| [paper/](paper/main.md) | Plan and claims table of `OCMA-P2`, preregistered study protocols, and bibliography |
+| [cases/](cases/) & [evidence/](evidence/) | Reproducible benchmarks, council outputs, and experimental receipts ([index](evidence/README.md)) |
 
 ## Publications
 
@@ -35,7 +35,7 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 |---|---|---|
 | **OCMA-P1** | Ontology-constrained multi-LLM scoring of predictive-processing literature (*Sci Rep* 2026) | [paper/ocma-p1/](paper/ocma-p1/README.md) |
 | **OCMA-P2** | Computational verification across 10 `JaxFNE` models and controlled council benchmarks (in prep) | [paper/ocma-p2/](paper/ocma-p2/README.md) |
-| **OCMA-P3** | Preregistered empirical electrophysiology verification across 10 DANDI datasets in `JNWB` | [spec](paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md) · [Phase 1 report](paper/ocma_p3/phase1_final/PHASE1_M03_REPORT.md) |
+| **OCMA-P3** | Preregistered test of critic agents on public DANDI recordings with `JNWB` (10 datasets shortlisted). Phase 1 is complete on 6 of them, with a null primary result: verified runs 2/18 with ontology critics and re-checked repairs against 4/18 for a lone writer (difference −0.11, p = 1.00) | [spec](paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md) · [Phase 1 report](paper/ocma_p3/phase1_final/PHASE1_M03_REPORT.md) |
 
 ## How to Cite
 

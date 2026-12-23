@@ -20,6 +20,8 @@ Run from OCMA repository root:
 
 ```bash
 python -B -m pytest -q -p no:cacheprovider cases/ocma1_eval/
-python -B cases/ocma1_eval/runner.py --phase pilot --max-budget-usd 0.50
+python -B cases/ocma1_eval/runner.py --phase pilot --max-budget-usd 0.50 --out-dir "$(mktemp -d)"
 python -B cases/ocma1_eval/analyze.py --receipts evidence/ocma1_eval/pilot/receipts.jsonl
 ```
+
+`runner.py` makes paid model calls. Always give `--out-dir`: its default is the archived `evidence/ocma1_eval/pilot_v2/`, where it would append to the receipts and rewrite the blinded bundles.

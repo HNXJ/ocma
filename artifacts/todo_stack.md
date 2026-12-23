@@ -4,7 +4,7 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Waiting on project owner
 
-- task-ocma-paper Advance G-2: `OCMA-P2` (`paper/ocma-p2/README.md`, dual strict gates + `OCMA-RF100`) awaiting owner declarations/affiliations before submission. `OCMA-P3` `Gate 4 v2.2b` passed single-shot calibration (`24/24`, `TPR=1.0000`, `FPR=0.0000`, `kappa=1.0000`, `0` invalid/errors, `$0.00` overage; `paper/ocma_p3/PHASE0_INTERIM_CHECKPOINT.md` §8); `Phase 0` is complete (`paper/ocma_p3/PHASE0_M03_QUALIFICATION_REPORT.md`); `Phase 1` (`n=6`, `72/72` trials, `144/144` valid blinded ratings, `$78.80/$240.00`) is complete, independently audited `ACCEPT`, and archived at `paper/ocma_p3/phase1_final/` (primary `M3 - M0 = -0.1111`, exact `p = 1.0000`, `M0` Pareto frontier; `v2.4` timeout sensitivity `-0.0556`, `p = 1.0000`; `v2.3` objection audit totals `144`/`186`). Remaining: owner declarations/authorship for `OCMA-P2` (and optional blinded two-rater `v2.3` objection-text ruling). Closes when: owner rules on `OCMA-P2` submission and declarations. Blocked by: project owner (`OCMA-P2` declarations).
+- task-ocma-paper Advance G-2: `OCMA-P2` (`paper/ocma-p2/README.md`, dual strict gates + `OCMA-RF100`) awaiting owner declarations/affiliations before submission. `OCMA-P3` Phases 0 and 1 are complete (`artifacts/state.md`). Remaining: owner declarations/authorship for `OCMA-P2` (and optional blinded two-rater `v2.3` objection-text ruling). Closes when: owner rules on `OCMA-P2` submission and declarations. Blocked by: project owner (`OCMA-P2` declarations).
 
 ## Externally blocked
 
