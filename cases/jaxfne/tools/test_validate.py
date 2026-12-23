@@ -135,7 +135,12 @@ def test_the_jnwb_validator_refuses_to_guess_the_rated_repository(tmp_path):
     rec = {"unit": "U1", "scores": {k: 1 for k in keys}, "evidence": {k: "README.md:1" for k in keys}}
     target = _write(tmp_path, "jnwb.json", {"units": [rec]})
     env = {k: v for k, v in os.environ.items() if k != "OCMA_REPO"}
-    for repo, code in ((None, 2), (str(tmp_path / "none"), 2), (str(tmp_path / "README.md"), 2), (str(tmp_path), 0)):
+    jnwb = tmp_path / "rated"
+    (jnwb / "jnwb").mkdir(parents=True)
+    (jnwb / "jnwb" / "__init__.py").write_text("", encoding="utf-8")
+    (jnwb / "README.md").write_text("x\n", encoding="utf-8")
+    # tmp_path is a folder with a README.md but no jnwb package, as a checkout of another rated repository would be
+    for repo, code in ((None, 2), (str(tmp_path / "none"), 2), (str(tmp_path / "README.md"), 2), (str(tmp_path), 2), (str(jnwb), 0)):
         done = subprocess.run([sys.executable, "-B", str(here), str(target)], cwd=tmp_path, text=True,
                               env={**env, **({"OCMA_REPO": repo} if repo else {})}, capture_output=True)
         assert done.returncode == code, (repo, done.stdout, done.stderr)

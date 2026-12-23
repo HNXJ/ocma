@@ -30,6 +30,8 @@
 ## Known limits
 
 - The adverse case concerns cost only, and only `SUPPORTED`. A timeout also takes the rest of the trial budget, so that arm's pass rate can fall; and `FALSIFIED_EFFICIENCY` can rest on the treatment arm's unknown cost.
+- `SUPPORTED` is checked at the two extremes of the comparator's unknown cost only. Costs in between, different in each cluster, could widen the interval; no such case was found.
+- In the superseded `R_adapt` path, one comparator cluster with no observed cost turns every `SUPPORTED` contrast into `DEPENDS_ON_UNKNOWN_COST`, also those whose own comparator has no unknown cost.
 - A `claude` process that exits without parsable JSON is still charged 0, in worker and audit steps.
 - `cmd:pytest (never ran)` resolves (the note is not checked), and the host commands count even when the test output or diff attached to the audit is empty.
 - `.git/HEAD:1` resolves as evidence, as in the sealed version.
