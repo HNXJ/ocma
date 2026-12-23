@@ -8,7 +8,7 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Waiting on project owner
 
-- task-ocma-paper Advance G-2: `OCMA-P2` (`paper/ocma-p2/README.md`, dual strict gates + `OCMA-RF100`) awaiting owner declarations/affiliations before submission. `OCMA-P3` Phases 0 and 1 are complete (`artifacts/state.md`). Remaining: owner declarations/authorship for `OCMA-P2` (and optional blinded two-rater `v2.3` objection-text ruling). Closes when: owner rules on `OCMA-P2` submission and declarations. Blocked by: project owner (`OCMA-P2` declarations).
+- task-ocma-paper Advance G-2: `OCMA-P2` (`paper/ocma-p2/README.md`, dual strict gates + `OCMA-RF100`) awaiting owner declarations/affiliations before submission. `OCMA-P3` Phases 0 and 1 are complete (`artifacts/state.md`). Remaining: owner declarations/authorship for `OCMA-P2`. The blinded two-rater `v2.3` objection audit was ordered on 2026-12-23; its plan and cost come first. Closes when: owner rules on `OCMA-P2` submission and declarations. Blocked by: project owner (`OCMA-P2` declarations).
 
 ## Externally blocked
 
