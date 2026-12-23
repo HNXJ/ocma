@@ -1,8 +1,8 @@
 """OCMA-N24 validator: check council outputs for jnwb dashboard units against the glossary and the repository.
 
 Usage: python cases/jnwb/tools/validate.py <council.json> [...]
-Citations resolve against $OCMA_REPO, which must name a jnwb checkout (a folder with jnwb/__init__.py). Its commit is
-printed, not checked.
+Citations resolve against $OCMA_REPO, which must name a jnwb checkout. Only jnwb/__init__.py is looked for, so
+an installed copy passes too; the commit is printed, not checked.
 Each file holds {"units": [{"unit": str|int, "scores": {key: float|null}, "evidence": {key: str}}]}, each unit once.
 Checks: all 24 keys, values on the 7-point scale (null included), every non-null non-zero score outside the paper_ok set has evidence
 naming at least one `path:line` whose file exists and has that line (paper_ok factors may cite the inventory row, but
