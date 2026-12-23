@@ -1,11 +1,40 @@
-"""OCMA-2 routing harness v2: repairs beside the sealed package. Unsealed and never run (see README.md)."""
+"""OCMA-2 routing harness v2: repairs beside the sealed package. Never run (see README.md)."""
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
+from contextvars import ContextVar
 from pathlib import Path
 from types import ModuleType
 
 SEALED_DIR = Path(__file__).resolve().parents[1] / "ocma2_routing"
+
+# Set by the runner for one trial: collects the model names that each claude reply reports.
+MODELS_SERVED: ContextVar[list[str] | None] = ContextVar("ocma2_models_served", default=None)
+
+
+class _RecordingSubprocess:
+    """The subprocess module, except that ``run`` notes which models a claude reply says it used.
+
+    The sealed step functions read that reply and drop the names.
+    """
+
+    def __getattr__(self, name: str):
+        return getattr(subprocess, name)
+
+    @staticmethod
+    def run(cmd, *args, **kwargs):
+        proc = subprocess.run(cmd, *args, **kwargs)
+        served = MODELS_SERVED.get()
+        if served is not None and cmd[0] == "claude":
+            for line in proc.stdout.splitlines():
+                try:
+                    usage = json.loads(line).get("modelUsage")
+                except (ValueError, AttributeError):
+                    continue
+                served.extend(usage if isinstance(usage, dict) else ())
+        return proc
 
 
 def load_sealed(name: str) -> ModuleType:
@@ -19,9 +48,17 @@ def load_sealed(name: str) -> ModuleType:
     return module
 
 
-def charge_timeout(res: dict, budget_usd: float) -> dict:
-    """A timed-out call has unknown cost: charge the ceiling reserved for it and mark it."""
-    if res.get("timed_out"):
+def charge_unknown(res: dict, budget_usd: float) -> dict:
+    """Charge a call of unknown cost the ceiling reserved for it, and mark it.
+
+    That is a call that timed out, or one that reports neither cost nor tokens (its output had no usable JSON).
+    The second kind also counts as failed and, like a timeout, as having used up its budget.
+    """
+    silent = not res["timed_out"] and not res["cost_usd"] and not res["tokens_total"]
+    if silent:
+        res["ok"] = False
+        res["budget_exhausted"] = True
+    if silent or res["timed_out"]:
         res["cost_usd"] = round(max(0.01, budget_usd), 4)
         res["cost_unknown"] = True
     return res

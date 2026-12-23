@@ -1,10 +1,10 @@
-"""OCMA-2 comparators, v2: complete auditor diff, timeouts charged, repaired audit and router features."""
+"""OCMA-2 comparators, v2: complete auditor diff, unknown costs charged, repaired audit and router features."""
 from __future__ import annotations
 
 import subprocess
 from pathlib import Path
 
-from cases.ocma2_routing_v2 import charge_timeout, load_sealed
+from cases.ocma2_routing_v2 import _RecordingSubprocess, charge_unknown, load_sealed
 from cases.ocma2_routing_v2.complexity import extract_prospective_features
 from cases.ocma2_routing_v2.w8_canonical import run_canonical_w8_audit
 
@@ -28,7 +28,7 @@ def _run_step(
     timeout_s: int = 150,
 ) -> dict:
     res = _sealed_run_step(workdir, prompt, tools, system_prompt, budget_usd, timeout_s)
-    return charge_timeout(res, budget_usd)
+    return charge_unknown(res, budget_usd)
 
 
 def _record_step(ledger: dict, bucket: str, res: dict) -> None:
@@ -69,6 +69,7 @@ def _git_diff(repo_dir: Path) -> str:
     return "".join(parts)
 
 
+_base.subprocess = _RecordingSubprocess()
 _base.extract_prospective_features = extract_prospective_features
 _base.run_canonical_w8_audit = run_canonical_w8_audit
 _base._run_step = _run_step

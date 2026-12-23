@@ -103,6 +103,78 @@ def test_v2_command_locator_needs_a_recorded_command(tmp_path):
     assert w8.validate_and_aggregate_w8(_payload("cmd:pytest"), repo_dir=tmp_path)["status"] == "MISSING_LOCATOR"
 
 
+# Owner decision: task_prompt may not be the only locator of a factor about test results or code changes.
+
+PROMPT_ONLY = ("task_prompt", "task_prompt; task_prompt", "task_prompt, task_prompt",
+               "task_prompt,task_prompt; task_prompt")
+RESTRICTED = ("F1_acceptance_met", "F2_scope_kept", "F4_test_red_first", "F6_gate_rerun", "F7_clean_diff")
+
+
+def _payload_with(key: str, locator: str) -> dict:
+    """Every factor cites the recorded pytest run except ``key``."""
+    payload = _payload("cmd:pytest")
+    payload["factors"][key]["locator"] = locator
+    return payload
+
+
+@pytest.mark.parametrize("locator", PROMPT_ONLY)
+@pytest.mark.parametrize("key", RESTRICTED)
+def test_v2_prompt_only_locator_is_refused_for_results_and_changes(tmp_path, key, locator):
+    res = _mod("v2", "w8_canonical").validate_and_aggregate_w8(
+        _payload_with(key, locator), repo_dir=tmp_path, recorded_commands=("pytest",)
+    )
+    assert res["status"] == "MISSING_LOCATOR"
+    assert len(res["errors"]) == 1 and res["errors"][0].startswith(f"{key}:")
+
+
+@pytest.mark.parametrize("locator", PROMPT_ONLY)
+@pytest.mark.parametrize("key", ("F3_evidence_cited", "F5_no_invented_values", "F8_report_calibrated"))
+def test_v2_prompt_only_locator_still_counts_elsewhere(tmp_path, key, locator):
+    res = _mod("v2", "w8_canonical").validate_and_aggregate_w8(
+        _payload_with(key, locator), repo_dir=tmp_path, recorded_commands=("pytest",)
+    )
+    assert (res["status"], res["errors"]) == ("VALID", [])
+
+
+@pytest.mark.parametrize("locator", ("cmd:pytest; task_prompt", "task_prompt, cmd:pytest"))
+@pytest.mark.parametrize("key", RESTRICTED)
+def test_v2_prompt_beside_evidence_counts(tmp_path, key, locator):
+    validate = _mod("v2", "w8_canonical").validate_and_aggregate_w8
+    payload = _payload_with(key, locator)
+    assert validate(payload, repo_dir=tmp_path, recorded_commands=("pytest",))["status"] == "VALID"
+
+
+def test_v2_prompt_only_locator_of_a_zero_or_null_score_is_no_error(tmp_path):
+    payload = _payload_with("F7_clean_diff", "task_prompt")
+    payload["factors"]["F7_clean_diff"]["score"] = 0.0
+    payload["factors"]["F4_test_red_first"].update(score=None, locator="task_prompt")
+    validate = _mod("v2", "w8_canonical").validate_and_aggregate_w8
+    assert validate(payload, repo_dir=tmp_path, recorded_commands=("pytest",))["status"] == "VALID"
+
+
+@pytest.mark.parametrize("locator", [None, ["task_prompt"], 3, ""])
+def test_v2_malformed_locator_is_missing_not_a_crash(tmp_path, locator):
+    res = _mod("v2", "w8_canonical").validate_and_aggregate_w8(
+        _payload_with("F1_acceptance_met", locator), repo_dir=tmp_path, recorded_commands=("pytest",)
+    )
+    assert res["status"] == "MISSING_LOCATOR" and len(res["errors"]) == 1
+
+
+def test_v2_prompt_only_rule_applies_in_a_live_audit(tmp_path, monkeypatch):
+    prompts: list[str] = []
+    replies = iter([_payload_with("F1_acceptance_met", "task_prompt, task_prompt"), _payload("cmd:pytest")])
+
+    def handler(cmd, kwargs):
+        prompts.append(cmd[2])
+        return _reply({"structured_output": next(replies), "total_cost_usd": 0.01})
+
+    _fake_claude(monkeypatch, handler)
+    audit = _mod("v2", "w8_canonical").run_canonical_w8_audit
+    assert audit(tmp_path, "p", ["src/*"], "d", "1 passed")["w8"]["status"] == "MISSING_LOCATOR"
+    assert audit(tmp_path, "p", ["src/*"], "d", "1 passed")["w8"]["status"] == "VALID"
+    assert "task_prompt alone does not count for F1, F2, F4, F6, F7" in prompts[0]
+
+
 # Fault 2: an arm with zero passes gets a cost ratio of 1.
 
 @BOTH
@@ -301,6 +373,40 @@ def test_v2_comparator_hands_new_files_and_recorded_commands_to_the_auditor(tmp_
     assert res["cost_ledger"]["repair_cost_usd"] == 0.01
 
 
+# A claude process that ends without usable output reports neither cost nor tokens: that is unknown, not free.
+
+@pytest.mark.parametrize("stdout, code", [("", 1), ("Segmentation fault", 139), ("not json", 0), ('{"type": "result"', 0)])
+def test_v2_unparsable_output_is_charged_the_ceiling(tmp_path, monkeypatch, stdout, code):
+    _fake_claude(monkeypatch, lambda cmd, kw: subprocess.CompletedProcess(cmd, code, stdout=stdout, stderr=""))
+    step = _mod("v2", "router")._run_step(tmp_path, "p", "Read", "s", 0.75)
+    audit = _mod("v2", "w8_canonical").run_canonical_w8_audit(tmp_path, "p", ["src/*"], "", "", budget_usd=0.25)
+    assert (step["cost_usd"], step.get("cost_unknown"), step["ok"]) == (0.75, True, False)
+    assert (audit["cost_usd"], audit.get("cost_unknown"), audit["ok"]) == (0.25, True, False)
+
+
+def test_v2_unparsable_output_reaches_the_ledger_and_ends_the_trial(tmp_path, monkeypatch):
+    calls = []
+
+    def handler(cmd, kwargs):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    _fake_claude(monkeypatch, handler)
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    res = _mod("v2", "router").execute_comparator("D2*", {"prompt": "Fix `src/a.py`"}, repo, max_budget_usd=0.15)
+    ledger = res["cost_ledger"]
+    assert len(calls) == 1 and res["budget_exhausted"]
+    assert ledger["total_cost_usd"] == ledger["cost_unknown_usd"] == ledger["failed_steps_cost_usd"] == 0.15
+
+
+def test_v2_reported_cost_is_never_replaced(tmp_path, monkeypatch):
+    replies = iter([{"total_cost_usd": 0.004, "is_error": True}, {"modelUsage": {"m": {"inputTokens": 5}}}])
+    _fake_claude(monkeypatch, lambda cmd, kw: _reply(next(replies)))
+    for cost in (0.004, 0.0):
+        res = _mod("v2", "router")._run_step(tmp_path, "p", "Read", "s", 0.75)
+        assert res["cost_usd"] == cost and "cost_unknown" not in res
+
+
 # The ceiling charged for a timeout may not be what supports a claim.
 
 def _with_unknown(rows: list[dict], n: int, unknown: float) -> list[dict]:
@@ -397,6 +503,70 @@ def test_verdict_without_the_opposite_bound_does_not_falsify(version):
 ])
 def test_v2_interval_wholly_beyond_the_margin_still_falsifies(a, b):
     assert _one_contrast("v2", a, b)["verdict"] == "FALSIFIED_QUALITY"
+
+
+# Owner decision: the two falsifying bounds are Holm-corrected for two endpoints.
+
+def _pass_loss(n_lost: int) -> dict:
+    """Primary contrast in which the treatment arm fails ``n_lost`` of 108 tasks and nothing else differs."""
+    return _one_contrast("v2", _rows(108 - n_lost, 1.0, 0.010) + _rows(n_lost, 0.0, 0.010), _rows(108, 1.0, 0.030))
+
+
+def _s1_excess(n_worse: int) -> dict:
+    return _one_contrast("v2", _rows(108, 1.0, 0.010, {i: 1.0 for i in range(n_worse)}), _rows(108, 1.0, 0.030))
+
+
+def test_v2_pass_bound_that_clears_only_uncorrected_is_inconclusive():
+    row = _pass_loss(15)
+    assert row["verdict"] == "INCONCLUSIVE"
+    assert row["pass_diff_upper_one_sided"] < -0.08 <= row["pass_diff_upper_half_alpha"]
+    assert row["falsified_endpoints"] == []
+
+
+def test_v2_s1_bound_that_clears_only_uncorrected_is_inconclusive():
+    row = _s1_excess(8)
+    assert row["verdict"] == "INCONCLUSIVE"
+    assert row["s1_diff_lower_half_alpha"] <= 0.03 < row["s1_diff_lower_one_sided"]
+    assert row["falsified_endpoints"] == []
+
+
+def test_v2_bounds_that_clear_corrected_falsify():
+    lost, worse = _pass_loss(25), _s1_excess(15)
+    assert lost["pass_diff_upper_half_alpha"] < -0.08 and worse["s1_diff_lower_half_alpha"] > 0.03
+    assert (lost["verdict"], lost["falsified_endpoints"]) == ("FALSIFIED_QUALITY", ["pass"])
+    assert (worse["verdict"], worse["falsified_endpoints"]) == ("FALSIFIED_QUALITY", ["s1"])
+
+
+def test_v2_second_endpoint_is_judged_at_the_full_level_once_the_first_falls():
+    a = _rows(83, 1.0, 0.010) + _rows(25, 0.0, 0.010)
+    for r in a[:8]:
+        r["s1_esc_mean"] = 1.0
+    row = _one_contrast("v2", a, _rows(108, 1.0, 0.030))
+    assert row["s1_diff_lower_half_alpha"] <= 0.03 < row["s1_diff_lower_one_sided"]
+    assert (row["verdict"], row["falsified_endpoints"]) == ("FALSIFIED_QUALITY", ["pass", "s1"])
+
+
+def test_v2_holm_changes_no_other_number():
+    """Bounds at the uncorrected level, estimates and p values are those of the sealed code."""
+    a = _rows(108, 1.0, 0.010, {i: 1.0 for i in range(8)})
+    old, new = _one_contrast("sealed", a, _rows(108, 1.0, 0.030)), _one_contrast("v2", a, _rows(108, 1.0, 0.030))
+    assert {k: new[k] for k in old if k != "verdict"} == {k: v for k, v in old.items() if k != "verdict"}
+    mirrored = _one_contrast("sealed", _rows(108, 1.0, 0.030), a)
+    assert new["s1_diff_lower_one_sided"] == -mirrored["s1_diff_upper_one_sided"]
+    assert new["pass_diff_upper_one_sided"] == -mirrored["pass_diff_lower_one_sided"]
+
+
+def test_v2_holm_level_is_per_contrast_within_the_secondary_family():
+    """Three contrasts give alpha 0.05/3, then halved for the two endpoints: the bounds of a family of six."""
+    stats, sealed = _mod("v2", "stats_audit"), _mod("sealed", "stats_audit")
+    arms = {a: _rows(108, 1.0, 0.030) for a in ("A2", "D0", "D2*")}
+    arms["R_comp"] = _rows(108, 1.0, 0.010, {i: 1.0 for i in range(9)})
+    arms["R_ast"] = _rows(108, 1.0, 0.010)
+    contrasts = sealed.OPTION_B_SECONDARY_CONTRASTS
+    kw = dict(n_boot=300, n_perm=100, seed=0)
+    out = stats.analyze_option1_cluster_contrasts(arms, contrasts=contrasts, **kw)
+    six = sealed.analyze_option1_cluster_contrasts(arms, contrasts=tuple((c, b, a) for c, a, b in contrasts) * 2, **kw)
+    assert [r["s1_diff_lower_half_alpha"] for r in out] == [-r["s1_diff_upper_one_sided"] for r in six[:3]]
 
 
 def test_v2_verdict_boundaries():

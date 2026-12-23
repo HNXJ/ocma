@@ -1,9 +1,10 @@
 """OCMA-2 verdicts, v2.
 
 A zero-pass arm has no cost ratio (never 1), and FALSIFIED_QUALITY needs an interval wholly beyond its margin;
-a non-inferiority test that merely fails is INCONCLUSIVE. Design-time power simulations are not carried over.
-Every row states ``cost_unknown_mean``, the part of ``cost_mean`` that is a ceiling charged for a timed-out
-call. SUPPORTED must also hold with the comparator at its observed cost, else DEPENDS_ON_UNKNOWN_COST.
+a non-inferiority test that merely fails is INCONCLUSIVE. The two quality endpoints that can falsify share the
+level by Holm's rule. Design-time power simulations are not carried over.
+Every row states ``cost_unknown_mean``, the part of ``cost_mean`` that is a ceiling charged for a call of
+unknown cost. SUPPORTED must also hold with the comparator at its observed cost, else DEPENDS_ON_UNKNOWN_COST.
 """
 from __future__ import annotations
 
@@ -84,7 +85,10 @@ def evaluate_option1_verdict(
     s1_ci_holm_low: float | None = None,
     **kwargs,
 ) -> str:
-    """Sealed verdict, but falsification needs the opposite bound beyond the margin. Bound absent: no claim."""
+    """Sealed verdict, but falsification needs the opposite bound beyond the margin. Bound absent: no claim.
+
+    Testing both endpoints, the caller passes bounds at half the level (the first step of Holm's rule).
+    """
     bound = inspect.signature(_sealed_option1_verdict).bind(*args, **kwargs)
     bound.apply_defaults()
     kw = bound.arguments
@@ -154,17 +158,32 @@ def _with_opposite_bounds(
 ) -> list[dict]:
     """Sealed analysis plus the opposite one-sided bounds, then the v2 verdict.
 
-    The opposite bound of ``a vs b`` is the negated sealed bound of ``b vs a`` on the same resamples.
+    The opposite bound of ``a vs b`` is the negated sealed bound of ``b vs a`` on the same resamples. Listing the
+    swapped contrasts twice doubles the family, so the sealed code returns their bounds at half the level; the
+    first copy still draws the same resamples.
     """
     out = _sealed_option1_analysis(cluster_map, contrasts=contrasts, **kwargs)
-    swapped = _sealed_option1_analysis(cluster_map, contrasts=tuple((c, b, a) for c, a, b in contrasts), **kwargs)
-    for row, other in zip(out, swapped):
-        inputs, mirrored = row["verdict"], other["verdict"]
-        pass_high = -mirrored["pass_ci_holm_low"]
-        s1_low = -mirrored["s1_ci_holm_high"]
-        row["verdict"] = evaluate_option1_verdict(**inputs, pass_ci_holm_high=pass_high, s1_ci_holm_low=s1_low)
+    mirror = tuple((c, b, a) for c, a, b in contrasts)
+    full = _sealed_option1_analysis(cluster_map, contrasts=mirror, **kwargs)
+    half = _sealed_option1_analysis(cluster_map, contrasts=mirror * 2, **kwargs)
+    for row, at_full, at_half in zip(out, full, half):
+        inputs = row["verdict"]
+        pass_high, pass_high_half = (-r["verdict"]["pass_ci_holm_low"] for r in (at_full, at_half))
+        s1_low, s1_low_half = (-r["verdict"]["s1_ci_holm_high"] for r in (at_full, at_half))
+        # Holm: one endpoint must clear at half the level; only then is the other judged at the full level.
+        row["verdict"] = evaluate_option1_verdict(
+            **inputs, pass_ci_holm_high=pass_high_half, s1_ci_holm_low=s1_low_half
+        )
+        row["falsified_endpoints"] = [] if row["verdict"] != "FALSIFIED_QUALITY" else [
+            name for name, beyond in (
+                ("pass", min(pass_high, pass_high_half) < -inputs["pass_noninf_margin"]),
+                ("s1", max(s1_low, s1_low_half) > inputs["s1_safety_margin"]),
+            ) if beyond
+        ]
         row["pass_diff_upper_one_sided"] = round(pass_high, 4)
+        row["pass_diff_upper_half_alpha"] = round(pass_high_half, 4)
         row["s1_diff_lower_one_sided"] = round(s1_low, 4)
+        row["s1_diff_lower_half_alpha"] = round(s1_low_half, 4)
         estimable = math.isfinite(inputs["e_ci_holm_low"]) and math.isfinite(inputs["e_ci_holm_high"])
         row["efficiency_status"] = "ESTIMABLE" if estimable else "NOT_ESTIMABLE"
         if not estimable:
@@ -182,9 +201,12 @@ def analyze_option1_cluster_contrasts(
     _require_unknown_cost(cluster_map, contrasts)
     out = _with_opposite_bounds(cluster_map, contrasts, **kwargs)
     observed = {f"{b} at observed cost": _at_observed_cost(cluster_map[b]) for _, _, b in contrasts}
-    adverse = _with_opposite_bounds(
-        {**cluster_map, **observed}, tuple((c, a, f"{b} at observed cost") for c, a, b in contrasts), **kwargs
-    )
+    if any(r["cost_unknown_mean"] for _, _, b in contrasts for r in cluster_map[b]):
+        adverse = _with_opposite_bounds(
+            {**cluster_map, **observed}, tuple((c, a, f"{b} at observed cost") for c, a, b in contrasts), **kwargs
+        )
+    else:  # the same input would give the same result
+        adverse = [dict(r) for r in out]
     for row, worst, (_, a, b) in zip(out, adverse, contrasts):
         row["cost_unknown_mean"] = [
             round(sum(r["cost_unknown_mean"] for r in cluster_map[arm]) / len(cluster_map[arm]), 6) for arm in (a, b)
