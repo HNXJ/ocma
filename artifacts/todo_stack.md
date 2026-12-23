@@ -8,9 +8,8 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Externally blocked
 
-- task-sealed-findings P-9 Part (b): the faults are repaired in `cases/ocma2_routing_v2/`, beside the sealed version. Left: the owner settles the three questions in its README and decides whether to seal and run it, or to leave the repair unused. Closes when: that decision is recorded and, if it is to run, a new seal hashes both folders. Blocked by: project owner.
 - task-r4-resume Resume round 4 (`R4-1`, ruled 2026-11-10; paused at `ee020fa`, CLI runner blocked). Closes when: CLI runner is available and the 18 packets in `cases/jaxfne/council/r4/` are rated. Blocked by: stable external CLI runner.
 
 ## Agent-eligible
 
-None.
+- task-sealed-findings P-9 Part (b): the faults are repaired in `cases/ocma2_routing_v2/`, beside the sealed version. On 2026-12-23 the project lead settled the three design questions (its README) and ordered the run to be prepared. Left: implement the two decisions that change the code, write a runner, an analyzer and a preregistration, have them reviewed, seal both folders, and bring the estimated cost; no paid run before that cost is approved. Closes when: the sealed package and its cost are in front of the project lead. Blocked by: none.

@@ -21,11 +21,13 @@
 
 - There is no v2 runner, analyzer, or seal. The sealed runner and analyzer import the sealed modules. A v2 runner must record receipt diffs with `router._git_diff`, and a v2 analyzer must set each row's `cost_unknown_mean` to the mean of its trials' `cost_ledger.cost_unknown_usd` (0 where absent).
 
-## Owner questions, to settle before sealing
+## Decisions of the project owner (2026-12-23)
 
-- Unknown cost: the adverse-case rule above was chosen as the conservative, reversible option; the owner may change it before sealing.
-- `task_prompt`: should it count as a locator at all, or not as the only one for gate and diff factors? Today a payload citing only `task_prompt` for all eight factors is `VALID`, with no repository.
-- Each falsifying bound of `analyze_option1_cluster_contrasts` is one-sided at the level of the non-inferiority bound, with no correction for there being two endpoints. The superseded `R_adapt` path instead uses the lower ends of its two-sided Holm intervals.
+The first is what the code does; the other two are not implemented yet and must be before sealing.
+
+- Unknown cost: the adverse-case rule above stays.
+- `task_prompt` may not be the only locator for a factor about test results or code changes; elsewhere it still counts. Today a payload citing only `task_prompt` for all eight factors is `VALID`, with no repository.
+- The two falsifying bounds of `analyze_option1_cluster_contrasts` get a Holm correction for two endpoints. Today each is one-sided at the level of the non-inferiority bound, uncorrected. The superseded `R_adapt` path instead uses the lower ends of its two-sided Holm intervals.
 
 ## Known limits
 

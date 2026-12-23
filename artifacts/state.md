@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@c5eb218 · 2026-12-23 · `CREATIVE_INSPECT` edits (`S1` 92.5, `C1` 91.0, `C2` 86.0, `S2` 85.0): synced stale Phase 1 status links and added `paper/ocma_p3/phase1_final/phase1_supplemental_provenance.json` (`19 passed in 1.42s`, zero host paths). Prior full suite at `b57ddb7` (no `node`/`deno`/`h5py`/`OCMA_REPO`): `516 passed, 39 skipped, 0 failed in 625.83s`; `check_config.py` clean; independent review `ACCEPT` (`c44f53c..b57ddb7`). `main` is at `f4cd4ff` (HN, 2026-12-23); tag and GitHub Release `v0.1.0` are at `bc0830a`; each on HN's per-SHA word. Zenodo: record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
+Stamp: ocma@dev@c5eb218 · 2026-12-23 · `CREATIVE_INSPECT` edits (`S1` 92.5, `C1` 91.0, `C2` 86.0, `S2` 85.0): synced stale Phase 1 status links and added `paper/ocma_p3/phase1_final/phase1_supplemental_provenance.json` (`19 passed in 1.42s`, zero host paths). Full suite at `b0b42ee` (`deno` and `OCMA_REPO` set): `607 passed, 15 xfailed in 5248.50s`; the 15 are the strict expected failures of the sealed cases in `cases/ocma2_routing_v2/`. `check_config.py` clean; repairs reviewed independently, `ACCEPT` (`3e67d35`). `main` is at `f4cd4ff` (HN, 2026-12-23); tag and GitHub Release `v0.1.0` are at `bc0830a`; each on HN's per-SHA word. Zenodo: record `25506162`, version DOI `10.5281/zenodo.25506162`, concept DOI `10.5281/zenodo.25506161` (creator "Nejat, Hamed").
 Frozen (`2026-11-23`): `J24.1` identifiers, scores, glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-22`): public `HNXJ/ocma` `v0.1.0` released; `OCMA-P3` `Phase 1` complete and archived (`paper/ocma_p3/phase1_final/`); `P-9` Part (a) merged on `dev`.
 
 CI: none; push gate = local suite + independent review.
@@ -18,10 +18,10 @@ CI: none; push gate = local suite + independent review.
 ## Broken or in flight
 
 - **`OCMA-P3` `Phase 0` & `Phase 1` complete:** `Phase 0` (quarantined, descriptive; `paper/ocma_p3/PHASE0_M03_QUALIFICATION_REPORT.md`); `Phase 1` (`n=6`, `72/72` trials, `144/144` valid ratings, blinding failed in `57/72` runs, `$78.80/$240.00`, `κ = 0.6079`, independently audited `ACCEPT`) archived at `paper/ocma_p3/phase1_final/` (primary `M3 - M0 = -0.1111`, exact `p = 1.0000`, `M0` Pareto frontier; `v2.4` timeout sensitivity `-0.0556`, `p = 1.0000`; `v2.3` objection totals `144`/`186`; dated correction note at the top of the report, 2026-12-23).
-- **`P-9` Part (a) merged on `dev`:** `tools/expenditure_guard.py` and `paper/ocma_p3/gate4_v2_benchmark.py` (+ regression tests) merged from `_temp_p9_guard` (`34 passed in 19.24s`). Part (b): repaired as an unsealed second version, `cases/ocma2_routing_v2/`; the sealed files are unchanged. No runner, seal or run exists for it.
+- **`P-9` Part (a) merged on `dev`:** `tools/expenditure_guard.py` and `paper/ocma_p3/gate4_v2_benchmark.py` (+ regression tests) merged from `_temp_p9_guard` (`34 passed in 19.24s`). Part (b): repaired as an unsealed second version, `cases/ocma2_routing_v2/`; the sealed files are unchanged. Its design questions are settled (2026-12-23); no runner, seal or run exists yet.
 - Case `jnwb` (`OCMA-N24`): one `work` round done (`cases/jnwb/council/r1/RESULT.md`, 2026-11-14); the rating council has not started. Round 4 (`R4-1`) paused (`task-r4-resume`).
-- Open, waiting on HN: `P-1` (`task-ocma-paper`, `OCMA-P2` declarations), `P-9` Part (b) (`task-sealed-findings`).
+- Open: `P-1` (`task-ocma-paper`, waits on HN's `OCMA-P2` declarations), `P-9` Part (b) (`task-sealed-findings`, agent work).
 
 ## Next action
 
-- Owner rulings on `OCMA-P2` declarations (`P-1`), optional blinded `v2.3` objection-text annotation, and `P-9` Part (b): the three questions in `cases/ocma2_routing_v2/README.md`, before it is sealed or run.
+- `P-9` Part (b): `task-sealed-findings`. Then HN's `OCMA-P2` declarations (`P-1`).
