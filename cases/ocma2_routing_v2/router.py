@@ -9,6 +9,7 @@ from cases.ocma2_routing_v2.complexity import extract_prospective_features
 from cases.ocma2_routing_v2.w8_canonical import run_canonical_w8_audit
 
 _base = load_sealed("router")
+NEW_NAMES_CHARS = 1500  # of the 5500 characters of diff that the sealed audit prompt shows
 
 COMPARATORS = _base.COMPARATORS
 select_initial_branch = _base.select_initial_branch
@@ -56,7 +57,10 @@ def _git_diff(repo_dir: Path) -> str:
     new = [f for f in staged if f] + untracked
     if not new:
         return tracked
-    parts = [f"NEW FILES ({len(new)}): {', '.join(new)}\n", tracked]
+    names = ", ".join(new)
+    if len(names) > NEW_NAMES_CHARS:
+        names = f"{names[:NEW_NAMES_CHARS]} ..."
+    parts = [f"NEW FILES ({len(new)}): {names}\n", tracked]
     for rel in untracked:
         if rel.endswith("/"):  # a nested repository; git lists only its directory
             parts.append(f"untracked nested repository: {rel}\n")

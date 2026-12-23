@@ -1,4 +1,4 @@
-"""P-9 part (b): each fault of the sealed OCMA-2 harness, shown on the sealed code and repaired in v2.
+"""Each fault of the sealed OCMA-2 harness, shown on the sealed code and repaired in v2.
 
 Every ``sealed``/``v2`` pair asserts the correct behaviour. The ``sealed`` half is a strict expected failure:
 ``--runxfail`` shows its assertion. No test calls a model; ``claude`` processes are replaced by fakes.
@@ -17,7 +17,7 @@ from cases.ocma2_routing.sentinels_b1 import materialize_task_repo
 
 BOTH = pytest.mark.parametrize(
     "version",
-    [pytest.param("sealed", marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason="P-9 fault")), "v2"],
+    [pytest.param("sealed", marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason="sealed fault")), "v2"],
 )
 
 
@@ -65,7 +65,7 @@ def _rows(n: int, passes: float, cost: float, s1_escapes: dict[int, float] | Non
     esc = s1_escapes or {}
     return [
         {"pass_mean": passes, "cost_mean": cost, "esc_mean": 0.2, "def_total": 9.0,
-         "s1_esc_mean": esc.get(i, 0.0), "s1_total": 1.0}
+         "s1_esc_mean": esc.get(i, 0.0), "s1_total": 1.0, "cost_unknown_mean": 0.0}
         for i in range(n)
     ]
 
@@ -125,6 +125,9 @@ def test_v2_zero_pass_cases_fail_closed():
     none_pass = _one_contrast("v2", _rows(20, 0.0, 0.01), _rows(20, 0.0, 0.02))
     assert (none_pass["e_ratio"], none_pass["efficiency_status"]) == (None, "NOT_ESTIMABLE")
     assert none_pass["verdict"] == "INCONCLUSIVE" and none_pass["p_e_one_sided"] == 1.0
+    assert none_pass["p_iut_raw"] == none_pass["p_holm_iut"] == 1.0
+    free = _one_contrast("v2", _rows(20, 1.0, 0.0), _rows(20, 1.0, 0.02))
+    assert (free["e_ratio"], free["efficiency_status"]) == (None, "NOT_ESTIMABLE")
     lost = _one_contrast("v2", _rows(20, 0.0, 0.01), _rows(20, 1.0, 0.02))
     assert lost["e_ratio"] is None and lost["verdict"] == "FALSIFIED_QUALITY"
     # One passing cluster: the point estimate exists but the jackknife does not.
@@ -177,6 +180,16 @@ def test_v2_import_features_elsewhere_match_sealed(tmp_path):
     assert new == old and new["import_edges"] == 1
 
 
+def test_v2_relative_import_of_a_root_package_name_is_an_edge(tmp_path):
+    repo = _repo(tmp_path, {"__init__.py": "X = 1\n", "b.py": "from . import X\n"})
+    assert _mod("v2", "complexity").extract_prospective_features("Fix `b.py`", repo)["import_edges"] == 1
+
+
+def test_v2_relative_import_beyond_the_top_level_is_no_edge(tmp_path):
+    repo = _repo(tmp_path, {"a.py": "f = 1\n", "src/c.py": "from ...a import f\n"})
+    assert _mod("v2", "complexity").extract_prospective_features("Fix `src/c.py`", repo)["import_edges"] == 0
+
+
 # Fault 4: files an agent creates are missing from the diff the auditor reads.
 
 @BOTH
@@ -198,6 +211,48 @@ def test_v2_new_files_are_named_ahead_of_a_long_diff(tmp_path):
     (repo / "src" / "a.py").write_text("y = 2\n" * 2000, encoding="utf-8")
     (repo / "empty.py").write_text("", encoding="utf-8")
     assert "empty.py" in router._git_diff(repo)[:200]
+
+
+@pytest.mark.parametrize("staged", [False, True])
+def test_v2_new_file_is_named_whether_or_not_staged(tmp_path, staged):
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    (repo / "src" / "extra.py").write_text("MARKER = 42\n", encoding="utf-8")
+    if staged:
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+    assert _mod("v2", "router")._git_diff(repo).startswith("NEW FILES (1): src/extra.py\n")
+
+
+def test_v2_nested_repository_is_named_not_diffed(tmp_path):
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    subprocess.run(["git", "init", "-q", str(repo / "vendored")], check=True)
+    (repo / "vendored" / "b.py").write_text("y = 2\n", encoding="utf-8")
+    assert "untracked nested repository: vendored/\n" in _mod("v2", "router")._git_diff(repo)
+
+
+def test_v2_many_new_files_leave_the_tracked_diff_in_view(tmp_path):
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    (repo / "src" / "a.py").write_text("y = 2\n", encoding="utf-8")
+    for i in range(400):
+        (repo / f"generated_module_{i:03d}.py").write_text("", encoding="utf-8")
+    diff = _mod("v2", "router")._git_diff(repo)
+    assert diff.startswith("NEW FILES (400): ") and "+y = 2" in diff[:5500]  # the auditor reads 5500 characters
+
+
+def test_v2_recorded_commands_line_takes_nothing_from_the_pytest_output(tmp_path, monkeypatch):
+    prompts: list[str] = []
+
+    def handler(cmd, kwargs):
+        prompts.append(cmd[2])
+        return _reply({"total_cost_usd": 0.0})
+
+    _fake_claude(monkeypatch, handler)
+    for version in ("sealed", "v2"):
+        _mod(version, "w8_canonical").run_canonical_w8_audit(
+            tmp_path, "p", ["src/*"], "d" * 6000, "." * 1760 + " 1 failed END"
+        )
+    sealed, new = (p.split("ALLOWED WRITE SCOPE") for p in prompts)
+    assert new[1] == sealed[1] and "1 failed END" in new[1]
+    assert "RECORDED COMMANDS" in new[0]
 
 
 # Fault 5: a timeout is recorded as costing 0.
@@ -244,6 +299,57 @@ def test_v2_comparator_hands_new_files_and_recorded_commands_to_the_auditor(tmp_
     assert "cmd:pytest" in audits[0] and "cmd:git diff" in audits[0]
     assert res["w8_validation"]["status"] == "VALID"
     assert res["cost_ledger"]["repair_cost_usd"] == 0.01
+
+
+# The ceiling charged for a timeout may not be what supports a claim.
+
+def _with_unknown(rows: list[dict], n: int, unknown: float) -> list[dict]:
+    """Add ``unknown`` USD of charged, unobserved cost to the first ``n`` clusters."""
+    for r in rows[:n]:
+        r["cost_mean"] += unknown
+        r["cost_unknown_mean"] = unknown
+    return rows
+
+
+def test_v2_comparator_timeouts_alone_do_not_support():
+    # Identical arms; in 5 comparator clusters one of two repeats timed out and was charged 1.50.
+    row = _one_contrast("v2", _rows(108, 1.0, 0.030), _with_unknown(_rows(108, 1.0, 0.030), 5, 0.75))
+    assert row["e_ratio"] == 2.1574 and row["p_holm_iut"] < 0.05
+    assert row["verdict"] == "DEPENDS_ON_UNKNOWN_COST"
+    assert row["e_ratio_adverse_cost"] == 1.0 and row["verdict_adverse_cost"] != "SUPPORTED"
+    assert row["cost_unknown_mean"] == [0.0, round(5 * 0.75 / 108, 6)]
+
+
+def test_v2_supported_stands_when_it_holds_at_observed_cost():
+    a = _with_unknown(_rows(108, 1.0, 0.010), 2, 0.001)
+    row = _one_contrast("v2", a, _with_unknown(_rows(108, 1.0, 0.030), 5, 0.75))
+    assert row["verdict"] == row["verdict_adverse_cost"] == "SUPPORTED"
+    assert row["e_ratio_adverse_cost"] < row["e_ratio"]
+    treatment_only = _one_contrast("v2", a, _rows(108, 1.0, 0.030))  # its unknown cost stays at the ceiling
+    assert treatment_only["e_ratio_adverse_cost"] == treatment_only["e_ratio"] < 3.0
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r.pop("cost_unknown_mean"),
+    lambda r: r.update(cost_unknown_mean=r["cost_mean"] + 0.01),
+    lambda r: r.update(cost_unknown_mean=-0.01),
+])
+def test_v2_rows_without_a_usable_unknown_cost_are_refused(change):
+    stats = _mod("v2", "stats_audit")
+    arms = {a: _rows(12, 1.0, 0.02) for a in ("R_adapt", "R_comp", "A2", "D0", "D2*")}
+    change(arms["D2*"][3])
+    with pytest.raises(ValueError, match="cost_unknown_mean"):
+        stats.analyze_option_b_confirmatory(arms, n_boot=50, n_perm=50)
+    with pytest.raises(ValueError, match="cost_unknown_mean"):
+        stats.analyze_paired_cluster_contrasts(arms, n_boot=50, n_perm=50)
+
+
+@pytest.mark.parametrize("unknown", [0.02, 0.03])  # part, then all, of each comparator's cost
+def test_v2_legacy_supported_needs_to_hold_at_observed_cost(unknown):
+    arms = {a: _with_unknown(_rows(12, 1.0, 0.03 - unknown), 12, unknown) for a in ("A2", "D0", "D2*")}
+    arms["R_adapt"] = _rows(12, 1.0, 0.01)
+    out = _mod("v2", "stats_audit").analyze_paired_cluster_contrasts(arms, n_boot=200, n_perm=200)
+    assert [r["verdict"] for r in out] == ["DEPENDS_ON_UNKNOWN_COST"] * 3
 
 
 # Fault 6: a failed non-inferiority test is labelled FALSIFIED_QUALITY.

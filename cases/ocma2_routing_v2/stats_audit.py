@@ -2,6 +2,8 @@
 
 A zero-pass arm has no cost ratio (never 1), and FALSIFIED_QUALITY needs an interval wholly beyond its margin;
 a non-inferiority test that merely fails is INCONCLUSIVE. Design-time power simulations are not carried over.
+Every row states ``cost_unknown_mean``, the part of ``cost_mean`` that is a ceiling charged for a timed-out
+call. SUPPORTED must also hold with the comparator at its observed cost, else DEPENDS_ON_UNKNOWN_COST.
 """
 from __future__ import annotations
 
@@ -43,6 +45,22 @@ def _stat_from_cluster_rows(rows_a: list[dict], rows_b: list[dict], idx: list[in
 def _option1_stats_from_cluster_rows(rows_a: list[dict], rows_b: list[dict], idx: list[int]):
     log_e, *rest = _sealed_option1_stats(rows_a, rows_b, idx)
     return (log_e if _log_ratio_defined(rows_a, rows_b, idx) else math.nan, *rest)
+
+
+def _require_unknown_cost(cluster_map: dict[str, list[dict]], contrasts) -> None:
+    """A row that does not say how much of its cost is unknown cannot be judged."""
+    for arm in {arm for _, a, b in contrasts for arm in (a, b)}:
+        # 1e-6 USD: the ledger rounds its total, not the unknown part of it.
+        if not all(0.0 <= r.get("cost_unknown_mean", math.nan) <= r["cost_mean"] + 1e-6 for r in cluster_map[arm]):
+            raise ValueError(f"arm {arm}: each row needs cost_unknown_mean between 0 and its cost_mean")
+
+
+def _at_observed_cost(rows: list[dict]) -> list[dict]:
+    return [
+        {**r, "cost_mean": round(max(0.0, r["cost_mean"] - r["cost_unknown_mean"]), 8)}
+        if r["cost_unknown_mean"] else r
+        for r in rows
+    ]
 
 
 def bca_one_sided_bound(boot_vals, theta_hat, jack_vals, alpha: float = 0.05, side: str = "lower") -> float:
@@ -100,8 +118,7 @@ def evaluate_quality_constrained_verdict(
     return "FALSIFIED_EFFICIENCY" if e_ci_holm_high <= 1.0 else "INCONCLUSIVE"
 
 
-def analyze_paired_cluster_contrasts(cluster_map: dict[str, list[dict]], **kwargs) -> list[dict]:
-    """Superseded R_adapt contrasts. Their per-cluster ratios need a pass and a cost in every cluster."""
+def _legacy_contrasts(cluster_map: dict[str, list[dict]], **kwargs) -> list[dict]:
     for _, arm_a, arm_b in OCMA2_CONTRASTS:
         for arm in (arm_a, arm_b):
             if any(r["pass_mean"] <= 0 or r["cost_mean"] <= 0 for r in cluster_map[arm]):
@@ -116,10 +133,24 @@ def analyze_paired_cluster_contrasts(cluster_map: dict[str, list[dict]], **kwarg
     return out
 
 
-def analyze_option1_cluster_contrasts(
-    cluster_map: dict[str, list[dict]],
-    contrasts: tuple[tuple[str, str, str], ...] = OPTION1_PRIMARY_CONTRASTS,
-    **kwargs,
+def analyze_paired_cluster_contrasts(cluster_map: dict[str, list[dict]], **kwargs) -> list[dict]:
+    """Superseded R_adapt contrasts. Their per-cluster ratios need a pass and a cost in every cluster."""
+    _require_unknown_cost(cluster_map, OCMA2_CONTRASTS)
+    out = _legacy_contrasts(cluster_map, **kwargs)
+    observed = {b: _at_observed_cost(cluster_map[b]) for _, _, b in OCMA2_CONTRASTS}
+    try:
+        adverse = [r["verdict"] for r in _legacy_contrasts({**cluster_map, **observed}, **kwargs)]
+    except ValueError:  # a comparator cluster with no observed cost has no ratio
+        adverse = ["NOT_ESTIMABLE"] * len(out)
+    for row, worst in zip(out, adverse):
+        row["verdict_adverse_cost"] = worst
+        if row["verdict"] == "SUPPORTED" and worst != "SUPPORTED":
+            row["verdict"] = "DEPENDS_ON_UNKNOWN_COST"
+    return out
+
+
+def _with_opposite_bounds(
+    cluster_map: dict[str, list[dict]], contrasts: tuple[tuple[str, str, str], ...], **kwargs
 ) -> list[dict]:
     """Sealed analysis plus the opposite one-sided bounds, then the v2 verdict.
 
@@ -139,6 +170,30 @@ def analyze_option1_cluster_contrasts(
         if not estimable:
             row["e_ratio"] = row["e_ratio_lower_one_sided"] = None
             row["p_e_one_sided"] = 1.0
+    return out
+
+
+def analyze_option1_cluster_contrasts(
+    cluster_map: dict[str, list[dict]],
+    contrasts: tuple[tuple[str, str, str], ...] = OPTION1_PRIMARY_CONTRASTS,
+    **kwargs,
+) -> list[dict]:
+    """The contrasts, run again with each comparator at its observed cost; SUPPORTED must hold in both."""
+    _require_unknown_cost(cluster_map, contrasts)
+    out = _with_opposite_bounds(cluster_map, contrasts, **kwargs)
+    observed = {f"{b} at observed cost": _at_observed_cost(cluster_map[b]) for _, _, b in contrasts}
+    adverse = _with_opposite_bounds(
+        {**cluster_map, **observed}, tuple((c, a, f"{b} at observed cost") for c, a, b in contrasts), **kwargs
+    )
+    for row, worst, (_, a, b) in zip(out, adverse, contrasts):
+        row["cost_unknown_mean"] = [
+            round(sum(r["cost_unknown_mean"] for r in cluster_map[arm]) / len(cluster_map[arm]), 6) for arm in (a, b)
+        ]
+        row["verdict_adverse_cost"] = worst["verdict"]
+        row["e_ratio_adverse_cost"] = worst["e_ratio"]
+        row["e_ratio_lower_adverse_cost"] = worst["e_ratio_lower_one_sided"]
+        if row["verdict"] == "SUPPORTED" and worst["verdict"] != "SUPPORTED":
+            row["verdict"] = "DEPENDS_ON_UNKNOWN_COST"
     return out
 
 

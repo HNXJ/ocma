@@ -75,7 +75,10 @@ def validate_and_aggregate_w8(
     allow_null_factors: tuple[str, ...] = DEFAULT_ALLOW_NULL_FACTORS,
     recorded_commands: tuple[str, ...] = (),
 ) -> dict:
-    """Sealed validation, except that nothing resolves unchecked. No recorded commands: none count."""
+    """Sealed validation, except that no command or path resolves unchecked. No recorded commands: none count.
+
+    The literal locator ``task_prompt`` still resolves unchecked, as in the sealed version.
+    """
     return _with_recorded(recorded_commands, _sealed_validate, raw_payload, repo_dir, allow_null_factors)
 
 
@@ -92,9 +95,10 @@ def run_canonical_w8_audit(
     worker_report: str = "",
 ) -> dict:
     """Sealed audit with the recorded commands stated to the auditor and enforced on its locators."""
-    listed = "RECORDED COMMANDS (no other cmd: locator counts): cmd:pytest, cmd:git diff\n"
+    # After the task, which the sealed prompt does not truncate; its pytest and diff blocks stay as they were.
+    listed = "RECORDED COMMANDS (no other cmd: locator counts): cmd:pytest, cmd:git diff"
     res = _with_recorded(
-        HOST_COMMANDS, _sealed_audit, repo_dir, task_prompt, allowed_paths, diff_text, listed + test_summary,
+        HOST_COMMANDS, _sealed_audit, repo_dir, f"{task_prompt}\n\n{listed}", allowed_paths, diff_text, test_summary,
         model=model, budget_usd=budget_usd, timeout_s=timeout_s,
         is_post_patch_review=is_post_patch_review, worker_report=worker_report,
     )
