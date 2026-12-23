@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import runpy
 import subprocess
 import sys
 
@@ -121,6 +122,21 @@ def test_the_commands_refuse_to_guess_the_rated_repository(tmp_path, tool):
     env = {k: v for k, v in os.environ.items() if k != "OCMA_REPO"}
     for repo, code in ((None, 2), (str(tmp_path / "none"), 2), (str(tmp_path), 0)):
         done = subprocess.run([sys.executable, "-B", str(here / f"{tool}.py"), *target], cwd=tmp_path, text=True,
+                              env={**env, **({"OCMA_REPO": repo} if repo else {})}, capture_output=True)
+        assert done.returncode == code, (repo, done.stdout, done.stderr)
+        assert code == 0 or "OCMA_REPO" in done.stderr
+
+
+def test_the_jnwb_validator_refuses_to_guess_the_rated_repository(tmp_path):
+    """Run from a folder that happens to hold a README.md, a citation to it must not pass for one to jnwb."""
+    here = pathlib.Path(__file__).resolve().parents[2] / "jnwb" / "tools" / "validate.py"
+    keys = runpy.run_path(str(here))["KEYS"]
+    (tmp_path / "README.md").write_text("x\n", encoding="utf-8")
+    rec = {"unit": "U1", "scores": {k: 1 for k in keys}, "evidence": {k: "README.md:1" for k in keys}}
+    target = _write(tmp_path, "jnwb.json", {"units": [rec]})
+    env = {k: v for k, v in os.environ.items() if k != "OCMA_REPO"}
+    for repo, code in ((None, 2), (str(tmp_path / "none"), 2), (str(tmp_path / "README.md"), 2), (str(tmp_path), 0)):
+        done = subprocess.run([sys.executable, "-B", str(here), str(target)], cwd=tmp_path, text=True,
                               env={**env, **({"OCMA_REPO": repo} if repo else {})}, capture_output=True)
         assert done.returncode == code, (repo, done.stdout, done.stderr)
         assert code == 0 or "OCMA_REPO" in done.stderr

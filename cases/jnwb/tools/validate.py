@@ -1,12 +1,12 @@
 """OCMA-N24 validator: check council outputs for jnwb dashboard units against the glossary and the repository.
 
 Usage: python cases/jnwb/tools/validate.py <council.json> [...]
-Citations resolve against $OCMA_REPO (required when running outside the subject checkout).
+Citations resolve against $OCMA_REPO, which must name the rated repository.
 Each file holds {"units": [{"unit": str|int, "scores": {key: float|null}, "evidence": {key: str}}]}, each unit once.
 Checks: all 24 keys, values on the 7-point scale (null included), every non-null non-zero score outside the paper_ok set has evidence
 naming at least one `path:line` whose file exists and has that line (paper_ok factors may cite the inventory row, but
 must cite something).
-Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input.
+Prints one line per problem and a summary; exit 0 when clean, 1 when any problem, 2 on unreadable input or no $OCMA_REPO.
 """
 import functools
 import json
@@ -44,6 +44,15 @@ KEYS = [
 PAPER_OK = {"Named target", "Publishable", "Cheap run", "Dataset identified"}
 SCALE = (-1, -0.6, 0, 0.2, 0.6, 1)
 CITE = re.compile(r"([A-Za-z0-9_./\-]+):(\d{1,18})(?!\d)")
+
+
+def no_root():
+    """2, with the reason on stderr, unless $OCMA_REPO names a folder. Another tree would back citations it never saw."""
+    repo = os.environ.get("OCMA_REPO")
+    if repo and Path(repo).is_dir():
+        return 0
+    print(f"OCMA_REPO must name the rated repository, got {repo!r}", file=sys.stderr)
+    return 2
 
 
 def repo_head(root=None):
@@ -160,4 +169,4 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(no_root() or main(sys.argv[1:]))

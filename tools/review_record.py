@@ -9,9 +9,10 @@ Record: {work, track, objective, author, attacks, reviews, blind?, planted?}
   attack: {id, by, kind, rule, locator, claim, defence?: {by, response, evidence},
            ruling?: {by, outcome, evidence}, repair?: {evidence, recheck: {by, outcome, evidence}}}
   review: {by, axes: [5 scores, 0-20], reasons: {"<axis 1-5>": [<attack id> | "limit: <text>"]}}
-  blind:  the reviews as first given, before any defence or ruling
+  blind:  the reviews as first given, before any defence or ruling; required once any attack is ruled
   planted: {<defect id>: <id of the attack that found it> | null}, for defects planted in the work and for hazards listed
            beforehand that the work left unhandled; a hazard the work handled is not entered
+Whoever defended an attack gives no review, and does not re-check its repair.
 """
 import argparse
 import json
@@ -107,16 +108,20 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
                 out.append(f"{name}: re-check {recheck.get('outcome')!r} is not one of {RECHECKS}")
             if _blank(recheck.get("by")) or _who(recheck["by"]) == _who(author):
                 out.append(f"{name}: re-checked by the author or by nobody named")
+            elif _who(recheck["by"]) == _who((defence or {}).get("by")):
+                out.append(f"{name}: re-checked by the defender, who answered for the repair")
             if _blank(recheck.get("evidence")):
                 out.append(f"{name}: re-check cites no evidence")
     return out
 
 
-def _review_problems(r: dict, author: str, states: dict[str, str], owed: tuple = ()) -> list[str]:
+def _review_problems(r: dict, author: str, defenders: set[str], states: dict[str, str], owed: tuple = ()) -> list[str]:
     """`owed`: upheld attacks not yet repaired, which every review must charge to an axis that loses points."""
     out, name, axes = [], r.get("by"), r.get("axes")
     if _blank(name) or _who(name) == _who(author):
         out.append("reviewed by the author or by nobody named")
+    elif _who(name) in defenders:
+        out.append(f"reviewed by {name!r}, who defended the work")
     if not (isinstance(axes, list) and len(axes) == 5
             and all(type(x) in (int, float) and 0 <= x <= 20 for x in axes)):
         return out + [f"{name}: axes must be five scores, 0-20"]
@@ -153,10 +158,13 @@ def problems(rec: dict, root: Path | None = None) -> list[str]:
         out += _attack_problems(a, author, root, lines)
     states = {a.get("id"): state(a) for a in attacks}
     owed = tuple(a.get("id") for a in attacks if state(a) == "upheld" and not _fixed(a))
+    defenders = {_who((a.get("defence") or {}).get("by")) for a in attacks}
     for r in reviews:
-        out += _review_problems(r, author, states, owed)
+        out += _review_problems(r, author, defenders, states, owed)
+    if any(a.get("ruling") for a in attacks) and not rec.get("blind"):
+        out.append("attacks were ruled but the record has no blind scores")
     for r in rec.get("blind") or []:  # scored before the rulings, so no attack was dismissed yet
-        out += [f"blind: {p}" for p in _review_problems(r, author, dict.fromkeys(states, "open"))]
+        out += [f"blind: {p}" for p in _review_problems(r, author, defenders, dict.fromkeys(states, "open"))]
     for panel in (reviews, rec.get("blind") or []):
         out += [f"{n} reviews twice" for n, k in Counter(_who(r.get("by")) for r in panel).items() if k > 1]
     out += [f"planted {d} names {a}, which is not in the record"

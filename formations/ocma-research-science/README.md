@@ -1,6 +1,6 @@
 # `ocma-research-science` — Empirical Research Track
 
-**Status:** Track of [`ocma-research`](../ocma-research/README.md) v3. Steps 1–4 are the v2 Steps 1–4 in substance; the clauses shared by all tracks moved to the shared loop. `prospective / empirically unvalidated` end-to-end; its empirical replication leg is evaluated prospectively in `OCMA-P3` (v2 text at `ocma@df006a1`).
+**Status:** Track of [`ocma-research`](../ocma-research/README.md) v3. Steps 1–4 are the v2 Steps 1–4 in substance; the clauses shared by all tracks moved to the shared loop. `prospective / empirically unvalidated` end-to-end; its empirical replication leg was evaluated in `OCMA-P3` (v2 text at `ocma@df006a1`), whose Phase 1 is complete and did not show a benefit ([evidence table](../ocma-research/README.md#cross-project-evidence-behind-the-loop)).
 
 **Scope.** Studies that produce new empirical or computational findings from data, where the experimental and analysis design belongs to the study. The object under review is the study itself, from background to discussion; the paper is only its report. Steps 5–10 follow the [shared loop](../ocma-research/README.md#shared-10-step-loop).
 

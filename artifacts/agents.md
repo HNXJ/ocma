@@ -2,7 +2,7 @@
 
 ocma: the OCMA publication series (`OCMA-P1` [published, *Scientific Reports* 2026], `OCMA-P2` [public manuscript in preparation, `paper/main.md`], `OCMA-P3` [preregistered empirical replication study, `paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md`]) and case studies (`README.md`). Maintainer: Hamed Nejat (`HNXJ`). Contributor workflow: `CONTRIBUTING.md`.
 
-External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` repository at `$OCMA_REPO`. All other checks run standalone via standard Python (`pytest`).
+External dependencies (optional): the case 1 tools read the public `HNXJ/jaxfne` repository, and the case 2 validator the public `HNXJ/jnwb` repository, at `$OCMA_REPO`. All other checks run standalone via standard Python (`pytest`).
 
 ## OCMA scientific invariants
 
@@ -27,7 +27,7 @@ External dependencies (optional): Case 1 reads the public `HNXJ/jaxfne` reposito
 - Review records: `python3 -B tools/review_record.py <record.json> [--root DIR]` (exit 0 sound, 1 problems, 2 unreadable input).
 - Case 1 validation: `python3 cases/jaxfne/tools/validate.py <council json> [...]` (exit 0 clean, 1 problems, 2 unreadable input or no `$OCMA_REPO`). Citations resolve against `$OCMA_REPO` checked out at the rated commit (`cases/jaxfne/README.md`); `summarize.py`, `agreement.py`, and `family_arm.py` refuse to run without it too. Tests: `cases/jaxfne/tools/test_validate.py`.
 - Council statistics (post hoc, case 1): `python3 -B cases/jaxfne/council/stats/h6_audit_bd37.py` (reads `$OCMA_REPO` at `bd37c52a` and `880bf114`, read-only; seeds 0, 1000 shuffle draws, 2000 bootstrap resamples). `python3 -B cases/jaxfne/council/stats/what_if.py` recomputes what two rules for later councils would have changed in the archive (`$OCMA_REPO` checked out at `bd37c52a`).
-- Tests the full suite skips on most machines: `tools/test_validate_openscope_jnwb.py` needs `h5py`, `scipy` and `jnwb`; the two in `cases/jaxfne/council/stats/test_h6_summary.py` need `$OCMA_REPO` with jaxfne commits `bd37c52a` and `880bf114`. Run each where its needs are met before calling a full suite complete. A closing command whose tests all skip still exits 0: without `node` or `deno` on `PATH`, nothing in `method/*.js` is tested, so read the skip lines (`-rs`) too.
+- Tests the full suite skips on most machines: `tools/test_validate_openscope_jnwb.py` needs `h5py`, `scipy` and `jnwb`; the two in `cases/jaxfne/council/stats/test_h6_summary.py` need `$OCMA_REPO` with jaxfne commits `bd37c52a` and `880bf114`. To run them all in one pass, from the repository root: `PATH="$PATH:<folder holding deno or node>" OCMA_REPO=<jaxfne checkout with both commits> <python of an environment with numpy, scipy, h5py, jnwb and pytest> -B -m pytest -p no:cacheprovider -q -rsx`; a complete run reports no skips. A closing command whose tests all skip still exits 0: without `node` or `deno` on `PATH`, nothing in `method/*.js` is tested, so read the skip lines (`-rs`) too.
 
 ## Laws and stop conditions
 

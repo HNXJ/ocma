@@ -17,7 +17,7 @@ Formations fall into three categories:
 | Formation | Role | Status |
 |---|---|---|
 | [ocma-research/README.md](ocma-research/README.md) | **OCMA Research (v3.1):** shared 10-step closed loop (track Steps 1–4 $\to S_0 \to \text{L1/L2/L3 } R_t \to P_t \to \text{attack/defence } E_t \to \text{human gate} \to \text{Step 10 feedback}$) and track selection | Canonical workflow family, v3.1 (prospective) |
-| [ocma-research-science/README.md](ocma-research-science/README.md) | **Science track:** new empirical findings from data ($D, M, L \to \text{NWB/invariants} \to D_{\mathrm{explore}}/D_{\mathrm{confirm}}$) | Track, v3 (v2 Steps 1–4; prospective, `OCMA-P3`) |
+| [ocma-research-science/README.md](ocma-research-science/README.md) | **Science track:** new empirical findings from data ($D, M, L \to \text{NWB/invariants} \to D_{\mathrm{explore}}/D_{\mathrm{confirm}}$) | Track, v3 (v2 Steps 1–4; unvalidated; `OCMA-P3` Phase 1 complete, [no benefit shown](ocma-research/README.md#cross-project-evidence-behind-the-loop)) |
 | [ocma-research-mathcode/README.md](ocma-research-mathcode/README.md) | **Mathcode track:** verified mathematics and scientific code; repository/package expansion and optimization ($P, K, L, T \to T_{\mathrm{dev}}/T_{\mathrm{held}}$) | Track, v3 (prospective, unvalidated) |
 | [ocma-research-literature/README.md](ocma-research-literature/README.md) | **Literature track:** reviews, meta-analyses, and meta-studies; synthesis and interpretation without an experiment of its own ($Q, \Pi, L \to$ frozen protocol) | Track, v3 (prospective, unvalidated) |
 

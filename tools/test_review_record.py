@@ -32,6 +32,7 @@ def _record() -> dict:
             {"by": "r2", "axes": [20, 20, 19, 18, 20],
              "reasons": {"3": ["A1"], "4": ["limit: known method"]}},
         ],
+        "blind": [{"by": n, "axes": [20, 20, 20, 20, 20], "reasons": {}} for n in ("r1", "r2")],
         "planted": {"D1": "A1", "D2": None},
     }
 
@@ -104,6 +105,14 @@ def test_a_reviewer_may_rule_on_an_attack_they_had_no_part_in():
     (lambda r: r.update(track="poetry"), "track"),
     (lambda r: r.update(objective=""), "objective"),
     (lambda r: r["planted"].update(D1="A9"), "planted D1"),
+    (lambda r: (r["attacks"][0]["defence"].update(by="dee"), r["attacks"][0]["repair"]["recheck"].update(by=" Dee")),
+     "A1: re-checked by the defender"),
+    (lambda r: (r["attacks"][1]["defence"].update(by="dee"), r["reviews"][1].update(by="Dee ")),
+     "reviewed by 'Dee ', who defended"),
+    (lambda r: (r["attacks"][1]["defence"].update(by="dee"), r["blind"][1].update(by="dee")),
+     "blind: reviewed by 'dee', who defended"),
+    (lambda r: r.pop("blind"), "no blind scores"),
+    (lambda r: r.update(blind=[]), "no blind scores"),
 ])
 def test_each_planted_defect_is_caught(change, expected):
     found = _broken(change)
@@ -143,6 +152,7 @@ def test_open_ruling_blocks_closure_without_being_a_problem():
 def test_clean_review_is_complete():
     rec = _record()
     rec.update(attacks=[], planted={}, reviews=[{"by": "r1", "axes": [20] * 5, "reasons": {}}])
+    del rec["blind"]  # nothing was ruled, so no score can have moved
     assert problems(rec) == []
     s = summary(rec)
     assert s["false_attack_rate"] is None and s["closed"] is True and s["scores"] == {"r1": 100}

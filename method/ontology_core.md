@@ -123,7 +123,8 @@ follows from where $r$ comes from:
 3. **Ruling.** Someone with no part in it (not the work's author, nor whoever made or defended that attack) settles each
    rebutted attack from the evidence: `upheld`, `dismissed`, or `open`. Having attacked elsewhere in the work bars nobody.
    Open attacks go to the human, not to a vote.
-4. **Re-check.** A repair is new work. It counts only after someone other than the author has checked it.
+4. **Re-check.** A repair is new work. It counts only after someone other than the author, and other than a
+   defender who made it, has checked it.
 5. **Score.** Each reviewer scores the work 0–100 when attacking it, blind, with a reason for every point lost. A score
    changed after the rulings is reported beside the first and decides nothing ([review_rubric.md](review_rubric.md)).
 
@@ -145,13 +146,16 @@ their Table 4), and one model did the work, played the users, and graded the run
 
 **Status: prospective.** In `OCMA-1` and `OCMA-2`, adding reviewers did not beat a lean single pass overall, with or
 without a re-check of repairs (an exploratory cut on coupled tasks favoured two multi-agent arms in `OCMA-1`,
-`12/18` and `11/18` against `8/18`; `OCMA-2` did not reproduce it, `55/72` against `58/72`). No arm so far let the author rebut and a third party rule
-([ocma-research evidence table](../formations/ocma-research/README.md#cross-project-evidence-behind-the-loop)). Use it where being
-wrong is costly, not on routine work.
+`12/18` and `11/18` against `8/18`; `OCMA-2` did not reproduce it, `55/72` against `58/72`). `OCMA-P3` Phase 1, now
+complete, did not show a benefit from critique and repair, with or without a re-check. No arm so far let the author rebut
+and a third party rule
+([ocma-research evidence table](../formations/ocma-research/README.md#cross-project-evidence-behind-the-loop)). Use it
+where being wrong is costly, not on routine work.
 
 [review.js](review.js) runs one such review, and `tools/review_record.py` checks its record: an attack must name a rule and a
 locator, nobody rules on their own work, attack, or defence, no score given after the rulings charges a dismissed attack, and no repair counts
-without a re-check. The checker tests the record's form, not whether a ruling is right.
+without a re-check; whoever defended gives no review and does not re-check that repair, and a record with rulings
+keeps the blind scores. The checker tests the record's form, not whether a ruling is right.
 
 ## Critique properties (no permanent roles or compulsory formations)
 

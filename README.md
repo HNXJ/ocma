@@ -2,7 +2,7 @@
 
 **OCMA** (Ontology-Constrained Multi-Agent Research Workflows) is an open methodological and computational framework for organizing human–AI scientific research and software engineering.
 
-An expert ontology—hypothesis-grouped factors, a signed scale, and a `null` distinction for unaddressed claims—constrains both execution and independent review. Agents are not asked to comply or to approve: given a paper, a package, or a project, they attack what violates its rules, its logic, or its own objectives, its author defends it, and a third party rules on the evidence.
+An expert ontology—hypothesis-grouped factors, a signed scale, and a `null` distinction for unaddressed claims—constrains both execution and independent review. Agents are not asked to comply or to approve: given a paper, a package, or a project, they attack what violates its rules, its logic, or its own objectives, its author defends it, and a third party rules on the evidence. This attack-and-defence review is prospective: it is [not yet tested](method/ontology_core.md#violations-attack-and-defence).
 
 ## Quick Start
 
