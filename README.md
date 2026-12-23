@@ -35,7 +35,7 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 |---|---|---|
 | **OCMA-P1** | Ontology-constrained multi-LLM scoring of predictive-processing literature (*Sci Rep* 2026) | [paper/ocma-p1/](paper/ocma-p1/README.md) |
 | **OCMA-P2** | Computational verification across 10 `JaxFNE` models and controlled council benchmarks (in prep) | [paper/ocma-p2/](paper/ocma-p2/README.md) |
-| **OCMA-P3** | Preregistered test of critic agents on public DANDI recordings with `JNWB` (10 datasets shortlisted). Phase 1 is complete on 6 of them, with a null primary result: verified runs 2/18 with ontology critics and re-checked repairs against 4/18 for a lone writer (difference −0.11, p = 1.00) | [spec](paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md) · [Phase 1 report](paper/ocma_p3/phase1_final/PHASE1_M03_REPORT.md) |
+| **OCMA-P3** | Preregistered test of critic agents on public DANDI recordings with `JNWB` (10 datasets shortlisted). Phase 1 is complete on 6 of them, with a null primary result: verified runs 2/18 with ontology critics and re-checked repairs against 4/18 for a lone writer (difference −0.11, p = 1.00; five of the six datasets tied, so the test could not detect a difference) | [spec](paper/ocma_p3/EXPERIMENTAL_SPECIFICATION.md) · [Phase 1 report](paper/ocma_p3/phase1_final/PHASE1_M03_REPORT.md) |
 
 ## How to Cite
 
