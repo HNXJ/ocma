@@ -15,7 +15,7 @@
 | Relative imports add no edge. | They do. Absolute `from package import module` is handled as before (no edge to the module). |
 | The auditor's `git diff` omits new files. | Diff against `HEAD` plus untracked files, new names first. Ignored files and changes an agent commits stay out. |
 | A timed-out call costs 0, and so does one whose output has no usable JSON or no cost. | A call that timed out, or whose cost is missing, zero, negative or not finite, is charged the ceiling reserved for it (`--max-budget-usd`) and summed in `cost_unknown_usd`, whether or not it reports tokens. Inside a comparator that ceiling is all that remains of the trial budget, so later steps do not run. |
-| (No sealed counterpart: the charge above can flatter the other arm.) | Each analysis row states `cost_unknown_mean`, the charged part of `cost_mean`; rows without it are refused. `SUPPORTED` must also hold with the comparator at its observed cost and the treatment arm at the ceiling, else the verdict is `DEPENDS_ON_UNKNOWN_COST`. |
+| (No sealed counterpart: the charge above can flatter the other arm.) | Each analysis row states `cost_unknown_mean`, the charged part of `cost_mean`; rows without it are refused. `SUPPORTED` must also hold with the comparator at its observed cost and the treatment arm at the ceiling, else the verdict is `DEPENDS_ON_UNKNOWN_COST`. `FALSIFIED_EFFICIENCY` must likewise hold with the treatment arm at its observed cost. |
 | A failed non-inferiority test is `FALSIFIED_QUALITY`. | `FALSIFIED_QUALITY` needs the pass-difference upper bound below `-delta_p`, or the excess-defect lower bound above `delta_S1`, with Holm's correction for these two endpoints: one bound must clear at half the level; only then is the other judged at the full level (`falsified_endpoints`). Otherwise an unmet margin is `INCONCLUSIVE` (or `FALSIFIED_EFFICIENCY` if the efficiency bound says so). |
 
 ## Run package
@@ -46,7 +46,7 @@ All three are implemented.
 
 ## Known limits
 
-- The adverse case concerns cost only, and only `SUPPORTED`. A timeout also takes the rest of the trial budget, so that arm's pass rate can fall; and `FALSIFIED_EFFICIENCY` can rest on the treatment arm's unknown cost.
+- The adverse case concerns cost only. A timeout also takes the rest of the trial budget, so that arm's pass rate can fall.
 - `SUPPORTED` is checked at the two extremes of the comparator's unknown cost only. Costs in between, different in each cluster, could widen the interval; this was not searched for.
 - In the superseded `R_adapt` path, one comparator cluster with no observed cost turns every `SUPPORTED` contrast into `DEPENDS_ON_UNKNOWN_COST`, also those whose own comparator has no unknown cost.
 - A call without a cost is charged its ceiling even if it truly cost nothing, such as a refused login.
@@ -55,6 +55,5 @@ All three are implemented.
 - The seal does not check Python's `__pycache__` folders or the installed packages; the versions of Python, pytest and the CLI are compared.
 - The bank check finds copied, renamed and lightly reworded tasks. A task with an old idea in new words and new code passes; the report lists the closest pairs for a reader.
 - The harness runs the tests that an agent leaves behind without a time limit, as the sealed version does. A test that never ends would hold one worker.
-- `cmd:pytest (never ran)` resolves (the note is not checked), and the host commands count even when the test output or diff attached to the audit is empty.
-- `.git/HEAD:1` resolves as evidence, as in the sealed version.
+- `cmd:pytest (never ran)` resolves (the note is not checked), but a host command whose attached output is empty does not count.
 - Some `cmd:` locators in the archived `B6` receipts, mostly `git status` and `git diff --stat`, would not resolve under v2. The sealed auditor was not told the v2 list, so this does not predict a v2 run, where an unresolved locator invalidates the payload and triggers a paid repair. No verdict was recomputed.

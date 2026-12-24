@@ -57,9 +57,9 @@ One-sided 95% bounds are BCa bootstrap bounds over tasks, with the sealed permut
 | Verdict | Condition |
 |---|---|
 | `SUPPORTED` | The lower bound of the cost ratio is above 1.10, the lower bound of the pass difference is at or above -0.08, the upper bound of the defect difference is at or below 0.03, and all three tests reject at 0.05. It must hold again with the unknown costs of `D2*` left out. |
-| `DEPENDS_ON_UNKNOWN_COST` | As above, but not with the unknown costs of `D2*` left out. |
+| `DEPENDS_ON_UNKNOWN_COST` | `SUPPORTED`, but not with the unknown costs of `D2*` left out; or `FALSIFIED_EFFICIENCY`, but not with those of `R_comp` left out. |
 | `FALSIFIED_QUALITY` | The upper bound of the pass difference is below -0.08, or the lower bound of the defect difference is above 0.03, with Holm's correction for these two. |
-| `FALSIFIED_EFFICIENCY` | The upper bound of the cost ratio is at or below 1. |
+| `FALSIFIED_EFFICIENCY` | The upper bound of the cost ratio is at or below 1, also with the unknown costs of `R_comp` left out. |
 | `INCONCLUSIVE` | None of these. |
 | `NO_CONFIRMATORY_VERDICT` | The run ended in a way that supports no verdict (below). |
 
@@ -83,16 +83,16 @@ The expected cost of the whole grid is close to the cap (below), so an incomplet
 
 **Why this does not bias the result.**
 
-- Whether a block runs is decided before it starts, from the cost of earlier blocks alone, summed over the arms. Neither its own cost or outcome nor any pass, defect or contrast enters the decision. The number of blocks is therefore a stopping time, and since the order is random, the blocks that ran are a random sample of the bank for every fixed number of them.
+- Whether a block runs is decided before it starts, from the cost of earlier blocks alone, summed over the arms. Neither its own cost or outcome nor any pass, defect or contrast enters the decision. The number of blocks is therefore a stopping time. With the tasks taken as independent draws in random order, Wald's identity then holds: the expected sum of cost, passes or defects over the blocks that ran is the expected number of blocks times the mean of one block, for each arm alike.
 - Dropping the block in which the money runs out would be different: expensive blocks are more likely to be that one, so the kept ones would look cheap. That is why money for a whole block is set aside first.
-- What remains is the usual small-sample effect of a stopping time on a ratio: runs with cheap early blocks go on slightly longer. It is of order one over the number of blocks. In simulation from archived receipts it is <!-- bias sentence -->
+- What remains is the usual small-sample effect of a stopping time on a ratio: runs with cheap early blocks go on slightly longer. It is of order one over the number of blocks. In simulation from archived receipts it is at most 0.002 in the log cost ratio, below 5% of the standard deviation of that estimate and in the direction against routing; for passes and defects it is within the simulation error (`power_simulation.json`, `cap_rule`).
 
 ## Money
 
 - One ledger at a fixed place in the account's home folder serves all three stages, whatever the output folder. A second process is refused, and a deleted ledger is refused, not restarted.
 - Before each call its ceiling is reserved. A cost that is missing, zero, negative or not finite is charged at the ceiling, also when tokens were reported. The CLI gets the ceiling less an allowance, because it can pass its own limit by part of a turn. A call above its ceiling is charged in full and halts the stage.
 - The caps are hard up to such an overshoot: if several calls in flight each pass their ceiling by more than the allowance, the last cents can lie above the cap. The size of a real overshoot has not been measured.
-- **Expected cost of the whole run:** 9.42 USD, from the mean archived cost of a block (0.0436 USD) and 216 blocks. This lies above the run cap of 9.40 USD, so <!-- blocks sentence -->
+- **Expected cost of the whole run:** 9.42 USD, from the mean archived cost of a block (0.0436 USD) and 216 blocks. This lies above the run cap of 9.40 USD, so the run will most likely stop before the last task: after about 200 blocks (5th to 95th percentile 188 to 211) at archived costs, after about 160 (150 to 169) if every cost is 25% higher. About 1% of the simulated runs finish the grid. At most the money set aside for one block, 0.72 USD, stays unspent.
 - **Expected cost of the check of the tasks:** about 1.6 USD for one pass over all tasks (0.087 USD for a batch of 12 in the earlier check), which leaves about 0.3 USD for repeats.
 
 ## Trial run
@@ -103,7 +103,12 @@ Before the run, three calibration tasks go through every arm once. They are not 
 
 `simulate_power.py` draws tasks from the archived receipts, applies the cap rule, and runs this analysis (`power_simulation.json`).
 
-<!-- power table -->
+| True state | Power | 95% interval | Defect bound met | Other two bounds met |
+|---|---|---|---|---|
+| Equal quality, archived costs | 83% | 76% to 88% | 83% | 100% |
+| Archived pass and defect rates | 47% | 39% to 56% | 47% | 100% |
+
+Each row rests on 150 simulated runs with 2000 resamples. The archived receipts come from other tasks and from the harness before its repairs, so real costs and rates can differ. The defect margin alone limits the power; it stays as registered. If the archived defect rates are true, the run is about as likely to end `INCONCLUSIVE` as `SUPPORTED`.
 
 ## Deviations
 

@@ -1,0 +1,173 @@
+{
+  "what": "simulated verdicts of R_comp vs D2* under the v2 analysis and cap rule",
+  "input": {
+    "evidence/ocma2_routing/b6_confirmatory/receipts.jsonl": "3af67e96e9c7883bf612d9015363e8ec42956782b5bb78c69fa0dbee4416c350"
+  },
+  "design": {
+    "k_tasks": 216,
+    "arms": [
+      "A2",
+      "D2*",
+      "R_comp"
+    ],
+    "stage_caps_usd": {
+      "run": 9.4,
+      "qualification": 1.9,
+      "trial": 0.2
+    },
+    "trial_ceiling_usd": 0.12,
+    "min_blocks": 108,
+    "delta_p": 0.08,
+    "delta_s1": 0.03,
+    "min_e_ratio": 1.1
+  },
+  "n_boot": 2000,
+  "n_perm": 2000,
+  "seed": 20261223,
+  "cap_rule": [
+    {
+      "truth": "no_quality_difference",
+      "cost_factor": 1.0,
+      "n_sim": 1000,
+      "blocks_mean": 199.6,
+      "blocks_p05_p95": [
+        188,
+        211
+      ],
+      "share_complete": 0.011,
+      "share_below_min_blocks": 0.0,
+      "log_e_ratio": {
+        "mean_change": -0.001072,
+        "mc_se": 0.000393,
+        "sd_of_estimate": 0.04111
+      },
+      "pass_diff": {
+        "mean_change": -1.1e-05,
+        "mc_se": 0.000106,
+        "sd_of_estimate": 0.012099
+      },
+      "s1_diff": {
+        "mean_change": 0.000116,
+        "mc_se": 8.8e-05,
+        "sd_of_estimate": 0.009869
+      }
+    },
+    {
+      "truth": "no_quality_difference",
+      "cost_factor": 1.25,
+      "n_sim": 1000,
+      "blocks_mean": 159.5,
+      "blocks_p05_p95": [
+        150,
+        169
+      ],
+      "share_complete": 0.0,
+      "share_below_min_blocks": 0.0,
+      "log_e_ratio": {
+        "mean_change": -0.001751,
+        "mc_se": 0.00081,
+        "sd_of_estimate": 0.039957
+      },
+      "pass_diff": {
+        "mean_change": -0.000108,
+        "mc_se": 0.000223,
+        "sd_of_estimate": 0.011813
+      },
+      "s1_diff": {
+        "mean_change": 2.9e-05,
+        "mc_se": 0.000191,
+        "sd_of_estimate": 0.009809
+      }
+    },
+    {
+      "truth": "b6_rates",
+      "cost_factor": 1.0,
+      "n_sim": 1000,
+      "blocks_mean": 199.8,
+      "blocks_p05_p95": [
+        189,
+        211
+      ],
+      "share_complete": 0.009,
+      "share_below_min_blocks": 0.0,
+      "log_e_ratio": {
+        "mean_change": -0.000595,
+        "mc_se": 0.000388,
+        "sd_of_estimate": 0.042718
+      },
+      "pass_diff": {
+        "mean_change": -1.3e-05,
+        "mc_se": 0.000106,
+        "sd_of_estimate": 0.01199
+      },
+      "s1_diff": {
+        "mean_change": 5.6e-05,
+        "mc_se": 8.9e-05,
+        "sd_of_estimate": 0.009743
+      }
+    },
+    {
+      "truth": "b6_rates",
+      "cost_factor": 1.25,
+      "n_sim": 1000,
+      "blocks_mean": 159.8,
+      "blocks_p05_p95": [
+        150,
+        169
+      ],
+      "share_complete": 0.0,
+      "share_below_min_blocks": 0.0,
+      "log_e_ratio": {
+        "mean_change": -0.000304,
+        "mc_se": 0.000811,
+        "sd_of_estimate": 0.0428
+      },
+      "pass_diff": {
+        "mean_change": -0.000113,
+        "mc_se": 0.000214,
+        "sd_of_estimate": 0.011527
+      },
+      "s1_diff": {
+        "mean_change": 1.9e-05,
+        "mc_se": 0.000178,
+        "sd_of_estimate": 0.009544
+      }
+    }
+  ],
+  "power": [
+    {
+      "truth": "no_quality_difference",
+      "cost_factor": 1.0,
+      "n_sim": 150,
+      "power_supported": 0.8267,
+      "power_ci95_cp": [
+        0.7564,
+        0.8835
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 26,
+        "SUPPORTED": 124
+      },
+      "share_efficiency_bound_met": 1.0,
+      "share_pass_bound_met": 1.0,
+      "share_s1_bound_met": 0.8333
+    },
+    {
+      "truth": "b6_rates",
+      "cost_factor": 1.0,
+      "n_sim": 150,
+      "power_supported": 0.4733,
+      "power_ci95_cp": [
+        0.3913,
+        0.5564
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 79,
+        "SUPPORTED": 71
+      },
+      "share_efficiency_bound_met": 1.0,
+      "share_pass_bound_met": 1.0,
+      "share_s1_bound_met": 0.4733
+    }
+  ]
+}

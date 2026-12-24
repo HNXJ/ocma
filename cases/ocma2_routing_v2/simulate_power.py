@@ -151,8 +151,8 @@ def cap_rule(scenario: tuple[str, float], n_sim: int) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--n-sim", type=int, default=1000)
-    ap.add_argument("--n-sim-cap", type=int, default=4000)
+    ap.add_argument("--n-sim", type=int, default=1000, help="analyses for each truth, at archived costs")
+    ap.add_argument("--n-sim-cap", type=int, default=4000, help="runs for each scenario of the cap rule")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, default=REPO_ROOT / OUT_REL)
     args = ap.parse_args(argv)
@@ -160,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
         caps = list(pool.map(partial(cap_rule, n_sim=args.n_sim_cap), SCENARIOS))
         print(json.dumps(caps), flush=True)
         power = []
-        for scenario in SCENARIOS:
+        for scenario in (s for s in SCENARIOS if s[1] == 1.0):
             power.append(summarize(scenario, list(pool.map(partial(one_run, scenario), range(args.n_sim), chunksize=5))))
             print(json.dumps(power[-1]), flush=True)
     out = {
