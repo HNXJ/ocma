@@ -46,17 +46,18 @@ def isolated(tmp_path, monkeypatch) -> None:
 
 def _caps(monkeypatch, **stages: float) -> None:
     monkeypatch.setitem(DESIGN, "stage_caps_usd", {**DESIGN["stage_caps_usd"], **stages})
-    monkeypatch.setitem(DESIGN, "total_cap_usd", max(11.5, sum(DESIGN["stage_caps_usd"].values())))
+    monkeypatch.setitem(DESIGN, "total_cap_usd", max(DESIGN["total_cap_usd"], sum(DESIGN["stage_caps_usd"].values())))
 
 
 # Design: one place, and the preregistration says the same.
 
 def test_the_approved_design():
-    assert (DESIGN["k_tasks"], ARMS, len(DESIGN["seeds"])) == (216, ["A2", "D2*", "R_comp"], 2)
-    assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (11.5, {"run": 9.4, "qualification": 1.9, "trial": 0.2})
+    assert (DESIGN["k_tasks"], ARMS, DESIGN["seeds"], DESIGN["primary_contrast"]) == (252, ["A2", "D2*"], [0, 1], "A2 vs D2*")
+    assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (10.56, {"run": 8.15, "qualification": 2.21, "trial": 0.2})
+    assert (DESIGN["model"], DESIGN["alpha_one_sided"]) == ("claude-haiku-5-5", 0.05)
     assert DESIGN["blinded_trial_audit"] is False
     assert DESIGN["strata"] == ["bugfix_redfirst", "drift_repair", "invariant_check"]
-    assert list(DESIGN["regimes"]) == ["simple", "coupled", "deep"] and design.tasks_per_cell() == 24
+    assert list(DESIGN["regimes"]) == ["simple", "coupled", "deep"] and design.tasks_per_cell() == 28
     assert DESIGN["planted_defects"] == ["S1_critical", "S2_major", "S3_minor"]
 
 
@@ -67,9 +68,39 @@ def test_the_preregistration_is_a_marked_draft_with_the_table_of_the_design():
     assert set(design.MEANING) == set(DESIGN)
 
 
+def _money(x: float) -> str:
+    return f"{x:.2f}"
+
+
+def test_the_figures_of_the_preregistration_are_those_of_the_archive_and_the_simulation():
+    text = " ".join((REPO_ROOT / PREREGISTRATION_REL).read_text(encoding="utf-8").split())
+    cells = simulate_power.load_cells()
+    arms = {a: [r for c in cells.values() for r in c[a]] for a in ARMS}
+    for arm, rs in arms.items():
+        passes, cost = sum(r["l1_l2_pass"] for r in rs), sum(r["cost_usd"] for r in rs)
+        escaped = sum(r["escaped_by_sev"]["S1_critical"] for r in rs)
+        assert f"| `{arm}` | {passes}/216 | {escaped}/216 | {_money(cost)} |" in text
+    block = sum(r["cost_usd"] for rs in arms.values() for r in rs) / len(cells)
+    assert f"{_money(block * DESIGN['k_tasks'])} USD" in text and f"{block:.4f} USD" in text
+    sim = json.loads((REPO_ROOT / simulate_power.OUT_REL).read_text(encoding="utf-8"))
+    for row in sim["power"]:
+        low, high = row["power_ci95_cp"]
+        figures = (row["power_supported"], low, high, row["share_s1_bound_met"])
+        assert "| {:.0%} | {:.0%} to {:.0%} | {:.0%} |".format(*figures) in text, row["truth"]
+    assert sim["repeat_correlation"] == simulate_power.repeat_correlation(cells)
+    assert f"about {sim['repeat_correlation']['s1_diff']['icc']:.2f}" in text
+
+
+def test_every_archived_trial_of_a_simple_task_passed():
+    """In every arm of the archived run, not only in the two of this design."""
+    path = REPO_ROOT / build_v2_seal.B6_RECEIPTS_REL
+    simple = [r for r in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if r["regime"] == "simple"]
+    assert len(simple) == 36 * 2 * 5 and all(r["l1_l2_pass"] for r in simple)
+
+
 @pytest.mark.parametrize("change", [
-    {"total_cap_usd": 11.4}, {"primary_contrast": "R_comp vs D0"}, {"min_blocks": 217}, {"trial_ceiling_usd": 0.02},
-    {"trial_ceiling_usd": 0.3}, {"seeds": [0, 0]}, {"k_tasks": 217}, {"strata": ["a", "a", "b"]}, {"strata": []},
+    {"total_cap_usd": 10.5}, {"primary_contrast": "R_comp vs D2*"}, {"min_blocks": 253}, {"trial_ceiling_usd": 0.02},
+    {"trial_ceiling_usd": 0.3}, {"seeds": [0, 0]}, {"k_tasks": 253}, {"strata": ["a", "a", "b"]}, {"strata": []},
     {"planted_defects": ["S2_major"]},
 ])
 def test_a_design_that_contradicts_itself_is_refused(monkeypatch, change):
@@ -82,7 +113,7 @@ def test_a_design_that_contradicts_itself_is_refused(monkeypatch, change):
 
 def test_the_caps_and_counts_are_written_in_design_only():
     """No other module of the package repeats a figure that the owner may still change."""
-    figures = re.compile(r"\b(216|11\.50?|9\.40?|1\.90?|0\.12|0\.16|1296)\b")
+    figures = re.compile(r"\b(252|10\.56|8\.15|2\.21|0\.12|0\.16|1008)\b")
     for path in Path(design.__file__).parent.glob("*.py"):
         if path.name not in ("design.py", Path(__file__).name, "test_ocma2_routing_v2.py"):
             assert not figures.findall(path.read_text(encoding="utf-8")), path.name
@@ -94,15 +125,15 @@ def test_design_matches_the_harness():
     assert (DESIGN["delta_p"], DESIGN["delta_s1"], DESIGN["min_e_ratio"]) == (
         stats.DEFAULT_PASS_NONINF_MARGIN, stats.DEFAULT_S1_SAFETY_MARGIN, stats._base.MIN_E_RATIO)
     earlier = json.loads((REPO_ROOT / "formations/ocma-adaptive-routing/B5_SEAL_MANIFEST.json").read_text(encoding="utf-8"))
-    assert (DESIGN["delta_p"], DESIGN["delta_s1"], DESIGN["primary_contrast"]) == (
-        earlier["delta_p"], earlier["delta_s1"], earlier["primary_contrast"])
+    assert (DESIGN["delta_p"], DESIGN["delta_s1"]) == (earlier["delta_p"], earlier["delta_s1"])
+    assert DESIGN["primary_contrast"] != earlier["primary_contrast"]  # chosen after the earlier run, on new tasks
 
 
 def test_no_archived_trial_would_have_met_the_new_ceiling():
     """The repair step needs 0.05 USD left; the ceiling must not remove it from an arm."""
     budget = CEILING - DESIGN["overshoot_allowance_usd"]
     trials = [r for cell in simulate_power.load_cells().values() for arm in cell.values() for r in arm]
-    assert len(trials) == 648 and max(r["cost_usd"] for r in trials) < budget / 2
+    assert len(trials) == 432 and max(r["cost_usd"] for r in trials) < budget / 2
     before_repair = max(
         sum(r["cost_ledger"][k] for k in ("exec_cost_usd", "audit_cost_usd", "escalation_cost_usd")) for r in trials)
     assert budget - before_repair > 0.05
@@ -158,32 +189,31 @@ def test_a_trial_run_may_be_repeated_in_a_new_folder_but_not_with_new_money(tmp_
         assert _spend(stage, [0.1] * 5) == (CAP_STOP, 1) and stage.charged() == pytest.approx(0.2)
 
 
-def test_the_trial_cap_pays_for_one_trial_run_only(tmp_path):
-    """At about the archived cost of 0.007 USD for a trial, as the preregistration says."""
-    trials = [0.007] * len(run_v2.trial_blocks())
-    with Stage("trial", tmp_path / "a", create=True) as stage:
-        assert _spend(stage, trials, CEILING) == (None, 9)
-    with Stage("trial", tmp_path / "b") as stage:
-        assert _spend(stage, trials, CEILING) == (CAP_STOP, 3)
+def test_the_trial_cap_pays_for_two_trial_runs_at_archived_costs_and_not_for_a_third(tmp_path):
+    """At the mean archived costs of the two arms, as the preregistration says."""
+    trials = [{"A2": 0.0023, "D2*": 0.0113}[b[0][1]] for b in run_v2.trial_blocks()]
+    for folder, expected in (("a", (None, 6)), ("b", (None, 6)), ("c", (CAP_STOP, 0))):
+        with Stage("trial", tmp_path / folder, create=True) as stage:
+            assert _spend(stage, trials, CEILING) == expected
 
 
 def test_the_stages_share_one_ledger_with_their_own_caps(tmp_path, monkeypatch):
     with Stage("qualification", tmp_path / "q", create=True) as stage:
-        assert _spend(stage, [0.1] * 100) == (CAP_STOP, 19)
+        assert _spend(stage, [0.1] * 100) == (CAP_STOP, 22)
         ledger_id = stage.ledger_id
     with Stage("trial", tmp_path / "t", ledger_id=ledger_id) as stage:
         assert _spend(stage, [0.1] * 100) == (CAP_STOP, 2)
-        assert stage.charged("qualification") == pytest.approx(1.9)
+        assert stage.charged("qualification") == pytest.approx(2.2)
     with Stage("run", tmp_path / "r", ledger_id=ledger_id) as stage:
-        assert _spend(stage, [0.1] * 200, workers=10) == (CAP_STOP, 94)
-        assert sum(map(stage.charged, DESIGN["stage_caps_usd"])) == pytest.approx(11.5)
+        assert _spend(stage, [0.1] * 200, workers=10) == (CAP_STOP, 81)
+        assert sum(map(stage.charged, DESIGN["stage_caps_usd"])) == pytest.approx(10.5)
 
 
 def test_the_total_cap_holds_even_if_a_stage_went_over(tmp_path):
     with Stage("qualification", tmp_path / "q", create=True) as stage:
         assert _spend(stage, [5.0]) == ("5.0 cost 5.0000 USD, above its ceiling of 0.1", 1)
     with Stage("run", tmp_path / "r") as stage:
-        assert _spend(stage, [0.1] * 200) == (CAP_STOP, 65)
+        assert _spend(stage, [0.1] * 200) == (CAP_STOP, 55)
 
 
 def test_a_second_process_is_refused(tmp_path):
@@ -354,7 +384,7 @@ def test_the_limits_separate_the_tasks_of_the_108_task_bank(earlier):
 def test_the_old_bank_is_refused_as_the_new_one():
     bank = json.loads((REPO_ROOT / "cases/ocma2_routing/tasks_c5_confirmatory.json").read_text(encoding="utf-8"))
     problems = bank_check.check_bank(bank)["problems"]
-    assert "108 tasks, the design has 216" in problems and sum("repeats" in p for p in problems) >= 108
+    assert "108 tasks, the design has 252" in problems and sum("repeats" in p for p in problems) >= 108
 
 
 def _shaped_task(i: int, stratum: str, regime: str) -> dict:
@@ -413,16 +443,6 @@ def test_the_earlier_bank_has_the_registered_shape(monkeypatch):
     assert bank_check.shape_problems(bank) == []
 
 
-def test_the_router_makes_its_own_prediction_of_the_regime(tmp_path):
-    """The figure in the preregistration: router and registered regime agree for 82 of the 108 earlier tasks."""
-    bank = json.loads((REPO_ROOT / "cases/ocma2_routing/tasks_c5_confirmatory.json").read_text(encoding="utf-8"))
-    agreed = 0
-    for t in bank["tasks"]:
-        run_v2._base.materialize_task_repo(t, tmp_path / t["task_id"])
-        agreed += router.select_initial_branch(t["prompt"], tmp_path / t["task_id"])["predicted_regime"] == t["regime"]
-    assert agreed == 82
-
-
 def test_a_task_whose_tests_do_no_work_is_found(earlier):
     good = _bank_task(earlier, "T001_bf_s_clamp_int")
     idle = {**good, "task_id": "idle", "stealth_mutant": good["reference_patch"]}
@@ -460,11 +480,11 @@ def _verdicts(ids: list[str], cost: object = 0.08, **change) -> dict:
 def test_qualification_stops_at_its_cap_and_goes_on_from_there(tmp_path, monkeypatch):
     out = tmp_path / "q.json"
     asked = _answer_batches(monkeypatch, lambda ids: _verdicts(ids, cost=0.15))
-    report = qualify_v2.qualify(_tasks(216), out)
-    assert report["halted"] == CAP_STOP and report["charged_usd"] <= 1.9
-    assert len(asked) == 12 and len(report["missing"]) == 216 - 144 and report["flagged"] == []
-    again = qualify_v2.qualify(_tasks(216), out)  # a second call has no fresh money
-    assert (len(asked), again["charged_usd"], again["halted"]) == (12, report["charged_usd"], CAP_STOP)
+    report = qualify_v2.qualify(_tasks(252), out)
+    assert report["halted"] == CAP_STOP and report["charged_usd"] <= 2.21
+    assert len(asked) == 14 and len(report["missing"]) == 252 - 168 and report["flagged"] == []
+    again = qualify_v2.qualify(_tasks(252), out)  # a second call has no fresh money
+    assert (len(asked), again["charged_usd"], again["halted"]) == (14, report["charged_usd"], CAP_STOP)
 
 
 def test_qualification_charges_what_it_cannot_read(tmp_path, monkeypatch):
@@ -503,17 +523,44 @@ def test_verdicts_that_are_malformed_foreign_or_double_are_not_taken(tmp_path, m
     assert qualify_v2.qualify(_tasks(12), tmp_path / "q.json")["missing"] == ["X000", "X001", "X002", "X003"]
 
 
-def test_qualification_halts_on_another_model(tmp_path, monkeypatch):
-    asked = _answer_batches(monkeypatch, lambda ids: {**_verdicts(ids), "modelUsage": {"claude-other": {}}})
-    assert "model served" in qualify_v2.qualify(_tasks(36), tmp_path / "q.json")["halted"] and len(asked) == 1
+MAIN = DESIGN["qualification_model"]
+WROTE = {"inputTokens": 9, "outputTokens": 900, "thinkingTokens": 50}
 
 
-def test_verdicts_of_another_model_are_not_kept(tmp_path, monkeypatch):
+@pytest.mark.parametrize("usage", [
+    {MAIN: WROTE},
+    {f"{MAIN}-20261001": WROTE},
+    {MAIN: {"inputTokens": 9}},  # alone: nothing else can have answered
+    {MAIN: WROTE, "claude-helper": {"inputTokens": 90000, "outputTokens": 20}},
+    {"claude-helper": {"outputTokens": 20}, MAIN: WROTE, "claude-other-helper": {"outputTokens": 0}},
+])
+def test_a_helper_model_beside_the_requested_one_is_recorded_and_accepted(tmp_path, monkeypatch, usage):
+    asked = _answer_batches(monkeypatch, lambda ids: {**_verdicts(ids), "modelUsage": usage})
+    report = qualify_v2.qualify(_tasks(24), tmp_path / "q.json")
+    assert (report["halted"], report["missing"], len(asked)) == (None, [], 2)
+    assert {m for b in report["batches"] for m, _ in b["models_served"]} == set(usage)
+
+
+@pytest.mark.parametrize("usage", [
+    {"claude-other": {}},
+    {"claude-other": WROTE},
+    {MAIN: {"outputTokens": 20}, "claude-other": WROTE},  # the other one wrote the answer
+    {MAIN: WROTE, "claude-other": WROTE},
+    {MAIN: WROTE, "claude-other": {**WROTE, "outputTokens": 500}, "claude-third": {**WROTE, "outputTokens": 500}},
+    {MAIN: WROTE, "claude-other": {"inputTokens": 5}},  # not stated what it wrote
+    {MAIN: {"inputTokens": 5}, "claude-other": {"outputTokens": 1}},
+    {MAIN: WROTE, "claude-other": {"outputTokens": "20"}},
+    {MAIN: WROTE, "claude-other": {"outputTokens": -1000}},
+    {MAIN: WROTE, "claude-other": None},
+    {},  # paid, and no model named
+])
+def test_qualification_halts_and_keeps_nothing_unless_the_requested_model_answered(tmp_path, monkeypatch, usage):
     out = tmp_path / "q.json"
-    _answer_batches(monkeypatch, lambda ids: {**_verdicts(ids), "modelUsage": {"claude-other": {}}})
-    assert len(qualify_v2.qualify(_tasks(12), out)["missing"]) == 12
+    asked = _answer_batches(monkeypatch, lambda ids: {**_verdicts(ids), "modelUsage": usage})
+    report = qualify_v2.qualify(_tasks(36), out)
+    assert "model served" in report["halted"] and len(asked) == 1 and len(report["missing"]) == 36
     asked = _answer_batches(monkeypatch, _verdicts)
-    assert qualify_v2.qualify(_tasks(12), out)["missing"] == [] and len(asked) == 1
+    assert qualify_v2.qualify(_tasks(36), out)["missing"] == [] and len(asked) == 3
 
 
 def test_qualification_pays_nothing_before_the_free_checks_pass(monkeypatch, capsys):
@@ -724,7 +771,7 @@ def fake_trials(monkeypatch):
 
     def install(handler, model: str | None = DESIGN["model"]) -> None:
         def trial(task, arm, seed, max_budget_usd):
-            run_v2.MODELS_SERVED.get().extend([model] if model else [])
+            run_v2.MODELS_SERVED.get().extend([(model, 5)] if model else [])
             return handler(task, arm, seed)
 
         monkeypatch.setattr(run_v2._base, "run_single_trial", trial)
@@ -870,8 +917,8 @@ def _trial_receipts(stamp: dict) -> list[dict]:
 
 
 @pytest.mark.parametrize("fault, message", [
-    (lambda rs: rs.clear(), "9 of 9 trials"),
-    (lambda rs: rs.pop(), "1 of 9 trials"),
+    (lambda rs: rs.clear(), "6 of 6 trials"),
+    (lambda rs: rs.pop(), "1 of 6 trials"),
     (lambda rs: rs[2].update(manifest_sha256="other"), "another seal"),
     (lambda rs: rs[2].update(stage="run"), "another seal"),
     (lambda rs: rs[2].update(models_served=["claude-other-1"]), "model served"),
@@ -910,18 +957,71 @@ def test_runner_charges_an_interrupted_trial_and_runs_it_again(tmp_path, fake_tr
     assert (res["completed_count"], res["charged_usd"]) == (BLOCK, pytest.approx(CEILING + BLOCK * 0.01))
 
 
+def _torn(folder: Path, keep: int) -> tuple[bytes, bytes]:
+    """Cut the last receipt after ``keep`` bytes (from the end if negative), as a dying process leaves it."""
+    path = folder / "receipts.jsonl"
+    *lines, last = path.read_bytes().splitlines(keepends=True)
+    path.write_bytes(b"".join(lines) + last[:keep])
+    return b"".join(lines), last
+
+
+@pytest.mark.parametrize("keep", [1, 40, -2])
+def test_a_truncated_last_receipt_is_an_interrupted_trial(tmp_path, fake_trials, stamp, monkeypatch, keep):
+    out, path = tmp_path / "r", tmp_path / "r" / "receipts.jsonl"
+    fake_trials(lambda t, a, s: _receipt(t, a, s))
+    _run(out, 2, stamp, monkeypatch)
+    whole, last = _torn(out, keep)
+    before = path.read_bytes()
+    assert len(run_v2.read_receipts(out)) == 2 * BLOCK - 1
+    assert _run(out, 2, stamp, monkeypatch, dry_run=True)["pending"] == 1 and path.read_bytes() == before
+    assert _run(out, 2, stamp, monkeypatch)["completed_count"] == 2 * BLOCK
+    receipts = run_v2.read_receipts(out)
+    assert len({(r["task_id"], r["arm"], r["seed"]) for r in receipts}) == len(receipts) == 2 * BLOCK
+    assert path.read_bytes().startswith(whole) and path.read_bytes().endswith(b"}\n")
+    assert (out / "receipts_truncated.txt").read_bytes() == last[:keep] + b"\n"
+
+
+def test_a_whole_last_receipt_without_its_line_end_counts(tmp_path, fake_trials, stamp, monkeypatch):
+    out = tmp_path / "r"
+    fake_trials(lambda t, a, s: _receipt(t, a, s))
+    _run(out, 1, stamp, monkeypatch)
+    _torn(out, -1)
+    assert len(run_v2.read_receipts(out)) == BLOCK
+    assert _run(out, 2, stamp, monkeypatch)["completed_count"] == len(run_v2.read_receipts(out)) == 2 * BLOCK
+    assert not (out / "receipts_truncated.txt").exists()
+
+
+def test_an_unreadable_receipt_that_is_not_the_rest_of_a_dead_process_is_refused(tmp_path):
+    path = tmp_path / "receipts.jsonl"
+    for content in ('{"a": 1}\n{"a": \n{"a": 2}\n', '{"a": 1}\n{"a": \n'):
+        path.write_text(content, encoding="utf-8")
+        with pytest.raises(ValueError):
+            run_v2.read_receipts(tmp_path)
+    assert run_v2.read_receipts(tmp_path / "none") == []
+
+
+def test_receipts_are_read_only_while_no_other_runner_writes(tmp_path, fake_trials, stamp, monkeypatch):
+    fake_trials(lambda t, a, s: _receipt(t, a, s))
+    _run(tmp_path / "r", 1, stamp, monkeypatch)
+    monkeypatch.setattr(run_v2, "read_receipts", lambda out_dir: pytest.fail("read without the lock"))
+    with Stage("run", tmp_path / "r"), pytest.raises(SpendingError, match="another process is spending"):
+        _run(tmp_path / "r", 1, stamp, monkeypatch)
+
+
 def test_the_trial_run_starts_only_what_its_cap_can_pay(tmp_path, fake_trials, stamp, monkeypatch):
     stamp, blocks = {**stamp, "stage": "trial"}, run_v2.trial_blocks()
     monkeypatch.setitem(DESIGN, "workers", 10)
-    assert len(blocks) == 9 and all(len(b) == 1 for b in blocks)
+    assert len(blocks) == 6 and all(len(b) == 1 for b in blocks)
     fake_trials(lambda t, a, s: _receipt(t, a, s, cost=0.008))
     res = run_v2.run_campaign(tmp_path / "t", blocks, stamp)
-    assert (res["completed_count"], res["halted"]) == (9, None) and res["charged_usd"] <= 0.2
+    assert (res["completed_count"], res["halted"]) == (6, None) and res["charged_usd"] <= 0.2
 
 
 @pytest.mark.parametrize("usage, cost, halted", [
     ({f"{DESIGN['model']}-20261001": {"inputTokens": 5}}, 0.001, None),
     ({"claude-other-1": {"inputTokens": 5}}, 0.001, "model served: ['claude-other-1']"),
+    ({DESIGN["model"]: {"outputTokens": 900}, "claude-helper": {"outputTokens": 1}}, 0.001,
+     f"model served: ['{DESIGN['model']}', 'claude-helper']"),  # no helper in the run
     ({}, 0.001, "model served: ['(not reported)']"),
 ])
 def test_a_trial_runs_end_to_end_and_the_served_model_is_checked(tmp_path, monkeypatch, stamp, usage, cost, halted):
@@ -939,7 +1039,7 @@ def test_a_trial_runs_end_to_end_and_the_served_model_is_checked(tmp_path, monke
 
     monkeypatch.setattr(subprocess, "run", run)
     monkeypatch.setitem(DESIGN, "workers", 1)
-    blocks = [b for b in run_v2.trial_blocks()[:3] if b[0][1] != "D2*"]
+    blocks = [b for b in run_v2.trial_blocks() if b[0][1] == "A2"][:2]
     res = run_v2.run_campaign(tmp_path / "t", blocks, {**stamp, "stage": "trial"})
     receipts = run_v2.read_receipts(tmp_path / "t")
     assert all("NEW = 1" in r["git_diff"] for r in receipts)
@@ -963,14 +1063,11 @@ def test_folder_names_tell_nothing_about_the_trial(monkeypatch, stamp):
         assert re.fullmatch(r"w_[a-z0-9_]{8}", name)
 
 
-def test_trial_tasks_are_calibration_tasks_and_reach_every_branch(tmp_path, earlier):
+def test_trial_tasks_are_calibration_tasks_and_go_through_every_arm(earlier):
     by_id = {t["task_id"]: t for t in FRESH_CALIBRATION_TASKS}
     assert {by_id[i]["prompt"] for i in run_v2.TRIAL_TASK_IDS} <= {t["prompt"] for _, t in earlier}  # so not in the bank
-    branches = []
-    for tid in run_v2.TRIAL_TASK_IDS:
-        run_v2._base.materialize_task_repo(by_id[tid], tmp_path / tid)
-        branches.append(router.select_initial_branch(by_id[tid]["prompt"], tmp_path / tid)["selected_branch"])
-    assert branches == ["A2_fast_with_escalation_guard", "xPREE_star", "D2_star"]
+    assert [(b[0][0]["task_id"], b[0][1]) for b in run_v2.trial_blocks()] == [
+        (i, arm) for i in run_v2.TRIAL_TASK_IDS for arm in ARMS]
 
 
 # Analyzer, on synthetic receipts.
@@ -1003,23 +1100,41 @@ def _analyze(receipts: list[dict], n: int = 20, summary: dict | None = None) -> 
 def test_analyzer_pairs_by_task_and_reports_the_design(small_floor):
     receipts = _grid(**{"D2*": {"cost": 0.03}})
     for r in receipts:
-        if r["arm"] == "R_comp" and r["task_id"] == "X003" and r["seed"] == 1:
+        if r["arm"] == "A2" and r["task_id"] == "X003" and r["seed"] == 1:
             r.update(l1_l2_pass=False)
     res = _analyze(receipts[::-1])  # the order in which trials finish does not matter
     primary = res["primary"]
     assert primary["pair"] == DESIGN["primary_contrast"] and primary["k_clusters"] == res["blocks_analyzed"] == 20
     assert primary["pass_diff"] == -0.025 and math.isclose(primary["e_ratio"], 3 * 0.975)
-    assert res["arm_summary"]["R_comp"]["strict_passes"] == 39
+    assert res["arm_summary"]["A2"]["strict_passes"] == 39
     assert res["reasons_for_no_verdict"] == [] and res["verdict"] == primary["verdict"] != analyze_v2.NO_VERDICT
     assert res == _analyze(receipts)
 
 
 def test_the_contrast_and_constants_come_from_the_design(small_floor, monkeypatch):
-    monkeypatch.setitem(DESIGN, "primary_contrast", "R_comp vs A2")
-    assert _analyze(_grid())["primary"]["pair"] == "R_comp vs A2"
+    monkeypatch.setitem(DESIGN, "primary_contrast", "D2* vs A2")
+    assert _analyze(_grid())["primary"]["pair"] == "D2* vs A2"
     monkeypatch.setitem(DESIGN, "min_e_ratio", 1.0)
     with pytest.raises(ValueError, match="not with those of the design"):
         _analyze(_grid())
+
+
+@pytest.mark.parametrize("a2_fails, d2_fails, verdict, warning", [
+    ((), (), "SUPPORTED", True),
+    (range(0, 40), (), "FALSIFIED_QUALITY", False),
+    ((), range(0, 40), "SUPPORTED", True),
+    (range(0, 6), (), "INCONCLUSIVE", False),
+])
+def test_the_verdict_can_go_either_way_and_the_sealed_warning_only_repeats_it(a2_fails, d2_fails, verdict, warning):
+    """In this contrast A2 is the arm under test, so the assay-sensitivity warning says that A2 is within the margins."""
+    n = DESIGN["min_blocks"]
+    receipts = _grid(n, **{"D2*": {"cost": 0.05}})
+    for r in receipts:
+        if int(r["task_id"][1:]) in {"A2": a2_fails, "D2*": d2_fails}[r["arm"]]:
+            r.update({k: v for k, v in _receipt(_tasks(n)[0], r["arm"], 0, passed=False).items()
+                      if k in ("l1_l2_pass", "escaped_defect_ids", "escaped_by_sev")})
+    res = _analyze(receipts, n)
+    assert (res["verdict"], res["primary"]["assay_sensitivity_warning"]) == (verdict, warning)
 
 
 def test_analyzer_passes_unknown_cost_on(small_floor):
@@ -1038,6 +1153,7 @@ def test_analyzer_passes_unknown_cost_on(small_floor):
     (lambda rs: rs.append(dict(rs[0])), "1 repeated"),
     (lambda rs: rs.append({**rs[0], "task_id": "Y"}), "1 foreign"),
     (lambda rs: rs.append({**rs[0], "arm": "D0"}), "1 foreign"),
+    (lambda rs: rs.append({**rs[0], "arm": "R_comp"}), "1 foreign"),
     (lambda rs: rs[5].update(sealed_sha="other"), "more than one seal"),
     (lambda rs: rs[5].update(ledger_id="other"), "more than one seal"),
     (lambda rs: [r.update(manifest_sha256="other") for r in rs], "not from a run under this seal"),
@@ -1118,21 +1234,33 @@ def test_the_cap_rule_looks_only_at_earlier_blocks():
     assert simulate_power.blocks_that_run(blocks) == n
 
 
-def test_simulated_runs_equalize_quality_only_when_asked_and_keep_costs():
+def test_each_simulated_truth_has_the_quality_it_names_and_the_archived_costs():
     cells = simulate_power.load_cells()
-    assert len(cells) == 108 and all(len(c[a]) == 2 for c in cells.values() for a in ARMS)
-    gap = {}
-    for truth in ("no_quality_difference", "b6_rates"):
-        diffs, ratios = [], []
-        for rep in range(150):
-            e = simulate_power.estimates(simulate_power._rows(simulate_power.draw(cells, (truth, 1.0), random.Random(rep))))
-            diffs.append(e["s1_diff"])
-            ratios.append(e["log_e_ratio"])
-        gap[truth] = sum(diffs) / len(diffs)
-        assert abs(sum(ratios) / len(ratios) - math.log(1.34)) < 0.08
-    assert abs(gap["no_quality_difference"]) < 0.004 and abs(gap["b6_rates"] - 0.0139) < 0.004
+    assert len(cells) == 108 and all(set(c) == set(ARMS) and len(c[a]) == 2 for c in cells.values() for a in ARMS)
+    for truth, s1_gap, pass_gap in (("b6_rates", -4 / 216, 2 / 216), ("no_quality_difference", 0, 0),
+                                    ("b6_rates_reversed", 4 / 216, -2 / 216)):
+        runs = [simulate_power._rows(simulate_power.draw(cells, (truth, 1.0), random.Random(rep))) for rep in range(150)]
+        means = {k: sum(simulate_power.estimates(r)[k] for r in runs) / len(runs) for k in simulate_power.ESTIMATES}
+        assert abs(means["s1_diff"] - s1_gap) < 0.004 and abs(means["pass_diff"] - pass_gap) < 0.004
+        cost = [sum(x["cost_mean"] for r in runs for x in r[arm]) for arm in ("D2*", "A2")]
+        assert cost[0] / cost[1] == pytest.approx(2.4339 / 0.4985, rel=0.02)
+
+
+def test_the_repeats_of_a_task_are_correlated():
+    found = simulate_power.repeat_correlation(simulate_power.load_cells())
+    assert round(found["s1_diff"]["icc"], 2) == 0.40 and found["s1_diff"]["tasks_with_a_difference"] == 8
+
+    def cells(second) -> dict:
+        def trial(x: int) -> dict:
+            return {"escaped_by_sev": {"S1_critical": x}, "l1_l2_pass": not x}
+
+        return {i: {"A2": [trial(i % 2), trial(second(i))], "D2*": [trial(0), trial(0)]} for i in range(200)}
+
+    assert simulate_power.repeat_correlation(cells(lambda i: i % 2))["s1_diff"]["icc"] == 1.0  # known positive
+    assert abs(simulate_power.repeat_correlation(cells(lambda i: i // 2 % 2))["s1_diff"]["icc"]) < 0.02  # known null
 
 
 def test_the_committed_simulation_is_of_this_design():
     out = json.loads((REPO_ROOT / simulate_power.OUT_REL).read_text(encoding="utf-8"))
-    assert all(DESIGN[k] == v for k, v in out["design"].items())
+    assert all(DESIGN[k] == v for k, v in out["design"].items()) and DESIGN["primary_contrast"] in out["what"]
+    assert [(p["truth"], p["cost_factor"]) for p in out["power"]] == [(t, 1.0) for t in simulate_power.SWAPPED]

@@ -11,9 +11,17 @@ from types import ModuleType
 
 SEALED_DIR = Path(__file__).resolve().parents[1] / "ocma2_routing"
 
-# Set by the runner for one trial: collects the model names that each claude reply reports.
-MODELS_SERVED: ContextVar[list[str] | None] = ContextVar("ocma2_models_served", default=None)
+# Set for one trial or batch: collects (model name, output tokens or None) for each model that a claude reply names.
+MODELS_SERVED: ContextVar[list[tuple[str, int | None]] | None] = ContextVar("ocma2_models_served", default=None)
 NOT_REPORTED = "(not reported)"
+
+
+def _output_tokens(usage: object) -> int | None:
+    """What a model wrote, by its entry of ``modelUsage``: a count, or None if the entry does not say."""
+    counts = [usage.get(k, 0) for k in ("outputTokens", "thinkingTokens")] if isinstance(usage, dict) else []
+    if not counts or "outputTokens" not in usage or any(type(n) is not int or n < 0 for n in counts):
+        return None
+    return sum(counts)
 
 
 class _RecordingSubprocess:
@@ -37,9 +45,9 @@ class _RecordingSubprocess:
                 except (ValueError, AttributeError):
                     continue
                 if isinstance(usage, dict) and usage:
-                    served.extend(usage)
+                    served.extend((model, _output_tokens(u)) for model, u in usage.items())
                 elif cost:  # a paid answer that does not say which model gave it
-                    served.append(NOT_REPORTED)
+                    served.append((NOT_REPORTED, None))
         return proc
 
 

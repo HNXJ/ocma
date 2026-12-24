@@ -3,6 +3,10 @@
 The question put to the model is the sealed one (``cases/ocma2_routing/qualify_c5_sonnet.py``). The free checks
 (``bank_check``) must pass first. The report keeps one verdict for each task, bound to the hash of that task: a task
 changed later is asked again, an unchanged one is not, so a flagged task cannot be asked until it passes.
+
+A reply names every model that took part in the call, with its tokens, and does not say which one answered. The answer
+is attributed to the model that wrote most of the output. A helper model beside the requested one is recorded and
+accepted; anything else halts the stage, and its verdicts are not kept (``_fault``).
 """
 from __future__ import annotations
 
@@ -43,7 +47,7 @@ def _usable(verdict: object, asked: set[str]) -> bool:
 
 def ask_batch(batch: list[dict]) -> dict:
     """One call. A call that failed gives no verdicts and an unknown cost."""
-    served: list[str] = []
+    served: list[tuple[str, int | None]] = []
     token = MODELS_SERVED.set(served)
     budget = DESIGN["batch_ceiling_usd"] - DESIGN["overshoot_allowance_usd"]
     try:
@@ -61,17 +65,22 @@ def ask_batch(batch: list[dict]) -> dict:
         "task_ids": ids,
         "cost_usd": out["cost_usd"] if known else DESIGN["batch_ceiling_usd"],
         "cost_unknown": not known,
-        "models_served": sorted(set(served)),
+        "models_served": sorted(served, key=lambda m: m[0]),
         "error": str(out.get("raw_error") or "")[:300],
         "verdicts": once,
     }
 
 
 def _fault(batch: dict) -> str | None:
+    """Unless the requested model wrote more than all others together, or was alone, the answer is not known to be its."""
     served = batch["models_served"]
-    if (not served and not batch["cost_unknown"]) or any(not m.startswith(DESIGN["qualification_model"]) for m in served):
-        return f"model served: {served}"
-    return None
+    if not served and batch["cost_unknown"]:
+        return None
+    requested = [n for m, n in served if m.startswith(DESIGN["qualification_model"])]
+    helpers = [n for m, n in served if not m.startswith(DESIGN["qualification_model"])]
+    if requested and (not helpers or (None not in requested + helpers and sum(requested) > sum(helpers))):
+        return None
+    return f"model served: {served}"
 
 
 def qualify(tasks: list[dict], out: Path) -> dict:

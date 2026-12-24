@@ -24,7 +24,7 @@ from cases.ocma2_routing_v2.build_v2_seal import MANIFEST_REL, REPO_ROOT, enviro
 from cases.ocma2_routing_v2.design import DESIGN, block_order, block_trials
 from cases.ocma2_routing_v2.spending import Stage
 
-# Not in the bank. R_comp sends them, in this order, to its single-pass, xPREE and D2* branches.
+# Calibration tasks, not in the bank: one with a single source module, two with two.
 TRIAL_TASK_IDS = ("V01_bugfix_clamp_nan", "V06_bugfix_topo_cycle", "V04_bugfix_rate_window")
 
 
@@ -110,7 +110,7 @@ def _charge_ceiling(rec: dict) -> None:
 
 def run_trial(task: dict, arm: str, seed: int, stamp: dict) -> dict:
     """One trial. The CLI may go past its budget by part of a turn, so it gets the ceiling less an allowance."""
-    served: list[str] = []
+    served: list[tuple[str, int | None]] = []
     token = MODELS_SERVED.set(served)
     try:
         rec = _base.run_single_trial(
@@ -121,11 +121,14 @@ def run_trial(task: dict, arm: str, seed: int, stamp: dict) -> dict:
     finally:
         MODELS_SERVED.reset(token)
     _charge_ceiling(rec)
-    return {**rec, **stamp, "models_served": sorted(set(served))}
+    return {**rec, **stamp, "models_served": sorted({model for model, _ in served})}
 
 
 def model_fault(rec: dict) -> str | None:
-    """Another model, or none named although every call reported its cost."""
+    """Another model, or none named although every call reported its cost.
+
+    Stricter than the check of the tasks: here the model is what the arms have in common, so no helper is accepted.
+    """
     served = rec["models_served"]
     unknown = rec["cost_ledger"].get("cost_unknown_usd", 0.0) > 0
     if (not served and not unknown) or any(not m.startswith(rec["model_requested"]) for m in served):
@@ -133,11 +136,38 @@ def model_fault(rec: dict) -> str | None:
     return None
 
 
-def read_receipts(out_dir: Path) -> list[dict]:
+def _split_receipts(out_dir: Path) -> tuple[list[dict], bytes]:
+    """The receipts, and what a process that died while writing left of its last one (empty if nothing).
+
+    Only a last line without its line end can be such a rest; any other unreadable line raises.
+    """
     path = out_dir / "receipts.jsonl"
-    if not path.is_file():
-        return []
-    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    whole, end, last = (path.read_bytes() if path.is_file() else b"").rpartition(b"\n")
+    receipts = [json.loads(ln) for ln in (whole + end).splitlines() if ln.strip()]
+    try:
+        return receipts + ([json.loads(last)] if last.strip() else []), b""
+    except ValueError:
+        return receipts, last
+
+
+def read_receipts(out_dir: Path) -> list[dict]:
+    """Every complete receipt. The trial of a truncated one counts as interrupted: it has no receipt."""
+    return _split_receipts(out_dir)[0]
+
+
+def _mend_receipts(out_dir: Path) -> None:
+    """End the file with a whole line, so that the next receipt starts its own. A truncated one is moved aside."""
+    path = out_dir / "receipts.jsonl"
+    data = path.read_bytes() if path.is_file() else b""
+    if not data or data.endswith(b"\n"):
+        return
+    if rest := _split_receipts(out_dir)[1]:
+        with (out_dir / "receipts_truncated.txt").open("ab") as fh:
+            fh.write(rest + b"\n")
+        os.truncate(path, len(data) - len(rest))
+    else:
+        with path.open("ab") as fh:
+            fh.write(b"\n")
 
 
 def run_blocks(tasks: list[dict], tasks_sha256: str) -> list[list[tuple[dict, str, int]]]:
@@ -176,28 +206,31 @@ def run_campaign(
     out_dir: Path, blocks: list[list[tuple[dict, str, int]]], stamp: dict, dry_run: bool = False
 ) -> dict:
     """Run or resume one stage. Trials without a receipt are run; those a dead process left are charged and rerun."""
-    if (out_dir / "analysis.json").exists():
-        raise RuntimeError("this run has been analyzed: more trials after seeing the result would bias it")
-    receipts = read_receipts(out_dir)
-    if any({k: r.get(k) for k in stamp} != stamp for r in receipts):
-        raise RuntimeError("the folder holds receipts of another seal, environment or stage")
-    if faults := [f for r in receipts if (f := model_fault(r))]:
-        raise RuntimeError(f"this run is over: {faults[0]}. The analyzer refuses it, so more trials would be paid for nothing")
-    done = {(r["task_id"], r["arm"], int(r["seed"])) for r in receipts}
-    pending = [[t for t in block if (t[0]["task_id"], t[1], t[2]) not in done] for block in blocks]
     total = sum(map(len, blocks))
 
     def record(rec: dict) -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         with (out_dir / "receipts.jsonl").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())  # on disk before the ledger settles the trial
         receipts.append(rec)
         if len(receipts) % 20 == 0:
             print(f"PROGRESS {len(receipts)}/{total} charged={stage.charged():.4f}", flush=True)
 
-    with Stage(stamp["stage"], out_dir, ledger_id=stamp["ledger_id"]) as stage:
+    with Stage(stamp["stage"], out_dir, ledger_id=stamp["ledger_id"]) as stage:  # from here on no other runner writes
+        if (out_dir / "analysis.json").exists():
+            raise RuntimeError("this run has been analyzed: more trials after seeing the result would bias it")
+        receipts = read_receipts(out_dir)
+        if any({k: r.get(k) for k in stamp} != stamp for r in receipts):
+            raise RuntimeError("the folder holds receipts of another seal, environment or stage")
+        if faults := [f for r in receipts if (f := model_fault(r))]:
+            raise RuntimeError(f"this run is over: {faults[0]}. The analyzer refuses it, so more trials would be paid for nothing")
+        done = {(r["task_id"], r["arm"], int(r["seed"])) for r in receipts}
+        pending = [[t for t in block if (t[0]["task_id"], t[1], t[2]) not in done] for block in blocks]
         summary = {**stamp, "total_expected": total, "interrupted_trials": stage.interrupted}
         if not dry_run:
+            _mend_receipts(out_dir)
             summary["halted"] = stage.spend(
                 [b for b in pending if b], DESIGN["trial_ceiling_usd"],
                 key=lambda t: f"{t[0]['task_id']}/{t[1]}/{t[2]}", call=lambda t: run_trial(*t, stamp),

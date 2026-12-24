@@ -1,7 +1,7 @@
 # Case: OCMA-2 Adaptive Routing, harness v2 (`cases/ocma2_routing_v2`)
 
 - **Status:** run package in preparation; not sealed, not run. The preregistration is a draft and the new tasks are not written. **No model call and no benchmark has been made with this version, and no archived verdict was recomputed.** The archived receipts serve only as input to the power simulation. A run needs the project owner's approval of its cost.
-- **What the run would be:** a confirmatory test on new tasks, disjoint from every earlier bank ([PREREGISTRATION.md](PREREGISTRATION.md)).
+- **What the run would be:** a confirmatory test on new tasks, disjoint from every earlier bank, of whether a single pass (`A2`) is cheaper per pass than the full procedure on every task (`D2*`) without losing quality ([PREREGISTRATION.md](PREREGISTRATION.md)). Routing, the subject of the sealed version, has no arm in it; the repaired router stays in the package because it also runs these two arms.
 - **Sealed version:** `cases/ocma2_routing/`, unchanged, as are its receipts, reports, and verdict labels. The published `OCMA-2` results come from it alone.
 - **How it works:** `router.py`, `w8_canonical.py`, and `stats_audit.py` each execute a private copy of their sealed source and rebind the faulty names; `complexity.py` imports the sealed module and replaces one function. A change to the sealed sources would change v2, so the seal hashes both folders, and `cases/ocma1_eval/`, which the sealed version reads.
 - **Tests:** `test_v2_package.py` (design, spending, bank check, qualification, seal, runner, analyzer, simulation) and `test_ocma2_routing_v2.py` (repairs). The latter's `sealed` cases are strict expected failures; `--runxfail` shows them failing.
@@ -34,7 +34,7 @@
 
 Order of work:
 
-1. Write the tasks to `tasks_v2_confirmatory.json`, without running the router on them.
+1. Write the tasks to `tasks_v2_confirmatory.json`, without running the router or any arm on them.
 2. `bank_check --oracles` until it finds no problem.
 3. Someone other than the writer reads both tasks of every pair under `closest` in its output, and has a task replaced if it is an old exercise in new words; then step 2 again. No program checks that this was done. The check does miss such tasks: when a reviewer disguised 108 earlier tasks with a new prompt and new names and numbers, it missed 12, and 33 when returns and assertions were rewritten too.
 4. `qualify_v2 --spend`; change flagged tasks and go back to step 2.
@@ -43,9 +43,11 @@ Order of work:
 
 After any change to a sealed file, commit it, rebuild the manifest, and have it reviewed again. To change a figure of the design, edit `design.py`, replace the table in the preregistration, and run the simulation again. The total cap cannot change once the ledger exists.
 
-## Decisions of the project owner (2026-12-23)
+## Decisions of the project owner
 
-All three are implemented.
+2026-12-24, on the run: the contrast is `A2` against `D2*` instead of `R_comp` against `D2*`, with only these two arms, 252 new tasks, two repetitions, the same model, margins, level and analysis, and a hard total cap of 10.56 USD. It was chosen after the result of the earlier run was known, which the preregistration states.
+
+2026-12-23, on the repairs; all three are implemented:
 
 - Unknown cost: the adverse-case rule above stays.
 - `task_prompt` may not be the only locator for a factor about test results or code changes; elsewhere it still counts. The decision does not name the factors. The five chosen here are read from their definitions in `method/work_ontology.md`; `F1` (acceptance met) is the least clear one.
@@ -53,6 +55,9 @@ All three are implemented.
 
 ## Known limits
 
+- The run has no arm that is known to be worse, so a verdict of `SUPPORTED` cannot tell whether the full procedure adds nothing or whether these tasks cannot show what it adds. The sealed `assay_sensitivity_warning` is always raised with that verdict and says nothing more.
+- A reply of the CLI names every model that took part in a call, with its tokens (`modelUsage`), and does not say which one answered. In the check of the tasks, a helper model beside the requested one is recorded and accepted if the requested model wrote more output than all others together; otherwise, or if a count that is needed is missing, the stage halts and keeps no verdict of that batch. In the trial run and the run any other model halts, helper or not, because there the model is what the arms have in common. No archived receipt keeps the names. In the `OCMA-1` confirmatory run, the costs of the 270 trials with a single model fit one list of token prices for each model within 0.03%, so a helper with other prices took no noticeable part in them; for the model that checks the tasks no token counts are recorded.
+- If the runner dies while it writes a receipt, the truncated last line is moved to `receipts_truncated.txt` when the stage is resumed, and that trial is charged its ceiling and run again. Any other unreadable line stops the runner and the analyzer.
 - The adverse case concerns cost only. A timeout also takes the rest of the trial budget, so that arm's pass rate can fall.
 - `SUPPORTED` is checked at the two extremes of the comparator's unknown cost only. Costs in between, different in each cluster, could widen the interval; this was not searched for.
 - In the superseded `R_adapt` path, one comparator cluster with no observed cost turns every `SUPPORTED` contrast into `DEPENDS_ON_UNKNOWN_COST`, also those whose own comparator has no unknown cost.

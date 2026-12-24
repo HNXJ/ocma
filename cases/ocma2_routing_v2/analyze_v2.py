@@ -98,7 +98,6 @@ def _arm_summary(rows: list[dict]) -> dict:
         "trials_with_unknown_cost": sum(1 for r in rows if r["cost_ledger"].get("cost_unknown_usd")),
         "trials_that_raised": sum(1 for r in rows if r.get("error")),
         "w8_status": dict(Counter(r["w8_validation"]["status"] for r in rows if r.get("w8_validation"))),
-        "branches": dict(Counter(r["route_info"]["selected_branch"] for r in rows if r.get("route_info"))),
     }
 
 

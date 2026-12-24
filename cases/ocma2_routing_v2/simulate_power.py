@@ -1,15 +1,19 @@
 """Power of the primary contrast and effect of the cap rule, by simulation from archived receipts. No model calls.
 
 Each simulated run draws ``k_tasks`` tasks with replacement from the 108 archived ones, with the archived trials of the
-three arms, so costs and defects keep their observed shape. Blocks then start in order until the cap rule of the runner
-(``design.next_block_fits``) stops, and the analysis sees the blocks that ran.
+arms of the design, so costs and defects keep their observed shape and both repetitions of a task stay together. Blocks
+then start in order until the cap rule of the runner (``design.next_block_fits``) stops, and the analysis sees the
+blocks that ran.
 
-- ``b6_rates``: the arms as observed. ``no_quality_difference``: in a random half of the drawn tasks the two arms of
-  the contrast swap passes and defects and keep their own costs, which makes their quality equal.
-- ``cost_factor``: every cost multiplied by it, which leaves the cost ratio alone and stops the run earlier.
+- ``b6_rates``: the arms as observed, where the single pass had the better rates by a little.
+  ``no_quality_difference``: in a random half of the drawn tasks the two arms of the contrast swap passes and defects
+  and keep their own costs, which makes their quality equal. ``b6_rates_reversed``: they swap them in every task, so
+  the single pass is worse by the amount by which it looked better.
+- ``cost_factor``: every cost multiplied by it, which leaves the cost ratio alone and can stop the run earlier.
 
-``cap_rule`` compares the estimates of stopped runs with those of the same draws run to the end. The archived runs had
-a much larger ceiling for a trial than this design; no archived trial of these arms cost as much as the new one.
+``cap_rule`` compares the estimates of stopped runs with those of the same draws run to the end. ``trial_run`` asks how
+often the cap of the trial stage pays for one and for two trial runs. The archived runs had a much larger ceiling for a
+trial than this design; no archived trial of these arms cost as much as the new one.
 """
 from __future__ import annotations
 
@@ -27,11 +31,14 @@ from cases.ocma2_routing.calibrate_c2 import clopper_pearson_ci
 from cases.ocma2_routing_v2.analyze_v2 import cluster_rows
 from cases.ocma2_routing_v2.build_v2_seal import B6_RECEIPTS_REL, REPO_ROOT, sha256
 from cases.ocma2_routing_v2.design import DESIGN, next_block_fits, primary_arms
+from cases.ocma2_routing_v2.run_v2 import TRIAL_TASK_IDS
 from cases.ocma2_routing_v2.stats_audit import analyze_option1_cluster_contrasts
 
 OUT_REL = "cases/ocma2_routing_v2/power_simulation.json"
 QUALITY = ("l1_l2_pass", "escaped_defect_ids", "escaped_by_sev", "total_by_sev")
-SCENARIOS = tuple((truth, factor) for truth in ("no_quality_difference", "b6_rates") for factor in (1.0, 1.25))
+# Share of the drawn tasks in which the two arms swap their quality.
+SWAPPED = {"b6_rates": 0.0, "no_quality_difference": 0.5, "b6_rates_reversed": 1.0}
+SCENARIOS = tuple((truth, factor) for truth in SWAPPED for factor in (1.0, 1.25))
 ESTIMATES = ("log_e_ratio", "pass_diff", "s1_diff")
 N_BOOT = 2000
 N_PERM = 2000
@@ -60,7 +67,7 @@ def draw(cells: dict, scenario: tuple[str, float], rng: random.Random) -> list[l
     a, b = primary_arms()
     blocks = []
     for i, task in enumerate(rng.choices(list(cells), k=DESIGN["k_tasks"])):
-        swap = {a: b, b: a} if truth == "no_quality_difference" and rng.random() < 0.5 else {}
+        swap = {a: b, b: a} if rng.random() < SWAPPED[truth] else {}
         blocks.append([
             {**own, **{k: cells[task][swap.get(arm, arm)][s][k] for k in QUALITY}, "cost_usd": own["cost_usd"] * factor,
              "task_id": f"{i:03d}", "arm": arm, "seed": s}
@@ -149,6 +156,38 @@ def cap_rule(scenario: tuple[str, float], n_sim: int) -> dict:
     }
 
 
+def trial_run(factor: float, n_sim: int) -> dict:
+    """How often every trial of a first trial run starts, and of a second one paid from what the first left."""
+    cells, rng = _cells(), random.Random(f"trial/{DESIGN['analysis_seed']}/{factor}")
+    cap, ceiling = DESIGN["stage_caps_usd"]["trial"], DESIGN["trial_ceiling_usd"]
+    complete, first_cost = [0, 0], []
+    for _ in range(n_sim):
+        spent, fits = 0.0, True
+        for n in range(2):
+            for task in rng.choices(list(cells), k=len(TRIAL_TASK_IDS)):
+                for arm in DESIGN["arms"]:
+                    fits = fits and ceiling <= cap - spent + 1e-9
+                    spent += rng.choice(cells[task][arm])["cost_usd"] * factor if fits else 0.0
+            complete[n] += fits
+            if n == 0:
+                first_cost.append(spent)
+    return {"cost_factor": factor, "n_sim": n_sim, "cost_of_first_mean": round(statistics.mean(first_cost), 4),
+            "share_first_complete": round(complete[0] / n_sim, 4), "share_second_complete": round(complete[1] / n_sim, 4)}
+
+
+def repeat_correlation(cells: dict) -> dict:
+    """Intraclass correlation (one-way) of the difference between the arms in the two repetitions of a task."""
+    a, b = primary_arms()
+    out = {"tasks": len(cells)}
+    for name, value in (("s1_diff", lambda r: r["escaped_by_sev"]["S1_critical"]), ("pass_diff", lambda r: r["l1_l2_pass"])):
+        pairs = [[value(x) - value(y) for x, y in zip(c[a], c[b], strict=True)] for c in cells.values()]
+        grand = statistics.mean(d for p in pairs for d in p)
+        between = 2 * sum((statistics.mean(p) - grand) ** 2 for p in pairs) / (len(pairs) - 1)
+        within = sum((p[0] - p[1]) ** 2 / 2 for p in pairs) / len(pairs)
+        out[name] = {"icc": round((between - within) / (between + within), 4), "tasks_with_a_difference": sum(map(any, pairs))}
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-sim", type=int, default=1000, help="analyses for each truth, at archived costs")
@@ -169,6 +208,8 @@ def main(argv: list[str] | None = None) -> int:
         "design": {k: DESIGN[k] for k in ("k_tasks", "arms", "stage_caps_usd", "trial_ceiling_usd", "min_blocks",
                                           "delta_p", "delta_s1", "min_e_ratio")},
         "n_boot": N_BOOT, "n_perm": N_PERM, "seed": DESIGN["analysis_seed"],
+        "repeat_correlation": repeat_correlation(_cells()),
+        "trial_run": [trial_run(factor, 20 * args.n_sim_cap) for factor in (1.0, 1.25, 1.5)],
         "cap_rule": caps,
         "power": power,
     }
