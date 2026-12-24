@@ -13,7 +13,10 @@ Does routing each task by its predicted complexity (`R_comp`) give a pass for le
 | Quantity | Value |
 |---|---|
 | Label (`label`) | OCMA-2 v2: confirmatory run on new tasks |
-| New tasks (`k_tasks`) | 216 |
+| New tasks, equally many for each stratum and regime (`k_tasks`) | 216 |
+| Strata (`strata`) | bugfix_redfirst, drift_repair, invariant_check |
+| Regimes, by the files of the task (`regimes`) | simple: one source module and no document; coupled: two source modules, or one and a document; deep: three source modules |
+| Planted defects of each task, one of each severity (`planted_defects`) | S1_critical, S2_major, S3_minor |
 | Arms (`arms`) | A2, D2*, R_comp |
 | Repetitions of each task and arm (`seeds`) | 0, 1 |
 | Model of every arm and audit (`model`) | claude-haiku-5-5 |
@@ -28,7 +31,7 @@ Does routing each task by its predicted complexity (`R_comp`) give a pass for le
 | Seed of the task order (`order_seed`) | 20261224 |
 | Fewest complete task blocks for a verdict (`min_blocks`) | 108 |
 | Cap on all spending, USD (`total_cap_usd`) | 11.5 |
-| Caps by stage, USD (`stage_caps_usd`) | run 9.40, qualification 1.90, trial 0.20 |
+| Caps by stage, USD (`stage_caps_usd`) | run: 9.40; qualification: 1.90; trial: 0.20 |
 | Ceiling of one trial, USD (`trial_ceiling_usd`) | 0.12 |
 | Ceiling of one qualification batch, USD (`batch_ceiling_usd`) | 0.16 |
 | Part of a ceiling withheld from the CLI budget, USD (`overshoot_allowance_usd`) | 0.02 |
@@ -39,7 +42,8 @@ Does routing each task by its predicted complexity (`R_comp`) give a pass for le
 | Qualification batches at once (`qualification_workers`) | 3 |
 | Blinded audit of trials (`blinded_trial_audit`) | False |
 
-- **Tasks:** written for this run, in equal numbers for each stratum and regime, each with a baseline that fails, a reference solution that passes, and at least one critical defect that the visible tests miss. They are frozen before any arm sees them. `bank_check.py` refuses a task that shares an id or prompt with, or nearly repeats, any task of an earlier bank or of this one. An independent model checks every task (`qualify_v2.py`); a flagged task is changed and checked again before sealing, and no task is changed or dropped after sealing.
+- **Mix of the tasks:** 24 for each of the nine pairs of stratum and regime, each with one planted defect of every severity. This is the grid of the earlier run with twice the tasks in each cell. The regime is read off the files of a task, as the table says, so it is not a free label; all 108 earlier tasks fit these definitions. It decides much of what `R_comp` saves, but the router makes its own prediction, which agreed with the regime for 82 of those 108 tasks. The tasks are therefore written without running the router on them, and the branches it takes are reported for each regime. `bank_check.py` refuses any other mix.
+- **Tasks:** written for this run, each with a baseline that fails, a reference solution that passes, and a critical defect that the visible tests miss. They are frozen before any arm sees them. `bank_check.py` refuses a task that shares an id or prompt with, or nearly repeats, any task of an earlier bank or of this one. An old idea in new words and new code can pass, so before sealing a reader other than the writer goes through the closest pairs that it lists and has any repeated exercise replaced. An independent model checks every task (`qualify_v2.py`); a flagged task is changed and checked again before sealing, and no task is changed or dropped after sealing.
 - **Unit of analysis:** the task. The repetitions of a task and arm are averaged first; the arms are paired by task.
 
 ## Estimands
@@ -69,7 +73,7 @@ All three conditions must hold for `SUPPORTED`, so it needs no correction for mu
 
 ## Exclusions
 
-None by outcome. A trial in which a call times out or returns nothing usable is judged by the frozen tests on what it left behind. A trial in which the harness itself raises an error counts as not passed, with every planted defect escaped. A trial whose cost is wholly or partly unknown is charged its ceiling, and the unknown part is reported. A trial interrupted by the death of the runner left no result; it is charged its ceiling in the ledger and run again. If another model than the requested one answered any call, or a paid answer names no model, the run halts, and receipts with such a call are refused by the analyzer.
+None by outcome. A trial in which a call times out or returns nothing usable is judged by the frozen tests on what it left behind. A trial in which the harness itself raises an error counts as not passed, with every planted defect escaped. A trial whose cost is wholly or partly unknown is charged its ceiling, and the unknown part is reported. A trial interrupted by the death of the runner left no result; it is charged its ceiling in the ledger and run again. If another model than the requested one answered any call, or a paid answer names no model, the run is over (rule 5 below).
 
 ## Order, stopping and incomplete runs
 
@@ -78,8 +82,9 @@ The expected cost of the whole grid is close to the cap (below), so an incomplet
 1. **Blocks.** A block is one task with all its arms and repetitions. The order of the blocks is one uniform random permutation, drawn from the order seed and the hash of the frozen bank.
 2. **Cap rule.** Blocks start in that order. The next block starts only if all its trials fit under the cap at their ceiling, beside everything in progress; otherwise the runner waits for the blocks in progress. When none is in progress and the next block does not fit, the run ends. A block that has started is finished.
 3. **Analysis set.** All blocks up to the first incomplete one. After a complete grid or a stop by the cap rule that is every trial paid for in the run. The verdict is then given on the blocks that ran, if there are at least 108. That is the number of tasks for which the error rate of the defect test was checked for the earlier run.
-4. **Any other ending gives no verdict.** The runner halts if a call costs more than its ceiling, three costs in a row are unknown, the wrong model answers, or the environment changes. A halt can leave blocks unfinished because of what happened in them. The run may be resumed under the same seal once the cause is removed, and then ends by rule 2. If it is not resumed, the estimates are descriptive.
-5. **No looking.** The runner prints counts and money only, never outcomes. Once a run has been analyzed, the runner does not extend it.
+4. **Any other ending gives no verdict.** The runner halts if a call costs more than its ceiling, three costs in a row are unknown, or the environment changes. A halt can leave blocks unfinished because of what happened in them. The run may be resumed under the same seal once the cause is removed, and then ends by rule 2. If it is not resumed, the estimates are descriptive.
+5. **A wrong or unnamed model ends the run for good.** The runner halts, and it refuses to resume, because what such a trial measured is unknown, and dropping or repeating it would be a selection. The analyzer refuses the receipts: there is no verdict and no estimate.
+6. **No looking.** The runner prints counts and money only, never outcomes. Once a run has been analyzed, the runner does not extend it.
 
 **Why this does not bias the result.**
 
@@ -91,13 +96,17 @@ The expected cost of the whole grid is close to the cap (below), so an incomplet
 
 - One ledger at a fixed place in the account's home folder serves all three stages, whatever the output folder. A second process is refused, and a deleted ledger is refused, not restarted.
 - Before each call its ceiling is reserved. A cost that is missing, zero, negative or not finite is charged at the ceiling, also when tokens were reported. The CLI gets the ceiling less an allowance, because it can pass its own limit by part of a turn. A call above its ceiling is charged in full and halts the stage.
-- The caps are hard up to such an overshoot: if several calls in flight each pass their ceiling by more than the allowance, the last cents can lie above the cap. The size of a real overshoot has not been measured.
+- The caps are hard up to such an overshoot: the spending can pass the cap by the sum of what the calls in flight cost above their ceilings, less what is still free. Up to ten trials can be in flight, and no bound on an overshoot is known, because the size of a real one has not been measured. The first call above its ceiling stops every new call.
 - **Expected cost of the whole run:** 9.42 USD, from the mean archived cost of a block (0.0436 USD) and 216 blocks. This lies above the run cap of 9.40 USD, so the run will most likely stop before the last task: after about 200 blocks (5th to 95th percentile 188 to 211) at archived costs, after about 160 (150 to 169) if every cost is 25% higher. About 1% of the simulated runs finish the grid. At most the money set aside for one block, 0.72 USD, stays unspent.
 - **Expected cost of the check of the tasks:** about 1.6 USD for one pass over all tasks (0.087 USD for a batch of 12 in the earlier check), which leaves about 0.3 USD for repeats.
 
 ## Trial run
 
-Before the run, three calibration tasks go through every arm once. They are not in the bank and enter no analysis. The run may start if no call passed its ceiling, no cost was unknown, the right model answered, and every trial wrote a receipt. The trial run cannot change the design. If it shows that a change is needed, the package is changed, reviewed and sealed again.
+Before the run, three calibration tasks go through every arm once. They are not in the bank and enter no analysis. The run may start if no trial passed its ceiling, no cost was unknown, the right model answered, and every trial wrote a receipt. The runner checks this on the receipts and refuses the run otherwise. The trial run cannot change the design.
+
+- **If a change is needed,** the package is changed, reviewed and sealed again, and the trial run is repeated under the new seal, in a new folder. Every trial run made is reported.
+- **If its cap stops it** before the ninth trial, the condition is not met and the run does not start. At archived costs all nine start with a probability above 99%, at costs 25% higher with 94%, at costs 50% higher with 72%. In that case costs are far above those expected here, and the owner decides whether to go on.
+- **Money for a repeat:** one trial run costs about 0.06 USD. What it leaves of the cap does not cover a second one, because each trial needs its whole ceiling free. A repeat therefore needs a larger cap for this stage, taken from another stage in the new seal. The total cap and the money already charged stay.
 
 ## Power
 

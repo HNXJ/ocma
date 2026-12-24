@@ -55,6 +55,9 @@ def test_the_approved_design():
     assert (DESIGN["k_tasks"], ARMS, len(DESIGN["seeds"])) == (216, ["A2", "D2*", "R_comp"], 2)
     assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (11.5, {"run": 9.4, "qualification": 1.9, "trial": 0.2})
     assert DESIGN["blinded_trial_audit"] is False
+    assert DESIGN["strata"] == ["bugfix_redfirst", "drift_repair", "invariant_check"]
+    assert list(DESIGN["regimes"]) == ["simple", "coupled", "deep"] and design.tasks_per_cell() == 24
+    assert DESIGN["planted_defects"] == ["S1_critical", "S2_major", "S3_minor"]
 
 
 def test_the_preregistration_is_a_marked_draft_with_the_table_of_the_design():
@@ -66,7 +69,8 @@ def test_the_preregistration_is_a_marked_draft_with_the_table_of_the_design():
 
 @pytest.mark.parametrize("change", [
     {"total_cap_usd": 11.4}, {"primary_contrast": "R_comp vs D0"}, {"min_blocks": 217}, {"trial_ceiling_usd": 0.02},
-    {"trial_ceiling_usd": 0.3}, {"seeds": [0, 0]},
+    {"trial_ceiling_usd": 0.3}, {"seeds": [0, 0]}, {"k_tasks": 217}, {"strata": ["a", "a", "b"]}, {"strata": []},
+    {"planted_defects": ["S2_major"]},
 ])
 def test_a_design_that_contradicts_itself_is_refused(monkeypatch, change):
     design.check_design()
@@ -145,6 +149,22 @@ def test_a_new_output_folder_does_not_reset_the_spending(tmp_path):
         Stage("run", tmp_path / "b")
     with Stage("run", tmp_path / "a") as stage:
         assert stage.charged() == pytest.approx(1.0)
+
+
+def test_a_trial_run_may_be_repeated_in_a_new_folder_but_not_with_new_money(tmp_path):
+    with Stage("trial", tmp_path / "a", create=True) as stage:
+        _spend(stage, [0.1])
+    with Stage("trial", tmp_path / "b") as stage:
+        assert _spend(stage, [0.1] * 5) == (CAP_STOP, 1) and stage.charged() == pytest.approx(0.2)
+
+
+def test_the_trial_cap_pays_for_one_trial_run_only(tmp_path):
+    """At about the archived cost of 0.007 USD for a trial, as the preregistration says."""
+    trials = [0.007] * len(run_v2.trial_blocks())
+    with Stage("trial", tmp_path / "a", create=True) as stage:
+        assert _spend(stage, trials, CEILING) == (None, 9)
+    with Stage("trial", tmp_path / "b") as stage:
+        assert _spend(stage, trials, CEILING) == (CAP_STOP, 3)
 
 
 def test_the_stages_share_one_ledger_with_their_own_caps(tmp_path, monkeypatch):
@@ -337,22 +357,70 @@ def test_the_old_bank_is_refused_as_the_new_one():
     assert "108 tasks, the design has 216" in problems and sum("repeats" in p for p in problems) >= 108
 
 
+def _shaped_task(i: int, stratum: str, regime: str) -> dict:
+    n = {"simple": 1, "coupled": 2, "deep": 3}[regime]
+    files = {f"src/m{j}.py": "def f(): ...\n" for j in range(n)}
+    return {**{f: "x" for f in bank_check.FIELDS}, "task_id": f"N{i}", "stratum": stratum, "regime": regime, "files": files,
+            "planted_defects": [{"id": s, "severity": s} for s in DESIGN["planted_defects"]]}
+
+
+def _shape(tasks: list[dict]) -> str:
+    return " | ".join(bank_check.shape_problems({"tasks": tasks, "tasks_sha256": design.canonical_sha256(tasks)}))
+
+
 def test_shape_problems_are_named(monkeypatch):
-    monkeypatch.setitem(DESIGN, "k_tasks", 4)
-    tasks = [
-        {**{f: "x" for f in bank_check.FIELDS}, "task_id": f"N{i}", "stratum": s, "regime": r,
-         "planted_defects": [{"id": "D1", "severity": "S1_critical"}]}
-        for i, (s, r) in enumerate([("a", "x"), ("a", "y"), ("b", "x"), ("b", "y")])
-    ]
+    monkeypatch.setitem(DESIGN, "k_tasks", 9)
+    tasks = [_shaped_task(i, s, r) for i, (s, r) in enumerate(
+        (s, r) for s in DESIGN["strata"] for r in DESIGN["regimes"])]
 
-    def problems(ts: list[dict]) -> str:
-        return " ".join(bank_check.shape_problems({"tasks": ts, "tasks_sha256": design.canonical_sha256(ts)}))
+    def changed(**change) -> str:
+        return _shape([*tasks[:8], {**tasks[8], **change}])
 
-    assert problems(tasks) == ""
-    assert "3 tasks" in problems(tasks[:3]) and "not spread evenly" in problems(tasks[:3])
-    assert "no critical defect" in problems([*tasks[:3], {**tasks[3], "planted_defects": [{"id": "D", "severity": "S3_minor"}]}])
-    assert "no ['frozen_tests']" in problems([*tasks[:3], {**tasks[3], "frozen_tests": {}}])
+    assert _shape(tasks) == ""
+    assert "8 tasks" in _shape(tasks[:8]) and "not 1 task in each cell" in _shape(tasks[:8])
+    for defects in ([], ["S3_minor"], ["S1_critical"] * 3, [*DESIGN["planted_defects"], "S3_minor"]):
+        assert "planted defects" in changed(planted_defects=[{"id": "D", "severity": s} for s in defects] or [{"severity": "x"}])
+    assert "no ['frozen_tests']" in changed(frozen_tests={})
     assert bank_check.shape_problems({"tasks": tasks, "tasks_sha256": "0"}) == ["tasks_sha256 does not match the tasks"]
+
+
+def test_the_mix_of_the_tasks_is_the_registered_one():
+    """Evenly spread over other names, or over fewer cells, is not enough."""
+    grid = [(s, r) for s in DESIGN["strata"] for r in DESIGN["regimes"]] * design.tasks_per_cell()
+    assert _shape([_shaped_task(i, s, r) for i, (s, r) in enumerate(grid)]) == ""
+    for change in (lambda s, r: ("whatever", "simple"), lambda s, r: (f"new_{s}", r), lambda s, r: (s, "deep")):
+        assert "in each cell" in _shape([_shaped_task(i, *change(s, r)) for i, (s, r) in enumerate(grid)])
+
+
+def test_a_regime_is_a_property_of_the_task_not_a_free_label():
+    assert set(bank_check.REGIME_SHAPES) == set(DESIGN["regimes"])
+    for regime in DESIGN["regimes"]:
+        task = _shaped_task(0, "drift_repair", regime)
+        assert bank_check.regime_fits(task)
+        assert not any(bank_check.regime_fits({**task, "regime": r}) for r in [*DESIGN["regimes"], "other"] if r != regime)
+    simple = _shaped_task(0, "drift_repair", "simple")
+    documented = {**simple, "files": {**simple["files"], "docs/api.md": "f"}}
+    assert bank_check.regime_fits({**documented, "regime": "coupled"}) and not bank_check.regime_fits(documented)
+    tested = {**simple, "files": {**simple["files"], "tests/test_m.py": "", "src/__init__.py": ""}}
+    assert bank_check.regime_fits(tested)
+    assert "not of regime" in _shape([{**simple, "regime": "deep"}])
+
+
+def test_the_earlier_bank_has_the_registered_shape(monkeypatch):
+    """The regimes and defects registered here describe all 108 tasks of the earlier confirmatory bank."""
+    monkeypatch.setitem(DESIGN, "k_tasks", 108)
+    bank = json.loads((REPO_ROOT / "cases/ocma2_routing/tasks_c5_confirmatory.json").read_text(encoding="utf-8"))
+    assert bank_check.shape_problems(bank) == []
+
+
+def test_the_router_makes_its_own_prediction_of_the_regime(tmp_path):
+    """The figure in the preregistration: router and registered regime agree for 82 of the 108 earlier tasks."""
+    bank = json.loads((REPO_ROOT / "cases/ocma2_routing/tasks_c5_confirmatory.json").read_text(encoding="utf-8"))
+    agreed = 0
+    for t in bank["tasks"]:
+        run_v2._base.materialize_task_repo(t, tmp_path / t["task_id"])
+        agreed += router.select_initial_branch(t["prompt"], tmp_path / t["task_id"])["predicted_regime"] == t["regime"]
+    assert agreed == 82
 
 
 def test_a_task_whose_tests_do_no_work_is_found(earlier):
@@ -438,6 +506,14 @@ def test_verdicts_that_are_malformed_foreign_or_double_are_not_taken(tmp_path, m
 def test_qualification_halts_on_another_model(tmp_path, monkeypatch):
     asked = _answer_batches(monkeypatch, lambda ids: {**_verdicts(ids), "modelUsage": {"claude-other": {}}})
     assert "model served" in qualify_v2.qualify(_tasks(36), tmp_path / "q.json")["halted"] and len(asked) == 1
+
+
+def test_verdicts_of_another_model_are_not_kept(tmp_path, monkeypatch):
+    out = tmp_path / "q.json"
+    _answer_batches(monkeypatch, lambda ids: {**_verdicts(ids), "modelUsage": {"claude-other": {}}})
+    assert len(qualify_v2.qualify(_tasks(12), out)["missing"]) == 12
+    asked = _answer_batches(monkeypatch, _verdicts)
+    assert qualify_v2.qualify(_tasks(12), out)["missing"] == [] and len(asked) == 1
 
 
 def test_qualification_pays_nothing_before_the_free_checks_pass(monkeypatch, capsys):
@@ -777,6 +853,53 @@ def test_runner_stops_when_the_environment_changes(tmp_path, fake_trials, stamp,
     assert (res["completed_count"], res["halted"]) == (1, "environment changed")
 
 
+@pytest.mark.parametrize("model", ["claude-other-1", None])
+def test_a_run_answered_by_another_or_an_unnamed_model_is_not_resumed(tmp_path, fake_trials, stamp, monkeypatch, model):
+    """The analyzer refuses such receipts, so every further trial would be paid for nothing."""
+    fake_trials(lambda t, a, s: _receipt(t, a, s), model=model)
+    assert "model served" in _run(tmp_path / "r", 4, stamp, monkeypatch)["halted"]
+    fake_trials(lambda t, a, s: pytest.fail("paid"))
+    for dry_run in (True, False):
+        with pytest.raises(RuntimeError, match="this run is over: model served"):
+            _run(tmp_path / "r", 4, stamp, monkeypatch, dry_run=dry_run)
+
+
+def _trial_receipts(stamp: dict) -> list[dict]:
+    return [{**_receipt(*block[0]), **stamp, "stage": "trial", "models_served": [DESIGN["model"]]}
+            for block in run_v2.trial_blocks()]
+
+
+@pytest.mark.parametrize("fault, message", [
+    (lambda rs: rs.clear(), "9 of 9 trials"),
+    (lambda rs: rs.pop(), "1 of 9 trials"),
+    (lambda rs: rs[2].update(manifest_sha256="other"), "another seal"),
+    (lambda rs: rs[2].update(stage="run"), "another seal"),
+    (lambda rs: rs[2].update(models_served=["claude-other-1"]), "model served"),
+    (lambda rs: rs[2]["cost_ledger"].update(cost_unknown_usd=0.01), "unknown cost"),
+    (lambda rs: rs[2].update(cost_usd=CEILING + 0.01), "above its ceiling"),
+])
+def test_the_run_needs_a_trial_run_that_went_well(stamp, fault, message):
+    receipts = _trial_receipts(stamp)
+    assert run_v2.trial_problems(receipts, stamp) == []
+    fault(receipts)
+    assert message in " ".join(run_v2.trial_problems(receipts, stamp))
+
+
+def test_the_runner_asks_for_the_trial_run_before_it_starts(tmp_path, monkeypatch, stamp, capsys):
+    monkeypatch.setattr(run_v2, "run_stamp", lambda commit, stage: {**stamp, "stage": stage})
+    monkeypatch.setattr(run_v2, "load_bank", lambda: {"tasks": _tasks(2), "tasks_sha256": "bank"})
+    monkeypatch.setattr(run_v2, "run_campaign", lambda *a, **k: {"completed_count": 1, "total_expected": 1})
+    args = ["--seal-commit", "abc", "--out-dir", str(tmp_path / "r"), "--stage"]
+    assert run_v2.main([*args, "trial"]) == 0
+    with pytest.raises(SystemExit):
+        run_v2.main([*args, "run"])
+    with pytest.raises(RuntimeError, match="the trial run does not allow the run"):
+        run_v2.main([*args, "run", "--trial-dir", str(tmp_path / "t")])
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "receipts.jsonl").write_text("\n".join(map(json.dumps, _trial_receipts(stamp))), encoding="utf-8")
+    assert run_v2.main([*args, "run", "--trial-dir", str(tmp_path / "t")]) == 0
+
+
 def test_runner_charges_an_interrupted_trial_and_runs_it_again(tmp_path, fake_trials, stamp, monkeypatch):
     with Stage("run", tmp_path / "r") as stage:
         stage.reserve("X000/A2/0", CEILING)
@@ -966,6 +1089,16 @@ def test_any_other_incomplete_run_gets_no_verdict(small_floor, n_blocks, halted,
     res = _analyze(receipts, summary=summary)
     assert any(reason in r for r in res["reasons_for_no_verdict"]) and res["blocks_analyzed"] == blocks
     assert res["verdict"] == res["primary"]["verdict"] == analyze_v2.NO_VERDICT
+
+
+@pytest.mark.parametrize("cost, hidden", [(0.03, "SUPPORTED"), (0.001, "FALSIFIED_EFFICIENCY")])
+def test_no_field_of_a_run_without_verdict_holds_one(small_floor, cost, hidden):
+    receipts = _first_blocks(110, 120, **{"D2*": {"cost": cost}})
+    assert _analyze(receipts, 120, _summary(receipts, CAP_STOP, free=0.1))["verdict"] == hidden
+    primary = _analyze(receipts, 120, _summary(receipts, "3 unknown costs in a row", 0.1))["primary"]
+    named = {k: v for k, v in primary.items() if k.startswith("verdict")}
+    assert len(named) == 3 and set(named.values()) == {analyze_v2.NO_VERDICT}
+    assert hidden not in json.dumps(primary) and primary["falsified_endpoints"] == []
 
 
 # Simulation.

@@ -134,7 +134,7 @@ def analyze(
             seed=DESIGN["analysis_seed"],
         )[0]
         if no_verdict:
-            primary.update(verdict=NO_VERDICT, verdict_adverse_cost=NO_VERDICT, falsified_endpoints=[])
+            primary.update({k: NO_VERDICT for k in primary if k.startswith("verdict")}, falsified_endpoints=[])
 
     def by(field: str) -> dict:
         return {

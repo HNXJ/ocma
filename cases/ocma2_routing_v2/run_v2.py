@@ -2,7 +2,7 @@
 
 It refuses to start unless the seal verifies, the manifest is the one in the seal commit, the environment is the
 sealed one, and the spending ledger is the one the tasks were checked with. ``--dry-run`` makes these checks and prints
-what is pending, without a model call.
+what is pending, without a model call. The run also needs the folder of a trial run under the same seal that went well.
 
 The run goes through the tasks in blocks: all arms and repetitions of one task. The order of the blocks is random and
 fixed by the seal. A block starts only if all its trials fit under the cap at their ceiling, and is then finished.
@@ -153,6 +153,25 @@ def trial_blocks() -> list[list[tuple[dict, str, int]]]:
     return [[(by_id[i], arm, DESIGN["seeds"][0])] for i in TRIAL_TASK_IDS for arm in DESIGN["arms"]]
 
 
+def trial_problems(receipts: list[dict], stamp: dict) -> list[str]:
+    """Why these receipts of a trial run do not allow the run that ``stamp`` describes."""
+    wanted = {(b[0][0]["task_id"], b[0][1], b[0][2]) for b in trial_blocks()}
+    out = []
+    if absent := wanted - {(r["task_id"], r["arm"], r["seed"]) for r in receipts}:
+        out.append(f"{len(absent)} of {len(wanted)} trials have no receipt")
+    for r in receipts:
+        name = f"{r['task_id']}/{r['arm']}"
+        if {k: r.get(k) for k in stamp} != {**stamp, "stage": "trial"}:
+            out.append(f"{name}: of another seal, environment, ledger or stage")
+        elif fault := model_fault(r):
+            out.append(f"{name}: {fault}")
+        if r["cost_ledger"].get("cost_unknown_usd", 0.0) > 0:
+            out.append(f"{name}: unknown cost")
+        if r["cost_usd"] > DESIGN["trial_ceiling_usd"]:
+            out.append(f"{name}: above its ceiling")
+    return out
+
+
 def run_campaign(
     out_dir: Path, blocks: list[list[tuple[dict, str, int]]], stamp: dict, dry_run: bool = False
 ) -> dict:
@@ -162,6 +181,8 @@ def run_campaign(
     receipts = read_receipts(out_dir)
     if any({k: r.get(k) for k in stamp} != stamp for r in receipts):
         raise RuntimeError("the folder holds receipts of another seal, environment or stage")
+    if faults := [f for r in receipts if (f := model_fault(r))]:
+        raise RuntimeError(f"this run is over: {faults[0]}. The analyzer refuses it, so more trials would be paid for nothing")
     done = {(r["task_id"], r["arm"], int(r["seed"])) for r in receipts}
     pending = [[t for t in block if (t[0]["task_id"], t[1], t[2]) not in done] for block in blocks]
     total = sum(map(len, blocks))
@@ -197,13 +218,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seal-commit", required=True, help="full id of the commit that holds the reviewed manifest")
     ap.add_argument("--out-dir", required=True, type=Path)
     ap.add_argument("--stage", required=True, choices=("trial", "run"))
+    ap.add_argument("--trial-dir", type=Path, help="folder of the trial run under this seal; needed for the run")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
+    if args.stage == "run" and args.trial_dir is None:
+        ap.error("--stage run needs --trial-dir")
     os.environ["DISABLE_AUTOUPDATER"] = "1"  # the CLI version is part of the seal
     stamp = run_stamp(args.seal_commit, args.stage)
     if args.stage == "trial":
         blocks = trial_blocks()
     else:
+        if problems := trial_problems(read_receipts(args.trial_dir), stamp):
+            raise RuntimeError(f"the trial run does not allow the run: {problems}")
         bank = load_bank()
         blocks = run_blocks(bank["tasks"], bank["tasks_sha256"])
     res = run_campaign(args.out_dir, blocks, stamp, dry_run=args.dry_run)

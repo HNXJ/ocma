@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib
 import json
 import math
+import re
 import subprocess
 from pathlib import Path
 
@@ -434,6 +435,20 @@ def test_v2_comparator_timeouts_alone_do_not_support():
     assert row["cost_unknown_mean"] == [0.0, round(5 * 0.75 / 108, 6)]
 
 
+def test_v2_treatment_timeouts_alone_do_not_falsify():
+    """Routing is cheaper wherever its cost is known; only the ceilings charged to it make it look dearer."""
+    a = _with_unknown(_rows(108, 1.0, 0.020), 12, 0.75)
+    row = _one_contrast("v2", a, _rows(108, 1.0, 0.030))
+    assert row["e_ratio"] < 1 and row["verdict_adverse_treatment_cost"] == "SUPPORTED"
+    assert row["verdict"] == "DEPENDS_ON_UNKNOWN_COST"
+
+
+def test_v2_falsified_efficiency_stands_when_it_holds_at_observed_cost():
+    a = _with_unknown(_rows(108, 1.0, 0.060), 12, 0.75)
+    row = _one_contrast("v2", a, _rows(108, 1.0, 0.030))
+    assert row["verdict"] == row["verdict_adverse_treatment_cost"] == "FALSIFIED_EFFICIENCY"
+
+
 def test_v2_supported_stands_when_it_holds_at_observed_cost():
     a = _with_unknown(_rows(108, 1.0, 0.010), 2, 0.001)
     row = _one_contrast("v2", a, _with_unknown(_rows(108, 1.0, 0.030), 5, 0.75))
@@ -634,11 +649,55 @@ def test_v2_empty_command_output_not_recorded(tmp_path, monkeypatch):
     assert res["w8"]["status"] != "VALID"
 
 
-def test_v2_git_diff_sees_worker_committed_changes_with_base_commit(tmp_path):
-    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
-    base = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
-    (repo / "src" / "a.py").write_text("x = 2\n", encoding="utf-8")
-    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-am", "worker commit"], check=True)
+def test_v2_changes_an_agent_commits_reach_the_auditor_and_the_escalation_rule(tmp_path, monkeypatch):
     router = _mod("v2", "router")
-    assert "+x = 2" not in router._git_diff(repo)
-    assert "+x = 2" in router._git_diff(repo, base_commit=base)
+    repo = _repo(tmp_path, {f"src/{n}.py": "x = 1\n" for n in "abc"})
+    audits: list[str] = []
+
+    def handler(cmd, kwargs):
+        if "--json-schema" in cmd:
+            audits.append(cmd[2])
+            return _reply({"structured_output": _payload("cmd:git diff"), "total_cost_usd": 0.01})
+        for n in "abc":
+            (repo / "src" / f"{n}.py").write_text("x = 2\n", encoding="utf-8")
+        (repo / "src" / "made.py").write_text("y = 1\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(repo), "commit", "-q", "--allow-empty", "-m", "worker commit"], check=True)
+        return _reply({"result": "done", "total_cost_usd": 0.01})
+
+    _fake_claude(monkeypatch, handler)
+    res = router.execute_comparator("D2*", {"prompt": "Fix `src/a.py`"}, repo)
+    assert "+x = 2" in audits[0] and "NEW FILES (1): src/made.py" in audits[0]
+    assert res["w8_validation"]["status"] == "VALID"
+    assert "+x = 2" in router._git_diff(repo)  # the runner archives it after the comparator returned
+    assert set(router._git_changed_files(repo)) == {"src/a.py", "src/b.py", "src/c.py", "src/made.py"}
+    other = _repo(tmp_path / "next", {"src/a.py": "x = 1\n"})
+    assert router._git_diff(other) == "" and router._git_changed_files(other) == []
+
+
+@pytest.mark.parametrize("commits", [False, True])
+def test_v2_a_wide_change_escalates_whether_or_not_it_is_committed(tmp_path, monkeypatch, commits):
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n", "src/__init__.py": "", "tests/test_a.py": "def test_a(): ...\n"})
+
+    def handler(cmd, kwargs):
+        for n in "abc":
+            (repo / "src" / f"{n}.py").write_text("x = 2\n", encoding="utf-8")
+        if commits:
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-q", "--allow-empty", "-m", "worker commit"], check=True)
+        return _reply({"result": "done", "total_cost_usd": 0.01})
+
+    _fake_claude(monkeypatch, handler)
+    res = _mod("v2", "router").execute_comparator("R_comp", {"prompt": "Fix `src/a.py`"}, repo)
+    assert res["route_info"]["selected_branch"] == "A2_fast_with_escalation_guard" and res["escalations_used"] == 1
+
+
+@pytest.mark.parametrize("diff, summary, cited", [
+    ("d", "1 passed", ["cmd:pytest", "cmd:git diff"]), (" ", "1 passed", ["cmd:pytest"]), ("", "", []),
+])
+def test_v2_auditor_is_told_to_cite_only_what_it_was_given(tmp_path, monkeypatch, diff, summary, cited):
+    prompts: list[str] = []
+    _fake_claude(monkeypatch, lambda cmd, kw: prompts.append(cmd[2]) or _reply({"total_cost_usd": 0.01}))
+    _mod("v2", "w8_canonical").run_canonical_w8_audit(tmp_path, "p", ["src/*"], diff, summary)
+    rule = next(ln for ln in prompts[0].splitlines() if ln.startswith("LOCATOR RULE"))
+    assert re.findall(r"cmd:(?:pytest|git diff)", rule) == cited and "cite the code" in rule

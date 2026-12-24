@@ -13,7 +13,7 @@
 | A locator starting with `diff`, `git diff`, `git status`, or `cmd:` resolves unchecked. | A command counts only if recorded: `pytest` and `git diff` (or their full command lines), whose output the host attaches to the audit (the auditor is told). `git status`, `git diff --stat`, and other variants are unresolved. One trailing `(note)` is ignored and not checked. Anything else must resolve as a path, and with no repository no path does. The literal `task_prompt` still resolves unchecked, but it may not be the only locator of `F1`, `F2`, `F4`, `F6`, or `F7` with a non-zero score: that payload is `MISSING_LOCATOR` (the auditor is told). |
 | A zero-pass arm gets a cost ratio of 1. | If the point estimate or any resample has an arm with no pass or no cost, efficiency is `NOT_ESTIMABLE` (ratio `null`, `p = 1`) and supports no efficiency claim. The superseded `R_adapt` analysis raises if any cluster has none. |
 | Relative imports add no edge. | They do. Absolute `from package import module` is handled as before (no edge to the module). |
-| The auditor's `git diff` omits new files. | Diff against `HEAD` plus untracked files, new names first. Ignored files and changes an agent commits stay out. |
+| The auditor's `git diff` omits new files. | Diff against the commit the trial started from, plus untracked files, new names first, so changes an agent commits are shown; they also count for the escalation rule of the single-pass branch. Ignored files stay out. |
 | A timed-out call costs 0, and so does one whose output has no usable JSON or no cost. | A call that timed out, or whose cost is missing, zero, negative or not finite, is charged the ceiling reserved for it (`--max-budget-usd`) and summed in `cost_unknown_usd`, whether or not it reports tokens. Inside a comparator that ceiling is all that remains of the trial budget, so later steps do not run. |
 | (No sealed counterpart: the charge above can flatter the other arm.) | Each analysis row states `cost_unknown_mean`, the charged part of `cost_mean`; rows without it are refused. `SUPPORTED` must also hold with the comparator at its observed cost and the treatment arm at the ceiling, else the verdict is `DEPENDS_ON_UNKNOWN_COST`. `FALSIFIED_EFFICIENCY` must likewise hold with the treatment arm at its observed cost. |
 | A failed non-inferiority test is `FALSIFIED_QUALITY`. | `FALSIFIED_QUALITY` needs the pass-difference upper bound below `-delta_p`, or the excess-defect lower bound above `delta_S1`, with Holm's correction for these two endpoints: one bound must clear at half the level; only then is the other judged at the full level (`falsified_endpoints`). Otherwise an unmet margin is `INCONCLUSIVE` (or `FALSIFIED_EFFICIENCY` if the efficiency bound says so). |
@@ -25,14 +25,21 @@
 | `design.py` | The only place for task count, arms, repetitions, margins, caps, ceilings, order and stopping. |
 | `PREREGISTRATION.md` | Draft: question, estimands, tests, exclusions, stopping, incomplete runs, money, power. |
 | `spending.py` | One locked ledger for all stages at a fixed path (`tools/expenditure_guard.py`), the cap of each stage, and the loop that spends. |
-| `bank_check.py` | Free checks of the new tasks: size, shape, repeats of any earlier task; `--oracles` runs their tests. |
+| `bank_check.py` | Free checks of the new tasks: size, mix of strata, regimes and defects, repeats of any earlier task; `--oracles` runs their tests. |
 | `qualify_v2.py` | Independent model check of the tasks, paid from the same ledger. Without `--spend` only the free checks run. |
 | `build_v2_seal.py` | Writes and verifies `V2_SEAL_MANIFEST.json`. `--verify` fails on a changed, missing or extra file, and on anything importable beside the sealed code. It refuses to seal a draft or an unchecked bank. |
-| `run_v2.py` | Runner, `--stage trial` or `run`. `--dry-run` checks the seal and prints what is pending, without a model call. |
+| `run_v2.py` | Runner, `--stage trial` or `run`. The run needs `--trial-dir`, a trial run under the same seal that went well. `--dry-run` checks the seal and prints what is pending, without a model call. |
 | `analyze_v2.py` | Analyzer. Gives a verdict only for a complete run or one that its cap rule stopped. |
 | `simulate_power.py`, `power_simulation.json` | Power, and the effect of the cap rule, simulated through the v2 analysis. |
 
-Order of work: write the tasks to `tasks_v2_confirmatory.json`; `qualify_v2`; make the preregistration final; `build_v2_seal`; independent review; `run_v2 --stage trial`; `run_v2 --stage run`; `analyze_v2`.
+Order of work:
+
+1. Write the tasks to `tasks_v2_confirmatory.json`, without running the router on them.
+2. `bank_check --oracles` until it finds no problem.
+3. Someone other than the writer reads both tasks of every pair under `closest` in its output, and has a task replaced if it is an old exercise in new words; then step 2 again. No program checks that this was done. The check does miss such tasks: when a reviewer disguised 108 earlier tasks with a new prompt and new names and numbers, it missed 12, and 33 when returns and assertions were rewritten too.
+4. `qualify_v2 --spend`; change flagged tasks and go back to step 2.
+5. Make the preregistration final; commit; `build_v2_seal`; commit; independent review.
+6. `run_v2 --stage trial`, then `run_v2 --stage run --trial-dir ...`, then `analyze_v2`.
 
 After any change to a sealed file, commit it, rebuild the manifest, and have it reviewed again. To change a figure of the design, edit `design.py`, replace the table in the preregistration, and run the simulation again. The total cap cannot change once the ledger exists.
 
@@ -53,7 +60,7 @@ All three are implemented.
 - Agents can run shell commands on the machine that holds this repository, so they could in principle read the tasks' frozen tests, the receipts or the ledger. Nothing here prevents or detects that. The names of their working folders say nothing about task, arm or repetition, and two trials of one task never run at the same time.
 - The ledger guards against accidents, not against someone who deletes both it and its lock file. After the tasks are checked, the seal records which ledger was used, and a new one is refused.
 - The seal does not check Python's `__pycache__` folders or the installed packages; the versions of Python, pytest and the CLI are compared.
-- The bank check finds copied, renamed and lightly reworded tasks. A task with an old idea in new words and new code passes; the report lists the closest pairs for a reader.
+- The bank check finds copied, renamed and lightly reworded tasks. A task with an old idea in new words and new code passes, hence step 3 of the order of work.
 - The harness runs the tests that an agent leaves behind without a time limit, as the sealed version does. A test that never ends would hold one worker.
 - `cmd:pytest (never ran)` resolves (the note is not checked), but a host command whose attached output is empty does not count.
 - Some `cmd:` locators in the archived `B6` receipts, mostly `git status` and `git diff --stat`, would not resolve under v2. The sealed auditor was not told the v2 list, so this does not predict a v2 run, where an unresolved locator invalidates the payload and triggers a paid repair. No verdict was recomputed.

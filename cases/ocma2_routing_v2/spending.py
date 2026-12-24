@@ -22,6 +22,7 @@ from tools.expenditure_guard import ExpenditureGuard
 
 LEDGER_PATH = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".local/state/ocma2_routing_v2/spending.jsonl"
 EPS = 1e-9
+REPEATABLE = ("trial",)  # stages that may write to another folder later, with what is left of their cap
 CAP_STOP = "cap: the next block does not fit"
 
 
@@ -66,7 +67,7 @@ class Stage:
         for e in events:
             if e["type"] == "reserve":
                 stage, rid = e["metadata"]["stage"], e["reservation_id"]
-                if stage == self.name and e["metadata"]["output"] != self.output:
+                if stage == self.name and stage not in REPEATABLE and e["metadata"]["output"] != self.output:
                     raise SpendingError(f"stage {stage} already spends into {e['metadata']['output']}")
                 stage_of[rid], reserved[rid] = stage, e["reserved_units"]
                 self._charged[stage] += e["reserved_units"]

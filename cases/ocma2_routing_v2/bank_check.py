@@ -24,7 +24,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from cases.ocma2_routing_v2.design import DESIGN, canonical_sha256
+from cases.ocma2_routing_v2.design import DESIGN, canonical_sha256, tasks_per_cell
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BANK_REL = "cases/ocma2_routing_v2/tasks_v2_confirmatory.json"
@@ -131,6 +131,22 @@ def overlaps(tasks: list[dict], earlier: list[tuple[str, dict]]) -> dict:
     return {"earlier_tasks": len(others), "repeats": repeats, "closest": near[:20]}
 
 
+# The regimes of the design in terms of (source modules, documents).
+REGIME_SHAPES = {
+    "simple": lambda modules, documents: modules == 1 and not documents,
+    "coupled": lambda modules, documents: modules == 2 or (modules == 1 and documents > 0),
+    "deep": lambda modules, documents: modules == 3,
+}
+
+
+def regime_fits(task: dict) -> bool:
+    """Whether the files of the task are those of the regime it names. The router is not consulted."""
+    files = [rel for rel in task["files"] if not rel.startswith("tests/") and Path(rel).name != "__init__.py"]
+    modules = sum(rel.endswith(".py") for rel in files)
+    shape = REGIME_SHAPES.get(task["regime"])
+    return bool(shape and shape(modules, len(files) - modules))
+
+
 def shape_problems(bank: dict) -> list[str]:
     """What makes the bank unfit for the design, apart from overlaps."""
     tasks = bank.get("tasks") or []
@@ -142,13 +158,14 @@ def shape_problems(bank: dict) -> list[str]:
     for t in tasks:
         if missing := [f for f in FIELDS if not t.get(f)]:
             out.append(f"{t.get('task_id')}: no {missing}")
-        elif not any(d["severity"] == "S1_critical" for d in t["planted_defects"]):
-            out.append(f"{t['task_id']}: no critical defect")
+            continue
+        if sorted(d["severity"] for d in t["planted_defects"]) != sorted(DESIGN["planted_defects"]):
+            out.append(f"{t['task_id']}: planted defects are not one of each of {DESIGN['planted_defects']}")
+        if not regime_fits(t):
+            out.append(f"{t['task_id']}: its files are not of regime {t['regime']}")
     cells = Counter((t.get("stratum"), t.get("regime")) for t in tasks)
-    if len({s for s, _ in cells}) * len({r for _, r in cells}) != len(cells) or (
-        cells and max(cells.values()) - min(cells.values()) > 1
-    ):
-        out.append(f"tasks are not spread evenly over stratum and regime: {dict(cells)}")
+    if cells != {(s, r): tasks_per_cell() for s in DESIGN["strata"] for r in DESIGN["regimes"]}:
+        out.append(f"not {tasks_per_cell()} task in each cell of the registered strata and regimes: {dict(cells)}")
     return out
 
 

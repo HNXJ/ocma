@@ -82,7 +82,7 @@ def qualify(tasks: list[dict], out: Path) -> dict:
     size = DESIGN["qualification_batch"]
 
     def record(batch: dict) -> None:
-        for v in batch["verdicts"]:
+        for v in [] if _fault(batch) else batch["verdicts"]:  # another model's verdicts are not kept
             report["per_task"][v["task_id"]] = {
                 "task_sha256": canonical_sha256(by_id[v["task_id"]]),
                 **{k: v[k] for k in ("oracle_satisfies_spec", "severity", "defects")},

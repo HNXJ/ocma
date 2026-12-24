@@ -12,6 +12,13 @@ import random
 DESIGN = {
     "label": "OCMA-2 v2: confirmatory run on new tasks",
     "k_tasks": 216,
+    "strata": ["bugfix_redfirst", "drift_repair", "invariant_check"],
+    "regimes": {
+        "simple": "one source module and no document",
+        "coupled": "two source modules, or one and a document",
+        "deep": "three source modules",
+    },
+    "planted_defects": ["S1_critical", "S2_major", "S3_minor"],
     "arms": ["A2", "D2*", "R_comp"],
     "seeds": [0, 1],
     "model": "claude-haiku-5-5",
@@ -40,7 +47,10 @@ DESIGN = {
 
 MEANING = {
     "label": "Label",
-    "k_tasks": "New tasks",
+    "k_tasks": "New tasks, equally many for each stratum and regime",
+    "strata": "Strata",
+    "regimes": "Regimes, by the files of the task",
+    "planted_defects": "Planted defects of each task, one of each severity",
     "arms": "Arms",
     "seeds": "Repetitions of each task and arm",
     "model": "Model of every arm and audit",
@@ -73,9 +83,15 @@ def primary_arms() -> tuple[str, str]:
     return a, b
 
 
+def tasks_per_cell() -> int:
+    """Tasks of each stratum and regime."""
+    return DESIGN["k_tasks"] // (len(DESIGN["strata"]) * len(DESIGN["regimes"]))
+
+
 def check_design() -> None:
     """Raise on a design that contradicts itself; every entry point calls it."""
     d, caps = DESIGN, DESIGN["stage_caps_usd"]
+    n_cells = len(d["strata"]) * len(d["regimes"])
     ceilings = {"run": d["trial_ceiling_usd"], "trial": d["trial_ceiling_usd"], "qualification": d["batch_ceiling_usd"]}
     faults = [
         text for bad, text in (
@@ -84,6 +100,8 @@ def check_design() -> None:
             (any(not 0 < d["overshoot_allowance_usd"] < c for c in ceilings.values()), "overshoot allowance"),
             (any(ceilings[s] > caps.get(s, 0) for s in ceilings), "a ceiling is above its stage cap"),
             (not set(primary_arms()) <= set(d["arms"]) or len(set(d["arms"])) != len(d["arms"]), "arms"),
+            (not n_cells or len(set(d["strata"])) != len(d["strata"]) or d["k_tasks"] % n_cells, "tasks for each cell"),
+            ("S1_critical" not in d["planted_defects"], "no critical defect"),
             (not 0 < d["min_blocks"] <= d["k_tasks"], "min_blocks"),
             (len(set(d["seeds"])) != len(d["seeds"]) or not d["seeds"], "seeds"),
         ) if bad
@@ -123,7 +141,7 @@ def next_block_fits(free_usd: float) -> bool:
 def table() -> str:
     def show(value: object) -> str:
         if isinstance(value, dict):
-            return ", ".join(f"{k} {v:.2f}" for k, v in value.items())
+            return "; ".join(f"{k}: {v if isinstance(v, str) else format(v, '.2f')}" for k, v in value.items())
         return ", ".join(map(str, value)) if isinstance(value, list) else str(value)
 
     rows = [f"| {MEANING[k]} (`{k}`) | {show(v)} |" for k, v in DESIGN.items()]

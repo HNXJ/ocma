@@ -132,10 +132,11 @@ def run_canonical_w8_audit(
         cmd for cmd in HOST_COMMANDS
         if (test_summary.strip() if "pytest" in cmd else diff_text.strip())
     )
-    listed_cmds = ", ".join(f"cmd:{c}" for c in ("pytest", "git diff") if c in available) or "none (empty output)"
+    shown = [f"cmd:{c}" for c in ("pytest", "git diff") if c in available]
     listed = (
-        f"RECORDED COMMANDS (no other cmd: locator counts): {listed_cmds}\n"
-        "LOCATOR RULE: task_prompt alone does not count for F1, F2, F4, F6, F7; cite the code, cmd:pytest or cmd:git diff"
+        f"RECORDED COMMANDS (no other cmd: locator counts): {', '.join(shown) or 'none (empty output)'}\n"
+        "LOCATOR RULE: task_prompt alone does not count for F1, F2, F4, F6, F7; "
+        f"cite {' or '.join(['the code', *shown])}"
     )
     res = _with_recorded(
         available, _sealed_audit, repo_dir, f"{task_prompt}\n\n{listed}", allowed_paths, diff_text, test_summary,
