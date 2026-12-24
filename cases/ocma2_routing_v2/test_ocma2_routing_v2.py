@@ -607,3 +607,38 @@ def test_importing_v2_leaves_the_sealed_modules_unchanged():
         _mod("v2", name)
         sealed = _mod("sealed", name)
         assert not [k for k, v in vars(sealed).items() if "ocma2_routing_v2" in str(getattr(v, "__module__", ""))]
+
+
+def test_v2_rejects_dot_git_path_locator(tmp_path):
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    w8 = _mod("v2", "w8_canonical")
+    assert not w8._resolve_locator(".git/HEAD:1", repo)
+    assert not w8._resolve_locator("sub/.git/config:1", repo)
+
+
+def test_v2_empty_command_output_not_recorded(tmp_path, monkeypatch):
+    prompts: list[str] = []
+
+    def handler(cmd, kwargs):
+        prompts.append(cmd[2])
+        return _reply({
+            "total_cost_usd": 0.01,
+            "result": '{"factors":{"F1_acceptance_met":{"score":1,"locator":"cmd:pytest"}}}',
+        })
+
+    _fake_claude(monkeypatch, handler)
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    w8 = _mod("v2", "w8_canonical")
+    res = w8.run_canonical_w8_audit(repo, "Fix a", ["src/a.py"], diff_text="  ", test_summary="")
+    assert "none (empty output)" in prompts[0]
+    assert res["w8"]["status"] != "VALID"
+
+
+def test_v2_git_diff_sees_worker_committed_changes_with_base_commit(tmp_path):
+    repo = _repo(tmp_path, {"src/a.py": "x = 1\n"})
+    base = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    (repo / "src" / "a.py").write_text("x = 2\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-am", "worker commit"], check=True)
+    router = _mod("v2", "router")
+    assert "+x = 2" not in router._git_diff(repo)
+    assert "+x = 2" in router._git_diff(repo, base_commit=base)

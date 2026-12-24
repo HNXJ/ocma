@@ -207,14 +207,24 @@ def analyze_option1_cluster_contrasts(
         )
     else:  # the same input would give the same result
         adverse = [dict(r) for r in out]
-    for row, worst, (_, a, b) in zip(out, adverse, contrasts):
+    trt_observed = {f"{a} at observed cost": _at_observed_cost(cluster_map[a]) for _, a, _ in contrasts}
+    if any(r["cost_unknown_mean"] for _, a, _ in contrasts for r in cluster_map[a]):
+        adverse_trt = _with_opposite_bounds(
+            {**cluster_map, **trt_observed}, tuple((c, f"{a} at observed cost", b) for c, a, b in contrasts), **kwargs
+        )
+    else:
+        adverse_trt = [dict(r) for r in out]
+    for row, worst, worst_trt, (_, a, b) in zip(out, adverse, adverse_trt, contrasts):
         row["cost_unknown_mean"] = [
             round(sum(r["cost_unknown_mean"] for r in cluster_map[arm]) / len(cluster_map[arm]), 6) for arm in (a, b)
         ]
         row["verdict_adverse_cost"] = worst["verdict"]
+        row["verdict_adverse_treatment_cost"] = worst_trt["verdict"]
         row["e_ratio_adverse_cost"] = worst["e_ratio"]
         row["e_ratio_lower_adverse_cost"] = worst["e_ratio_lower_one_sided"]
         if row["verdict"] == "SUPPORTED" and worst["verdict"] != "SUPPORTED":
+            row["verdict"] = "DEPENDS_ON_UNKNOWN_COST"
+        elif row["verdict"] == "FALSIFIED_EFFICIENCY" and worst_trt["verdict"] != "FALSIFIED_EFFICIENCY":
             row["verdict"] = "DEPENDS_ON_UNKNOWN_COST"
     return out
 

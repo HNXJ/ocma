@@ -39,6 +39,9 @@ def _resolve_one(seg: str, repo_dir: Path | None) -> bool:
         return True
     if seg.startswith("cmd:") or repo_dir is None:
         return False
+    path_part = re.sub(r":\d+(?:-\d+)?$", "", seg)
+    if ".git" in Path(path_part).parts:
+        return False
     # "./" keeps a file named like "diff..." away from the sealed prefix shortcut.
     return _sealed_single(seg if seg.startswith("/") else f"./{seg}", repo_dir)
 
@@ -125,12 +128,17 @@ def run_canonical_w8_audit(
 ) -> dict:
     """Sealed audit with the recorded commands stated to the auditor and enforced on its locators."""
     # After the task, which the sealed prompt does not truncate; its pytest and diff blocks stay as they were.
+    available = tuple(
+        cmd for cmd in HOST_COMMANDS
+        if (test_summary.strip() if "pytest" in cmd else diff_text.strip())
+    )
+    listed_cmds = ", ".join(f"cmd:{c}" for c in ("pytest", "git diff") if c in available) or "none (empty output)"
     listed = (
-        "RECORDED COMMANDS (no other cmd: locator counts): cmd:pytest, cmd:git diff\n"
+        f"RECORDED COMMANDS (no other cmd: locator counts): {listed_cmds}\n"
         "LOCATOR RULE: task_prompt alone does not count for F1, F2, F4, F6, F7; cite the code, cmd:pytest or cmd:git diff"
     )
     res = _with_recorded(
-        HOST_COMMANDS, _sealed_audit, repo_dir, f"{task_prompt}\n\n{listed}", allowed_paths, diff_text, test_summary,
+        available, _sealed_audit, repo_dir, f"{task_prompt}\n\n{listed}", allowed_paths, diff_text, test_summary,
         model=model, budget_usd=budget_usd, timeout_s=timeout_s,
         is_post_patch_review=is_post_patch_review, worker_report=worker_report,
     )

@@ -46,13 +46,14 @@ def _git(repo_dir: Path, *args: str, ok: tuple[int, ...] = (0,)) -> str:
     return p.stdout
 
 
-def _git_diff(repo_dir: Path) -> str:
-    """Working tree against HEAD, staged and untracked files included, new file names first.
+def _git_diff(repo_dir: Path, base_commit: str = "HEAD") -> str:
+    """Working tree against ``base_commit`` (default HEAD), staged and untracked files included, new names first.
 
-    The names lead because the audit prompt truncates a long diff.
+    The names lead because the audit prompt truncates a long diff. Pass the pre-worker commit SHA to keep
+    changes committed by a worker visible.
     """
-    tracked = _git(repo_dir, "diff", "HEAD")
-    staged = _git(repo_dir, "diff", "HEAD", "--name-only", "--diff-filter=A", "-z").split("\0")
+    tracked = _git(repo_dir, "diff", base_commit)
+    staged = _git(repo_dir, "diff", base_commit, "--name-only", "--diff-filter=A", "-z").split("\0")
     untracked = [f for f in _git(repo_dir, "ls-files", "--others", "--exclude-standard", "-z").split("\0") if f]
     new = [f for f in staged if f] + untracked
     if not new:
