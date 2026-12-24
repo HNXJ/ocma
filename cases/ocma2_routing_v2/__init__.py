@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import subprocess
 from contextvars import ContextVar
 from pathlib import Path
@@ -12,6 +13,7 @@ SEALED_DIR = Path(__file__).resolve().parents[1] / "ocma2_routing"
 
 # Set by the runner for one trial: collects the model names that each claude reply reports.
 MODELS_SERVED: ContextVar[list[str] | None] = ContextVar("ocma2_models_served", default=None)
+NOT_REPORTED = "(not reported)"
 
 
 class _RecordingSubprocess:
@@ -30,10 +32,14 @@ class _RecordingSubprocess:
         if served is not None and cmd[0] == "claude":
             for line in proc.stdout.splitlines():
                 try:
-                    usage = json.loads(line).get("modelUsage")
+                    reply = json.loads(line)
+                    usage, cost = reply.get("modelUsage"), reply.get("total_cost_usd")
                 except (ValueError, AttributeError):
                     continue
-                served.extend(usage if isinstance(usage, dict) else ())
+                if isinstance(usage, dict) and usage:
+                    served.extend(usage)
+                elif cost:  # a paid answer that does not say which model gave it
+                    served.append(NOT_REPORTED)
         return proc
 
 
@@ -48,17 +54,23 @@ def load_sealed(name: str) -> ModuleType:
     return module
 
 
+def valid_cost(cost: object) -> bool:
+    """A cost the program can have reported truthfully: a finite positive number. Anything else is unknown."""
+    return isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost > 0
+
+
 def charge_unknown(res: dict, budget_usd: float) -> dict:
     """Charge a call of unknown cost the ceiling reserved for it, and mark it.
 
-    That is a call that timed out, or one that reports neither cost nor tokens (its output had no usable JSON).
-    The second kind also counts as failed and, like a timeout, as having used up its budget.
+    That is a call that timed out, or one whose cost is missing, zero, negative or not finite, whether or not it
+    reports tokens. One that reports neither cost nor tokens (its output had no usable JSON) also counts as failed
+    and, like a timeout, as having used up its budget.
     """
-    silent = not res["timed_out"] and not res["cost_usd"] and not res["tokens_total"]
-    if silent:
+    unknown = res["timed_out"] or not valid_cost(res["cost_usd"])
+    if unknown and not res["timed_out"] and not res["tokens_total"]:
         res["ok"] = False
         res["budget_exhausted"] = True
-    if silent or res["timed_out"]:
+    if unknown:
         res["cost_usd"] = round(max(0.01, budget_usd), 4)
         res["cost_unknown"] = True
     return res

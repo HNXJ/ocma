@@ -1,20 +1,21 @@
-"""Power of the primary contrast, by simulation through the v2 analyzer. No model calls.
+"""Power of the primary contrast and effect of the cap rule, by simulation from archived receipts. No model calls.
 
-Trials are drawn from the archived B6 receipts of R_comp and D2*, so costs and defects keep their observed shape.
+Each simulated run draws ``k_tasks`` tasks with replacement from the 108 archived ones, with the archived trials of the
+three arms, so costs and defects keep their observed shape. Blocks then start in order until the cap rule of the runner
+(``design.next_block_fits``) stops, and the analysis sees the blocks that ran.
 
-- ``new_tasks``: tasks are drawn with replacement, each with both arms and both repetitions (a new bank of
-  similar tasks).
-- ``same_tasks``: the 108 tasks stay, and each arm's two repetitions are drawn with replacement from its two
-  archived ones (a re-run on this bank, if those two trials gave its true rates).
+- ``b6_rates``: the arms as observed. ``no_quality_difference``: in a random half of the drawn tasks the two arms of
+  the contrast swap passes and defects and keep their own costs, which makes their quality equal.
+- ``cost_factor``: every cost multiplied by it, which leaves the cost ratio alone and stops the run earlier.
 
-``b6_rates`` keeps the arms as observed. ``no_quality_difference`` makes the arms equal in passes and defects while
-each keeps its own costs: ``new_tasks`` swaps the outcomes of the two arms in a random half of the drawn tasks,
-``same_tasks`` draws both arms' outcomes from the four archived trials of the task.
+``cap_rule`` compares the estimates of stopped runs with those of the same draws run to the end. The archived runs had
+a much larger ceiling for a trial than this design; no archived trial of these arms cost as much as the new one.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import statistics
 from collections import Counter, defaultdict
@@ -24,67 +25,27 @@ from pathlib import Path
 
 from cases.ocma2_routing.calibrate_c2 import clopper_pearson_ci
 from cases.ocma2_routing_v2.analyze_v2 import cluster_rows
-from cases.ocma2_routing_v2.build_v2_seal import B6_RECEIPTS_REL, DESIGN, REPO_ROOT, sha256
-from cases.ocma2_routing_v2.stats_audit import OPTION_B_PRIMARY_CONTRASTS, analyze_option1_cluster_contrasts
+from cases.ocma2_routing_v2.build_v2_seal import B6_RECEIPTS_REL, REPO_ROOT, sha256
+from cases.ocma2_routing_v2.design import DESIGN, next_block_fits, primary_arms
+from cases.ocma2_routing_v2.stats_audit import analyze_option1_cluster_contrasts
 
 OUT_REL = "cases/ocma2_routing_v2/power_simulation.json"
-ARMS = ("R_comp", "D2*")
 QUALITY = ("l1_l2_pass", "escaped_defect_ids", "escaped_by_sev", "total_by_sev")
-SCENARIOS = tuple(
-    (sampling, k, truth)
-    for sampling, k in (("same_tasks", 108), ("new_tasks", 108), ("new_tasks", 216))
-    for truth in ("no_quality_difference", "b6_rates")
-)
+SCENARIOS = tuple((truth, factor) for truth in ("no_quality_difference", "b6_rates") for factor in (1.0, 1.25))
+ESTIMATES = ("log_e_ratio", "pass_diff", "s1_diff")
 N_BOOT = 2000
 N_PERM = 2000
+
+_CACHE: list[dict] = []
 
 
 def load_cells() -> dict[str, dict[str, list[dict]]]:
     cells: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for ln in (REPO_ROOT / B6_RECEIPTS_REL).read_text(encoding="utf-8").splitlines():
         r = json.loads(ln)
-        if r["arm"] in ARMS:
+        if r["arm"] in DESIGN["arms"]:
             cells[r["task_id"]][r["arm"]].append({k: r[k] for k in (*QUALITY, "cost_usd", "cost_ledger")})
     return {t: dict(c) for t, c in sorted(cells.items())}
-
-
-def _with_quality(cost_from: dict, quality_from: dict) -> dict:
-    return {**cost_from, **{k: quality_from[k] for k in QUALITY}}
-
-
-def draw(cells: dict, scenario: tuple[str, int, str], rng: random.Random) -> list[dict]:
-    """Receipts of one simulated run."""
-    sampling, k, truth = scenario
-    equal = truth == "no_quality_difference"
-    tasks = list(cells) if sampling == "same_tasks" else rng.choices(list(cells), k=k)
-    out = []
-    for i, task in enumerate(tasks):
-        cell = cells[task]
-        swap = equal and rng.random() < 0.5
-        for arm, other in (ARMS, ARMS[::-1]):
-            for s, own in enumerate(cell[arm]):
-                if sampling == "new_tasks":
-                    trial = _with_quality(own, cell[other if swap else arm][s])
-                elif equal:
-                    trial = _with_quality(rng.choice(cell[arm]), rng.choice(cell[arm] + cell[other]))
-                else:
-                    trial = rng.choice(cell[arm])
-                out.append({**trial, "task_id": f"{i:03d}", "arm": arm, "seed": s})
-    return out
-
-
-def one_run(scenario: tuple[str, int, str], rep: int) -> dict:
-    rng = random.Random(f"{DESIGN['analysis_seed']}/{scenario}/{rep}")
-    rows = cluster_rows(draw(_cells(), scenario, rng), list(ARMS))
-    res = analyze_option1_cluster_contrasts(
-        rows, contrasts=OPTION_B_PRIMARY_CONTRASTS, pass_noninf_margin=DESIGN["delta_p"],
-        s1_safety_margin=DESIGN["delta_s1"], n_boot=N_BOOT, n_perm=N_PERM, seed=rep,
-    )[0]
-    return {k: res[k] for k in ("verdict", "e_ratio", "pass_diff", "s1_diff", "e_ratio_lower_one_sided",
-                                "pass_diff_lower_one_sided", "s1_diff_upper_one_sided")}
-
-
-_CACHE: list[dict] = []
 
 
 def _cells() -> dict:
@@ -93,43 +54,123 @@ def _cells() -> dict:
     return _CACHE[0]
 
 
-def summarize(scenario: tuple[str, int, str], runs: list[dict]) -> dict:
+def draw(cells: dict, scenario: tuple[str, float], rng: random.Random) -> list[list[dict]]:
+    """The blocks of one run, all ``k_tasks`` of them, in their order."""
+    truth, factor = scenario
+    a, b = primary_arms()
+    blocks = []
+    for i, task in enumerate(rng.choices(list(cells), k=DESIGN["k_tasks"])):
+        swap = {a: b, b: a} if truth == "no_quality_difference" and rng.random() < 0.5 else {}
+        blocks.append([
+            {**own, **{k: cells[task][swap.get(arm, arm)][s][k] for k in QUALITY}, "cost_usd": own["cost_usd"] * factor,
+             "task_id": f"{i:03d}", "arm": arm, "seed": s}
+            for arm in DESIGN["arms"] for s, own in enumerate(cells[task][arm])
+        ])
+    return blocks
+
+
+def blocks_that_run(blocks: list[list[dict]]) -> int:
+    """How many blocks start before the cap rule stops the run. It looks only at what earlier blocks cost."""
+    spent = 0.0
+    for n, block in enumerate(blocks):
+        if not next_block_fits(DESIGN["stage_caps_usd"]["run"] - spent):
+            return n
+        spent += sum(r["cost_usd"] for r in block)
+    return len(blocks)
+
+
+def _rows(blocks: list[list[dict]]) -> dict[str, list[dict]]:
+    return cluster_rows([r for block in blocks for r in block], DESIGN["arms"])
+
+
+def estimates(rows: dict[str, list[dict]]) -> dict[str, float]:
+    a, b = (rows[arm] for arm in primary_arms())
+
+    def total(rs: list[dict], key: str) -> float:
+        return sum(r[key] for r in rs)
+
+    return {
+        "log_e_ratio": math.log(total(b, "cost_mean") / total(b, "pass_mean") * total(a, "pass_mean") / total(a, "cost_mean")),
+        "pass_diff": (total(a, "pass_mean") - total(b, "pass_mean")) / len(a),
+        "s1_diff": total(a, "s1_esc_mean") / total(a, "s1_total") - total(b, "s1_esc_mean") / total(b, "s1_total"),
+    }
+
+
+def one_run(scenario: tuple[str, float], rep: int) -> dict:
+    blocks = draw(_cells(), scenario, random.Random(f"{DESIGN['analysis_seed']}/{scenario}/{rep}"))
+    n = blocks_that_run(blocks)
+    res = analyze_option1_cluster_contrasts(
+        _rows(blocks[:n]), contrasts=(("primary", *primary_arms()),), pass_noninf_margin=DESIGN["delta_p"],
+        s1_safety_margin=DESIGN["delta_s1"], n_boot=N_BOOT, n_perm=N_PERM, seed=rep,
+    )[0]
+    return {"blocks": n, **{k: res[k] for k in ("verdict", "e_ratio_lower_one_sided", "pass_diff_lower_one_sided",
+                                                "s1_diff_upper_one_sided")}}
+
+
+def summarize(scenario: tuple[str, float], runs: list[dict]) -> dict:
     n = len(runs)
-    supported = sum(r["verdict"] == "SUPPORTED" for r in runs)
+    supported = sum(r["verdict"] == "SUPPORTED" and r["blocks"] >= DESIGN["min_blocks"] for r in runs)
 
     def share(test) -> float:
         return round(sum(map(test, runs)) / n, 4)
 
     return {
-        "sampling": scenario[0], "k_tasks": scenario[1], "truth": scenario[2], "n_sim": n,
+        "truth": scenario[0], "cost_factor": scenario[1], "n_sim": n,
         "power_supported": round(supported / n, 4),
         "power_ci95_cp": clopper_pearson_ci(supported, n),
         "verdicts": dict(sorted(Counter(r["verdict"] for r in runs).items())),
         "share_efficiency_bound_met": share(lambda r: r["e_ratio_lower_one_sided"] > DESIGN["min_e_ratio"]),
         "share_pass_bound_met": share(lambda r: r["pass_diff_lower_one_sided"] >= -DESIGN["delta_p"]),
         "share_s1_bound_met": share(lambda r: r["s1_diff_upper_one_sided"] <= DESIGN["delta_s1"]),
-        **{f"{k}_mean_sd": [round(statistics.mean(r[k] for r in runs), 4), round(statistics.stdev(r[k] for r in runs), 4)]
-           for k in ("e_ratio", "pass_diff", "s1_diff")},
+    }
+
+
+def cap_rule(scenario: tuple[str, float], n_sim: int) -> dict:
+    """Blocks that run, and the mean change of each estimate that stopping causes, beside the estimate's own spread."""
+    counts, changes, full = [], defaultdict(list), defaultdict(list)
+    for rep in range(n_sim):
+        blocks = draw(_cells(), scenario, random.Random(f"cap/{DESIGN['analysis_seed']}/{scenario}/{rep}"))
+        n = blocks_that_run(blocks)
+        whole, stopped = estimates(_rows(blocks)), estimates(_rows(blocks[:n]))
+        counts.append(n)
+        for k in ESTIMATES:
+            full[k].append(whole[k])
+            changes[k].append(stopped[k] - whole[k])
+    counts.sort()
+    return {
+        "truth": scenario[0], "cost_factor": scenario[1], "n_sim": n_sim,
+        "blocks_mean": round(statistics.mean(counts), 1),
+        "blocks_p05_p95": [counts[int(0.05 * n_sim)], counts[int(0.95 * n_sim)]],
+        "share_complete": round(sum(c == DESIGN["k_tasks"] for c in counts) / n_sim, 4),
+        "share_below_min_blocks": round(sum(c < DESIGN["min_blocks"] for c in counts) / n_sim, 4),
+        **{k: {"mean_change": round(statistics.mean(changes[k]), 6),
+               "mc_se": round(statistics.stdev(changes[k]) / math.sqrt(n_sim), 6),
+               "sd_of_estimate": round(statistics.stdev(full[k]), 6)} for k in ESTIMATES},
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-sim", type=int, default=1000)
+    ap.add_argument("--n-sim-cap", type=int, default=4000)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, default=REPO_ROOT / OUT_REL)
     args = ap.parse_args(argv)
-    results = []
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        caps = list(pool.map(partial(cap_rule, n_sim=args.n_sim_cap), SCENARIOS))
+        print(json.dumps(caps), flush=True)
+        power = []
         for scenario in SCENARIOS:
-            runs = list(pool.map(partial(one_run, scenario), range(args.n_sim), chunksize=5))
-            results.append(summarize(scenario, runs))
-            print(json.dumps(results[-1]), flush=True)
+            power.append(summarize(scenario, list(pool.map(partial(one_run, scenario), range(args.n_sim), chunksize=5))))
+            print(json.dumps(power[-1]), flush=True)
     out = {
-        "what": "simulated verdicts of the primary contrast R_comp vs D2* under the v2 analysis",
+        "what": f"simulated verdicts of {DESIGN['primary_contrast']} under the v2 analysis and cap rule",
         "input": {B6_RECEIPTS_REL: sha256(REPO_ROOT / B6_RECEIPTS_REL)},
+        "design": {k: DESIGN[k] for k in ("k_tasks", "arms", "stage_caps_usd", "trial_ceiling_usd", "min_blocks",
+                                          "delta_p", "delta_s1", "min_e_ratio")},
         "n_boot": N_BOOT, "n_perm": N_PERM, "seed": DESIGN["analysis_seed"],
-        "scenarios": results,
+        "cap_rule": caps,
+        "power": power,
     }
     args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     return 0

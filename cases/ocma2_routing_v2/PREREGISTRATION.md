@@ -1,0 +1,110 @@
+# Preregistration: OCMA-2 v2, adaptive routing on new tasks
+
+- **Status:** DRAFT, not sealed. The new tasks are not written, nothing has been run, and the figures below may still change. It becomes binding when this line is changed, the tasks are frozen and checked, and the package is sealed (`build_v2_seal.py` refuses before that).
+- **Where the figures live:** `design.py`. The table below is printed by `python -m cases.ocma2_routing_v2.design`, and a test compares the two.
+- **Relation to the earlier run:** the 2026-12-04 run (`evidence/ocma2_routing/`) used the sealed harness and 108 other tasks. Its results stay as published. This run tests the same hypothesis on new tasks with the repaired harness ([README.md](README.md)); the two are not pooled.
+
+## Question
+
+Does routing each task by its predicted complexity (`R_comp`) give a pass for less money than the full procedure on every task (`D2*`), without passing fewer tasks or letting more critical defects through? `A2`, a single pass, is the low-cost reference. It enters no hypothesis.
+
+## Design
+
+| Quantity | Value |
+|---|---|
+| Label (`label`) | OCMA-2 v2: confirmatory run on new tasks |
+| New tasks (`k_tasks`) | 216 |
+| Arms (`arms`) | A2, D2*, R_comp |
+| Repetitions of each task and arm (`seeds`) | 0, 1 |
+| Model of every arm and audit (`model`) | claude-haiku-5-5 |
+| Only confirmatory contrast (`primary_contrast`) | R_comp vs D2* |
+| One-sided level (`alpha_one_sided`) | 0.05 |
+| Margin, pass-rate difference (`delta_p`) | 0.08 |
+| Margin, excess of escaped critical defects (`delta_s1`) | 0.03 |
+| Cost-per-pass ratio to exceed (`min_e_ratio`) | 1.1 |
+| Bootstrap resamples (`n_boot`) | 10000 |
+| Permutations (`n_perm`) | 10000 |
+| Analysis seed (`analysis_seed`) | 20261223 |
+| Seed of the task order (`order_seed`) | 20261224 |
+| Fewest complete task blocks for a verdict (`min_blocks`) | 108 |
+| Cap on all spending, USD (`total_cap_usd`) | 11.5 |
+| Caps by stage, USD (`stage_caps_usd`) | run 9.40, qualification 1.90, trial 0.20 |
+| Ceiling of one trial, USD (`trial_ceiling_usd`) | 0.12 |
+| Ceiling of one qualification batch, USD (`batch_ceiling_usd`) | 0.16 |
+| Part of a ceiling withheld from the CLI budget, USD (`overshoot_allowance_usd`) | 0.02 |
+| Unknown costs in a row that halt a stage (`stop_after_unknown_costs_in_a_row`) | 3 |
+| Blocks in progress at once (`workers`) | 10 |
+| Model that checks the tasks (`qualification_model`) | claude-sonnet-5-5 |
+| Tasks in a qualification batch (`qualification_batch`) | 12 |
+| Qualification batches at once (`qualification_workers`) | 3 |
+| Blinded audit of trials (`blinded_trial_audit`) | False |
+
+- **Tasks:** written for this run, in equal numbers for each stratum and regime, each with a baseline that fails, a reference solution that passes, and at least one critical defect that the visible tests miss. They are frozen before any arm sees them. `bank_check.py` refuses a task that shares an id or prompt with, or nearly repeats, any task of an earlier bank or of this one. An independent model checks every task (`qualify_v2.py`); a flagged task is changed and checked again before sealing, and no task is changed or dropped after sealing.
+- **Unit of analysis:** the task. The repetitions of a task and arm are averaged first; the arms are paired by task.
+
+## Estimands
+
+Over tasks like those of the new bank, for `R_comp` against `D2*`:
+
+1. **Cost per pass:** (cost / passes of `D2*`) / (cost / passes of `R_comp`), each a ratio of sums over tasks. Above 1 favours routing.
+2. **Pass rate:** mean difference, `R_comp` minus `D2*`. A trial passes if the task's frozen tests all pass.
+3. **Critical defects:** difference in the share of planted critical defects that escape, `R_comp` minus `D2*`.
+
+## Tests and verdicts
+
+One-sided 95% bounds are BCa bootstrap bounds over tasks, with the sealed permutation tests beside them (for critical defects also the sealed normal-score guard).
+
+| Verdict | Condition |
+|---|---|
+| `SUPPORTED` | The lower bound of the cost ratio is above 1.10, the lower bound of the pass difference is at or above -0.08, the upper bound of the defect difference is at or below 0.03, and all three tests reject at 0.05. It must hold again with the unknown costs of `D2*` left out. |
+| `DEPENDS_ON_UNKNOWN_COST` | As above, but not with the unknown costs of `D2*` left out. |
+| `FALSIFIED_QUALITY` | The upper bound of the pass difference is below -0.08, or the lower bound of the defect difference is above 0.03, with Holm's correction for these two. |
+| `FALSIFIED_EFFICIENCY` | The upper bound of the cost ratio is at or below 1. |
+| `INCONCLUSIVE` | None of these. |
+| `NO_CONFIRMATORY_VERDICT` | The run ended in a way that supports no verdict (below). |
+
+All three conditions must hold for `SUPPORTED`, so it needs no correction for multiple tests. There is one confirmatory contrast. Everything else (arm summaries, strata, regimes, `A2`) is descriptive. If `A2` matches `D2*` within the margins, the result carries the sealed assay-sensitivity warning.
+
+**Margins.** 0.08, 0.03 and 1.10 are those registered for the earlier run (`formations/ocma-adaptive-routing/EVAL_PROTOCOL.md`, section on Option B). They were not reconsidered after its result or after the power simulation, which shows that the defect margin limits the power.
+
+## Exclusions
+
+None by outcome. A trial in which a call times out or returns nothing usable is judged by the frozen tests on what it left behind. A trial in which the harness itself raises an error counts as not passed, with every planted defect escaped. A trial whose cost is wholly or partly unknown is charged its ceiling, and the unknown part is reported. A trial interrupted by the death of the runner left no result; it is charged its ceiling in the ledger and run again. If another model than the requested one answered any call, or a paid answer names no model, the run halts, and receipts with such a call are refused by the analyzer.
+
+## Order, stopping and incomplete runs
+
+The expected cost of the whole grid is close to the cap (below), so an incomplete run is likely, and its treatment is fixed here.
+
+1. **Blocks.** A block is one task with all its arms and repetitions. The order of the blocks is one uniform random permutation, drawn from the order seed and the hash of the frozen bank.
+2. **Cap rule.** Blocks start in that order. The next block starts only if all its trials fit under the cap at their ceiling, beside everything in progress; otherwise the runner waits for the blocks in progress. When none is in progress and the next block does not fit, the run ends. A block that has started is finished.
+3. **Analysis set.** All blocks up to the first incomplete one. After a complete grid or a stop by the cap rule that is every trial paid for in the run. The verdict is then given on the blocks that ran, if there are at least 108. That is the number of tasks for which the error rate of the defect test was checked for the earlier run.
+4. **Any other ending gives no verdict.** The runner halts if a call costs more than its ceiling, three costs in a row are unknown, the wrong model answers, or the environment changes. A halt can leave blocks unfinished because of what happened in them. The run may be resumed under the same seal once the cause is removed, and then ends by rule 2. If it is not resumed, the estimates are descriptive.
+5. **No looking.** The runner prints counts and money only, never outcomes. Once a run has been analyzed, the runner does not extend it.
+
+**Why this does not bias the result.**
+
+- Whether a block runs is decided before it starts, from the cost of earlier blocks alone, summed over the arms. Neither its own cost or outcome nor any pass, defect or contrast enters the decision. The number of blocks is therefore a stopping time, and since the order is random, the blocks that ran are a random sample of the bank for every fixed number of them.
+- Dropping the block in which the money runs out would be different: expensive blocks are more likely to be that one, so the kept ones would look cheap. That is why money for a whole block is set aside first.
+- What remains is the usual small-sample effect of a stopping time on a ratio: runs with cheap early blocks go on slightly longer. It is of order one over the number of blocks. In simulation from archived receipts it is <!-- bias sentence -->
+
+## Money
+
+- One ledger at a fixed place in the account's home folder serves all three stages, whatever the output folder. A second process is refused, and a deleted ledger is refused, not restarted.
+- Before each call its ceiling is reserved. A cost that is missing, zero, negative or not finite is charged at the ceiling, also when tokens were reported. The CLI gets the ceiling less an allowance, because it can pass its own limit by part of a turn. A call above its ceiling is charged in full and halts the stage.
+- The caps are hard up to such an overshoot: if several calls in flight each pass their ceiling by more than the allowance, the last cents can lie above the cap. The size of a real overshoot has not been measured.
+- **Expected cost of the whole run:** 9.42 USD, from the mean archived cost of a block (0.0436 USD) and 216 blocks. This lies above the run cap of 9.40 USD, so <!-- blocks sentence -->
+- **Expected cost of the check of the tasks:** about 1.6 USD for one pass over all tasks (0.087 USD for a batch of 12 in the earlier check), which leaves about 0.3 USD for repeats.
+
+## Trial run
+
+Before the run, three calibration tasks go through every arm once. They are not in the bank and enter no analysis. The run may start if no call passed its ceiling, no cost was unknown, the right model answered, and every trial wrote a receipt. The trial run cannot change the design. If it shows that a change is needed, the package is changed, reviewed and sealed again.
+
+## Power
+
+`simulate_power.py` draws tasks from the archived receipts, applies the cap rule, and runs this analysis (`power_simulation.json`).
+
+<!-- power table -->
+
+## Deviations
+
+Anything done differently from the sealed text is listed with its reason beside the result.

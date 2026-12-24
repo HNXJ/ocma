@@ -1,10 +1,10 @@
 # Case: OCMA-2 Adaptive Routing, harness v2 (`cases/ocma2_routing_v2`)
 
-- **Status:** sealed run package, not run. **No model call and no benchmark has been made with this version, and no archived verdict was recomputed.** The archived receipts serve only as input to the power simulation. A run needs the project owner's approval of its cost.
-- **What the run would be:** a re-run on the same 108 tasks, not a confirmatory test ([PREREGISTRATION.md](PREREGISTRATION.md)).
+- **Status:** run package in preparation; not sealed, not run. The preregistration is a draft and the new tasks are not written. **No model call and no benchmark has been made with this version, and no archived verdict was recomputed.** The archived receipts serve only as input to the power simulation. A run needs the project owner's approval of its cost.
+- **What the run would be:** a confirmatory test on new tasks, disjoint from every earlier bank ([PREREGISTRATION.md](PREREGISTRATION.md)).
 - **Sealed version:** `cases/ocma2_routing/`, unchanged, as are its receipts, reports, and verdict labels. The published `OCMA-2` results come from it alone.
-- **How it works:** `router.py`, `w8_canonical.py`, and `stats_audit.py` each execute a private copy of their sealed source and rebind the faulty names; `complexity.py` imports the sealed module and replaces one function. A change to the sealed sources would change v2, so the seal hashes both folders.
-- **Tests:** `test_v2_package.py` (seal, runner, analyzer, simulation) and `test_ocma2_routing_v2.py` (repairs). The latter's `sealed` cases are strict expected failures; `--runxfail` shows them failing.
+- **How it works:** `router.py`, `w8_canonical.py`, and `stats_audit.py` each execute a private copy of their sealed source and rebind the faulty names; `complexity.py` imports the sealed module and replaces one function. A change to the sealed sources would change v2, so the seal hashes both folders, and `cases/ocma1_eval/`, which the sealed version reads.
+- **Tests:** `test_v2_package.py` (design, spending, bank check, qualification, seal, runner, analyzer, simulation) and `test_ocma2_routing_v2.py` (repairs). The latter's `sealed` cases are strict expected failures; `--runxfail` shows them failing.
 
 ## Differences from the sealed version
 
@@ -14,7 +14,7 @@
 | A zero-pass arm gets a cost ratio of 1. | If the point estimate or any resample has an arm with no pass or no cost, efficiency is `NOT_ESTIMABLE` (ratio `null`, `p = 1`) and supports no efficiency claim. The superseded `R_adapt` analysis raises if any cluster has none. |
 | Relative imports add no edge. | They do. Absolute `from package import module` is handled as before (no edge to the module). |
 | The auditor's `git diff` omits new files. | Diff against `HEAD` plus untracked files, new names first. Ignored files and changes an agent commits stay out. |
-| A timed-out call costs 0, and so does one whose output has no usable JSON. | Such a call (the second kind is one that reports neither cost nor tokens) is charged the ceiling reserved for it (`--max-budget-usd`) and summed in `cost_unknown_usd`. Inside a comparator that ceiling is all that remains of the trial budget, so later steps do not run. |
+| A timed-out call costs 0, and so does one whose output has no usable JSON or no cost. | A call that timed out, or whose cost is missing, zero, negative or not finite, is charged the ceiling reserved for it (`--max-budget-usd`) and summed in `cost_unknown_usd`, whether or not it reports tokens. Inside a comparator that ceiling is all that remains of the trial budget, so later steps do not run. |
 | (No sealed counterpart: the charge above can flatter the other arm.) | Each analysis row states `cost_unknown_mean`, the charged part of `cost_mean`; rows without it are refused. `SUPPORTED` must also hold with the comparator at its observed cost and the treatment arm at the ceiling, else the verdict is `DEPENDS_ON_UNKNOWN_COST`. |
 | A failed non-inferiority test is `FALSIFIED_QUALITY`. | `FALSIFIED_QUALITY` needs the pass-difference upper bound below `-delta_p`, or the excess-defect lower bound above `delta_S1`, with Holm's correction for these two endpoints: one bound must clear at half the level; only then is the other judged at the full level (`falsified_endpoints`). Otherwise an unmet margin is `INCONCLUSIVE` (or `FALSIFIED_EFFICIENCY` if the efficiency bound says so). |
 
@@ -22,13 +22,19 @@
 
 | File | Purpose |
 |---|---|
-| `PREREGISTRATION.md` | Question, design, analysis, stop rules, power, cost. |
-| `build_v2_seal.py`, `V2_SEAL_MANIFEST.json` | Design constants; hashes of every file in both folders and of the files outside them that are used. `python -m cases.ocma2_routing_v2.build_v2_seal --verify` fails on a changed, missing, or extra file. |
-| `run_v2.py` | Runner. `--dry-run` checks the seal and prints what is pending, without a model call. |
-| `analyze_v2.py` | Analyzer. Refuses anything but one complete run under the seal. |
-| `simulate_power.py`, `power_simulation.json` | Power, simulated through the v2 analysis. |
+| `design.py` | The only place for task count, arms, repetitions, margins, caps, ceilings, order and stopping. |
+| `PREREGISTRATION.md` | Draft: question, estimands, tests, exclusions, stopping, incomplete runs, money, power. |
+| `spending.py` | One locked ledger for all stages at a fixed path (`tools/expenditure_guard.py`), the cap of each stage, and the loop that spends. |
+| `bank_check.py` | Free checks of the new tasks: size, shape, repeats of any earlier task; `--oracles` runs their tests. |
+| `qualify_v2.py` | Independent model check of the tasks, paid from the same ledger. Without `--spend` only the free checks run. |
+| `build_v2_seal.py` | Writes and verifies `V2_SEAL_MANIFEST.json`. `--verify` fails on a changed, missing or extra file, and on anything importable beside the sealed code. It refuses to seal a draft or an unchecked bank. |
+| `run_v2.py` | Runner, `--stage trial` or `run`. `--dry-run` checks the seal and prints what is pending, without a model call. |
+| `analyze_v2.py` | Analyzer. Gives a verdict only for a complete run or one that its cap rule stopped. |
+| `simulate_power.py`, `power_simulation.json` | Power, and the effect of the cap rule, simulated through the v2 analysis. |
 
-After any change to a file in either folder, commit it, rebuild the manifest, and have it reviewed again.
+Order of work: write the tasks to `tasks_v2_confirmatory.json`; `qualify_v2`; make the preregistration final; `build_v2_seal`; independent review; `run_v2 --stage trial`; `run_v2 --stage run`; `analyze_v2`.
+
+After any change to a sealed file, commit it, rebuild the manifest, and have it reviewed again. To change a figure of the design, edit `design.py`, replace the table in the preregistration, and run the simulation again. The total cap cannot change once the ledger exists.
 
 ## Decisions of the project owner (2026-12-23)
 
@@ -43,8 +49,12 @@ All three are implemented.
 - The adverse case concerns cost only, and only `SUPPORTED`. A timeout also takes the rest of the trial budget, so that arm's pass rate can fall; and `FALSIFIED_EFFICIENCY` can rest on the treatment arm's unknown cost.
 - `SUPPORTED` is checked at the two extremes of the comparator's unknown cost only. Costs in between, different in each cluster, could widen the interval; this was not searched for.
 - In the superseded `R_adapt` path, one comparator cluster with no observed cost turns every `SUPPORTED` contrast into `DEPENDS_ON_UNKNOWN_COST`, also those whose own comparator has no unknown cost.
-- A call that reports neither cost nor tokens is charged its ceiling even if it truly cost nothing, such as a refused login.
-- Agents can run shell commands on the machine that holds this repository, so they could in principle read the tasks' frozen tests. Nothing here prevents or detects that.
+- A call without a cost is charged its ceiling even if it truly cost nothing, such as a refused login.
+- Agents can run shell commands on the machine that holds this repository, so they could in principle read the tasks' frozen tests, the receipts or the ledger. Nothing here prevents or detects that. The names of their working folders say nothing about task, arm or repetition, and two trials of one task never run at the same time.
+- The ledger guards against accidents, not against someone who deletes both it and its lock file. After the tasks are checked, the seal records which ledger was used, and a new one is refused.
+- The seal does not check Python's `__pycache__` folders or the installed packages; the versions of Python, pytest and the CLI are compared.
+- The bank check finds copied, renamed and lightly reworded tasks. A task with an old idea in new words and new code passes; the report lists the closest pairs for a reader.
+- The harness runs the tests that an agent leaves behind without a time limit, as the sealed version does. A test that never ends would hold one worker.
 - `cmd:pytest (never ran)` resolves (the note is not checked), and the host commands count even when the test output or diff attached to the audit is empty.
 - `.git/HEAD:1` resolves as evidence, as in the sealed version.
 - Some `cmd:` locators in the archived `B6` receipts, mostly `git status` and `git diff --stat`, would not resolve under v2. The sealed auditor was not told the v2 list, so this does not predict a v2 run, where an unresolved locator invalidates the payload and triggers a paid repair. No verdict was recomputed.

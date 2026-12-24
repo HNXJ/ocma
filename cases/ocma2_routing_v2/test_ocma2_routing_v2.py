@@ -400,11 +400,19 @@ def test_v2_unparsable_output_reaches_the_ledger_and_ends_the_trial(tmp_path, mo
 
 
 def test_v2_reported_cost_is_never_replaced(tmp_path, monkeypatch):
-    replies = iter([{"total_cost_usd": 0.004, "is_error": True}, {"modelUsage": {"m": {"inputTokens": 5}}}])
-    _fake_claude(monkeypatch, lambda cmd, kw: _reply(next(replies)))
-    for cost in (0.004, 0.0):
-        res = _mod("v2", "router")._run_step(tmp_path, "p", "Read", "s", 0.75)
-        assert res["cost_usd"] == cost and "cost_unknown" not in res
+    _fake_claude(monkeypatch, lambda cmd, kw: _reply({"total_cost_usd": 0.004, "is_error": True}))
+    res = _mod("v2", "router")._run_step(tmp_path, "p", "Read", "s", 0.75)
+    assert res["cost_usd"] == 0.004 and "cost_unknown" not in res
+
+
+@pytest.mark.parametrize("cost", [{}, *({"total_cost_usd": c} for c in (0, None, -1.0, math.nan, math.inf))])
+def test_v2_tokens_without_a_usable_cost_are_charged_the_ceiling(tmp_path, monkeypatch, cost):
+    """The answer itself is kept: it was paid for, only its price is unknown."""
+    _fake_claude(monkeypatch, lambda cmd, kw: _reply({"modelUsage": {"m": {"inputTokens": 990000}}, "result": "r", **cost}))
+    step = _mod("v2", "router")._run_step(tmp_path, "p", "Read", "s", 0.75)
+    audit = _mod("v2", "w8_canonical").run_canonical_w8_audit(tmp_path, "p", ["src/*"], "", "", budget_usd=0.25)
+    assert (step["cost_usd"], step.get("cost_unknown"), step["ok"], step["result"]) == (0.75, True, True, "r")
+    assert (audit["cost_usd"], audit.get("cost_unknown")) == (0.25, True)
 
 
 # The ceiling charged for a timeout may not be what supports a claim.

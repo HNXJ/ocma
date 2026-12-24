@@ -1,7 +1,11 @@
-"""Runner of the OCMA-2 v2 re-run (see PREREGISTRATION.md). It spends money: no run before the owner approves it.
+"""Runner of the OCMA-2 v2 run (see PREREGISTRATION.md). It spends money: no run before the owner approves it.
 
-It refuses to start unless the seal verifies, the manifest is the one in the seal commit, and the environment is
-the sealed one. ``--dry-run`` makes these checks and prints what is pending, without a model call.
+It refuses to start unless the seal verifies, the manifest is the one in the seal commit, the environment is the
+sealed one, and the spending ledger is the one the tasks were checked with. ``--dry-run`` makes these checks and prints
+what is pending, without a model call.
+
+The run goes through the tasks in blocks: all arms and repetitions of one task. The order of the blocks is random and
+fixed by the seal. A block starts only if all its trials fit under the cap at their ceiling, and is then finished.
 """
 from __future__ import annotations
 
@@ -9,23 +13,46 @@ import argparse
 import json
 import os
 import subprocess
-import threading
-from concurrent.futures import ThreadPoolExecutor
+import sys
+import tempfile
 from pathlib import Path
 
 from cases.ocma2_routing.sentinels_c2 import FRESH_CALIBRATION_TASKS
-from cases.ocma2_routing_v2 import MODELS_SERVED, load_sealed, router
-from cases.ocma2_routing_v2.build_v2_seal import BANK_REL, DESIGN, MANIFEST_REL, REPO_ROOT, environment, sha256, verify
+from cases.ocma2_routing_v2 import MODELS_SERVED, load_sealed, router, valid_cost
+from cases.ocma2_routing_v2.bank_check import load_bank
+from cases.ocma2_routing_v2.build_v2_seal import MANIFEST_REL, REPO_ROOT, environment, sha256, verify
+from cases.ocma2_routing_v2.design import DESIGN, block_order, block_trials
+from cases.ocma2_routing_v2.spending import Stage
 
 # Not in the bank. R_comp sends them, in this order, to its single-pass, xPREE and D2* branches.
-SMOKE_TASK_IDS = ("V01_bugfix_clamp_nan", "V06_bugfix_topo_cycle", "V04_bugfix_rate_window")
+TRIAL_TASK_IDS = ("V01_bugfix_clamp_nan", "V06_bugfix_topo_cycle", "V04_bugfix_rate_window")
+
+
+class _NeutralTempfile:
+    """The tempfile module, except that a folder name does not carry the prefix that names task, arm and repetition."""
+
+    def __getattr__(self, name: str):
+        return getattr(tempfile, name)
+
+    @staticmethod
+    def TemporaryDirectory(prefix: str = "", dir: str | None = None):  # noqa: A002, N802 - the sealed code's call
+        return tempfile.TemporaryDirectory(prefix="w_", dir=dir)
+
 
 _base = load_sealed("run_b6_confirmatory")
 _base.execute_comparator = router.execute_comparator
 _base._git_diff_text = router._git_diff
+_base.tempfile = _NeutralTempfile()
 
 
-def run_stamp(seal_commit: str, smoke: bool, root: Path = REPO_ROOT) -> dict:
+def _unsealed_modules(root: Path, files: dict) -> list[str]:
+    """Modules already loaded from ``root`` that the manifest does not list."""
+    root = root.resolve()
+    loaded = {Path(f).resolve() for m in list(sys.modules.values()) if isinstance(f := getattr(m, "__file__", None), str)}
+    return sorted(r for p in loaded if p.is_relative_to(root) and (r := p.relative_to(root).as_posix()) not in files)
+
+
+def run_stamp(seal_commit: str, stage: str, root: Path = REPO_ROOT) -> dict:
     """What every receipt of this run must carry; raises if the package is not the sealed one."""
     seal = verify(root)
     if not seal["verified"]:
@@ -35,31 +62,34 @@ def run_stamp(seal_commit: str, smoke: bool, root: Path = REPO_ROOT) -> dict:
     )
     if committed.returncode or committed.stdout != (root / MANIFEST_REL).read_bytes():
         raise RuntimeError(f"the manifest is not the one in commit {seal_commit}")
-    sealed_env, env = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))["environment"], environment()
-    if env != sealed_env:
-        raise RuntimeError(f"environment {env} differs from the sealed {sealed_env}")
+    manifest = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))
+    if os.environ.get("PYTHONPATH"):
+        raise RuntimeError("PYTHONPATH is set: code outside the seal could be imported")
+    if unsealed := _unsealed_modules(root, manifest["files"]):
+        raise RuntimeError(f"code outside the seal is loaded: {unsealed}")
+    if (env := environment()) != manifest["environment"]:
+        raise RuntimeError(f"environment {env} differs from the sealed {manifest['environment']}")
     return {
         "sealed_sha": seal_commit,
         "manifest_sha256": sha256(root / MANIFEST_REL),
         "environment": env,
         "model_requested": DESIGN["model"],
-        "smoke": smoke,
+        "ledger_id": manifest["ledger_id"],
+        "stage": stage,
     }
 
 
-def _failed_receipt(task: dict, arm: str, seed: int, error: Exception, ceiling: float) -> dict:
-    """A trial that raised: not passed, every planted defect escaped, its whole ceiling charged as unknown."""
+def _failed_receipt(task: dict, arm: str, seed: int, error: Exception) -> dict:
+    """A trial that raised: not passed, every planted defect escaped, cost unknown."""
     by_sev = {s: 0 for s in ("S1_critical", "S2_major", "S3_minor")}
     for d in task["planted_defects"]:
         by_sev[d["severity"]] += 1
-    ledger = router._base._zero_cost_ledger()
-    router._record_step(ledger, "exec_cost_usd", {"cost_usd": ceiling, "cost_unknown": True, "ok": False})
     return {
         "task_id": task["task_id"], "stratum": task["stratum"], "regime": task["regime"], "arm": arm, "seed": seed,
         "l1_l2_pass": False, "local_pytest_ok": False,
         "escaped_defect_ids": [d["id"] for d in task["planted_defects"]],
         "escaped_by_sev": by_sev, "total_by_sev": dict(by_sev),
-        "cost_ledger": ledger, "cost_usd": ledger["total_cost_usd"], "route_info": None,
+        "cost_ledger": router._base._zero_cost_ledger(), "cost_usd": 0.0, "route_info": None,
         "escalations_used": 0, "max_escalations": 1, "budget_exhausted": True,
         "w8_validation": None, "repair_triggers": None, "wall_s": 0.0,
         "timestamp_utc": _base._utc_now(), "git_diff": "",
@@ -67,108 +97,97 @@ def _failed_receipt(task: dict, arm: str, seed: int, error: Exception, ceiling: 
     }
 
 
-def run_trial(task: dict, arm: str, seed: int, stamp: dict, ceiling: float) -> dict:
+def _charge_ceiling(rec: dict) -> None:
+    """If any part of the trial's cost is unknown, raise its cost to the trial ceiling and book the rest as unknown."""
+    ledger = rec["cost_ledger"]
+    total = rec["cost_usd"] if valid_cost(rec["cost_usd"]) else 0.0
+    unknown = ledger.get("cost_unknown_usd", 0.0) if total else 0.0
+    if unknown or not total:
+        charged = max(total, DESIGN["trial_ceiling_usd"])
+        ledger["cost_unknown_usd"] = round(unknown + charged - total, 8)
+        ledger["total_cost_usd"] = rec["cost_usd"] = charged
+
+
+def run_trial(task: dict, arm: str, seed: int, stamp: dict) -> dict:
+    """One trial. The CLI may go past its budget by part of a turn, so it gets the ceiling less an allowance."""
     served: list[str] = []
     token = MODELS_SERVED.set(served)
     try:
-        rec = _base.run_single_trial(task, arm, seed, max_budget_usd=ceiling)
+        rec = _base.run_single_trial(
+            task, arm, seed, max_budget_usd=DESIGN["trial_ceiling_usd"] - DESIGN["overshoot_allowance_usd"]
+        )
     except Exception as e:  # noqa: BLE001 - a lost trial would be a silent selection
-        rec = _failed_receipt(task, arm, seed, e, ceiling)
+        rec = _failed_receipt(task, arm, seed, e)
     finally:
         MODELS_SERVED.reset(token)
+    _charge_ceiling(rec)
     return {**rec, **stamp, "models_served": sorted(set(served))}
 
 
-def _read_jsonl(path: Path) -> list[dict]:
+def model_fault(rec: dict) -> str | None:
+    """Another model, or none named although every call reported its cost."""
+    served = rec["models_served"]
+    unknown = rec["cost_ledger"].get("cost_unknown_usd", 0.0) > 0
+    if (not served and not unknown) or any(not m.startswith(rec["model_requested"]) for m in served):
+        return f"model served: {served}"
+    return None
+
+
+def read_receipts(out_dir: Path) -> list[dict]:
+    path = out_dir / "receipts.jsonl"
     if not path.is_file():
         return []
     return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
-def _key(rec: dict) -> tuple[str, str, int]:
-    return rec["task_id"], rec["arm"], int(rec["seed"])
+def run_blocks(tasks: list[dict], tasks_sha256: str) -> list[list[tuple[dict, str, int]]]:
+    """The run: one block for each task, in the sealed random order."""
+    by_id = {t["task_id"]: t for t in tasks}
+    return [[(by_id[i], arm, seed) for arm, seed in block_trials(i, tasks_sha256)]
+            for i in block_order(list(by_id), tasks_sha256)]
+
+
+def trial_blocks() -> list[list[tuple[dict, str, int]]]:
+    """The trial run: calibration tasks, every arm once. Its cap is too small for whole blocks, so each stands alone."""
+    by_id = {t["task_id"]: t for t in FRESH_CALIBRATION_TASKS}
+    return [[(by_id[i], arm, DESIGN["seeds"][0])] for i in TRIAL_TASK_IDS for arm in DESIGN["arms"]]
 
 
 def run_campaign(
-    out_dir: Path,
-    tasks: list[dict],
-    seeds: list[int],
-    stamp: dict,
-    cap_usd: float,
-    workers: int = DESIGN["workers"],
-    ceiling: float = DESIGN["trial_ceiling_usd"],
-    dry_run: bool = False,
+    out_dir: Path, blocks: list[list[tuple[dict, str, int]]], stamp: dict, dry_run: bool = False
 ) -> dict:
-    """Run or resume. Each trial's ceiling is reserved under the lock before the trial starts."""
-    receipts_path, started_path = out_dir / "receipts.jsonl", out_dir / "started.jsonl"
-    receipts, started = _read_jsonl(receipts_path), _read_jsonl(started_path)
+    """Run or resume one stage. Trials without a receipt are run; those a dead process left are charged and rerun."""
+    if (out_dir / "analysis.json").exists():
+        raise RuntimeError("this run has been analyzed: more trials after seeing the result would bias it")
+    receipts = read_receipts(out_dir)
     if any({k: r.get(k) for k in stamp} != stamp for r in receipts):
-        raise RuntimeError("the folder holds receipts of another seal, environment or kind of run")
-    done = {_key(r) for r in receipts}
-    # Interrupted trials ran for an unknown cost and left no outcome: charged to the cap, then run again.
-    interrupted = len(started) - len(receipts)
-    spent = sum(r["cost_usd"] for r in receipts) + interrupted * ceiling
-    grid = [(t, arm, s) for s in seeds for t in tasks for arm in DESIGN["arms"]]
-    pending = [(t, arm, s) for t, arm, s in grid if (t["task_id"], arm, s) not in done]
-    summary = {
-        "total_expected": len(grid), "completed_count": len(receipts), "interrupted_trials": interrupted,
-        "charged_usd": round(spent, 6), "cap_usd": cap_usd, "halted": None,
-    }
+        raise RuntimeError("the folder holds receipts of another seal, environment or stage")
+    done = {(r["task_id"], r["arm"], int(r["seed"])) for r in receipts}
+    pending = [[t for t in block if (t[0]["task_id"], t[1], t[2]) not in done] for block in blocks]
+    total = sum(map(len, blocks))
+
+    def record(rec: dict) -> None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with (out_dir / "receipts.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        receipts.append(rec)
+        if len(receipts) % 20 == 0:
+            print(f"PROGRESS {len(receipts)}/{total} charged={stage.charged():.4f}", flush=True)
+
+    with Stage(stamp["stage"], out_dir, ledger_id=stamp["ledger_id"]) as stage:
+        summary = {**stamp, "total_expected": total, "interrupted_trials": stage.interrupted}
+        if not dry_run:
+            summary["halted"] = stage.spend(
+                [b for b in pending if b], DESIGN["trial_ceiling_usd"],
+                key=lambda t: f"{t[0]['task_id']}/{t[1]}/{t[2]}", call=lambda t: run_trial(*t, stamp),
+                cost=lambda r: (r["cost_usd"], r["cost_ledger"].get("cost_unknown_usd", 0.0) > 0),
+                record=record, fault=model_fault, workers=DESIGN["workers"],
+                before=lambda: None if environment() == stamp["environment"] else "environment changed",
+            )
+        summary.update(completed_count=len(receipts), charged_usd=round(stage.charged(), 6), free_usd=round(stage.free(), 6))
     if dry_run:
-        return {**summary, "pending": len(pending), "dry_run": True}
-
+        return {**summary, "pending": total - len(receipts), "dry_run": True}
     out_dir.mkdir(parents=True, exist_ok=True)
-    cond = threading.Condition()
-    reserved, unknown_in_a_row, halted = 0.0, 0, None
-    queue = iter(pending)
-    limit = DESIGN["stop_after_unknown_cost_trials_in_a_row"]
-
-    def append(path: Path, row: dict) -> None:
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(row) + "\n")
-
-    def next_trial():
-        """Reserve the next trial's ceiling, or return None when the run is over or halted."""
-        nonlocal reserved, halted
-        with cond:
-            while halted is None and spent + reserved + ceiling > cap_usd + 1e-9 and reserved > 1e-9:
-                cond.wait()  # a trial in flight may give part of its reservation back
-            if halted is None and (item := next(queue, None)) is not None:
-                if spent + reserved + ceiling > cap_usd + 1e-9:
-                    halted = "campaign cap"
-                elif environment() != stamp["environment"]:
-                    halted = "environment changed"
-                else:
-                    reserved += ceiling
-                    append(started_path, {"task_id": item[0]["task_id"], "arm": item[1], "seed": item[2]})
-                    return item
-            cond.notify_all()
-            return None
-
-    def work() -> None:
-        nonlocal reserved, spent, unknown_in_a_row, halted
-        while (item := next_trial()) is not None:
-            rec = run_trial(*item, stamp, ceiling)
-            with cond:
-                append(receipts_path, rec)
-                receipts.append(rec)
-                reserved -= ceiling
-                spent += rec["cost_usd"]
-                unknown = rec["cost_ledger"].get("cost_unknown_usd", 0.0) > 0
-                unknown_in_a_row = unknown_in_a_row + 1 if unknown else 0
-                if not all(m.startswith(stamp["model_requested"]) for m in rec["models_served"]):
-                    halted = halted or f"model served: {rec['models_served']}"
-                elif unknown_in_a_row >= limit:
-                    halted = halted or f"{limit} trials in a row with unknown cost"
-                if len(receipts) % 20 == 0 or halted:
-                    print(f"PROGRESS {len(receipts)}/{len(grid)} charged={spent:.4f} halted={halted}", flush=True)
-                cond.notify_all()
-
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for f in [pool.submit(work) for _ in range(workers)]:
-            f.result()
-
-    summary.update(completed_count=len(receipts), charged_usd=round(spent, 6), halted=halted, **stamp)
     (out_dir / "exec_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
 
@@ -177,18 +196,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--seal-commit", required=True, help="full id of the commit that holds the reviewed manifest")
     ap.add_argument("--out-dir", required=True, type=Path)
-    ap.add_argument("--smoke", action="store_true", help="three calibration tasks, five arms, one repetition")
+    ap.add_argument("--stage", required=True, choices=("trial", "run"))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     os.environ["DISABLE_AUTOUPDATER"] = "1"  # the CLI version is part of the seal
-    stamp = run_stamp(args.seal_commit, args.smoke)
-    if args.smoke:
-        by_id = {t["task_id"]: t for t in FRESH_CALIBRATION_TASKS}
-        tasks, seeds, cap = [by_id[i] for i in SMOKE_TASK_IDS], [0], DESIGN["smoke_cap_usd"]
+    stamp = run_stamp(args.seal_commit, args.stage)
+    if args.stage == "trial":
+        blocks = trial_blocks()
     else:
-        tasks = json.loads((REPO_ROOT / BANK_REL).read_text(encoding="utf-8"))["tasks"]
-        seeds, cap = DESIGN["seeds"], DESIGN["campaign_cap_usd"]
-    res = run_campaign(args.out_dir, tasks, seeds, stamp, cap, dry_run=args.dry_run)
+        bank = load_bank()
+        blocks = run_blocks(bank["tasks"], bank["tasks_sha256"])
+    res = run_campaign(args.out_dir, blocks, stamp, dry_run=args.dry_run)
     print(json.dumps(res, indent=2))
     return 0 if args.dry_run or res["completed_count"] == res["total_expected"] else 1
 
