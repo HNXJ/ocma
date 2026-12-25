@@ -70,15 +70,33 @@ def test_no_unguarded_windows_or_session_paths_in_repo_scripts():
     assert findings == [], f"unguarded hardcoded paths: {findings}"
 
 
+PUBLIC_LEAK_RE = re.compile(
+    r"(/home/[A-Za-z0-9._-]+/|/mnt/[a-z]/(?!\.\.\.)|/Users/[A-Za-z0-9._-]+/|"
+    r"\b(?:ghp_|gho_|github_pat_)[A-Za-z0-9_]+|"
+    r"ocma-private|ocma[-_ ]?g[0-9]+|HN Attribution|HOST_TELEMETRY_RECOVERY|OMISSION_BACKEND_OPT)",
+    re.IGNORECASE,
+)
+
+
+def _scan_public_firewall(text: str, label: str = "<mem>") -> list[str]:
+    hits = []
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        m = PUBLIC_LEAK_RE.search(line)
+        if m:
+            hits.append(f"{label}:{lineno}: {m.group(0)!r}")
+    return hits
+
+
 def test_public_release_firewall_docs_and_metadata():
     """Guard public frontend/midend/metadata files against local paths, secrets, and private-repo leaks."""
-    leak_re = re.compile(
-        r"(/home/[A-Za-z0-9._-]+/|/mnt/[a-z]/(?!\.\.\.)|/Users/[A-Za-z0-9._-]+/|"
-        r"\b(?:ghp_|gho_|github_pat_)[A-Za-z0-9_]+|"
-        r"ocma-private|ocma-g1|HN Attribution|HOST_TELEMETRY_RECOVERY|OMISSION_BACKEND_OPT)",
-        re.IGNORECASE,
-    )
-    targets = [ROOT / "README.md", ROOT / "CITATION.cff", ROOT / ".zenodo.json", ROOT / "NOTICE"]
+    targets = [
+        ROOT / "README.md",
+        ROOT / "AGENTS.md",
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "CITATION.cff",
+        ROOT / ".zenodo.json",
+        ROOT / "NOTICE",
+    ]
     for folder in ("method", "formations", "paper", "artifacts"):
         for p in sorted((ROOT / folder).rglob("*")):
             if p.is_file() and p.suffix in (".md", ".cff", ".json", ".bib", ".txt"):
@@ -88,11 +106,16 @@ def test_public_release_firewall_docs_and_metadata():
         if not p.exists():
             continue
         text = p.read_text(encoding="utf-8", errors="replace")
-        for lineno, line in enumerate(text.splitlines(), start=1):
-            m = leak_re.search(line)
-            if m:
-                findings.append(f"{p.relative_to(ROOT).as_posix()}:{lineno}: {m.group(0)!r}")
+        findings.extend(_scan_public_firewall(text, p.relative_to(ROOT).as_posix()))
     assert findings == [], f"public release firewall hits: {findings}"
+
+
+def test_public_release_firewall_detects_ocma_g_series_and_private_leaks():
+    for sample in ("OCMA-G1", "OCMA-G2", "OCMA-G3", "ocma_g9", "ocma g12", "ocma-private", "/home/user/secret"):
+        hits = _scan_public_firewall(f"line referencing {sample}\n", "<mem>")
+        assert hits, f"firewall failed to catch {sample!r}"
+    for clean in ("OCMA-P1", "OCMA-P2", "OCMA-P3", "open benchmark results"):
+        assert _scan_public_firewall(clean, "<mem>") == []
 
 
 def test_inventory_resolves_ocma_repo_and_avoids_cwd_prefix(tmp_path, monkeypatch):
