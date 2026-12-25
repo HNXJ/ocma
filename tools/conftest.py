@@ -16,8 +16,9 @@ def run_js(tmp_path):
     def run(script: str, stub_source: str, *arguments: str) -> dict:
         node, deno = shutil.which("node"), shutil.which("deno")
         if node:
-            head = "const files = require('fs'); const cliArgs = process.argv.slice(2);\n"
-            stub, cmd = tmp_path / "stub.cjs", [node]
+            # An ES module, as for deno: the stubs await at top level, which CommonJS refuses.
+            head = "import files from 'node:fs'; const cliArgs = process.argv.slice(2);\n"
+            stub, cmd = tmp_path / "stub.mjs", [node]
         elif deno:
             head = "import files from 'node:fs'; const cliArgs = Deno.args;\n"
             stub, cmd = tmp_path / "stub.mjs", [deno, "run", "--quiet", "--allow-read"]
