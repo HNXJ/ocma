@@ -35,7 +35,7 @@
 
 Order of work:
 
-1. Write the tasks to `tasks_v2_confirmatory.json`, without running any arm on them (done). While they were written, their tests were checked with a function of the sealed version that also runs its branch selection. The choices were discarded: the check used only whether a task passed. Routing has no arm in this run.
+1. Write the tasks to `tasks_v2_confirmatory.json`, without running any arm on them (done). While they were written, the tests of some of them were checked with a function of the sealed version that also runs its branch selection. The choices were discarded: the check used only whether a task passed. Routing has no arm in this run.
 2. `bank_check --oracles` until it finds no problem. It uses the same sealed function with a stub in place of the branch selection, so the router no longer sees a task. A task takes about a minute, so the whole bank needs over an hour with 4 processes; `qualify_v2` repeats this before its paid calls.
 3. Someone other than the writer reads both tasks of every pair under `closest` in its output, and has a task replaced if it is an old exercise in new words; then step 2 again. No program checks that this was done. The check does miss such tasks: when a reviewer disguised 108 earlier tasks with a new prompt and new names and numbers, it missed 12, and 33 when returns and assertions were rewritten too.
 4. `qualify_v2 --spend`; change flagged tasks and go back to step 2.
