@@ -4,7 +4,6 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Agent-eligible
 
-- task-sealed-findings P-9 Part (b): the faults are repaired in `cases/ocma2_routing_v2/`, beside the sealed version. On 2026-12-23 the project lead settled the three design questions (its README) and ordered the run to be prepared. Left: implement the two decisions that change the code, write a runner, an analyzer and a preregistration, have them reviewed, seal both folders, and bring the estimated cost; no paid run before that cost is approved. Closes when: the sealed package and its cost are in front of the project lead. Blocked by: none.
 
 ## Waiting on project owner
 
