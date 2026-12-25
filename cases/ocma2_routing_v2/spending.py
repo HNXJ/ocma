@@ -123,6 +123,7 @@ class Stage:
         the cap) leaves the blocks in progress unfinished.
         """
         cond = threading.Condition()
+        interrupted = threading.Event()  # set by the main thread; no worker can clear it
         queue = iter(blocks)
         nxt = next(queue, None)
         halted: str | None = None
@@ -133,6 +134,8 @@ class Stage:
             nonlocal nxt, held, halted, in_progress
             with cond:
                 while True:
+                    if interrupted.is_set():
+                        halted = halted or "interrupted"
                     if halted or nxt is None:
                         cond.notify_all()
                         return None
@@ -152,7 +155,7 @@ class Stage:
             nonlocal held, halted, unknown_in_a_row
             for i, item in enumerate(block):
                 with cond:
-                    halted = halted or before()
+                    halted = halted or before() or ("interrupted" if interrupted.is_set() else None)
                     if halted:
                         held -= (len(block) - i) * ceiling
                         return
@@ -190,8 +193,8 @@ class Stage:
             try:
                 for f in [pool.submit(work) for _ in range(workers)]:
                     f.result()
-            except BaseException as e:  # Ctrl-C arrives here, not in the workers: no new call may start
-                halted = halted or f"interrupted: {type(e).__name__}"  # before the lock: a second Ctrl-C may land there
+            except BaseException:  # Ctrl-C arrives here, not in the workers: no new call may start
+                interrupted.set()  # before the lock: a second Ctrl-C may land there
                 with cond:
                     cond.notify_all()
                 raise

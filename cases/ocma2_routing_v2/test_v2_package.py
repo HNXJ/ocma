@@ -567,12 +567,19 @@ def test_the_public_report_of_the_check_hides_the_home_folder(monkeypatch):
     assert qualify_v2.ask_batch(_tasks(1))["error"] == "no file ~/x"
 
 
-def test_an_interrupt_stops_new_calls(tmp_path):
-    calls = []
+@pytest.mark.parametrize("during", ["call", "before"])
+def test_an_interrupt_stops_new_calls(tmp_path, during):
+    calls, checks = [], []
+
+    def before() -> None:
+        checks.append(1)
+        if during == "before" and len(checks) == 4:  # a check in progress must not hide the interrupt
+            signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)
+            time.sleep(0.05)
 
     def call(item):
         calls.append(item)
-        if item == 3:
+        if during == "call" and item == 3:
             signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)  # as Ctrl-C does
         time.sleep(0.05)
         return {"cost": 0.01}
@@ -580,8 +587,8 @@ def test_an_interrupt_stops_new_calls(tmp_path):
     with Stage("run", tmp_path, create=True) as stage:
         with pytest.raises(KeyboardInterrupt):
             stage.spend([[i] for i in range(60)], 0.1, key=str, call=call, cost=lambda r: (r["cost"], False),
-                        record=lambda r: None, fault=lambda r: None, workers=4)
-    assert 4 <= len(calls) <= 16
+                        record=lambda r: None, fault=lambda r: None, workers=4, before=before)
+    assert 3 <= len(calls) <= 16
 
 
 def test_a_flagged_task_is_asked_again_only_after_it_changed(tmp_path, monkeypatch):
