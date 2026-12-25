@@ -54,7 +54,7 @@ def _caps(monkeypatch, **stages: float) -> None:
 
 def test_the_approved_design():
     assert (DESIGN["k_tasks"], ARMS, DESIGN["seeds"], DESIGN["primary_contrast"]) == (252, ["A2", "D2*"], [0, 1], "A2 vs D2*")
-    assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (10.56, {"run": 7.36, "qualification": 3.0, "trial": 0.2})
+    assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (10.56, {"run": 8.06, "qualification": 2.3, "trial": 0.2})
     assert (DESIGN["model"], DESIGN["alpha_one_sided"]) == ("claude-haiku-5-5", 0.05)
     assert DESIGN["blinded_trial_audit"] is False
     assert DESIGN["strata"] == ["bugfix_redfirst", "drift_repair", "invariant_check"]
@@ -62,9 +62,9 @@ def test_the_approved_design():
     assert DESIGN["planted_defects"] == ["S1_critical", "S2_major", "S3_minor"]
 
 
-def test_the_preregistration_is_a_marked_draft_with_the_table_of_the_design():
+def test_the_preregistration_is_marked_final_with_the_table_of_the_design():
     text = (REPO_ROOT / PREREGISTRATION_REL).read_text(encoding="utf-8")
-    assert re.search(r"^- \*\*Status:\*\* DRAFT, not sealed", text, re.M)
+    assert re.search(r"^- \*\*Status:\*\* FINAL, binding from the commit that seals", text, re.M) and "DRAFT" not in text
     assert design.table() in text
     assert set(design.MEANING) == set(DESIGN)
 
@@ -203,13 +203,13 @@ def test_the_trial_cap_pays_for_two_trial_runs_at_archived_costs_and_not_for_a_t
 
 def test_the_stages_share_one_ledger_with_their_own_caps(tmp_path, monkeypatch):
     with Stage("qualification", tmp_path / "q", create=True) as stage:
-        assert _spend(stage, [0.1] * 100) == (CAP_STOP, 30)
+        assert _spend(stage, [0.1] * 100) == (CAP_STOP, 23)
         ledger_id = stage.ledger_id
     with Stage("trial", tmp_path / "t", ledger_id=ledger_id) as stage:
         assert _spend(stage, [0.1] * 100) == (CAP_STOP, 2)
-        assert stage.charged("qualification") == pytest.approx(3.0)
+        assert stage.charged("qualification") == pytest.approx(2.3)
     with Stage("run", tmp_path / "r", ledger_id=ledger_id) as stage:
-        assert _spend(stage, [0.1] * 200, workers=10) == (CAP_STOP, 73)
+        assert _spend(stage, [0.1] * 200, workers=10) == (CAP_STOP, 80)
         assert sum(map(stage.charged, DESIGN["stage_caps_usd"])) == pytest.approx(10.5)
 
 
@@ -513,10 +513,10 @@ def test_qualification_stops_at_its_cap_and_goes_on_from_there(tmp_path, monkeyp
     out = tmp_path / "q.json"
     asked = _answer_batches(monkeypatch, lambda ids: _verdicts(ids, cost=0.15))
     report = qualify_v2.qualify(_tasks(252), out)
-    assert report["halted"] == CAP_STOP and report["charged_usd"] <= 3.0
-    assert len(asked) == 19 and len(report["missing"]) == 252 - 228 and report["flagged"] == []
+    assert report["halted"] == CAP_STOP and report["charged_usd"] <= 2.3
+    assert len(asked) == 15 and len(report["missing"]) == 252 - 180 and report["flagged"] == []
     again = qualify_v2.qualify(_tasks(252), out)  # a second call has no fresh money
-    assert (len(asked), again["charged_usd"], again["halted"]) == (19, report["charged_usd"], CAP_STOP)
+    assert (len(asked), again["charged_usd"], again["halted"]) == (15, report["charged_usd"], CAP_STOP)
 
 
 def test_qualification_charges_what_it_cannot_read(tmp_path, monkeypatch):
@@ -708,13 +708,10 @@ def _head(root: Path) -> str:
     return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 
 
-def test_this_package_is_not_sealed_and_says_what_is_missing():
-    """Holds until the tasks are checked and the preregistration is final; the seal then replaces it."""
-    assert not (REPO_ROOT / MANIFEST_REL).exists() and not build_v2_seal.verify()["verified"]
-    reasons = " ".join(build_v2_seal.unready())
-    assert "the preregistration is a draft" in reasons and "not been checked by the qualification model" in reasons
-    with pytest.raises(RuntimeError, match="not ready to seal"):
-        build_v2_seal.build_manifest()
+def test_this_package_is_ready_to_seal_and_its_seal_holds():
+    assert build_v2_seal.unready() == []
+    if (REPO_ROOT / MANIFEST_REL).exists():
+        assert build_v2_seal.verify()["verified"]
 
 
 def test_seal_needs_a_final_preregistration_and_checked_tasks(sealable, monkeypatch):
@@ -731,6 +728,8 @@ def test_seal_needs_a_final_preregistration_and_checked_tasks(sealable, monkeypa
     prereg.write_text(prereg.read_text(encoding="utf-8").replace("FINAL", "DRAFT"), encoding="utf-8")
     monkeypatch.setattr(bank_check, "check_bank", lambda b: {"problems": ["repeats"]})
     assert len(build_v2_seal.unready(sealable)) == 3
+    with pytest.raises(RuntimeError, match="not ready to seal: .*the preregistration is a draft"):
+        build_v2_seal.build_manifest(sealable)
 
 
 def test_seal_lists_every_tracked_file_and_the_external_ones(sealed_copy):

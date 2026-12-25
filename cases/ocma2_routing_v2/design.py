@@ -33,7 +33,7 @@ DESIGN = {
     "order_seed": 20261224,
     "min_blocks": 108,
     "total_cap_usd": 10.56,
-    "stage_caps_usd": {"run": 7.36, "qualification": 3.00, "trial": 0.20},
+    "stage_caps_usd": {"run": 8.06, "qualification": 2.30, "trial": 0.20},
     "trial_ceiling_usd": 0.12,
     "batch_ceiling_usd": 0.16,
     "overshoot_allowance_usd": 0.02,

@@ -1,6 +1,6 @@
 # Preregistration: OCMA-2 v2, a single pass against the full procedure on new tasks
 
-- **Status:** DRAFT, not sealed. The new tasks are written but not yet checked by the independent model, no arm has been run on them, and the figures below may still change. It becomes binding when this line is changed, the tasks are frozen and checked, and the package is sealed (`build_v2_seal.py` refuses before that).
+- **Status:** FINAL, binding from the commit that seals the package (`V2_SEAL_MANIFEST.json`). The tasks are frozen and were checked by the independent model on 2026-12-25; no arm has been run on them.
 - **Where the figures live:** `design.py`. The table below is printed by `python -m cases.ocma2_routing_v2.design`, and a test compares the two.
 - **Relation to the earlier run:** the 2026-12-04 run (`evidence/ocma2_routing/`) used the sealed harness and 108 other tasks, and its confirmatory contrast was routing against the full procedure (`R_comp` against `D2*`). Its results stay as published. This run asks another question, with the repaired harness ([README.md](README.md)); routing has no arm in it, and the two runs are not pooled.
 
@@ -45,7 +45,7 @@ A contrast picked because it looked good cannot be confirmed by the data that su
 | Seed of the task order (`order_seed`) | 20261224 |
 | Fewest complete task blocks for a verdict (`min_blocks`) | 108 |
 | Cap on all spending, USD (`total_cap_usd`) | 10.56 |
-| Caps by stage, USD (`stage_caps_usd`) | run: 7.36; qualification: 3.00; trial: 0.20 |
+| Caps by stage, USD (`stage_caps_usd`) | run: 8.06; qualification: 2.30; trial: 0.20 |
 | Ceiling of one trial, USD (`trial_ceiling_usd`) | 0.12 |
 | Ceiling of one qualification batch, USD (`batch_ceiling_usd`) | 0.16 |
 | Part of a ceiling withheld from the CLI budget, USD (`overshoot_allowance_usd`) | 0.02 |
@@ -114,9 +114,9 @@ At the archived costs the whole grid fits under the cap (below). If costs are hi
 - One ledger at a fixed place in the account's home folder serves all three stages, whatever the output folder. A second process is refused, and a deleted ledger is refused, not restarted.
 - Before each call its ceiling is reserved. A cost that is missing, zero, negative or not finite is charged at the ceiling, also when tokens were reported. The CLI gets the ceiling less an allowance, because it can pass its own limit by part of a turn. A call above its ceiling is charged in full and halts the stage.
 - The caps are hard up to such an overshoot: the spending can pass the cap by the sum of what the calls in flight cost above their ceilings, less what is still free. Up to ten trials can be in flight, and no bound on an overshoot is known, because the size of a real one has not been measured. The first call above its ceiling stops every new call.
-- **Expected cost of the whole run:** 6.84 USD, from the mean archived cost of a block (0.0272 USD) and 252 blocks. The run cap of 8.15 USD is 19% above it. At archived costs all 1000 simulated runs of each kind finish the grid. If every cost is 25% higher none does, and the run stops after about 226 blocks (5th to 95th percentile 218 to 235), far above the 108 that a verdict needs. After a stop by the cap rule at most the money set aside for one block, 0.48 USD, stays unspent.
-- **Expected cost of the check of the tasks:** about 2.2 USD for one pass over all tasks. The earlier check cost 0.087 USD for a batch of 12 tasks with 24,000 characters on average; the new tasks are about a fifth longer, so batches are cut by characters as well as by number. The rest of the cap pays for checking changed tasks again.
-- **Money the check leaves over:** before the package is sealed, what the check did not spend is moved to the cap of the run, the total stays 10.56 USD, and the simulation is run again with that cap. This happens before any arm has seen a task and depends on the cost of the check only. The figures on the cap rule, the run cap, the power and the error rate, here and in the other sections, are still those of a run cap of 8.15 USD and are replaced then.
+- **Expected cost of the whole run:** 6.84 USD, from the mean archived cost of a block (0.0272 USD) and 252 blocks. The run cap of 8.06 USD is 18% above it. At archived costs all 1000 simulated runs of each kind finish the grid. If every cost is 25% higher none does, and the run stops after about 224 blocks (5th to 95th percentile 216 to 232), far above the 108 that a verdict needs. After a stop by the cap rule at most the money set aside for one block, 0.48 USD, stays unspent. The new prompts are longer than the earlier ones, because they state every behaviour that is tested, so real costs can be above the archived ones.
+- **Check of the tasks (done, 2026-12-25):** 27 calls in two passes, 2.29 USD. All 252 tasks have a verdict, none was flagged, and four have a minor remark on a case that their prompt leaves open (`qualification_v2.json`). The first pass stopped after 206 tasks because one answer left out a task; the second asked for the other 46.
+- **Division of the money:** when the check started, its cap was 3.00 USD and that of the run 7.36. Before the seal, and before any arm saw a task, what the check did not spend was moved to the run. This depended on the cost of the check only. The total stayed 10.56 USD, and the figures here are from a simulation with the final caps.
 
 ## Trial run
 
