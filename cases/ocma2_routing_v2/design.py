@@ -33,7 +33,7 @@ DESIGN = {
     "order_seed": 20261224,
     "min_blocks": 108,
     "total_cap_usd": 10.56,
-    "stage_caps_usd": {"run": 8.15, "qualification": 2.21, "trial": 0.20},
+    "stage_caps_usd": {"run": 7.36, "qualification": 3.00, "trial": 0.20},
     "trial_ceiling_usd": 0.12,
     "batch_ceiling_usd": 0.16,
     "overshoot_allowance_usd": 0.02,
@@ -41,6 +41,7 @@ DESIGN = {
     "workers": 10,
     "qualification_model": "claude-sonnet-5-5",
     "qualification_batch": 12,
+    "qualification_batch_chars": 24000,
     "qualification_workers": 3,
     "blinded_trial_audit": False,
 }
@@ -72,7 +73,8 @@ MEANING = {
     "stop_after_unknown_costs_in_a_row": "Unknown costs in a row that halt a stage",
     "workers": "Blocks in progress at once",
     "qualification_model": "Model that checks the tasks",
-    "qualification_batch": "Tasks in a qualification batch",
+    "qualification_batch": "Most tasks in a qualification batch",
+    "qualification_batch_chars": "Most characters of tasks in a qualification batch",
     "qualification_workers": "Qualification batches at once",
     "blinded_trial_audit": "Blinded audit of trials",
 }

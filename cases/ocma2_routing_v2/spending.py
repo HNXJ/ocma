@@ -187,6 +187,12 @@ class Stage:
                         cond.notify_all()
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for f in [pool.submit(work) for _ in range(workers)]:
-                f.result()
+            try:
+                for f in [pool.submit(work) for _ in range(workers)]:
+                    f.result()
+            except BaseException as e:  # Ctrl-C arrives here, not in the workers: no new call may start
+                halted = halted or f"interrupted: {type(e).__name__}"  # before the lock: a second Ctrl-C may land there
+                with cond:
+                    cond.notify_all()
+                raise
         return halted

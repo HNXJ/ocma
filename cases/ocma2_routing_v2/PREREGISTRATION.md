@@ -45,14 +45,15 @@ A contrast picked because it looked good cannot be confirmed by the data that su
 | Seed of the task order (`order_seed`) | 20261224 |
 | Fewest complete task blocks for a verdict (`min_blocks`) | 108 |
 | Cap on all spending, USD (`total_cap_usd`) | 10.56 |
-| Caps by stage, USD (`stage_caps_usd`) | run: 8.15; qualification: 2.21; trial: 0.20 |
+| Caps by stage, USD (`stage_caps_usd`) | run: 7.36; qualification: 3.00; trial: 0.20 |
 | Ceiling of one trial, USD (`trial_ceiling_usd`) | 0.12 |
 | Ceiling of one qualification batch, USD (`batch_ceiling_usd`) | 0.16 |
 | Part of a ceiling withheld from the CLI budget, USD (`overshoot_allowance_usd`) | 0.02 |
 | Unknown costs in a row that halt a stage (`stop_after_unknown_costs_in_a_row`) | 3 |
 | Blocks in progress at once (`workers`) | 10 |
 | Model that checks the tasks (`qualification_model`) | claude-sonnet-5-5 |
-| Tasks in a qualification batch (`qualification_batch`) | 12 |
+| Most tasks in a qualification batch (`qualification_batch`) | 12 |
+| Most characters of tasks in a qualification batch (`qualification_batch_chars`) | 24000 |
 | Qualification batches at once (`qualification_workers`) | 3 |
 | Blinded audit of trials (`blinded_trial_audit`) | False |
 
@@ -114,7 +115,8 @@ At the archived costs the whole grid fits under the cap (below). If costs are hi
 - Before each call its ceiling is reserved. A cost that is missing, zero, negative or not finite is charged at the ceiling, also when tokens were reported. The CLI gets the ceiling less an allowance, because it can pass its own limit by part of a turn. A call above its ceiling is charged in full and halts the stage.
 - The caps are hard up to such an overshoot: the spending can pass the cap by the sum of what the calls in flight cost above their ceilings, less what is still free. Up to ten trials can be in flight, and no bound on an overshoot is known, because the size of a real one has not been measured. The first call above its ceiling stops every new call.
 - **Expected cost of the whole run:** 6.84 USD, from the mean archived cost of a block (0.0272 USD) and 252 blocks. The run cap of 8.15 USD is 19% above it. At archived costs all 1000 simulated runs of each kind finish the grid. If every cost is 25% higher none does, and the run stops after about 226 blocks (5th to 95th percentile 218 to 235), far above the 108 that a verdict needs. After a stop by the cap rule at most the money set aside for one block, 0.48 USD, stays unspent.
-- **Expected cost of the check of the tasks:** about 1.8 USD for one pass over all tasks (21 batches of 12, 0.087 USD each in the earlier check), which leaves about 0.4 USD for repeats.
+- **Expected cost of the check of the tasks:** about 2.2 USD for one pass over all tasks. The earlier check cost 0.087 USD for a batch of 12 tasks with 24,000 characters on average; the new tasks are about a fifth longer, so batches are cut by characters as well as by number. The rest of the cap pays for checking changed tasks again.
+- **Money the check leaves over:** before the package is sealed, what the check did not spend is moved to the cap of the run, the total stays 10.56 USD, and the simulation is run again with that cap. This happens before any arm has seen a task and depends on the cost of the check only. The figures on the cap rule above and on the run cap below are still those of the earlier division (8.15 USD for the run) and are replaced then.
 
 ## Trial run
 

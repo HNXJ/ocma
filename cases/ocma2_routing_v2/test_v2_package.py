@@ -10,6 +10,7 @@ import math
 import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -53,7 +54,7 @@ def _caps(monkeypatch, **stages: float) -> None:
 
 def test_the_approved_design():
     assert (DESIGN["k_tasks"], ARMS, DESIGN["seeds"], DESIGN["primary_contrast"]) == (252, ["A2", "D2*"], [0, 1], "A2 vs D2*")
-    assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (10.56, {"run": 8.15, "qualification": 2.21, "trial": 0.2})
+    assert (DESIGN["total_cap_usd"], DESIGN["stage_caps_usd"]) == (10.56, {"run": 7.36, "qualification": 3.0, "trial": 0.2})
     assert (DESIGN["model"], DESIGN["alpha_one_sided"]) == ("claude-haiku-5-5", 0.05)
     assert DESIGN["blinded_trial_audit"] is False
     assert DESIGN["strata"] == ["bugfix_redfirst", "drift_repair", "invariant_check"]
@@ -202,13 +203,13 @@ def test_the_trial_cap_pays_for_two_trial_runs_at_archived_costs_and_not_for_a_t
 
 def test_the_stages_share_one_ledger_with_their_own_caps(tmp_path, monkeypatch):
     with Stage("qualification", tmp_path / "q", create=True) as stage:
-        assert _spend(stage, [0.1] * 100) == (CAP_STOP, 22)
+        assert _spend(stage, [0.1] * 100) == (CAP_STOP, 30)
         ledger_id = stage.ledger_id
     with Stage("trial", tmp_path / "t", ledger_id=ledger_id) as stage:
         assert _spend(stage, [0.1] * 100) == (CAP_STOP, 2)
-        assert stage.charged("qualification") == pytest.approx(2.2)
+        assert stage.charged("qualification") == pytest.approx(3.0)
     with Stage("run", tmp_path / "r", ledger_id=ledger_id) as stage:
-        assert _spend(stage, [0.1] * 200, workers=10) == (CAP_STOP, 81)
+        assert _spend(stage, [0.1] * 200, workers=10) == (CAP_STOP, 73)
         assert sum(map(stage.charged, DESIGN["stage_caps_usd"])) == pytest.approx(10.5)
 
 
@@ -512,10 +513,10 @@ def test_qualification_stops_at_its_cap_and_goes_on_from_there(tmp_path, monkeyp
     out = tmp_path / "q.json"
     asked = _answer_batches(monkeypatch, lambda ids: _verdicts(ids, cost=0.15))
     report = qualify_v2.qualify(_tasks(252), out)
-    assert report["halted"] == CAP_STOP and report["charged_usd"] <= 2.21
-    assert len(asked) == 14 and len(report["missing"]) == 252 - 168 and report["flagged"] == []
+    assert report["halted"] == CAP_STOP and report["charged_usd"] <= 3.0
+    assert len(asked) == 19 and len(report["missing"]) == 252 - 228 and report["flagged"] == []
     again = qualify_v2.qualify(_tasks(252), out)  # a second call has no fresh money
-    assert (len(asked), again["charged_usd"], again["halted"]) == (14, report["charged_usd"], CAP_STOP)
+    assert (len(asked), again["charged_usd"], again["halted"]) == (19, report["charged_usd"], CAP_STOP)
 
 
 def test_qualification_charges_what_it_cannot_read(tmp_path, monkeypatch):
@@ -529,6 +530,58 @@ def test_qualification_charges_what_it_cannot_read(tmp_path, monkeypatch):
     assert report["charged_usd"] == pytest.approx(2 * DESIGN["batch_ceiling_usd"] + 0.05)
     assert [b["cost_unknown"] for b in report["batches"]] == [True, True, False]
     assert report["missing"] == [f"X{i:03d}" for i in range(12)] and len(asked) == 3
+
+
+def test_qualification_batches_are_cut_by_characters_and_keep_every_task_once():
+    bank = bank_check.load_bank()["tasks"]
+    cut = qualify_v2.batches(bank)
+    assert [t for b in cut for t in b] == bank
+    assert max(map(len, cut)) <= 12 and max(sum(map(qualify_v2.sent_chars, b)) for b in cut) <= 24000
+    assert [len(b) for b in qualify_v2.batches(_tasks(30))] == [12, 12, 6]
+    with pytest.raises(ValueError, match="X000 has"):
+        qualify_v2.batches([{**_tasks(1)[0], "prompt": "x" * 24001}])
+
+
+def test_what_counts_as_sent_is_what_the_sealed_prompt_sends(monkeypatch):
+    bank, sent = bank_check.load_bank()["tasks"][:3], []
+    monkeypatch.setattr(subprocess, "run", lambda cmd, *a, **k: sent.append(cmd[2]) or 1 / 0)
+    qualify_v2.ask_batch(bank)
+    assert [set(t) for t in json.loads(sent[0].split("TASKS JSON:\n")[1])] == [set(qualify_v2.SENT)] * 3
+
+
+def test_a_paid_answer_without_all_verdicts_halts_and_keeps_those_it_gave(tmp_path, monkeypatch):
+    def reply(ids):
+        out = _verdicts(ids)
+        del out["structured_output"]["results"][2:]
+        return out
+
+    asked = _answer_batches(monkeypatch, reply)
+    report = qualify_v2.qualify(_tasks(36), tmp_path / "q.json")
+    assert report["halted"] == "no usable verdict for 10 of 12 tasks" and len(asked) == 1
+    assert sorted(report["per_task"]) == ["X000", "X001"]
+
+
+def test_the_public_report_of_the_check_hides_the_home_folder(monkeypatch):
+    monkeypatch.setattr(qualify_v2._base, "_qualify_batch",
+                        lambda *a: {"results": [], "cost_usd": None, "raw_error": f"no file {Path.home()}/x"})
+    assert qualify_v2.ask_batch(_tasks(1))["error"] == "no file ~/x"
+
+
+def test_an_interrupt_stops_new_calls(tmp_path):
+    calls = []
+
+    def call(item):
+        calls.append(item)
+        if item == 3:
+            signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)  # as Ctrl-C does
+        time.sleep(0.05)
+        return {"cost": 0.01}
+
+    with Stage("run", tmp_path, create=True) as stage:
+        with pytest.raises(KeyboardInterrupt):
+            stage.spend([[i] for i in range(60)], 0.1, key=str, call=call, cost=lambda r: (r["cost"], False),
+                        record=lambda r: None, fault=lambda r: None, workers=4)
+    assert 4 <= len(calls) <= 16
 
 
 def test_a_flagged_task_is_asked_again_only_after_it_changed(tmp_path, monkeypatch):

@@ -4229,7 +4229,7 @@
    "stratum": "drift_repair",
    "regime": "coupled",
    "title": "Honour NO_COLOR in status lines",
-   "prompt": "Fix `src/ansi_paint.py` and `src/status_line.py`: `paint(text, color, on=True)` must return plain text if `on` is false; `status_line(ok, msg, env)` must say `FAIL`, not `ERROR`, without colour if `NO_COLOR` is non-empty.",
+   "prompt": "Fix `src/ansi_paint.py` and `src/status_line.py`: `paint(text, color, on=True)` must return plain text if `on` is false; `status_line(ok, msg, env)` must say `FAIL`, not `ERROR`, and use no colour if `NO_COLOR` is non-empty.",
    "files": {
     "src/__init__.py": "",
     "src/ansi_paint.py": "CODES = {'red': 31, 'green': 32}\ndef paint(text: str, color: str, on: bool = True) -> str:\n    return f'\\x1b[{CODES[color]}m{text}\\x1b[0m'\n",
@@ -4691,7 +4691,7 @@
    "stratum": "drift_repair",
    "regime": "deep",
    "title": "3-module option help in the short-then-long layout",
-   "prompt": "Fix `src/opt_label.py`, `src/opt_line.py`, and `src/opt_page.py`: `opt_label(short, name, metavar)` must return `-o, --output FILE` without parts that are `None`; `opt_line(label, text, col=24)` must indent the label by two spaces and pad it to `col` characters before the text; `opt_page(options)` must sort by `name`.",
+   "prompt": "Fix `src/opt_label.py`, `src/opt_line.py`, and `src/opt_page.py`: `opt_label(short, name, metavar)` must return `-o, --output FILE` without parts that are `None`; `opt_line(label, text, col=24)` must indent the label by two spaces and pad with spaces so that the text starts after `col` characters, indent included; `opt_page(options)` must sort by `name`.",
    "files": {
     "src/__init__.py": "",
     "src/opt_label.py": "def opt_label(short: str | None, name: str, metavar: str | None) -> str:\n    return f'--{name} (-{short})'\n",
@@ -5982,44 +5982,44 @@
    }
   },
   {
-   "task_id": "V2_B_dr_c_two_limits",
+   "task_id": "V2_B_dr_c_median_ref",
    "stratum": "drift_repair",
    "regime": "coupled",
-   "title": "Replace the single detector limit by an upper and a lower one",
-   "prompt": "Fix `src/det_lim.py` and `src/det_run.py`: the detector now has two limits, `ON_AT = 0.8` and `OFF_AT = 0.4`, instead of `LIMIT = 0.6`. `states(xs)` starts `'off'`, turns `'on'` at `x >= ON_AT`, `'off'` at `x <= OFF_AT`, and otherwise keeps its state.",
+   "title": "Reference samples to the median of the good channels",
+   "prompt": "Fix `src/ref_val.py` and `src/reref.py`: `ref_val(row, bad=())` returns the median of the row, not its mean, without the channels whose index is in `bad`. `reref(rows, bad=())` subtracts it from each row and puts `None` in the bad channels.",
    "files": {
     "src/__init__.py": "",
-    "src/det_lim.py": "LIMIT = 0.6\n",
-    "src/det_run.py": "from src.det_lim import LIMIT\ndef states(xs: list[float]) -> list[str]:\n    return ['on' if x >= LIMIT else 'off' for x in xs]\n",
-    "tests/test_det_run.py": "from src.det_run import states\ndef test_extremes():\n    assert states([0.0, 1.0, 0.1]) == ['off', 'on', 'off']\n"
+    "src/ref_val.py": "def ref_val(row: list[float]) -> float:\n    return sum(row) / len(row)\n",
+    "src/reref.py": "from src.ref_val import ref_val\ndef reref(rows: list[list[float]]) -> list[list[float]]:\n    return [[x - ref_val(row) for x in row] for row in rows]\n",
+    "tests/test_reref.py": "from src.reref import reref\ndef test_even_row():\n    assert reref([[1.0, 2.0, 3.0]]) == [[-1.0, 0.0, 1.0]]\n"
    },
    "frozen_tests": {
-    "tests/_frozen_v2_b_dr_c_two_limits.py": "from src import det_lim\nfrom src.det_run import states\n\ndef test_v2_b_dr_c_two_limits_d1():\n    assert states([0.7, 0.9, 0.7, 0.5, 0.3, 0.7]) == ['off', 'on', 'on', 'on', 'off', 'off']\n\ndef test_v2_b_dr_c_two_limits_d2():\n    assert states([0.8, 0.41, 0.4]) == ['on', 'on', 'off']\n\ndef test_v2_b_dr_c_two_limits_d3():\n    assert (det_lim.ON_AT, det_lim.OFF_AT) == (0.8, 0.4) and not hasattr(det_lim, 'LIMIT')\n"
+    "tests/_frozen_v2_b_dr_c_median_ref.py": "from src.ref_val import ref_val\nfrom src.reref import reref\n\ndef test_v2_b_dr_c_median_ref_d1():\n    assert reref([[1.0, 2.0, 9.0, 60.0], [0.0, 4.0, 5.0, 7.0]], (3,)) == [[-1.0, 0.0, 7.0, None], [-4.0, 0.0, 1.0, None]]\n\ndef test_v2_b_dr_c_median_ref_d2():\n    assert ref_val([9.0, 1.0, 4.0, 2.0]) == 3.0 and ref_val([9.0, 1.0, 4.0], bad=(1,)) == 6.5\n\ndef test_v2_b_dr_c_median_ref_d3():\n    assert reref([[1.0, 2.0, 9.0]]) == [[-1.0, 0.0, 7.0]]\n"
    },
    "planted_defects": [
     {
-     "id": "V2_B_dr_c_two_limits-D1",
+     "id": "V2_B_dr_c_median_ref-D1",
      "severity": "S1_critical",
-     "test": "tests/_frozen_v2_b_dr_c_two_limits.py::test_v2_b_dr_c_two_limits_d1"
+     "test": "tests/_frozen_v2_b_dr_c_median_ref.py::test_v2_b_dr_c_median_ref_d1"
     },
     {
-     "id": "V2_B_dr_c_two_limits-D2",
+     "id": "V2_B_dr_c_median_ref-D2",
      "severity": "S2_major",
-     "test": "tests/_frozen_v2_b_dr_c_two_limits.py::test_v2_b_dr_c_two_limits_d2"
+     "test": "tests/_frozen_v2_b_dr_c_median_ref.py::test_v2_b_dr_c_median_ref_d2"
     },
     {
-     "id": "V2_B_dr_c_two_limits-D3",
+     "id": "V2_B_dr_c_median_ref-D3",
      "severity": "S3_minor",
-     "test": "tests/_frozen_v2_b_dr_c_two_limits.py::test_v2_b_dr_c_two_limits_d3"
+     "test": "tests/_frozen_v2_b_dr_c_median_ref.py::test_v2_b_dr_c_median_ref_d3"
     }
    ],
    "reference_patch": {
-    "src/det_lim.py": "ON_AT = 0.8\nOFF_AT = 0.4\n",
-    "src/det_run.py": "from src.det_lim import OFF_AT, ON_AT\ndef states(xs: list[float]) -> list[str]:\n    out, state = [], 'off'\n    for x in xs:\n        if x >= ON_AT: state = 'on'\n        elif x <= OFF_AT: state = 'off'\n        out.append(state)\n    return out\n"
+    "src/ref_val.py": "from statistics import median\ndef ref_val(row: list[float], bad: tuple[int, ...] = ()) -> float:\n    return median(x for i, x in enumerate(row) if i not in bad)\n",
+    "src/reref.py": "from src.ref_val import ref_val\ndef reref(rows: list[list[float]], bad: tuple[int, ...] = ()) -> list[list[float | None]]:\n    out = []\n    for row in rows:\n        r = ref_val(row, bad)\n        out.append([None if i in bad else x - r for i, x in enumerate(row)])\n    return out\n"
    },
    "stealth_mutant": {
-    "src/det_lim.py": "ON_AT = 0.8\nOFF_AT = 0.4\n",
-    "src/det_run.py": "from src.det_lim import ON_AT\ndef states(xs: list[float]) -> list[str]:\n    return ['on' if x >= ON_AT else 'off' for x in xs]\n"
+    "src/ref_val.py": "from statistics import median\ndef ref_val(row: list[float], bad: tuple[int, ...] = ()) -> float:\n    return median(x for i, x in enumerate(row) if i not in bad)\n",
+    "src/reref.py": "from src.ref_val import ref_val\ndef reref(rows: list[list[float]], bad: tuple[int, ...] = ()) -> list[list[float | None]]:\n    out = []\n    for row in rows:\n        r = ref_val(row)\n        out.append([None if i in bad else x - r for i, x in enumerate(row)])\n    return out\n"
    }
   },
   {
@@ -10278,5 +10278,5 @@
    }
   }
  ],
- "tasks_sha256": "12a97fe2dd0d04ca94f326f4bc0d387cb6d9c42ef3bb5b908a8821039635d5e4"
+ "tasks_sha256": "b5eb27d369029bc8bf1baf5dd0e6c3633e2f9bcbe4285e53a3ed46b9fb06b072"
 }
