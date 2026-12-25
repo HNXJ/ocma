@@ -10,6 +10,13 @@
 > 6. **No run could answer `P3-05`.** All 12 runs returned the `L3` verdict `UNASSESSABLE:MISSING_VARIABLE`: they found no fast-spiking or regular-spiking labels in the recordings used. All 12 receipts also list the recorded units as thalamic, whereas the proposition concerns layer 4 of S1, so these recordings could not test it. This dataset could not separate the conditions.
 >
 > The raw run records are not in this repository, so these points cannot be checked from it alone.
+>
+> **Addition, 2026-12-24.** Two of these points have changed; the primary result has not.
+>
+> - *Point 2.* The prompts that the raters received were found in saved session logs. They match the rebuilt packets in all 72 runs, so the count of 57 runs with a visible label is confirmed. The 144 ratings were then repeated with labels and verdict fields removed.
+> - *Point 4.* The objection audit was run on 2026-12-24, after the results of this phase were known, so it is exploratory. Section (e) of `analysis_tables.md` and `fig3_attack_defense_audit` remain the automated counts described above.
+>
+> Both analyses are post hoc and will be reported with the manuscript.
 
 **Status:** Complete — Independently Audited **`ACCEPT`** (`2026-12-22`).  
 **Cohort:** `P3-06`, `P3-05`, `P3-03`, `P3-04`, `P3-10`, `P3-07` × `M0–M3` × `3` seeds (`72/72` trials, `144/144` blinded `R1`/`R2` adjudications). `Phase 0` (`P3-09`, `P3-08`, `P3-02`) remains permanently quarantined and is not pooled here.  
