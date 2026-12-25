@@ -6,6 +6,7 @@ Receipts and reports of finished studies. Files here are records: they are not e
 |---|---|---|---|
 | `ocma1_eval/` | OCMA-1: single agent against multi-agent arms on 18 tasks; two pilots and one confirmatory run | `C4` | [confirmatory report](ocma1_eval/confirmatory_report_2026-12-03.md) |
 | `ocma2_routing/` | OCMA-2: choosing the set-up by code complexity; the confirmatory run is `B6` | `C4` | [B6 report](ocma2_routing/b6_confirmatory_report_2026-12-04.md) |
+| `ocma2_routing_v2/` | OCMA-2 v2: a single pass against the full procedure on 252 new tasks, with the repaired harness; confirmatory | `C4` | [report](ocma2_routing_v2/report_2026-12-25.md) |
 | `ocma2_fidelity/` | Three-rater fidelity scores (`OCMA-RF100`) for the ten JaxFNE models; descriptive | `C1` | [scores](ocma2_fidelity/ocma_rf100_council_2026-12-16.json) |
 | `ocma3_escalation/` | OCMA-3: a falsifier agent on planted defects (`Exp A/B`) and on historical bugs (`Exp C`) | `C5` | [A/B report](ocma3_escalation/exp_ab_mechanism_report_2026-12-05.md), [C report](ocma3_escalation/exp_c_historical_report_2026-12-07.md) |
 | `ocma1_cross_project/` | Observational use of OCMA in other projects, confidence intervals clustered by task, and the executable ontology graph | `C3` | [ontology audit](ocma1_cross_project/PROSPECTIVE_ONTOLOGY_UTILITY_EMPIRICAL_AUDIT_2026-12-09.md), [clustered intervals](ocma1_cross_project/CLUSTERED_CI_QUALIFICATION_2026-12-09.md) |

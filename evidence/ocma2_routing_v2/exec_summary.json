@@ -1,0 +1,18 @@
+{
+  "sealed_sha": "43e7def2eef67eae87b56273c983e6f62aa82f10",
+  "manifest_sha256": "d9f7cd7dee2af48e1f73326557a142992c87c34f9a3860ad4953aa1bfbaea0b4",
+  "environment": {
+    "claude_cli": "2.1.349",
+    "python": "3.14.4",
+    "pytest": "9.2.0"
+  },
+  "model_requested": "claude-haiku-5-5",
+  "ledger_id": "run-3ca1f32e3256",
+  "stage": "run",
+  "total_expected": 1008,
+  "interrupted_trials": 0,
+  "halted": null,
+  "completed_count": 1008,
+  "charged_usd": 7.410296,
+  "free_usd": 0.649704
+}
