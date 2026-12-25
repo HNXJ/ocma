@@ -11,6 +11,11 @@ blocks that ran.
   the single pass is worse by the amount by which it looked better.
 - ``cost_factor``: every cost multiplied by it, which leaves the cost ratio alone and can stop the run earlier.
 
+``error_rate`` is the share of runs that end ``SUPPORTED`` when the single pass truly lets exactly ``delta_s1`` more
+critical defects through: equal quality, plus missed critical defects of the single pass in tasks where neither arm
+missed one, either in both repetitions of a task or in one repetition of twice as many tasks. It is given for the whole
+grid and for the fewest blocks that allow a verdict.
+
 ``cap_rule`` compares the estimates of stopped runs with those of the same draws run to the end. ``trial_run`` asks how
 often the cap of the trial stage pays for one and for two trial runs. The archived runs had a much larger ceiling for a
 trial than this design; no archived trial of these arms cost as much as the new one.
@@ -30,7 +35,7 @@ from pathlib import Path
 from cases.ocma2_routing.calibrate_c2 import clopper_pearson_ci
 from cases.ocma2_routing_v2.analyze_v2 import cluster_rows
 from cases.ocma2_routing_v2.build_v2_seal import B6_RECEIPTS_REL, REPO_ROOT, sha256
-from cases.ocma2_routing_v2.design import DESIGN, next_block_fits, primary_arms
+from cases.ocma2_routing_v2.design import DESIGN, canonical_sha256, next_block_fits, primary_arms
 from cases.ocma2_routing_v2.run_v2 import TRIAL_TASK_IDS
 from cases.ocma2_routing_v2.stats_audit import analyze_option1_cluster_contrasts
 
@@ -38,6 +43,8 @@ OUT_REL = "cases/ocma2_routing_v2/power_simulation.json"
 QUALITY = ("l1_l2_pass", "escaped_defect_ids", "escaped_by_sev", "total_by_sev")
 # Share of the drawn tasks in which the two arms swap their quality.
 SWAPPED = {"b6_rates": 0.0, "no_quality_difference": 0.5, "b6_rates_reversed": 1.0}
+# At the defect margin: in how many repetitions of a task the single pass misses the critical defect.
+AT_DEFECT_MARGIN = {"excess_in_both_repetitions": 2, "excess_in_one_repetition": 1}
 SCENARIOS = tuple((truth, factor) for truth in SWAPPED for factor in (1.0, 1.25))
 ESTIMATES = ("log_e_ratio", "pass_diff", "s1_diff")
 N_BOOT = 2000
@@ -61,18 +68,33 @@ def _cells() -> dict:
     return _CACHE[0]
 
 
+def _no_critical_miss(cell: dict[str, list[dict]]) -> bool:
+    return not any(r["escaped_by_sev"]["S1_critical"] for trials in cell.values() for r in trials)
+
+
+def excess_probability(cells: dict, truth: str) -> float:
+    """Chance that a drawn task without a missed critical defect gets one, so that the excess is ``delta_s1``."""
+    free = sum(map(_no_critical_miss, cells.values())) / len(cells)
+    return DESIGN["delta_s1"] * len(DESIGN["seeds"]) / AT_DEFECT_MARGIN[truth] / free
+
+
 def draw(cells: dict, scenario: tuple[str, float], rng: random.Random) -> list[list[dict]]:
     """The blocks of one run, all ``k_tasks`` of them, in their order."""
     truth, factor = scenario
     a, b = primary_arms()
+    excess = excess_probability(cells, truth) if truth in AT_DEFECT_MARGIN else 0.0
     blocks = []
     for i, task in enumerate(rng.choices(list(cells), k=DESIGN["k_tasks"])):
-        swap = {a: b, b: a} if rng.random() < SWAPPED[truth] else {}
+        swap = {a: b, b: a} if rng.random() < SWAPPED.get(truth, 0.5) else {}
         blocks.append([
             {**own, **{k: cells[task][swap.get(arm, arm)][s][k] for k in QUALITY}, "cost_usd": own["cost_usd"] * factor,
              "task_id": f"{i:03d}", "arm": arm, "seed": s}
             for arm in DESIGN["arms"] for s, own in enumerate(cells[task][arm])
         ])
+        if excess and _no_critical_miss(cells[task]) and rng.random() < excess:
+            for r in [r for r in blocks[-1] if r["arm"] == a][:AT_DEFECT_MARGIN[truth]]:
+                r.update(l1_l2_pass=False, escaped_defect_ids=[*r["escaped_defect_ids"], "added"],
+                         escaped_by_sev={**r["escaped_by_sev"], "S1_critical": 1})
     return blocks
 
 
@@ -103,8 +125,9 @@ def estimates(rows: dict[str, list[dict]]) -> dict[str, float]:
     }
 
 
-def one_run(scenario: tuple[str, float], rep: int) -> dict:
-    blocks = draw(_cells(), scenario, random.Random(f"{DESIGN['analysis_seed']}/{scenario}/{rep}"))
+def one_run(scenario: tuple[str, float], rep: int, k: int | None = None) -> dict:
+    """One simulated run and its verdict; with ``k``, of a run that had only its first ``k`` blocks."""
+    blocks = draw(_cells(), scenario, random.Random(f"{DESIGN['analysis_seed']}/{scenario}/{rep}"))[:k]
     n = blocks_that_run(blocks)
     res = analyze_option1_cluster_contrasts(
         _rows(blocks[:n]), contrasts=(("primary", *primary_arms()),), pass_noninf_margin=DESIGN["delta_p"],
@@ -112,6 +135,24 @@ def one_run(scenario: tuple[str, float], rep: int) -> dict:
     )[0]
     return {"blocks": n, **{k: res[k] for k in ("verdict", "e_ratio_lower_one_sided", "pass_diff_lower_one_sided",
                                                 "s1_diff_upper_one_sided")}}
+
+
+def all_runs(pool, scenario: tuple[str, float], n_sim: int, k: int | None = None, cache: Path | None = None) -> list[dict]:
+    """``one_run`` for each repetition. Those already in ``cache`` for this design are read, new ones added to it."""
+    key = [*scenario, k, canonical_sha256([DESIGN, N_BOOT, N_PERM])]
+    done = {}
+    if cache and cache.is_file():
+        for ln in cache.read_text(encoding="utf-8").splitlines():
+            line = json.loads(ln)
+            if line["key"] == key:
+                done[line["rep"]] = line["run"]
+    left = [rep for rep in range(n_sim) if rep not in done]
+    for rep, run in zip(left, pool.map(partial(one_run, scenario, k=k), left, chunksize=5)):
+        done[rep] = run
+        if cache:
+            with cache.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"key": key, "rep": rep, "run": run}) + "\n")
+    return [done[rep] for rep in range(n_sim)]
 
 
 def summarize(scenario: tuple[str, float], runs: list[dict]) -> dict:
@@ -130,6 +171,12 @@ def summarize(scenario: tuple[str, float], runs: list[dict]) -> dict:
         "share_pass_bound_met": share(lambda r: r["pass_diff_lower_one_sided"] >= -DESIGN["delta_p"]),
         "share_s1_bound_met": share(lambda r: r["s1_diff_upper_one_sided"] <= DESIGN["delta_s1"]),
     }
+
+
+def error_rate(truth: str, k: int, runs: list[dict]) -> dict:
+    n, supported = len(runs), sum(r["verdict"] == "SUPPORTED" for r in runs)
+    return {"truth": truth, "blocks": k, "n_sim": n, "share_supported": round(supported / n, 4),
+            "ci95_cp": clopper_pearson_ci(supported, n)}
 
 
 def cap_rule(scenario: tuple[str, float], n_sim: int) -> dict:
@@ -191,8 +238,11 @@ def repeat_correlation(cells: dict) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-sim", type=int, default=1000, help="analyses for each truth, at archived costs")
-    ap.add_argument("--n-sim-cap", type=int, default=4000, help="runs for each scenario of the cap rule")
+    ap.add_argument("--n-sim-cap", type=int, default=1000, help="runs for each scenario of the cap rule")
+    ap.add_argument("--n-sim-error", type=int, default=1000, help="analyses for each state at the defect margin")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--cache", type=Path, help="file of finished runs, to go on after a stop (hours of computing in all); "
+                    "start a new one after any change of the analysis")
     ap.add_argument("--out", type=Path, default=REPO_ROOT / OUT_REL)
     args = ap.parse_args(argv)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -200,8 +250,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(caps), flush=True)
         power = []
         for scenario in (s for s in SCENARIOS if s[1] == 1.0):
-            power.append(summarize(scenario, list(pool.map(partial(one_run, scenario), range(args.n_sim), chunksize=5))))
+            power.append(summarize(scenario, all_runs(pool, scenario, args.n_sim, cache=args.cache)))
             print(json.dumps(power[-1]), flush=True)
+        errors = []
+        for truth in AT_DEFECT_MARGIN:
+            for k in (DESIGN["min_blocks"], DESIGN["k_tasks"]):
+                errors.append(error_rate(truth, k, all_runs(pool, (truth, 1.0), args.n_sim_error, k, args.cache)))
+                print(json.dumps(errors[-1]), flush=True)
     out = {
         "what": f"simulated verdicts of {DESIGN['primary_contrast']} under the v2 analysis and cap rule",
         "input": {B6_RECEIPTS_REL: sha256(REPO_ROOT / B6_RECEIPTS_REL)},
@@ -212,6 +267,7 @@ def main(argv: list[str] | None = None) -> int:
         "trial_run": [trial_run(factor, 20 * args.n_sim_cap) for factor in (1.0, 1.25, 1.5)],
         "cap_rule": caps,
         "power": power,
+        "error_rate": errors,
     }
     args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     return 0

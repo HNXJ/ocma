@@ -1,6 +1,6 @@
 # Case: OCMA-2 Adaptive Routing, harness v2 (`cases/ocma2_routing_v2`)
 
-- **Status:** run package in preparation; not sealed, not run. The preregistration is a draft and the new tasks are not written. **No model call and no benchmark has been made with this version, and no archived verdict was recomputed.** The archived receipts serve only as input to the power simulation. A run needs the project owner's approval of its cost.
+- **Status:** run package in preparation; not sealed, not run. The preregistration is a draft. The 252 new tasks are written (`tasks_v2_confirmatory.json`) and pass the free checks; the independent model check, which costs money, has not been run. **No model call and no benchmark has been made with this version, and no archived verdict was recomputed.** The archived receipts serve only as input to the power simulation. A run needs the project owner's approval of its cost.
 - **What the run would be:** a confirmatory test on new tasks, disjoint from every earlier bank, of whether a single pass (`A2`) is cheaper per pass than the full procedure on every task (`D2*`) without losing quality ([PREREGISTRATION.md](PREREGISTRATION.md)). Routing, the subject of the sealed version, has no arm in it; the repaired router stays in the package because it also runs these two arms.
 - **Sealed version:** `cases/ocma2_routing/`, unchanged, as are its receipts, reports, and verdict labels. The published `OCMA-2` results come from it alone.
 - **How it works:** `router.py`, `w8_canonical.py`, and `stats_audit.py` each execute a private copy of their sealed source and rebind the faulty names; `complexity.py` imports the sealed module and replaces one function. A change to the sealed sources would change v2, so the seal hashes both folders, and `cases/ocma1_eval/`, which the sealed version reads.
@@ -25,17 +25,18 @@
 | `design.py` | The only place for task count, arms, repetitions, margins, caps, ceilings, order and stopping. |
 | `PREREGISTRATION.md` | Draft: question, estimands, tests, exclusions, stopping, incomplete runs, money, power. |
 | `spending.py` | One locked ledger for all stages at a fixed path (`tools/expenditure_guard.py`), the cap of each stage, and the loop that spends. |
-| `bank_check.py` | Free checks of the new tasks: size, mix of strata, regimes and defects, repeats of any earlier task; `--oracles` runs their tests. |
+| `tasks_v2_confirmatory.json` | The 252 new tasks. They may still change until the seal. |
+| `bank_check.py` | Free checks of the new tasks: size, mix of strata, regimes and defects, repeats of any earlier task; `--oracles` runs their tests, without the router. |
 | `qualify_v2.py` | Independent model check of the tasks, paid from the same ledger. Without `--spend` only the free checks run. |
 | `build_v2_seal.py` | Writes and verifies `V2_SEAL_MANIFEST.json`. `--verify` fails on a changed, missing or extra file, and on anything importable beside the sealed code. It refuses to seal a draft or an unchecked bank. |
 | `run_v2.py` | Runner, `--stage trial` or `run`. The run needs `--trial-dir`, a trial run under the same seal that went well. `--dry-run` checks the seal and prints what is pending, without a model call. |
 | `analyze_v2.py` | Analyzer. Gives a verdict only for a complete run or one that its cap rule stopped. |
-| `simulate_power.py`, `power_simulation.json` | Power, and the effect of the cap rule, simulated through the v2 analysis. |
+| `simulate_power.py`, `power_simulation.json` | Power, the error rate at the defect margin, and the effect of the cap rule, simulated through the v2 analysis. It takes hours; `--cache` lets a stopped simulation go on. |
 
 Order of work:
 
-1. Write the tasks to `tasks_v2_confirmatory.json`, without running the router or any arm on them.
-2. `bank_check --oracles` until it finds no problem.
+1. Write the tasks to `tasks_v2_confirmatory.json`, without running any arm on them (done). While they were written, their tests were checked with a function of the sealed version that also runs its branch selection. The choices were discarded: the check used only whether a task passed. Routing has no arm in this run.
+2. `bank_check --oracles` until it finds no problem. It uses the same sealed function with a stub in place of the branch selection, so the router no longer sees a task. A task takes about a minute, so the whole bank needs over an hour with 4 processes; `qualify_v2` repeats this before its paid calls.
 3. Someone other than the writer reads both tasks of every pair under `closest` in its output, and has a task replaced if it is an old exercise in new words; then step 2 again. No program checks that this was done. The check does miss such tasks: when a reviewer disguised 108 earlier tasks with a new prompt and new names and numbers, it missed 12, and 33 when returns and assertions were rewritten too.
 4. `qualify_v2 --spend`; change flagged tasks and go back to step 2.
 5. Make the preregistration final; commit; `build_v2_seal`; commit; independent review.

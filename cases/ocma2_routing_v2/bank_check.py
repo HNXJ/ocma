@@ -176,13 +176,27 @@ def check_bank(bank: dict) -> dict:
     return {"problems": problems, **found}
 
 
-def failed_oracles(tasks: list[dict], workers: int = 8) -> list[str]:
-    """Tasks whose own tests do not do their work: the baseline must fail, the reference pass, the planted mutant
-    pass the visible tests and fail on a critical defect. Runs pytest locally."""
-    from cases.ocma2_routing.build_c5_bank import _qualify_one
+def _not_routed(*args, **kwargs) -> dict:
+    return {"selected_branch": None}
 
+
+def oracle(task: dict) -> dict:
+    """The sealed check of one task by its own tests. The sealed function also asks the router for a branch; here a
+    stub answers, so the router never sees a new task. The sealed name is put back afterwards."""
+    from cases.ocma2_routing import build_c5_bank as sealed
+
+    router, sealed.select_initial_branch = sealed.select_initial_branch, _not_routed
+    try:
+        return sealed._qualify_one(task)
+    finally:
+        sealed.select_initial_branch = router
+
+
+def failed_oracles(tasks: list[dict], workers: int = 8) -> list[str]:
+    """Tasks whose own tests do not do their work: the baseline must fail the frozen tests, the reference pass them,
+    the planted mutant pass the visible tests and fail on a critical defect. Runs pytest locally, no router and no arm."""
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        return [r["task_id"] for r in pool.map(_qualify_one, tasks) if not r["pass"]]
+        return [r["task_id"] for r in pool.map(oracle, tasks) if not r["pass"]]
 
 
 def load_bank(root: Path = REPO_ROOT) -> dict:
@@ -194,7 +208,7 @@ def load_bank(root: Path = REPO_ROOT) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--oracles", action="store_true", help="also run the tests of every task (minutes)")
+    ap.add_argument("--oracles", action="store_true", help="also run the tests of every task (about a minute each, 8 at once)")
     args = ap.parse_args(argv)
     bank = load_bank()
     res = check_bank(bank)

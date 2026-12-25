@@ -1,6 +1,6 @@
 # Preregistration: OCMA-2 v2, a single pass against the full procedure on new tasks
 
-- **Status:** DRAFT, not sealed. The new tasks are not written, nothing has been run, and the figures below may still change. It becomes binding when this line is changed, the tasks are frozen and checked, and the package is sealed (`build_v2_seal.py` refuses before that).
+- **Status:** DRAFT, not sealed. The new tasks are written but not yet checked by the independent model, no arm has been run on them, and the figures below may still change. It becomes binding when this line is changed, the tasks are frozen and checked, and the package is sealed (`build_v2_seal.py` refuses before that).
 - **Where the figures live:** `design.py`. The table below is printed by `python -m cases.ocma2_routing_v2.design`, and a test compares the two.
 - **Relation to the earlier run:** the 2026-12-04 run (`evidence/ocma2_routing/`) used the sealed harness and 108 other tasks, and its confirmatory contrast was routing against the full procedure (`R_comp` against `D2*`). Its results stay as published. This run asks another question, with the repaired harness ([README.md](README.md)); routing has no arm in it, and the two runs are not pooled.
 
@@ -56,8 +56,8 @@ A contrast picked because it looked good cannot be confirmed by the data that su
 | Qualification batches at once (`qualification_workers`) | 3 |
 | Blinded audit of trials (`blinded_trial_audit`) | False |
 
-- **Mix of the tasks:** 28 for each of the nine pairs of stratum and regime, each with one planted defect of every severity. The grid is that of the earlier run, with more tasks in each cell. The regime is read off the files of a task, as the table says, so it is not a free label; all 108 earlier tasks fit these definitions. The mix matters for the result: if the arms again do not differ on the simple tasks, a difference on the other two thirds is diluted by a third, so the margins of 0.08 and 0.03 over all tasks are 0.12 and 0.045 on those. The mix is therefore fixed here, `bank_check.py` refuses any other, and all estimates are also reported for each regime. The tasks are written without running any arm on them.
-- **Tasks:** written for this run, each with a baseline that fails, a reference solution that passes, and a critical defect that the visible tests miss. They are frozen before any arm sees them. `bank_check.py` refuses a task that shares an id or prompt with, or nearly repeats, any task of an earlier bank or of this one. An old idea in new words and new code can pass, so before sealing a reader other than the writer goes through the closest pairs that it lists and has any repeated exercise replaced. An independent model checks every task (`qualify_v2.py`); a flagged task is changed and checked again before sealing, and no task is changed or dropped after sealing.
+- **Mix of the tasks:** 28 for each of the nine pairs of stratum and regime, each with one planted defect of every severity. The grid is that of the earlier run, with more tasks in each cell. The regime is read off the files of a task, as the table says, so it is not a free label; all 108 earlier tasks fit these definitions. The mix matters for the result: if the arms again do not differ on the simple tasks, a difference on the other two thirds is diluted by a third, so the margins of 0.08 and 0.03 over all tasks are 0.12 and 0.045 on those. The mix is therefore fixed here, `bank_check.py` refuses any other, and all estimates are also reported for each regime. The tasks were written without running any arm on them.
+- **Tasks:** written for this run, each with a baseline that passes the visible tests and fails the frozen ones, a reference solution that passes both, and a planted version with a critical defect that the visible tests miss. While the tasks were written, their tests were checked with a function of the sealed version that also runs its branch selection; the choices were discarded, and routing has no arm here. The check in this package leaves the branch selection out. They are frozen before any arm sees them. `bank_check.py` refuses a task that shares an id or prompt with, or nearly repeats, any task of an earlier bank or of this one. An old idea in new words and new code can pass, so before sealing a reader other than the writer goes through the closest pairs that it lists and has any repeated exercise replaced. An independent model checks every task (`qualify_v2.py`); a flagged task is changed and checked again before sealing, and no task is changed or dropped after sealing.
 - **Unit of analysis:** the task. The repetitions of a task and arm are averaged first; the arms are paired by task. The two repetitions of a task are not independent: in the earlier run the difference between the arms in escaped critical defects correlated at about 0.40 between them (intraclass correlation, resting on the 8 of 108 tasks with any such difference). A second repetition therefore adds much less than a second task, which is why the design spends its money on tasks. Analysis and simulation both keep the repetitions of a task together.
 
 ## Estimands
@@ -97,7 +97,7 @@ At the archived costs the whole grid fits under the cap (below). If costs are hi
 
 1. **Blocks.** A block is one task with all its arms and repetitions. The order of the blocks is one uniform random permutation, drawn from the order seed and the hash of the frozen bank.
 2. **Cap rule.** Blocks start in that order. The next block starts only if all its trials fit under the cap at their ceiling, beside everything in progress; otherwise the runner waits for the blocks in progress. When none is in progress and the next block does not fit, the run ends. A block that has started is finished.
-3. **Analysis set.** All blocks up to the first incomplete one. After a complete grid or a stop by the cap rule that is every trial paid for in the run. The verdict is then given on the blocks that ran, if there are at least 108. That is the number of tasks for which the error rate of the defect test was checked for the earlier run.
+3. **Analysis set.** All blocks up to the first incomplete one. After a complete grid or a stop by the cap rule that is every trial paid for in the run. The verdict is then given on the blocks that ran, if there are at least 108. That is the number of tasks for which the error rate of the defect test was checked for the earlier run; the rates for this contrast at 108 and at 252 blocks are given below.
 4. **Any other ending gives no verdict.** The runner halts if a call costs more than its ceiling, three costs in a row are unknown, or the environment changes. A halt can leave blocks unfinished because of what happened in them. The run may be resumed under the same seal once the cause is removed, and then ends by rule 2. If it is not resumed, the estimates are descriptive.
 5. **A wrong or unnamed model ends the run for good.** The runner halts, and it refuses to resume, because what such a trial measured is unknown, and dropping or repeating it would be a selection. The trial run is there to show such a model first. The analyzer refuses the receipts: there is no verdict and no estimate.
 6. **No looking.** The runner prints counts and money only, never outcomes. Once a run has been analyzed, the runner does not extend it.
@@ -130,13 +130,26 @@ Before the run, three calibration tasks go through both arms once: six trials. T
 
 | True state | Power | 95% interval | Defect bound met | Other two bounds met |
 |---|---|---|---|---|
-| Archived rates: the single pass a little better | 99% | 97% to 100% | 99% | 100% |
-| Equal quality | 87% | 83% to 91% | 88% | 100% |
-| Archived rates exchanged: the single pass worse by as much as it looked better | 28% | 23% to 34% | 28% | 100% |
+| Archived rates: the single pass a little better | 99% | 99% to 100% | 99% | 100% |
+| Equal quality | 84% | 82% to 86% | 85% | 100% |
+| Archived rates exchanged: the single pass worse by as much as it looked better | 30% | 27% to 33% | 31% | 100% |
 
-Power is the share of runs that end `SUPPORTED`. Each row rests on 300 simulated runs with 2000 resamples, at archived costs. In all three states the single pass is truly within the margins, so `SUPPORTED` would be right in each; the last row is a loss of power, not an error rate. There the pass rate differs by 0.009 and the escaped critical defects by 0.019, against margins of 0.08 and 0.03.
+Power is the share of runs that end `SUPPORTED`. Each row rests on 1000 simulated runs with 2000 resamples, at archived costs. In all three states the single pass is truly within the margins, so `SUPPORTED` would be right in each; the last row is a loss of power, not an error rate. There the pass rate differs by 0.009 and the escaped critical defects by 0.019, against margins of 0.08 and 0.03.
 
 The defect margin alone limits the power; it stays as registered. If the single pass is truly worse by even that little, the run will most likely end `INCONCLUSIVE`. That the first row is the true state is not to be expected: the contrast was chosen because the single pass looked better, and a choice of that kind overstates it on average. The archived receipts come from other tasks and from the harness before its repairs, so real costs and rates can differ.
+
+## Error rate at the defect margin
+
+If the single pass truly lets exactly 0.03 more critical defects through, `SUPPORTED` is wrong and should come up in at most 5% of runs. The same simulation gives this share for two ways in which the additional defects can arise, on top of equal quality (1000 runs a row):
+
+| Additional missed defects of the single pass | Task blocks | Runs that end `SUPPORTED` | 95% interval |
+|---|---|---|---|
+| in both repetitions of a task | 108 | 7.3% | 5.8% to 9.1% |
+| in both repetitions of a task | 252 | 6.2% | 4.8% to 7.9% |
+| in one repetition, of twice as many tasks | 108 | 5.2% | 3.9% to 6.8% |
+| in one repetition, of twice as many tasks | 252 | 5.1% | 3.8% to 6.7% |
+
+The simulated rate is 5.1% to 7.3%, so the test can be somewhat more lenient at the margin than its nominal 5%. Level, margins and tests stay as registered, and this rate is stated beside a verdict of `SUPPORTED`.
 
 ## Deviations
 

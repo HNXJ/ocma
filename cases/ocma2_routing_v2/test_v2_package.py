@@ -87,6 +87,9 @@ def test_the_figures_of_the_preregistration_are_those_of_the_archive_and_the_sim
         low, high = row["power_ci95_cp"]
         figures = (row["power_supported"], low, high, row["share_s1_bound_met"])
         assert "| {:.0%} | {:.0%} to {:.0%} | {:.0%} |".format(*figures) in text, row["truth"]
+    for row in sim["error_rate"]:
+        figures = (row["blocks"], row["share_supported"], *row["ci95_cp"])
+        assert "| {} | {:.1%} | {:.1%} to {:.1%} |".format(*figures) in text, row["truth"]
     assert sim["repeat_correlation"] == simulate_power.repeat_correlation(cells)
     assert f"about {sim['repeat_correlation']['s1_diff']['icc']:.2f}" in text
 
@@ -443,10 +446,38 @@ def test_the_earlier_bank_has_the_registered_shape(monkeypatch):
     assert bank_check.shape_problems(bank) == []
 
 
+def test_the_new_bank_has_the_registered_shape_and_repeats_no_task():
+    bank = bank_check.load_bank()
+    assert bank_check.check_bank(bank)["problems"] == []
+    assert all(t["task_id"].startswith("V2_") for t in bank["tasks"])
+
+
 def test_a_task_whose_tests_do_no_work_is_found(earlier):
     good = _bank_task(earlier, "T001_bf_s_clamp_int")
     idle = {**good, "task_id": "idle", "stealth_mutant": good["reference_patch"]}
     assert bank_check.failed_oracles([good, idle], workers=2) == ["idle"]
+
+
+def test_the_check_of_a_task_does_not_ask_the_router(earlier, monkeypatch):
+    from cases.ocma2_routing import build_c5_bank as sealed
+
+    asked = []
+
+    def spy(prompt, *args, **kwargs):
+        asked.append(prompt)
+        return {"selected_branch": "A2"}
+
+    monkeypatch.setattr(sealed, "select_initial_branch", spy)
+    task = _bank_task(earlier, "T001_bf_s_clamp_int")
+    assert sealed._qualify_one(task)["r_comp_branch"] == "A2" and len(asked) == 2  # known positive: the sealed check asks
+    asked.clear()
+    found = bank_check.oracle(task)
+    assert found["pass"] and found["r_comp_branch"] is None and found["r_ast_branch"] is None and asked == []
+    assert sealed.select_initial_branch is spy  # put back
+    monkeypatch.setattr(sealed, "_qualify_one", lambda t: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        bank_check.oracle(task)
+    assert sealed.select_initial_branch is spy
 
 
 # Qualification: paid from the same ledger.
@@ -618,10 +649,10 @@ def _head(root: Path) -> str:
 
 
 def test_this_package_is_not_sealed_and_says_what_is_missing():
-    """Holds until the tasks exist; the seal then replaces it."""
+    """Holds until the tasks are checked and the preregistration is final; the seal then replaces it."""
     assert not (REPO_ROOT / MANIFEST_REL).exists() and not build_v2_seal.verify()["verified"]
     reasons = " ".join(build_v2_seal.unready())
-    assert "the preregistration is a draft" in reasons and "does not exist yet" in reasons
+    assert "the preregistration is a draft" in reasons and "not been checked by the qualification model" in reasons
     with pytest.raises(RuntimeError, match="not ready to seal"):
         build_v2_seal.build_manifest()
 
@@ -1246,6 +1277,35 @@ def test_each_simulated_truth_has_the_quality_it_names_and_the_archived_costs():
         assert cost[0] / cost[1] == pytest.approx(2.4339 / 0.4985, rel=0.02)
 
 
+def test_the_states_at_the_defect_margin_have_that_excess():
+    cells = simulate_power.load_cells()
+    a = ARMS.index("A2")
+    for truth, missed in simulate_power.AT_DEFECT_MARGIN.items():
+        draws = [simulate_power.draw(cells, (truth, 1.0), random.Random(rep)) for rep in range(400)]
+        runs = [simulate_power.estimates(simulate_power._rows(blocks)) for blocks in draws]
+        assert sum(r["s1_diff"] for r in runs) / len(runs) == pytest.approx(DESIGN["delta_s1"], abs=0.002)
+        assert sum(r["pass_diff"] for r in runs) / len(runs) == pytest.approx(-DESIGN["delta_s1"], abs=0.004)
+        added = [[("added" in r["escaped_defect_ids"]) for r in block] for blocks in draws for block in blocks]
+        hit = [row for row in added if any(row)]
+        assert hit and all(sum(row) == missed and any(row[2 * a:2 * a + 2]) for row in hit)
+    assert not any("added" in r["escaped_defect_ids"] for c in cells.values() for rs in c.values() for r in rs)
+
+
+def test_a_stopped_simulation_goes_on_with_the_runs_it_has(tmp_path, monkeypatch):
+    class Pool:
+        map = staticmethod(lambda f, xs, chunksize: map(f, xs))
+
+    asked = []
+    monkeypatch.setattr(simulate_power, "one_run", lambda scenario, rep, k: asked.append(rep) or {"rep": rep, "k": k})
+    cache, state = tmp_path / "runs.jsonl", ("b6_rates", 1.0)
+    first = simulate_power.all_runs(Pool, state, 3, cache=cache)
+    assert simulate_power.all_runs(Pool, state, 5, cache=cache)[:3] == first and asked == [0, 1, 2, 3, 4]
+    simulate_power.all_runs(Pool, state, 1, 108, cache)  # another number of blocks
+    monkeypatch.setitem(DESIGN, "delta_s1", 0.04)
+    simulate_power.all_runs(Pool, state, 1, cache=cache)  # another design
+    assert asked[5:] == [0, 0]
+
+
 def test_the_repeats_of_a_task_are_correlated():
     found = simulate_power.repeat_correlation(simulate_power.load_cells())
     assert round(found["s1_diff"]["icc"], 2) == 0.40 and found["s1_diff"]["tasks_with_a_difference"] == 8
@@ -1264,3 +1324,6 @@ def test_the_committed_simulation_is_of_this_design():
     out = json.loads((REPO_ROOT / simulate_power.OUT_REL).read_text(encoding="utf-8"))
     assert all(DESIGN[k] == v for k, v in out["design"].items()) and DESIGN["primary_contrast"] in out["what"]
     assert [(p["truth"], p["cost_factor"]) for p in out["power"]] == [(t, 1.0) for t in simulate_power.SWAPPED]
+    assert [(e["truth"], e["blocks"]) for e in out["error_rate"]] == [
+        (t, k) for t in simulate_power.AT_DEFECT_MARGIN for k in (DESIGN["min_blocks"], DESIGN["k_tasks"])]
+    assert all(row["n_sim"] >= 1000 for row in out["power"] + out["error_rate"])

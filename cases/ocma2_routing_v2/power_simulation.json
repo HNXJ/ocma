@@ -225,53 +225,95 @@
     {
       "truth": "b6_rates",
       "cost_factor": 1.0,
-      "n_sim": 300,
-      "power_supported": 0.99,
+      "n_sim": 1000,
+      "power_supported": 0.993,
       "power_ci95_cp": [
-        0.9711,
-        0.9979
+        0.9856,
+        0.9972
       ],
       "verdicts": {
-        "INCONCLUSIVE": 3,
-        "SUPPORTED": 297
+        "INCONCLUSIVE": 7,
+        "SUPPORTED": 993
       },
       "share_efficiency_bound_met": 1.0,
       "share_pass_bound_met": 1.0,
-      "share_s1_bound_met": 0.99
+      "share_s1_bound_met": 0.993
     },
     {
       "truth": "no_quality_difference",
       "cost_factor": 1.0,
-      "n_sim": 300,
-      "power_supported": 0.87,
+      "n_sim": 1000,
+      "power_supported": 0.841,
       "power_ci95_cp": [
-        0.8266,
-        0.9059
+        0.8168,
+        0.8631
       ],
       "verdicts": {
-        "INCONCLUSIVE": 39,
-        "SUPPORTED": 261
+        "INCONCLUSIVE": 159,
+        "SUPPORTED": 841
       },
       "share_efficiency_bound_met": 1.0,
       "share_pass_bound_met": 1.0,
-      "share_s1_bound_met": 0.88
+      "share_s1_bound_met": 0.847
     },
     {
       "truth": "b6_rates_reversed",
       "cost_factor": 1.0,
-      "n_sim": 300,
-      "power_supported": 0.2833,
+      "n_sim": 1000,
+      "power_supported": 0.3,
       "power_ci95_cp": [
-        0.233,
-        0.338
+        0.2717,
+        0.3295
       ],
       "verdicts": {
-        "INCONCLUSIVE": 215,
-        "SUPPORTED": 85
+        "INCONCLUSIVE": 700,
+        "SUPPORTED": 300
       },
       "share_efficiency_bound_met": 1.0,
       "share_pass_bound_met": 1.0,
-      "share_s1_bound_met": 0.2833
+      "share_s1_bound_met": 0.309
+    }
+  ],
+  "error_rate": [
+    {
+      "truth": "excess_in_both_repetitions",
+      "blocks": 108,
+      "n_sim": 1000,
+      "share_supported": 0.073,
+      "ci95_cp": [
+        0.0577,
+        0.0909
+      ]
+    },
+    {
+      "truth": "excess_in_both_repetitions",
+      "blocks": 252,
+      "n_sim": 1000,
+      "share_supported": 0.062,
+      "ci95_cp": [
+        0.0479,
+        0.0788
+      ]
+    },
+    {
+      "truth": "excess_in_one_repetition",
+      "blocks": 108,
+      "n_sim": 1000,
+      "share_supported": 0.052,
+      "ci95_cp": [
+        0.0391,
+        0.0676
+      ]
+    },
+    {
+      "truth": "excess_in_one_repetition",
+      "blocks": 252,
+      "n_sim": 1000,
+      "share_supported": 0.051,
+      "ci95_cp": [
+        0.0382,
+        0.0665
+      ]
     }
   ]
 }
