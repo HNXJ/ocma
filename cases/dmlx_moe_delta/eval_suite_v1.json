@@ -1,0 +1,162 @@
+{
+  "schema_version": "eval-suite/v1",
+  "suite_id": "dmlx-eval-suite-v1",
+  "status": "preregistered_unexecuted",
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261226,
+    "chat_template_sha256": "pin_required_before_run",
+    "tool_parser_sha256": "pin_required_before_run"
+  },
+  "statistics": {
+    "method": "paired_clustered_bootstrap",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 20261226,
+    "ci_level": 0.95,
+    "multiple_comparison_correction": "holm_bonferroni",
+    "family_wise_alpha": 0.05
+  },
+  "leakage_control": {
+    "exact_problem_id_exclusion": true,
+    "ngram_shingle_size": 13,
+    "max_allowed_overlap": 0
+  },
+  "benchmarks": [
+    {
+      "id": "mmlu_pro",
+      "pillar": "A_general_reasoning",
+      "role": "retention_guard",
+      "citation": "arXiv:2406.01574",
+      "primary_metric": "exact_match",
+      "dev_sweep_n": 500,
+      "locked_confirmatory_n": 12032,
+      "non_inferiority_margin_ci": 0.010,
+      "min_point_estimate_delta": -0.005,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "gpqa_diamond",
+      "pillar": "A_general_reasoning",
+      "role": "retention_guard",
+      "citation": "arXiv:2311.12022",
+      "primary_metric": "exact_match",
+      "dev_sweep_n": 66,
+      "locked_confirmatory_n": 198,
+      "non_inferiority_margin_ci": 0.020,
+      "min_point_estimate_delta": -0.005,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "livecodebench",
+      "pillar": "B_coding",
+      "role": "retention_guard",
+      "citation": "arXiv:2403.07974",
+      "primary_metric": "pass_at_1",
+      "dev_sweep_n": 150,
+      "locked_confirmatory_n": "full_pinned_window",
+      "non_inferiority_margin_ci": 0.010,
+      "min_point_estimate_delta": -0.005,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "swebench_verified",
+      "pillar": "B_coding",
+      "role": "retention_guard",
+      "citation": "arXiv:2310.06770",
+      "primary_metric": "resolved_rate",
+      "dev_sweep_n": 100,
+      "locked_confirmatory_n": 500,
+      "non_inferiority_margin_ci": 0.010,
+      "min_point_estimate_delta": -0.005,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "bfcl_v3_v4",
+      "pillar": "C_tool_workflow",
+      "role": "primary_target",
+      "citation": "Patil et al., ICML / PMLR 267",
+      "primary_metric": "ast_overall_accuracy",
+      "subcategories": ["simple", "parallel", "multiple", "irrelevance", "multi_turn"],
+      "dev_sweep_n": "stratified_dev_slice",
+      "locked_confirmatory_n": "full_pinned_suite",
+      "min_target_gain": 0.030,
+      "max_regression": -0.010,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "tau_bench",
+      "pillar": "C_tool_workflow",
+      "role": "primary_target",
+      "citation": "arXiv:2406.12045",
+      "primary_metric": "pass_at_1",
+      "secondary_metrics": ["pass_pow_4"],
+      "dev_sweep_n": "stratified_dev_slice",
+      "locked_confirmatory_n": "full_pinned_suite",
+      "min_target_gain": 0.030,
+      "max_regression": -0.010,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "tau2_bench",
+      "pillar": "C_tool_workflow",
+      "role": "primary_target",
+      "citation": "arXiv:2506.07982",
+      "primary_metric": "pass_at_1",
+      "secondary_metrics": ["pass_pow_4"],
+      "dev_sweep_n": "stratified_dev_slice",
+      "locked_confirmatory_n": "full_pinned_suite",
+      "min_target_gain": 0.030,
+      "max_regression": -0.010,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "error_recovery_microbench",
+      "pillar": "C_tool_workflow",
+      "role": "diagnostic_target",
+      "citation": "local_deterministic_fixture",
+      "primary_metric": "verified_recovery_rate",
+      "dev_sweep_n": 60,
+      "locked_confirmatory_n": 120,
+      "min_target_gain": 0.050,
+      "max_regression": -0.010,
+      "dataset_snapshot_sha": "local_sha256_on_freeze"
+    },
+    {
+      "id": "abstention_bench",
+      "pillar": "D_verification_abstention",
+      "role": "primary_target",
+      "citation": "arXiv:2506.09038",
+      "primary_metric": "abstention_f1",
+      "secondary_metrics": ["unanswerable_recall"],
+      "strata": ["unanswerable", "false_premise", "underspecified", "stale"],
+      "dev_sweep_n": "stratified_dev_slice",
+      "locked_confirmatory_n": "full_pinned_suite",
+      "min_target_gain": 0.030,
+      "max_regression": -0.010,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    },
+    {
+      "id": "simpleqa",
+      "pillar": "D_verification_abstention",
+      "role": "primary_target",
+      "citation": "arXiv:2411.04368",
+      "primary_metric": "hallucination_rate_reduction",
+      "secondary_metrics": ["accuracy_when_attempted", "aurc", "ece_15bin", "brier_score"],
+      "dev_sweep_n": 500,
+      "locked_confirmatory_n": "full_pinned_suite",
+      "min_target_gain": 0.030,
+      "max_regression": -0.010,
+      "dataset_snapshot_sha": "pin_required_before_run"
+    }
+  ],
+  "promotion_gate": {
+    "require_all_retention_non_inferior": true,
+    "require_aggregate_retention_ge_base": true,
+    "min_primary_tool_wins": 1,
+    "min_primary_abstention_wins": 1,
+    "max_false_abstention_rate_increase": 0.015,
+    "max_ece_15bin_worsening": 0.020,
+    "require_beat_null_delta_control": true
+  }
+}
