@@ -35,6 +35,7 @@ External dependencies (optional): the case 1 tools read the public `HNXJ/jaxfne`
 - Agreement is reported against a shuffled baseline; negative and null results are preserved verbatim.
 - Glossary and prompt are frozen before the council run they score; post-hoc changes create a new version (`J24` -> `J24.1`) preserving earlier runs.
 - Remote pushes to `main`, releases, publication, and submission require maintainer authorization.
+- Public boundary: this repository holds only standalone methodological definitions, public tools, and independently publishable benchmarks — never internal funding applications, personal roadmaps/timelines, or private project backends.
 
 ## Working state
 

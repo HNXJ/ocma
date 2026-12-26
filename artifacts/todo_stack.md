@@ -4,6 +4,8 @@ Top = next. Delete an item when it is done; git holds history.
 
 ## Agent-eligible
 
+- task-ocma-audit-cert-template Add a compact, reusable Human–Agent Audit Certification Table template under `method/` separating human-owned scientific governance/derivations from mechanized execution and recording per-claim verification depth (single-pass vs. dual-rater independent reproduction). Closes when: template added, linked from `method/` index, and `python3 -B tools/check_config.py configs/*.json` + `pytest -q -p no:cacheprovider tools/` pass.
+
 
 ## Waiting on project owner
 
