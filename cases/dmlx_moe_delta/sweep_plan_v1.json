@@ -16,7 +16,7 @@
     "(^|\\.)mlp\\.gate(\\.weight)?$",
     "(^|\\.)(engram|ngram_embed|conditional_memory)(\\.|$)",
     "(^|\\.)(embed_tokens|tok_embeddings|wte|lm_head)(\\.|$)",
-    "(^|\\.)(input_layernorm|post_attention_layernorm|norm|rms_norm)(\\.|$)"
+    "(^|\\.)(\\w+_)?(layer)?norm(\\.|$)"
   ],
   "trainable_module_scopes": {
     "routed_experts_only": "experts\\.\\d+\\.(gate_proj|up_proj|down_proj)\\.weight$",

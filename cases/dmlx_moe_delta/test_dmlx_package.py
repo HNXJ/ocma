@@ -169,6 +169,12 @@ def test_frozen_module_regexes_match_protected_and_skip_experts() -> None:
         "model.embed_tokens.weight",
         "lm_head.weight",
         "model.layers.0.input_layernorm.weight",
+        "model.layers.3.self_attn.q_norm.weight",
+        "model.layers.3.self_attn.k_norm.weight",
+        "model.layers.0.pre_feedforward_layernorm.weight",
+        "model.layers.0.post_attention_layernorm.weight",
+        "model.norm.weight",
+        "rms_norm.weight",
     ]
     for name in protected_names:
         assert any(rx.search(name) for rx in frozen), f"expected frozen match for {name}"
