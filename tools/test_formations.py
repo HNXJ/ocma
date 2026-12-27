@@ -28,11 +28,13 @@ def test_formations_index_and_targets_exist():
 # Formations that were the subject of the OCMA-1/2/3 experiments keep their folder
 # names: sealed protocols (B5_SEAL_MANIFEST.json) and archived evidence cite these paths.
 SEALED_EXPERIMENT_FOLDERS = ("ocma-xpree-xgdss", "ocma-adaptive-routing", "ocma-evidence-escalation")
+# Named by the owner without a category prefix (HN, 2026-12-27).
+OWNER_NAMED_FOLDERS = ("ocma-autofleet",)
 CATEGORIES = ("ocma-research", "ocma-tournament-", "ocma-aux-")
 
 
 def _category(name: str) -> str | None:
-    if name in SEALED_EXPERIMENT_FOLDERS:
+    if name in SEALED_EXPERIMENT_FOLDERS + OWNER_NAMED_FOLDERS:
         return "ocma-aux-"
     return next((c for c in CATEGORIES if name.startswith(c)), None)
 
@@ -62,6 +64,17 @@ def test_formation_categories():
         assert not (FORMATIONS / old).exists(), f"Pre-category path still present: formations/{old}"
     for c in ("ocma-research-*", "ocma-tournament-*", "ocma-aux-*"):
         assert c in readme_text, f"Category missing from README.md: {c}"
+
+
+def test_autofleet_sizes_the_fleet_and_keeps_the_guards():
+    spec = _read("formations/ocma-autofleet/README.md")
+    assert "`n = max(0, min(n_work, n_host, n_quota, n_review, n_owner))`" in spec
+    for limit in ("n_work", "n_host", "n_quota", "n_review", "n_owner"):
+        assert f"| `{limit}` |" in spec, f"Limit without a row that says how to find it: {limit}"
+    for token in ("unvalidated until empirically measured", "owner-reserved boundaries", "no voting infrastructure", "no permanent roles", "an old `ACCEPT` does not carry over",
+                  "| `n_review` | `2 * reviewers - waiting`.", "at most 2 reviewers run and `n_owner = 3 - reviewers`", "starts `max(0, n - running)` writers",
+                  "`n_work` and `n_review` never hold it back", "Counting `n` again does not end it.", "A push that is rejected means that the lane belongs to someone else: stop."):
+        assert token in spec, f"Missing required token in autofleet spec: {token}"
 
 
 def test_xpree_xgdss_structure_and_calibration():
