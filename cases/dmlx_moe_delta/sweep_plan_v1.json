@@ -13,15 +13,15 @@
   },
   "frozen_module_patterns": [
     "(^|\\.)(router|gate_router|moe_gate)(\\.|$)",
-    "(^|\\.)mlp\\.gate(\\.weight)?$",
+    "(^|\\.)mlp\\.(gate|shared_expert_gate)(\\.weight)?$",
     "(^|\\.)(engram|ngram_embed|conditional_memory)(\\.|$)",
     "(^|\\.)(embed_tokens|tok_embeddings|wte|lm_head)(\\.|$)",
     "(^|\\.)(\\w+_)?(layer)?norm(\\.|$)"
   ],
   "trainable_module_scopes": {
-    "routed_experts_only": "experts\\.\\d+\\.(gate_proj|up_proj|down_proj)\\.weight$",
+    "routed_experts_only": "(experts\\.\\d+|switch_mlp)\\.(gate_proj|up_proj|down_proj)\\.weight$",
     "shared_expert_only": "shared_expert\\.(gate_proj|up_proj|down_proj)\\.weight$",
-    "routed_plus_attn_vo": "(experts\\.\\d+\\.(gate_proj|up_proj|down_proj)|self_attn\\.(v_proj|o_proj))\\.weight$"
+    "routed_plus_attn_vo": "((experts\\.\\d+|switch_mlp)\\.(gate_proj|up_proj|down_proj)|self_attn\\.(v_proj|o_proj))\\.weight$"
   },
   "quantization_default": "additive_branch_fp16",
   "grids": {

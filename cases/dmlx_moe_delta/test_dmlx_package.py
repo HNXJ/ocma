@@ -165,6 +165,7 @@ def test_frozen_module_regexes_match_protected_and_skip_experts() -> None:
     protected_names = [
         "model.layers.0.mlp.router.weight",
         "model.layers.5.mlp.gate.weight",
+        "model.layers.5.mlp.shared_expert_gate.weight",
         "model.layers.2.engram.table.weight",
         "model.embed_tokens.weight",
         "lm_head.weight",
@@ -183,6 +184,7 @@ def test_frozen_module_regexes_match_protected_and_skip_experts() -> None:
         "model.layers.0.mlp.experts.0.gate_proj.weight",
         "model.layers.0.mlp.experts.12.up_proj.weight",
         "model.layers.7.mlp.experts.3.down_proj.weight",
+        "model.layers.0.mlp.switch_mlp.up_proj.weight",
     ]
     for name in expert_names:
         assert not any(rx.search(name) for rx in frozen), f"expert must not be frozen: {name}"
