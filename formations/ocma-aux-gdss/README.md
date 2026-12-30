@@ -25,7 +25,7 @@ Improve verified goal advancement per total resource cost while preserving corre
   - *Underflow:* insufficient evidence, missing verification coverage, unimplemented guards, or unpinned baselines.
   - *Drift:* divergence between goals, specifications, governance rules, code, or receipts.
   - *Friction:* avoidable delay, duplicated policy/files, brittle paths, or broken dependencies.
-- **S, Simplify:** Remove verified excess complexity, duplicate rules/files, redundant runs, stale tasks, and unnecessary coordination steps without altering protected meaning.
+- **S, Simplify:** Remove verified excess complexity, duplicate rules/files, redundant runs, stale tasks, and unnecessary coordination steps without altering protected meaning. When closing a stagnation-triggered exploratory branch ([formations/README.md](../README.md#conservative-exploitation--bounded-adaptive-exploration-agsdr-inspired-principle)), distinguish genuine stagnation from owner holds/resource limits/completed objectives/ordinary waiting, reject inferior alternatives, retain informative negative results, and consolidate winning discoveries into the productive core.
 - **S, Strengthen:** Repair weak assumptions, missing positive/negative/mutation controls, missing coverage, and inefficient formulations.
 
 ## Cycle

@@ -97,6 +97,29 @@ Maximize verified goal advancement per total cost ($C_{\mathrm{total}} = C_{\mat
 - **Local `PREE` inside `GDSS`:** During `Simplify` or `Strengthen`, building a minimal control, regression test, or replacement prototype runs as a bounded inline `PREE` micro-loop with isolated rollback and matched before/after parent baseline checks.
 - **Anti-patterns to avoid:** fixed `PREE`/`GDSS` alternation, premature optimization, indefinite expansion without consolidation, unnecessary review cycles on routine `NO_FORMATION` work, and early stopping (`goal tripping` or `yes-trapping`).
 
+### Conservative Exploitation & Bounded Adaptive Exploration (AGSDR-Inspired Principle)
+
+> **Epistemic status:** *Prospective methodological hypothesis* (not an established superiority claim). Natural observational evidence is recorded separately from controlled comparative evidence, and `OCMA-P4`'s current experimental scope remains unchanged.
+
+Inspired by the *Adaptive Genetic Stochastic Delta Rule* (`AGSDR`), adaptive `PREE–GDSS` preserves **conservative exploitation** as the core during productive progress and allocates **bounded adaptive exploration** only during evidenced genuine stagnation — introducing **no** new formation, permanent role, tracking system, or mandatory numerical scoring mechanism:
+
+- **Conservative exploitation core:** Keep the current productive strategy, architecture, hypothesis, or creative voice intact while verified progress continues.
+- **Stagnation-triggered bounded exploration:** Allocate a small, reversible fraction of resources to alternative hypotheses, implementations, or creative directions only on **evidenced stagnation** (stalled verified progress, repeated failed repairs/regressions, or evidenced structural/identifiability limits).
+- **Gradual escalation, decay, and `GDSS` consolidation:** Increase exploration gradually and only while expected marginal value justifies its cost (`-C(π)`); reduce/decay exploration back to conservative exploitation once productive progress resumes. Reject inferior alternatives, retain informative negative results verbatim, and consolidate superior discoveries through `GDSS`.
+- **Mandatory stagnation discrimination:** Never treat non-stagnation states as stagnation:
+  1. *Owner holds* (`ALL_REMAINING_OWNER_BLOCKED`, `posture: frozen`),
+  2. *Unavailable resources* (`RESOURCES_EXHAUSTED`, host queue or quota reserve),
+  3. *Completed objectives* (`COMPLETE`, `NO_POSITIVE_VALUE_ACTION` peak standby), and
+  4. *Ordinary computational waiting* (`WAITING`, detached long run, external dependency).
+- **Hard invariants:** Exploration never bypasses owner authority, scientific controls (frozen splits, negative/null controls, declared estimands), or resource constraints.
+
+| Domain | Productive Exploitation Core | Bounded Stagnation Exploration | Consolidation & Retention |
+|---|---|---|---|
+| **Scientific research** | Primary hypothesis, estimand, and frozen split | Small rival-mechanism or sensitivity probe on structural residual/control failure | Consolidate supported shift via `GDSS`; retain informative nulls verbatim |
+| **Mathematics** | Primary proof or derivation line | Alternate lemma, representation, or counterexample search when a branch stalls | Keep cleanest valid proof; retain dead-end counterexamples as notes |
+| **Engineering** | Passing baseline implementation | Reversible, time-boxed spike or alternate algorithm/solver on repeated failures/plateaus | Merge winner via `GDSS`; remove scaffolding; record benchmark delta |
+| **Creative production** | Established voice, style, and narrative core | Small reversible trial (e.g., trial-of-2) when perceptual/critique feedback plateaus | Keep stronger draft via `GDSS`; drop weaker variants cleanly |
+
 ### Creative-Engineering & Dual-Plane Quality Evaluation
 
 Creative-engineering work (software engines, interactive systems, visual/audio/narrative artifacts) instantiates `PREE -> GDSS -> Seal` as **`Expand -> Cut -> Clean -> Seal`**:

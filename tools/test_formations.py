@@ -411,3 +411,42 @@ def test_unified_hierarchy_recursion_creative_engineering_and_firewall():
                 # Line 11 defines the privacy boundary rule using literal examples.
                 continue
             assert not pat.search(text), f"Public firewall violation ({pat.pattern}) in {rel}"
+
+
+def test_agsdr_inspired_exploration_contract():
+    import work_scroll
+
+    formations_index = _read("formations/README.md")
+    for tok in (
+        "Conservative Exploitation & Bounded Adaptive Exploration (AGSDR-Inspired Principle)",
+        "Adaptive Genetic Stochastic Delta Rule",
+        "Prospective methodological hypothesis",
+        "Conservative exploitation core",
+        "Stagnation-triggered bounded exploration",
+        "Gradual escalation, decay, and `GDSS` consolidation",
+        "Owner holds",
+        "Unavailable resources",
+        "Completed objectives",
+        "Ordinary computational waiting",
+        "**Scientific research**",
+        "**Mathematics**",
+        "**Engineering**",
+        "**Creative production**",
+    ):
+        assert tok in formations_index, f"Missing AGSDR contract token: {tok}"
+
+    assert "AGSDR-inspired" in _read("formations/ocma-aux-pree/README.md")
+    assert "stagnation-triggered exploratory branch" in _read("formations/ocma-aux-gdss/README.md")
+    assert "Stagnation-conditioned orientation shift (AGSDR-inspired, prospective)" in _read("method/epistemic_mindset_space.md")
+    assert "AGSDR-inspired exploration" in _read("formations/ocma-aux-adaptive-horizon/README.md")
+
+    for rel in (
+        "formations/README.md",
+        "formations/ocma-aux-pree/README.md",
+        "formations/ocma-aux-gdss/README.md",
+        "formations/ocma-aux-adaptive-horizon/README.md",
+        "method/epistemic_mindset_space.md",
+    ):
+        text = _read(rel)
+        for pat in work_scroll._PRIVATE_PATTERNS:
+            assert not pat.search(text), f"Public firewall violation ({pat.pattern}) in {rel}"

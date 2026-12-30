@@ -39,6 +39,7 @@ An EMS orientation conditions **constructive discovery, solution-space explorati
 2. **Broad disciplines as distributions:** Fields such as neuroscience, biology, chemistry, and engineering are **distributions over EMS**, not single points (for example, neuroscience spans theoretical biophysics `(+1, +1)`, systems modeling `(0, 0)`, electrophysiology `(0, +1)`, and clinical intervention `(−1, +1)`).
 3. **Cross-block orientation transitions:** A single agent or fleet may change orientation between bounded blocks as the active bottleneck shifts (for example, from `(0, −1)` statistical falsification to `(−1, 0)` implementation hardening).
 4. **No mandatory multi-agent formation:** EMS applies equally to a single agent in `NO_FORMATION` and to multi-agent formations; using EMS never requires spawning additional agents.
+5. **Stagnation-conditioned orientation shift (AGSDR-inspired, prospective):** Preserve the active productive EMS orientation during exploitation. On evidenced genuine stagnation (stalled verified progress, repeated failed repairs, or structural/identifiability limits — never on owner holds, unavailable resources, completed objectives, or ordinary computational waiting), allocate a small reversible probe under an orthogonal EMS anchor to break local blind spots, then decay back to the productive orientation once verified progress resumes while retaining informative nulls. This is a prospective methodological hypothesis, not an established superiority claim.
 
 ## 4. Epistemic Status and Evaluation Discipline
 
