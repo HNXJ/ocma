@@ -315,3 +315,5 @@ def test_work_chain_council_freeze_and_governance_tokens():
     formations_index = _read("formations/README.md")
     for tok in ("Epistemic vs. decision separation", "-C(π)", "Robust noncompensatory constraints"):
         assert tok in formations_index, f"Missing adaptive governance token: {tok}"
+    examples = _read("formations/EXAMPLES.md")
+    assert "Hash-Chained PREE–GDSS Work Chain" in examples

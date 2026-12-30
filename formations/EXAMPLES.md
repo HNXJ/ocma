@@ -98,3 +98,13 @@ Observed in a consumer repository, not constructed (consumer baseline withheld u
 - **Setup:** Question $Q$ + protocol $\Pi$ frozen at a commit; seed papers and a 20% duplicate-extraction subset fixed before screening.
 - **Verification:** L1 finds one reference that does not support its claim -> removed; L2 $\kappa = 0.81$ on the subset; L3 leave-one-out flips one conclusion -> its certainty is graded low and Main says so -> Step 9 human review.
 - **Attack:** "Section 3 lists eleven studies one after another and never says what they share" (`objective`: the review promised a synthesis). Conceded; the section is rebuilt around the one pattern the studies agree on and the two that disagree with it.
+
+## 8. Hash-Chained PREE–GDSS Work Chain & Collaborative Council with Localized-Defect Freeze
+
+Illustrative protocol walkthrough combining `append_chained_scroll`, `verify_scroll_chain`, and the council extensions in [ocma-autofleet/README.md](ocma-autofleet/README.md). This example checks protocol semantics only; it makes no empirical performance claim.
+
+- **Mechanical-gate-first contract:** Before any prose review starts, the coordinator runs the local test suite and portability guard against the pinned candidate revision. A failing mechanical gate returns the lane to `execute` without spending qualitative review effort.
+- **Disjoint parallel lanes:** Three writers operate in separate isolated clones with non-overlapping file sets (e.g., `tools/work_scroll.py`, `tools/review_record.py`, and `formations/EXAMPLES.md`). Each lane records its own commit hash, file scope, and check output.
+- **Baseline-vs-`HEAD` regression catch:** A non-writing reviewer compares candidate `HEAD` against the baseline revision and flags a new regression that passed in baseline. The regression is assigned a blocking attack record before integration proceeds.
+- **Hash-chained work scroll:** Each phase transition (`plan` -> `execute` -> `verify` -> `freeze`) appends an immutable JSONL record via `append_chained_scroll`, linking `GENESIS` -> `block_hash` with SHA-256 over canonical sorted JSON. Running `python tools/work_scroll.py verify <chain.jsonl>` confirms linkage, unique `event_id` values, schema validity, and public privacy boundaries (exit 0).
+- **Localized-defect freeze:** When one lane fails a mechanical check or exposes a bounded defect while sibling lanes remain green, the coordinator freezes only the failing lane (`phase: "freeze"`), preserves unaffected lanes intact, and stops further edits to the frozen scope until a targeted red-first repair passes verification.

@@ -38,6 +38,20 @@ def _who(name: object) -> str:
     return str(name or "").strip().casefold()
 
 
+def _model_family(item: dict) -> str | None:
+    """Normalized optional model_family declaration, or None when absent/null/invalid."""
+    fam = item.get("model_family")
+    return fam.strip().casefold() if isinstance(fam, str) and fam.strip() else None
+
+
+def _model_family_problem(item: dict, label: str) -> str | None:
+    if "model_family" in item and item["model_family"] is not None:
+        fam = item["model_family"]
+        if not isinstance(fam, str) or not fam.strip():
+            return f"{label}: model_family {fam!r} must be a non-empty string"
+    return None
+
+
 def state(attack: dict) -> str:
     """upheld, dismissed or open. An attack nobody answers is conceded; a rebuttal stands only if ruled."""
     if (attack.get("defence") or {}).get("response") != "rebut":
@@ -75,6 +89,8 @@ def _attack_problems(a: dict, author: str, root: Path | None, lines: dict[Path, 
     out += [f"{name}: names no {k}" for k in ("rule", "locator", "claim", "by") if _blank(a.get(k))]
     if _who(a.get("by")) == _who(author):
         out.append(f"{name}: attacked by the author")
+    if bad_fam := _model_family_problem(a, str(name)):
+        out.append(bad_fam)
     if a.get("locator") and (bad := _locator_problem(a["locator"], root, lines)):
         out.append(f"{name}: {bad}")
     defence, ruling, repair = a.get("defence"), a.get("ruling"), a.get("repair")
@@ -122,6 +138,8 @@ def _review_problems(r: dict, author: str, defenders: set[str], states: dict[str
         out.append("reviewed by the author or by nobody named")
     elif _who(name) in defenders:
         out.append(f"reviewed by {name!r}, who defended the work")
+    if bad_fam := _model_family_problem(r, str(name)):
+        out.append(bad_fam)
     if not (isinstance(axes, list) and len(axes) == 5
             and all(type(x) in (int, float) and 0 <= x <= 20 for x in axes)):
         return out + [f"{name}: axes must be five scores, 0-20"]
@@ -167,6 +185,17 @@ def problems(rec: dict, root: Path | None = None) -> list[str]:
         out += [f"blind: {p}" for p in _review_problems(r, author, defenders, dict.fromkeys(states, "open"))]
     for panel in (reviews, rec.get("blind") or []):
         out += [f"{n} reviews twice" for n, k in Counter(_who(r.get("by")) for r in panel).items() if k > 1]
+    declared_families: dict[str, str] = {}
+    for group in (attacks, reviews, rec.get("blind") or []):
+        for entry in group:
+            person, fam = _who(entry.get("by")), _model_family(entry)
+            if person and fam is not None:
+                if person in declared_families and declared_families[person] != fam:
+                    out.append(
+                        f"{entry.get('by')!r}: conflicting model_family values {declared_families[person]!r} and {fam!r}"
+                    )
+                else:
+                    declared_families[person] = fam
     out += [f"planted {d} names {a}, which is not in the record"
             for d, a in (rec.get("planted") or {}).items() if a is not None and a not in states]
     return out
@@ -181,6 +210,9 @@ def summary(rec: dict) -> dict:
     outstanding = sum(s == "upheld" and not _fixed(a) for s, a in zip(states, rec["attacks"]))
     settled = upheld + dismissed
     planted = rec.get("planted") or {}
+    groups = (rec["attacks"], rec["reviews"], rec.get("blind") or ())
+    participants = {_who(item.get("by")) for g in groups for item in g if not _blank(item.get("by"))}
+    families = sorted({fam for g in groups for item in g if (fam := _model_family(item)) is not None})
     return {
         "work": rec["work"], "track": rec["track"], "attacks": len(states),
         "upheld": upheld, "dismissed": dismissed, "open": unsettled, "outstanding": outstanding,
@@ -188,6 +220,8 @@ def summary(rec: dict) -> dict:
         "planted": len(planted), "planted_missed": sorted(d for d, a in planted.items() if a in dropped),
         "scores": {r["by"]: sum(r["axes"]) for r in rec["reviews"]},
         "blind_scores": {r["by"]: sum(r["axes"]) for r in rec.get("blind") or []},
+        "families": families,
+        "single_family_warning": len(participants) > 1 and len(families) < 2,
         "closed": not unsettled and not outstanding,
     }
 

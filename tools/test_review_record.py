@@ -292,3 +292,56 @@ def test_review_script_refuses_what_the_checker_refuses_and_no_more(run_js):
     ("numbername", "args.author")])
 def test_review_script_fails_closed(run_js, scenario, message):
     assert message in run_js("review.js", STUB, scenario)["error"]
+
+
+def test_model_family_tracking_is_optional_and_backward_compatible():
+    rec = _record()
+    assert problems(rec) == []
+    s = summary(rec)
+    assert s["families"] == []
+    assert s["single_family_warning"] is True
+
+
+def test_model_family_multi_family_clears_warning():
+    rec = _record()
+    rec["attacks"][0]["model_family"] = "Alpha"
+    rec["attacks"][1]["model_family"] = "beta"
+    rec["reviews"][0]["model_family"] = "alpha"
+    rec["reviews"][1]["model_family"] = "Beta "
+    rec["blind"][0]["model_family"] = "ALPHA"
+    rec["blind"][1]["model_family"] = "beta"
+    assert problems(rec) == []
+    s = summary(rec)
+    assert s["families"] == ["alpha", "beta"]
+    assert s["single_family_warning"] is False
+
+
+def test_model_family_single_family_multi_reviewer_warns():
+    rec = _record()
+    rec["attacks"][0]["model_family"] = "alpha"
+    rec["attacks"][1]["model_family"] = "alpha"
+    rec["reviews"][0]["model_family"] = "alpha"
+    rec["reviews"][1]["model_family"] = "alpha"
+    assert problems(rec) == []
+    s = summary(rec)
+    assert s["families"] == ["alpha"]
+    assert s["single_family_warning"] is True
+
+
+@pytest.mark.parametrize("change, expected", [
+    (lambda r: r["attacks"][0].update(model_family=""), "model_family"),
+    (lambda r: r["reviews"][0].update(model_family="   "), "model_family"),
+    (lambda r: r["blind"][0].update(model_family=123), "model_family"),
+    (lambda r: (r["attacks"][0].update(model_family="alpha"), r["reviews"][0].update(model_family="beta")),
+     "conflicting model_family"),
+    (lambda r: (r["reviews"][0].update(model_family="alpha"), r["blind"][0].update(model_family="gamma")),
+     "conflicting model_family"),
+])
+def test_model_family_invalid_or_conflicting_values_fail(tmp_path, change, expected):
+    rec = copy.deepcopy(_record())
+    change(rec)
+    found = problems(rec)
+    assert any(expected in p for p in found), found
+    bad_file = tmp_path / "bad_fam.json"
+    bad_file.write_text(json.dumps(rec), encoding="utf-8")
+    assert main([str(bad_file)]) == 1

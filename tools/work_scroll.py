@@ -430,7 +430,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "verify":
         if not args.path.is_file():
-            print(json.dumps({"ok": False, "count": 0, "head_hash": None, "errors": [f"file not found: {args.path}"]}, indent=2))
+            print(json.dumps({"ok": False, "count": 0, "head_hash": None, "errors": [f"file not found: {args.path.name}"]}, indent=2))
             return 2
         report = verify_scroll_chain(args.path)
         print(json.dumps(report, indent=2))
