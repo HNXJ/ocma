@@ -317,3 +317,40 @@ def test_work_chain_council_freeze_and_governance_tokens():
         assert tok in formations_index, f"Missing adaptive governance token: {tok}"
     examples = _read("formations/EXAMPLES.md")
     assert "Hash-Chained PREE–GDSS Work Chain" in examples
+
+
+def test_ocma_aux_workflows_indexed_and_tokens():
+    readme = _read("formations/README.md")
+    spec_path = FORMATIONS / "ocma-aux-workflows" / "README.md"
+    assert spec_path.is_file(), "Missing formations/ocma-aux-workflows/README.md"
+    assert "ocma-aux-workflows/README.md" in readme
+    spec = spec_path.read_text(encoding="utf-8")
+    for token in (
+        "prospective / empirically unvalidated",
+        "flowchart TD",
+        "analyzer",
+        "simulator",
+        "writer",
+        "reviewer",
+        "peer-reviewer-minor",
+        "peer-reviewer-major",
+        "blind-peer-reviewer",
+        "JNWB",
+        "JaxFNE",
+        "major-minor-blind",
+        "PROSPECTIVE / NOT_RUN",
+        "gemini-helium",
+        "gemini-neon",
+        "gemini-hydro",
+        "claude-sonnet",
+        "claude-opus",
+        "claude-haiku",
+        "Friston 2009",
+        "Bastos et al. 2012",
+        "Campagnola et al. 2022",
+        "Deistler et al. 2025",
+        "Aizenbud et al. 2026",
+        "negative controls",
+        "tools/workflow_router.py",
+    ):
+        assert token in spec, f"Missing required token in ocma-aux-workflows spec: {token}"
