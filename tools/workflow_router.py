@@ -169,11 +169,42 @@ def validate_transition(
                 workflow_proposal=workflow_proposal,
             )
 
-    if peer_vetoes is not None and not isinstance(peer_vetoes, Mapping):
+    if peer_vetoes is not None:
+        if not isinstance(peer_vetoes, Mapping):
+            return _result(
+                False,
+                "INVALID_VETO_MAP",
+                f"peer_vetoes must be a mapping or None, got {type(peer_vetoes).__name__}",
+                prev_workflow,
+                next_workflow,
+                workflow_proposal=workflow_proposal,
+            )
+        unknown_veto_keys = sorted(set(peer_vetoes) - set(PEER_STANCES))
+        if unknown_veto_keys:
+            return _result(
+                False,
+                "INVALID_VETO_MAP",
+                f"peer_vetoes has unknown stance key(s): {unknown_veto_keys}",
+                prev_workflow,
+                next_workflow,
+                workflow_proposal=workflow_proposal,
+            )
+        for stance, val in peer_vetoes.items():
+            if not isinstance(val, bool):
+                return _result(
+                    False,
+                    "INVALID_VETO_MAP",
+                    f"peer_vetoes[{stance!r}] must be a bool, got {val!r}",
+                    prev_workflow,
+                    next_workflow,
+                    workflow_proposal=workflow_proposal,
+                )
+
+    if require_effort is not None and (not isinstance(require_effort, str) or not require_effort.strip()):
         return _result(
             False,
-            "INVALID_VETO_MAP",
-            f"peer_vetoes must be a mapping or None, got {type(peer_vetoes).__name__}",
+            "INVALID_EFFORT_POLICY",
+            f"require_effort must be a non-empty string or None, got {require_effort!r}",
             prev_workflow,
             next_workflow,
             workflow_proposal=workflow_proposal,
@@ -337,8 +368,8 @@ def validate_transition(
                 workflow_proposal=workflow_proposal,
             )
 
-        if isinstance(peer_vetoes, Mapping) and any(bool(peer_vetoes.get(s)) for s in PEER_STANCES):
-            vetoed = [s for s in PEER_STANCES if bool(peer_vetoes.get(s))]
+        if isinstance(peer_vetoes, Mapping) and any(peer_vetoes.get(s) is True for s in PEER_STANCES):
+            vetoed = [s for s in PEER_STANCES if peer_vetoes.get(s) is True]
             return _result(
                 False,
                 "HUMAN_REVIEW_VALIDITY_VETO",
@@ -545,36 +576,62 @@ def evaluate_calibration_panel(
     has_defect_counts = False
     residual_vals: list[float] = []
     regression_vals: list[float] = []
-    for r in all_runs:
+    for idx, r in enumerate(all_runs):
         cd = r["caught_defects"]
         pd = r["planted_defects"]
-        if (
-            cd is not None
-            and pd is not None
-            and not isinstance(cd, bool)
-            and not isinstance(pd, bool)
-            and isinstance(cd, (int, float))
-            and isinstance(pd, (int, float))
-            and math.isfinite(float(cd))
-            and math.isfinite(float(pd))
-            and float(pd) > 0.0
-        ):
+        if cd is not None or pd is not None:
+            if (
+                cd is None
+                or pd is None
+                or isinstance(cd, bool)
+                or isinstance(pd, bool)
+                or not isinstance(cd, (int, float))
+                or not isinstance(pd, (int, float))
+                or not math.isfinite(float(cd))
+                or not math.isfinite(float(pd))
+                or float(pd) <= 0.0
+                or float(cd) < 0.0
+                or float(cd) > float(pd)
+            ):
+                return {
+                    "passed": False,
+                    "code": "INVALID_RUN",
+                    "reason": f"Run #{idx} has invalid caught_defects/planted_defects ({cd!r}/{pd!r}); require 0 <= caught <= planted and planted > 0",
+                }
             total_caught += float(cd)
             total_planted += float(pd)
             has_defect_counts = True
         rd = r["residual_defects"]
-        if rd is not None and not isinstance(rd, bool) and isinstance(rd, (int, float)) and math.isfinite(float(rd)):
+        if rd is not None:
+            if isinstance(rd, bool) or not isinstance(rd, (int, float)) or not math.isfinite(float(rd)) or float(rd) < 0.0:
+                return {
+                    "passed": False,
+                    "code": "INVALID_RUN",
+                    "reason": f"Run #{idx} has invalid residual_defects={rd!r}; require finite number >= 0",
+                }
             residual_vals.append(float(rd))
         reg_flag = r["repair_regression"]
         reg_rate = r["repair_regression_rate"]
+        if reg_flag is not None and not isinstance(reg_flag, bool):
+            return {
+                "passed": False,
+                "code": "INVALID_RUN",
+                "reason": f"Run #{idx} repair_regression must be bool or None, got {reg_flag!r}",
+            }
+        if reg_rate is not None and (
+            isinstance(reg_rate, bool)
+            or not isinstance(reg_rate, (int, float))
+            or not math.isfinite(float(reg_rate))
+            or not (0.0 <= float(reg_rate) <= 1.0)
+        ):
+            return {
+                "passed": False,
+                "code": "INVALID_RUN",
+                "reason": f"Run #{idx} has invalid repair_regression_rate={reg_rate!r}; require finite number in [0, 1]",
+            }
         if isinstance(reg_flag, bool):
             regression_vals.append(1.0 if reg_flag else 0.0)
-        elif (
-            reg_rate is not None
-            and not isinstance(reg_rate, bool)
-            and isinstance(reg_rate, (int, float))
-            and math.isfinite(float(reg_rate))
-        ):
+        elif reg_rate is not None:
             regression_vals.append(float(reg_rate))
 
     detection = {
@@ -708,6 +765,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--peer-models", default=None, help="JSON mapping of stance -> model")
     p_tr.add_argument("--peer-efforts", default=None, help="JSON mapping of stance -> effort")
     p_tr.add_argument("--peer-vetoes", default=None, help="JSON mapping of stance -> bool")
+    p_tr.add_argument("--reviewer-validity-veto", action="store_true", help="Mark reviewer validity veto active")
+    p_tr.add_argument("--unresolved-material-defects", type=int, default=0)
+    p_tr.add_argument("--revision-count", type=int, default=0)
+    p_tr.add_argument("--max-revisions", type=int, default=3)
+    p_tr.add_argument("--require-effort", default=None, help="Require matched peer effort to equal this policy string")
     p_tr.add_argument("--no-trigger", action="store_true", help="Mark reviewer as not triggering peer-review")
     p_tr.add_argument("--proposal", default=None, help="Optional GDSS workflow improvement proposal")
 
@@ -717,6 +779,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cal.add_argument("--landmark-floor", type=float, default=REVIEWER_TRIGGER_FLOOR)
     p_cal.add_argument("--negative-ceiling", type=float, default=NEGATIVE_CONTROL_CEILING)
     p_cal.add_argument("--min-landmark-pass-rate", type=float, default=0.8)
+
+    p_par = sub.add_parser("pareto-frontier", help="Compute cost-residual-defect Pareto frontier under bounded FRR.")
+    p_par.add_argument("--arms", required=True, help="Path to JSON array of arm metric dicts")
+    p_par.add_argument("--max-false-rejection", type=float, default=0.15)
 
     return parser
 
@@ -733,6 +799,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             peer_efforts=json.loads(args.peer_efforts) if args.peer_efforts else None,
             peer_vetoes=json.loads(args.peer_vetoes) if args.peer_vetoes else None,
             reviewer_triggered=not args.no_trigger,
+            reviewer_validity_veto=args.reviewer_validity_veto,
+            unresolved_material_defects=args.unresolved_material_defects,
+            revision_count=args.revision_count,
+            max_revisions=args.max_revisions,
+            require_effort=args.require_effort,
             workflow_proposal=args.proposal,
         )
         print(json.dumps(res, indent=2))
@@ -750,6 +821,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         print(json.dumps(res, indent=2))
         return 0 if res["passed"] else 1
+
+    if args.cmd == "pareto-frontier":
+        arms = json.loads(Path(args.arms).read_text(encoding="utf-8"))
+        try:
+            res = compute_pareto_frontier(arms, max_false_rejection=args.max_false_rejection)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}, indent=2))
+            return 1
+        print(json.dumps(res, indent=2))
+        return 0
 
     return 2
 

@@ -2,7 +2,7 @@
 
 > **Status:** `prospective / empirically unvalidated` internal autonomous research workflow specification. This formation does **not** claim universal superiority over direct single-agent execution or existing `ocma-research` / `ocma-aux-pree` / `ocma-aux-gdss` loops; adoption beyond prototype routing is conditional on passing the calibration protocol below.
 
-Shared rules: [ontology_core.md](../../method/ontology_core.md) (attack, defence, ruling, re-check, and scoring), [review_rubric.md](../../method/review_rubric.md), and [formations/README.md](../README.md). Enforced mechanically by [`tools/workflow_router.py`](../../tools/workflow_router.py) (`validate_transition`, `evaluate_calibration_panel`).
+Shared rules: [ontology_core.md](../../method/ontology_core.md) (attack, defence, ruling, re-check, and scoring), [review_rubric.md](../../method/review_rubric.md), and [formations/README.md](../README.md). Enforced mechanically by [`tools/workflow_router.py`](../../tools/workflow_router.py) (`validate_transition`, `evaluate_calibration_panel`, `compute_pareto_frontier`).
 
 ## Purpose and Scope
 

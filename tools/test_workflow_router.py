@@ -442,6 +442,53 @@ def test_calibration_panel_p2_threshold_type_and_per_model_floor():
     assert "claude-sonnet" in res_weak["reason"]
 
 
+def test_p2_closures_veto_keys_effort_policy_defect_validation_and_cli(tmp_path):
+    base_kwargs = {
+        "peer_scores": {
+            "peer-reviewer-major": 94,
+            "peer-reviewer-minor": 96,
+            "blind-peer-reviewer": 92,
+        },
+        "peer_models": {s: "claude-sonnet" for s in wr.PEER_STANCES},
+        "peer_efforts": {s: "high" for s in wr.PEER_STANCES},
+    }
+    bad_key = wr.validate_transition(
+        "peer-review", "human-review", peer_vetoes={"blind-reviewer": True}, **base_kwargs
+    )
+    assert bad_key["allowed"] is False and bad_key["code"] == "INVALID_VETO_MAP"
+
+    bad_val = wr.validate_transition(
+        "peer-review", "human-review", peer_vetoes={"blind-peer-reviewer": "yes"}, **base_kwargs
+    )
+    assert bad_val["allowed"] is False and bad_val["code"] == "INVALID_VETO_MAP"
+
+    for bad_eff in ("", "   ", 123):
+        eff_res = wr.validate_transition("peer-review", "human-review", require_effort=bad_eff, **base_kwargs)
+        assert eff_res["allowed"] is False and eff_res["code"] == "INVALID_EFFORT_POLICY"
+
+    lm_ok = [{"model": "claude-sonnet", "stance": "peer-reviewer-major", "score": 95}]
+    neg_bad_caught = [{"model": "claude-sonnet", "stance": "peer-reviewer-major", "score": 40, "caught_defects": 3, "planted_defects": 2}]
+    r1 = wr.evaluate_calibration_panel(lm_ok, neg_bad_caught)
+    assert r1["passed"] is False and r1["code"] == "INVALID_RUN"
+
+    neg_bad_rd = [{"model": "claude-sonnet", "stance": "peer-reviewer-major", "score": 40, "residual_defects": -1}]
+    r2 = wr.evaluate_calibration_panel(lm_ok, neg_bad_rd)
+    assert r2["passed"] is False and r2["code"] == "INVALID_RUN"
+
+    neg_bad_rr = [{"model": "claude-sonnet", "stance": "peer-reviewer-major", "score": 40, "repair_regression_rate": 1.5}]
+    r3 = wr.evaluate_calibration_panel(lm_ok, neg_bad_rr)
+    assert r3["passed"] is False and r3["code"] == "INVALID_RUN"
+
+    assert wr.main(["check-transition", "--prev", "reviewer", "--next", "peer-review", "--reviewer-score", "95", "--reviewer-validity-veto"]) == 1
+    assert wr.main(["check-transition", "--prev", "reviewer", "--next", "writer", "--revision-count", "3", "--max-revisions", "3"]) == 1
+    arms_file = tmp_path / "arms.json"
+    arms_file.write_text(json.dumps([
+        {"arm_id": "C0", "mean_cost": 1.0, "mean_residual_defects": 2.0, "false_rejection_rate": 0.1},
+        {"arm_id": "C2", "mean_cost": 3.0, "mean_residual_defects": 0.5, "false_rejection_rate": 0.1},
+    ]), encoding="utf-8")
+    assert wr.main(["pareto-frontier", "--arms", str(arms_file), "--max-false-rejection", "0.15"]) == 0
+
+
 def test_calibration_panel_paper_clusters_variants_and_detection_vs_repair():
     landmarks = [
         {
