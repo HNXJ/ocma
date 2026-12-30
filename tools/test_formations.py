@@ -354,3 +354,60 @@ def test_ocma_aux_workflows_indexed_and_tokens():
         "tools/workflow_router.py",
     ):
         assert token in spec, f"Missing required token in ocma-aux-workflows spec: {token}"
+
+
+def test_unified_hierarchy_recursion_creative_engineering_and_firewall():
+    formations_index = _read("formations/README.md")
+    for tok in (
+        "## Unified Conceptual Hierarchy",
+        "Layer 0 — Complementary Primitives",
+        "Layer 1 — Persistent Temporal Realization",
+        "Layer 2 — Conditional Organizational Mechanisms",
+        "### Recursive Adaptive Execution (4 Scales & Nested Modes)",
+        "Local `GDSS` inside `PREE`",
+        "Local `PREE` inside `GDSS`",
+        "### Creative-Engineering & Dual-Plane Quality Evaluation",
+        "Expand -> Cut -> Clean -> Seal",
+        "unanchored blind critics",
+        "Model-critic `/100` scores never substitute for human",
+        "`formation` (`NO_FORMATION` | `PREE` | `GDSS`)",
+        "NO_POSITIVE_VALUE_ACTION",
+        "OCMA-2 v2",
+    ):
+        assert tok in formations_index, f"Missing unified hierarchy token: {tok}"
+
+    horizon = _read("formations/ocma-aux-adaptive-horizon/README.md")
+    assert "## 2. Four Recursive Planning Scales" in horizon
+    assert "| **Local** |" in horizon
+
+    workflows = _read("formations/ocma-aux-workflows/README.md")
+    for tok in (
+        "Douglas, Martin & Whitteridge 1989",
+        "Markram et al. 2015",
+        "Stimberg, Brette & Goodman 2019",
+        "C_cond",
+        "R1",
+        "R2",
+        "NO_FORMATION",
+    ):
+        assert tok in workflows, f"Missing reconciled workflow token: {tok}"
+
+    import work_scroll
+
+    for rel in (
+        "formations/README.md",
+        "formations/ocma-aux-pree/README.md",
+        "formations/ocma-aux-gdss/README.md",
+        "formations/ocma-aux-adaptive-horizon/README.md",
+        "formations/ocma-aux-workflows/README.md",
+        "formations/ocma-aux-work-scroll/README.md",
+        "formations/ocma-autofleet/README.md",
+        "method/epistemic_mindset_space.md",
+        "artifacts/agents.md",
+    ):
+        text = _read(rel)
+        for pat in work_scroll._PRIVATE_PATTERNS:
+            if rel == "formations/ocma-aux-work-scroll/README.md" and pat.search(text):
+                # Line 11 defines the privacy boundary rule using literal examples.
+                continue
+            assert not pat.search(text), f"Public firewall violation ({pat.pattern}) in {rel}"

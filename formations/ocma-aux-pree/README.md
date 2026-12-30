@@ -9,7 +9,7 @@
 
 Control stacks: Goal · Facts · State · Open · Todo · Checklist · Evidence.
 
-Modes: **P** Plan (prioritize verified progress) · **R** Review (independent critic challenges the plan) · **E** Execute (bounded inexpensive workers) · **E** Evaluate (independent evidence criticism). Then reconcile the stacks and evaluate the next block transition per [formations/README.md](../README.md).
+Modes: **P** Plan (prioritize verified progress) · **R** Review (independent critic challenges the plan) · **E** Execute (bounded inexpensive workers) · **E** Evaluate (independent evidence criticism). Then reconcile the stacks and evaluate the next block transition per [formations/README.md](../README.md). Supports bounded inline **local `GDSS` micro-correction** and **bounded temporary complexity** (`Expand`) followed by `GDSS` consolidation (`Cut -> Clean`) under [formations/README.md](../README.md).
 
 Each cycle reports: verified score delta · unresolved blockers · next ready work.
 
@@ -57,7 +57,7 @@ An agent's reported PASS is evidence to examine, not automatic acceptance.
 
 - Orchestrator: owns planning, dispatch, integration, reporting, and block-transition selection (`PREE` / `GDSS` / effort / focus or terminal state).
 - Critic / Checker: independent non-writer challenge of plans, evidence, and consequential changes (frontier-tier critic when configured/supported).
-- Actors: 1 to 4 bounded inexpensive workers (configurable; Haiku 5.5 preferred when supported), constrained by the global three-concurrent-lane limit (including reviewers).
+- Actors: 1 to 2 bounded inexpensive workers under the default 3-concurrent-lane cap (including reviewers), or dynamically sized via [ocma-autofleet](../ocma-autofleet/README.md) where an owner cap applies (configurable; Haiku 5.5 preferred when supported).
 - Keeper: reconciles control stacks and records the minimal block receipt.
 
 Reuse existing project roles. Do not create unnecessary permanent agents, and never assume unconfigured provider capabilities.

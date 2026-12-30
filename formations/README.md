@@ -2,6 +2,19 @@
 
 Canonical agent formations for Ontology-Constrained Multi-Agent research (OCMA). A formation specifies how existing roles organize and execute bounded blocks of work; it creates no permanent roles, no voting infrastructure, and no parallel tracking stack, and it never supersedes project governance or owner-reserved boundaries.
 
+## Unified Conceptual Hierarchy
+
+OCMA organizes adaptive work into three strict layers without creating parallel trackers or permanent roles:
+
+1. **Layer 0 — Complementary Primitives:**
+   - **`NO_FORMATION`:** Lean direct single-pass default for routine, bounded, reversible tasks whenever mandatory invariants and checks remain satisfied.
+   - **`PREE` (Yin):** First-order goal advancement — exploration, discovery, creation, and implementation (`Plan -> Review -> Execute -> Evaluate`).
+   - **`GDSS` (Yang):** Second-order system correction — evidenced diagnosis, criticism, simplification, consolidation, and optimization (`Ground -> Diagnose -> Simplify -> Strengthen`).
+2. **Layer 1 — Persistent Temporal Realization (`Automata` / Adaptive Execution Horizons):**
+   - Continuous adaptive `PREE–GDSS` over extended horizons ([ocma-aux-adaptive-horizon](ocma-aux-adaptive-horizon/README.md), [ocma-aux-work-scroll](ocma-aux-work-scroll/README.md), and external automata drivers) providing persistent goal continuity, closing-check-driven adaptive goal elaboration, interruption recovery, remote resumability, and canonical stopping states (`COMPLETE` | `ALL_REMAINING_OWNER_BLOCKED` | `WAITING` | `RESOURCES_EXHAUSTED` | `NO_POSITIVE_VALUE_ACTION`).
+3. **Layer 2 — Conditional Organizational Mechanisms (invoked only when marginal value exceeds `-C(π)`):**
+   - `ocma-research-*`, `ocma-tournament-preegdss`, `ocma-autofleet`, `ocma-aux-workflows` (prospective), `ocma-xpree-xgdss` (archived/prospective), `ocma-evidence-escalation`, and orthogonal `EMS` ([../method/epistemic_mindset_space.md](../method/epistemic_mindset_space.md)). None replaces Layer 0 primitives or owner-reserved boundaries.
+
 ## Index
 
 Formations fall into three categories:
@@ -38,7 +51,7 @@ Formations fall into three categories:
 | [ocma-aux-workflows/README.md](ocma-aux-workflows/README.md) | **Dynamic Ontology-Constrained Workflows:** 7 conditional workflows (`analyzer`, `simulator`, `writer`, `reviewer`, `peer-reviewer-minor`, `peer-reviewer-major`, `blind-peer-reviewer`) with hard `>= 90/100` transition gates (`tools/workflow_router.py`) and paired calibration protocol | Prospective, unvalidated (`PROSPECTIVE / NOT_RUN`) |
 | [ocma-autofleet/README.md](ocma-autofleet/README.md) | **Autofleet:** A fleet for software and creative projects whose number of agents follows ready work, free host resources, model quota, review capacity and the owner's cap | Canonical fleet formation, v1 (unvalidated) |
 | [ocma-xpree-xgdss/README.md](ocma-xpree-xgdss/README.md) | **xPREE–xGDSS:** Uniform-substrate ("hydrogen") swarm realization of `PREE`/`GDSS` via Role × Mindset + `W8` (`OCMA-1` basis) | Canonical variant, v1 |
-| [ocma-adaptive-routing/README.md](ocma-adaptive-routing/README.md) | **OCMA-2 Adaptive Routing:** Calibrated canonical `W8` + prospective complexity routing (`R_adapt` vs `A2`, `D0`, `D2*`, `OCMA-2` basis) | Completed B6 (non-inferiority on escaped severe defects not shown, sealed label `FALSIFIED_QUALITY`; archived) |
+| [ocma-adaptive-routing/README.md](ocma-adaptive-routing/README.md) | **OCMA-2 Adaptive Routing:** Calibrated canonical `W8` + prospective complexity routing (`R_adapt` vs `A2`, `D0`, `D2*`, `OCMA-2` basis) | Completed B6 (non-inferiority on escaped severe defects not shown, sealed label `FALSIFIED_QUALITY`; archived; separate `OCMA-2 v2` completed `SUPPORTED` in separate archive) |
 | [ocma-evidence-escalation/README.md](ocma-evidence-escalation/README.md) | **OCMA-3 Evidence-Conditioned Escalation:** `A2` default + deterministic verification + targeted `Critique -> repair -> verify` vs `A2` and `A2_retry_k` | `PROPOSED_PRE_QUALIFICATION / DO_NOT_EXECUTE` (`Probe v6`, `Exp A/B`, `Exp C` completed; `Exp D` held) |
 
 `ocma-autofleet` carries the name the owner gave it. The last three keep their original folder names: they were the formations under test in `OCMA-1`, `OCMA-2`, and `OCMA-3`, and sealed protocols and archived evidence cite those paths; the `ocma-xpree-xgdss` README received name and link updates only. `ocma-aux-pree`, `ocma-aux-gdss`, `ocma-aux-adaptive-horizon`, and `ocma-aux-work-scroll` were `ocma-pree`, `ocma-gdss`, `ADAPTIVE_HORIZON.md`, and `WORK_SCROLL.md` before 2026-12-21; archived records use the earlier names.
@@ -55,25 +68,53 @@ Formations fall into three categories:
 
 ### Adaptive execution horizons
 
-`PREE+GDSS` blocks execute continuously across the reachable authorized horizon $\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$ ([ocma-aux-adaptive-horizon](ocma-aux-adaptive-horizon/README.md)): advance directly on verified completion, bypass owner-blocked branches, admit only in-authority subtasks, and stop only at `COMPLETE`, `ALL_REMAINING_OWNER_BLOCKED`, or `RESOURCES_EXHAUSTED`. Mandatory gates and owner-reserved approvals are never bypassed.
+`PREE+GDSS` blocks execute continuously across the reachable authorized horizon $\mathcal{H}_t = \operatorname{Reachable}(G_t \mid \mathcal{A}_t, R_t)$ ([ocma-aux-adaptive-horizon](ocma-aux-adaptive-horizon/README.md)): advance directly on verified completion, bypass owner-blocked branches, admit only in-authority subtasks, and stop only at `COMPLETE`, `ALL_REMAINING_OWNER_BLOCKED`, `WAITING`, `RESOURCES_EXHAUSTED`, or `NO_POSITIVE_VALUE_ACTION`. Mandatory gates and owner-reserved approvals are never bypassed.
 
 ### Control stacks as shared state
 All blocks operate over the existing canonical control stacks (`Goal`, `Fact`, `State`, `Open`, `Todo`, `Checklist`, `Evidence`). Each fact has one canonical owner; record work, nominations, and receipts in existing stacks rather than a separate tracker.
 
 ### Bounded block specification
 Each adaptive block is specified by `(formation, effort, focus)`:
-- **Formation:** `PREE` or `GDSS` only (no fixed alternation, no third formation), executed either in default model-stratified mode ([ocma-aux-pree](ocma-aux-pree/README.md), [ocma-aux-gdss](ocma-aux-gdss/README.md)), uniform-substrate swarm mode ([ocma-xpree-xgdss](ocma-xpree-xgdss/README.md), binding all hydrogen-class agents to the `extended` context tier), or circular full-project sweep mode ([ocma-tournament-preegdss](ocma-tournament-preegdss/README.md), composing `PREE`/`GDSS` blocks root-to-leaves without creating a third primitive formation).
+- **Formation:** `NO_FORMATION` for routine direct bypass, or structured `PREE` / `GDSS` only (no fixed alternation, no third structured formation), executed either in default model-stratified mode ([ocma-aux-pree](ocma-aux-pree/README.md), [ocma-aux-gdss](ocma-aux-gdss/README.md)), uniform-substrate swarm mode ([ocma-xpree-xgdss](ocma-xpree-xgdss/README.md), binding all hydrogen-class agents to the `extended` context tier), or circular full-project sweep mode ([ocma-tournament-preegdss](ocma-tournament-preegdss/README.md), composing `PREE`/`GDSS` blocks root-to-leaves without creating a third primitive formation).
 - **Block reasoning effort:** Lowest sufficient effort; escalate for consequential uncertainty and de-escalate for bounded work. Block-level reasoning effort is distinct from **worker model/effort**. Keep model/agent mappings configurable and supported; never assume provider capabilities.
 - **Focus:** Explicit bounded objective, baseline SHA, and closing checks. Planning and worker-packet construction may conditionally attach an optional EMS orientation ([../method/epistemic_mindset_space.md](../method/epistemic_mindset_space.md)) to guide constructive discovery, solution-space exploration, criticism, and validation, shifting orientation across blocks with no mandatory ceremony.
 
 ### Transition objective and cadence
 Maximize verified goal advancement per total cost ($C_{\mathrm{total}} = C_{\mathrm{compute}} + C_{\mathrm{human}} + C_{\mathrm{delay}} + C_{\mathrm{rework}}$), treating owner attention and elapsed time as first-class scarce resources and distinguishing necessary from avoidable owner interventions, subject to mandatory gates. **Local task closure is not global objective closure:** goals are persistent while todos are transient and agent-generated; after completing a task or rejecting a hypothesis, reassess the broader authorized objective (`A4–A5`), perform **adaptive goal elaboration** across remaining scientific, mathematical, visual, computational, reproducibility, and manuscript deficiencies when todos empty before objective closure and repository `posture` is `active` (pausing proactive elaboration under `maintenance_only` or `frozen`; avoiding **yes trapping**, **goal tripping**, and **early stopping**), and continue under **self-authorization** / standing chain authorization ($\mathcal{A}_{\mathrm{chain}}$) while $\max_{a \in \mathcal{A}_{\mathrm{auth}}} [\mathbb{E}[\Delta U_g \mid a, E_t] - C(a)] > 0$ (a reasoning principle, not mandatory numerical `VOI` arithmetic). **Two-sided autonomy balance:** neither under-act nor over-act past scope, holds, or evidence; attach brief premise receipts when escalating owner questions. Continue until reaching a **peak checkpoint** ($\mathcal{T}_t = \varnothing$: no remaining authorized actionable work after reasonable goal elaboration and opportunity discovery, with genuine unresolved decisions accumulated in `open_stack.md`), or until budget is exhausted, a material owner decision blocks all remaining branches, or a required resource is unavailable; never manufacture activity or repeat completed verification. **OCMA-1 natural evidence:** record verified contributions from natural consumer work without manufacturing experiments, distinguishing demonstrated natural capability from controlled comparative superiority. **Direct execution (`NO_FORMATION` / single-pass)** is explicitly authorized for routine authorized tasks without requiring formal `PREE`/`GDSS` ceremony or explicit `VOI` arithmetic whenever mandatory verification and scientific invariants remain satisfied. For non-routine organization choices, evaluate $H^*(m, x) = \arg\max_{H \in \mathcal{H}_{\mathrm{valid}}} \mathbb{E}[U \mid m, x, H]$ and decision-time $\operatorname{VOI}(a \mid E_t) = \mathbb{E}[\Delta U \mid a, E_t] - C(a)$ using evidence $E_t$ available at decision time. Prospective autonomy-first arm `AG-ODR` (`ocma-aux-adaptive-horizon` §7) remains `PROSPECTIVE / NOT_RUN`. Transition policy is part of block-boundary evaluation, not a separate formation or permanent agent; stop `GDSS` when no material defensible correction remains (no-op `GDSS`).
 
+### Recursive Adaptive Execution (4 Scales & Nested Modes)
+
+`PREE` and `GDSS` operate recursively across four nested scales with strict authority and budget narrowing ($\mathcal{A}_{\text{child}} \subseteq \mathcal{A}_{\text{parent}}$, $R_{\text{child}} \subseteq R_{\text{parent}}$):
+
+| Scale | Primary Focus | Typical Realization |
+|---|---|---|
+| **Strategic** | Persistent goals, scientific/artistic direction, acceptance criteria | Owner-controlled (`goal_stack.md`, `fact_stack.md`) |
+| **Project / Horizon** | Dependency graph reachable under active authority and budget | Adaptive horizon / Automata (Layer 1) |
+| **Work-Package / Block** | Immediate bounded `(formation, effort, focus)` unit | `NO_FORMATION`, `PREE`, `GDSS`, or conditional Layer 2 mechanism |
+| **Local** | In-block micro-correction, micro-prototype, or diagnostic check | Inline inside one agent (leaf writers spawn no nested subagent trees) |
+
+- **Local `GDSS` inside `PREE`:** During exploration or execution, a failing check, friction, or surprising residual triggers a bounded inline `GDSS` micro-loop (diagnose root cause, simplify, repair, re-verify) and returns directly to the outer `PREE` block.
+- **Local `PREE` inside `GDSS`:** During `Simplify` or `Strengthen`, building a minimal control, regression test, or replacement prototype runs as a bounded inline `PREE` micro-loop with isolated rollback and matched before/after parent baseline checks.
+- **Anti-patterns to avoid:** fixed `PREE`/`GDSS` alternation, premature optimization, indefinite expansion without consolidation, unnecessary review cycles on routine `NO_FORMATION` work, and early stopping (`goal tripping` or `yes-trapping`).
+
+### Creative-Engineering & Dual-Plane Quality Evaluation
+
+Creative-engineering work (software engines, interactive systems, visual/audio/narrative artifacts) instantiates `PREE -> GDSS -> Seal` as **`Expand -> Cut -> Clean -> Seal`**:
+
+- **Demand-driven bidirectional interplay:** Artistic and experiential objectives expose concrete engineering requirements, while engineering pipelines feed reusable tools and assets back across creative domains (avoiding rigid one-way `backend -> frontend` gating when experiential feedback should shape the design).
+- **Bounded temporary complexity -> consolidation:** Exploratory spikes, grey-box prototypes, trial-of-2 creative variants, and temporary scaffolding may be admitted under explicit budget and debt ceilings during `PREE` (`Expand`), followed by an explicit `GDSS` consolidation pass (`Cut -> Clean`) that keeps winners, deletes scaffolding, and enforces resource/footprint limits.
+- **Dual-plane evaluation:**
+  1. *Objective functional floor (noncompensatory):* automated tests, parity/multi-seed checks, resource/performance budgets, privacy/reveal firewalls, and rendered-artifact QA.
+  2. *Subjective / perceptual evaluation:* **unanchored blind critics** (receiving ONLY artifact and rubric — never prior scores, deltas, or target scores), **blind pairwise comparisons** logging compute/latency cost alongside preference, **newcomer `helper` agents** inspecting rendered outputs only without reading internals, and **owner taste/artistic authority**. Model-critic `/100` scores never substitute for human reader, player, or viewer evidence.
+- **Source-grounded repair & end-to-end thread tracing:** Verify every repair line against its primary source rather than patching blindly from critique prose, and trace cross-component dependencies from open to payoff before inserting or modifying shared elements.
+
 ### Block-boundary role separation
-At every block boundary, standard agent roles carry distinct responsibilities:
+For non-trivial blocks (routine `NO_FORMATION` tasks run inline with mandatory deterministic and verification checks), standard agent roles carry distinct responsibilities:
 1. **`reviewer` (non-writer):** Independently checks verified progress, failures, leftovers, and evidence against acceptance checks.
 2. **`keeper`:** Reconciles control stacks (merges duplicates, closes verified items, preserves history) and records the minimal block receipt in `artifacts/state.md` or `evidence/`.
-3. **`orchestrator` (evaluation checkpoint):** Selects the next formation (`PREE` or `GDSS`), lowest sufficient block reasoning effort, and next focus + rationale, or declares a terminal state (`COMPLETE`, `BLOCKED`, `DEFERRED_TO_OWNER`).
+3. **`orchestrator` (evaluation checkpoint):** Selects the next formation (`NO_FORMATION`, `PREE`, or `GDSS`), lowest sufficient block reasoning effort, and next focus + rationale, or declares a terminal state (`COMPLETE` | `BLOCKED` | `DEFERRED_TO_OWNER`).
+
+Canonical horizon stopping states map cleanly to block receipts: `COMPLETE` → `COMPLETE`; `ALL_REMAINING_OWNER_BLOCKED` → `DEFERRED_TO_OWNER`; `WAITING` / `RESOURCES_EXHAUSTED` → `BLOCKED`; `NO_POSITIVE_VALUE_ACTION` → peak checkpoint standby (`DEFERRED_TO_OWNER` if owner items remain, else `COMPLETE` standby noted in receipt).
 
 ### 4-Tier Role & Context-Weight Alignment
 Configurable alignment of standard roles to context-weight profiles and model/effort tiers (keeps model mappings configurable and adds no permanent governance authority). Harness weight (`light` / `normal` / `heavy`), task-specific knowledge context, and reasoning effort are **independently adaptive quantities**; external model benchmarks and default model/effort rows below are **routing priors, not established task-specific capability equivalence** (verify on actual task checks; escalate or switch on observed failure):
@@ -94,7 +135,7 @@ Configurable alignment of standard roles to context-weight profiles and model/ef
 ### Minimal block receipt
 Record one concise receipt per block in `artifacts/state.md` or `evidence/` containing these fields (`unknown` stays `unknown`):
 - `block ID`
-- `formation` (`PREE` | `GDSS`)
+- `formation` (`NO_FORMATION` | `PREE` | `GDSS`)
 - `effort` (block reasoning effort, distinct from worker model/effort)
 - `focus`
 - `baseline / result SHA`

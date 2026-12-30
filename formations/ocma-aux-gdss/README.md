@@ -11,7 +11,7 @@ Control stacks: Goal · Facts · State · Open · Todo · Checklist · Evidence.
 
 Modes: **G** Ground (inspect goals, stacks, architecture, evidence, and resource consumption) · **D** Diagnose (identify overflow, underflow, drift, and friction) · **S** Simplify (remove unnecessary complexity, computation, instructions, tasks, and coordination) · **S** Strengthen (repair weak assumptions, missing controls, coverage gaps, and inefficient formulations).
 
-`GDSS` (Yang) performs second-order optimization of how work is executed; [OCMA-PREE](../ocma-aux-pree/README.md) (Yin) performs first-order progress toward goals. Transition rules, role separation, nominations/endorsements, and the minimal block receipt live in [formations/README.md](../README.md).
+`GDSS` (Yang) performs second-order optimization of how work is executed; [OCMA-PREE](../ocma-aux-pree/README.md) (Yin) performs first-order progress toward goals. Transition rules, role separation, nested local `PREE` micro-implementation inside `Simplify`/`Strengthen`, `Cut -> Clean` consolidation of bounded temporary complexity, source-grounded repair, nominations/endorsements, and the minimal block receipt live in [formations/README.md](../README.md).
 
 ## Purpose
 

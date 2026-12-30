@@ -29,7 +29,7 @@ EMS is **orthogonal** to:
 - **Workflow role** (`orchestrator`, `keeper`, `reviewer`, `worker`, `checker`, `critic`, `helper`),
 - **Model family and tier**,
 - **Reasoning effort**, and
-- **Formation** (`NO_FORMATION`, `PREE`, `GDSS`, `xPREE–xGDSS`, `Tournament`).
+- **Formation** (`NO_FORMATION`, `PREE`, `GDSS`, `xPREE–xGDSS`, `Tournament`, `ocma-research`, `ocma-autofleet`, `ocma-aux-workflows`).
 
 An EMS orientation conditions **constructive discovery, solution-space exploration, hypothesis generation, criticism, evidence selection, and falsification** on equal footing: it guides which candidate mechanisms, decompositions, algorithms, and design choices an agent proposes just as explicitly as how it critiques and falsifies them. It is **not** persona roleplay: agents do not adopt fictional identities or stylistic theater; they apply the anchor's constructive heuristics, epistemic criteria, failure modes, and falsification standards to the active task.
 

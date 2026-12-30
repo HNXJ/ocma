@@ -1,6 +1,6 @@
 # Adaptive Execution Horizons (Temporal Extension of PREE+GDSS)
 
-**Status:** Canonical extension, v1 (standalone prototype; `AG-ODR` remains `PROSPECTIVE / NOT_RUN`; `ocma/formations/ocma-aux-adaptive-horizon/README.md`).
+**Status:** Canonical Layer 1 extension, v1 (persistent temporal realization of adaptive `PREE–GDSS`; standalone prototype; `AG-ODR` remains `PROSPECTIVE / NOT_RUN`; `ocma/formations/ocma-aux-adaptive-horizon/README.md`).
 **Scope:** Temporal extension of `PREE+GDSS` (`formations/README.md`, `formations/ocma-xpree-xgdss/README.md`); not a separate formation.
 
 ## 1. Objective
@@ -9,13 +9,16 @@ Extend `PREE+GDSS` from single-block planning to the **adaptive execution horizo
 
 Minimize owner interventions ($\mu I$) without weakening scientific rigor, mandatory gates, independent verification, or adaptive decision-making.
 
-## 2. Three Planning Scales
+## 2. Four Recursive Planning Scales
+
+Authority and budget narrow strictly downward ($\mathcal{A}_{\text{child}} \subseteq \mathcal{A}_{\text{parent}}$, $R_{\text{child}} \subseteq R_{\text{parent}}$); leaf workers execute inline without spawning nested subagent trees:
 
 | Scale | Responsibility | Adaptation |
 |---|---|---|
-| **Strategic** | Owner goals, scientific direction, acceptance criteria (`goal_stack.md`, `fact_stack.md`) | Owner-controlled |
-| **Horizon** | All known work reachable under existing authority $\mathcal{A}_t$ and resources $R_t$ | Replanned upon material evidence |
-| **Block** | Immediate formation, effort, focus, and execution (`PREE+GDSS`) | Adaptive per block |
+| **Strategic** | Owner goals, scientific/artistic direction, acceptance criteria (`goal_stack.md`, `fact_stack.md`) | Owner-controlled |
+| **Project / Horizon** | All known work reachable under existing authority $\mathcal{A}_t$ and resources $R_t$ | Replanned upon material evidence |
+| **Work-Package / Block** | Immediate formation, effort, focus, and execution (`NO_FORMATION`, `PREE`, `GDSS`) | Adaptive per block |
+| **Local** | Inline micro-`GDSS` (fix friction/failure inside `PREE`) or micro-`PREE` (prototype/control inside `GDSS`) | Bounded inside active block |
 
 ## 3. Formal Horizon Model
 

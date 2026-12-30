@@ -8,9 +8,10 @@ Shared rules: [ontology_core.md](../../method/ontology_core.md) (attack, defence
 
 `ocma-aux-workflows` organizes scientific and computational work into **7 ontology-constrained conditional workflows** with explicit transition gates, dynamic `GDSS` self-improvement proposals, and a matched three-stance peer-review gate before human review.
 
+- **Routine bypass (`NO_FORMATION`):** Routine, bounded, reversible tasks that do not justify multi-workflow gating execute directly via `NO_FORMATION` ([formations/README.md](../README.md)) while preserving mandatory verification checks.
 - **Flexible agent count:**
   - `n = 1` (single agent): may execute a full `PREE–GDSS` cycle inside one workflow (`analyzer`, `simulator`, or `writer`) when not yet qualified to hand off across workflows or when task coupling makes splitting wasteful.
-  - `n >= 2` (parallel fleet): may run `n` disjoint parallel lanes via [ocma-autofleet](../ocma-autofleet/README.md), with each lane bound to its own workflow contract and shared transition gates.
+  - `n >= 2` (parallel fleet): science lanes follow default 3-lane scientific governance ([ocma-research](../ocma-research/README.md)); software and creative-engineering lanes may be sized via [ocma-autofleet](../ocma-autofleet/README.md), with each lane bound to its own workflow contract and shared transition gates.
 - **Dynamic `GDSS` self-improvement proposals:** During or after a block, an agent may attach a `workflow_proposal` describing a narrow improvement to a workflow checklist or tool contract. Proposals are logged for owner/reviewer consideration and **never** alter frozen confirmatory criteria, held-out splits, or acceptance floors mid-block.
 - **Hard non-claims:** No permanent roles, no voting infrastructure, no parallel tracking stack, no bypassing owner-reserved boundaries (publication, release, tags, default-branch promotion, goal/acceptance changes).
 
@@ -65,7 +66,7 @@ Enforced by [`tools/workflow_router.py`](../../tools/workflow_router.py):
 | Bounded revision loop | `reviewer`/`peer-review` `->` `analyzer`/`simulator`/`writer` allowed while `revision_count < max_revisions` (default `3`); at `revision_count >= max_revisions`, halts and escalates to `human-review-dissent` | `MAX_REVISIONS_EXCEEDED` |
 | Flexible loop | `analyzer <-> simulator`, `analyzer`/`simulator` `-> writer`, self-loops | — |
 
-The peer-review outcome is always recorded as the ordered triple **`major-minor-blind`** (for example `81-95-75`, `50-90-100`, `90-90-95`). All three stances must run on the **same model** and at the **same `high` thinking level** so stance separation measures prior/epistemic sensitivity rather than model-capacity confounders.
+The peer-review outcome is always recorded as the ordered triple **`major-minor-blind`** (for example `81-95-75`, `50-90-100`, `90-90-95`). All three stances run on the **same model** and at the **same `high` thinking level** *within calibration cells* to isolate prior/epistemic sensitivity from model-capacity confounders; live production gates prefer cross-family diversity ([formations/README.md](../README.md)). The `>= 90/100` gate is a *prospective calibration parameter under test* (it does not override [review_rubric.md](../../method/review_rubric.md)'s calibrated `86–90/100` landmark parity), and explicit prior stances are an *experimental intervention tested against neutral `C1`* (not replacing [ontology_core.md](../../method/ontology_core.md)'s neutral-review rule).
 
 ---
 
@@ -171,9 +172,9 @@ Each workflow uses a compact decision-tree checklist. If any mandatory validatio
 
 Before trusting `reviewer` or the three-stance `peer-review` triple as a live gate, every candidate model must pass a paired landmark + negative-control calibration panel.
 
-### 6-Model Matrix (`high` effort)
+### 6-Model Matrix (`high` effort; illustrative configurable slots)
 
-All stances within a peer-review evaluation run at matched model and matched `high` thinking effort across:
+All stances within a calibration cell run at matched model and matched `high` thinking effort across these illustrative configurable model slots:
 
 1. `gemini-helium`
 2. `gemini-neon`
@@ -184,13 +185,13 @@ All stances within a peer-review evaluation run at matched model and matched `hi
 
 ### 10-Paper Landmark Corpus (5 Categories × 2)
 
-| # | Category | Anchor Paper | Proposed Companion (pending corpus freeze) |
+| # | Category | Anchor Paper | Companion (ratified corpus) |
 |---|---|---|---|
 | 1 | Theoretical–Computational | Friston 2009 | Rao & Ballard 1999 |
-| 2 | Empirical–Theoretical | Bastos et al. 2012 | Keller et al. 2012 |
-| 3 | Empirical–Computational | Campagnola et al. 2022 | Siegle et al. 2021 |
-| 4 | Computational–Theoretical–Method | Deistler et al. 2025 (Jaxley) | Gonçalves et al. 2020 |
-| 5 | Theoretical–Computational–Review / Benchmark | Aizenbud et al. 2026 (OpenScope) | Kriegeskorte & Douglas 2018 |
+| 2 | Empirical–Theoretical | Bastos et al. 2012 | Douglas, Martin & Whitteridge 1989 |
+| 3 | Empirical–Computational | Campagnola et al. 2022 | Markram et al. 2015 *(computational biophysical reconstruction)* |
+| 4 | Computational–Theoretical–Method | Deistler et al. 2025 (Jaxley) | Stimberg, Brette & Goodman 2019 |
+| 5 | Theoretical–Computational–Review / Benchmark | Aizenbud et al. 2026 (OpenScope) | Siegle et al. 2021 |
 
 ### Anti-Rubber-Stamp Safeguard
 
@@ -205,7 +206,7 @@ Pass criteria evaluated by `tools/workflow_router.py check-calibration`:
 - **Per-model breakdown:** Report sensitivity and specificity per model in the 6-model matrix; **every** model present must independently meet `min_landmark_pass_rate` so pooled averaging cannot hide a weak model.
 - **3-variant recognition controls:** Tag runs with `paper_id` and `variant` (`anonymized_original`, `valid_modified`, `planted_defect`) so `evaluate_calibration_panel` emits paper-level cluster summaries (`n_papers`, `per_paper`) for paper-level inference rather than treating correlated runs as independent replicates.
 - **Separated detection vs. repair outcomes:** Report detection metrics (`false_pass_rate`, `false_rejection_rate`, `defect_recall` when `caught_defects`/`planted_defects` are supplied) separately from repair metrics (`residual_defects`, `repair_regression_rate` when supplied).
-- **Matched-budget comparators (`C0` / `C0_matched` / `C1` / `C2` / `C3`):** Evaluate the workflow alongside single-pass baseline (`C0`), budget-matched unstructured baseline (`C0_matched`), reviewer-gated (`C1`), matched three-stance peer review (`C2`), and full bounded-revision workflow (`C3`).
+- **Matched-budget & unconfounded comparators (`C0` / `C0_matched` / `C1` / `C2` / `C_cond` / `R1` / `R2`):** Evaluate single-pass neutral baseline (`C0`), 3× compute-matched neutral baseline (`C0_matched`), 3 independent neutral reviewers (`C1`), 3 complementary stances (`C2`), zero-cost paired conditional escalation (`C_cond`: `C0 -> C2` iff `C0` flags uncertainty or score `< 90`), fixed neutral-critique iterative repair (`R1` / `C3_fixed_repair`), and conditional router + stance-gated repair (`R2` / `C3_cond_repair`). Extended autonomous execution (adaptive horizons / automata) is scoped out of this single-document benchmark because it operates over multi-task dependency graphs.
 - **Cost–validity Pareto frontier:** `compute_pareto_frontier(arms, max_false_rejection=0.15)` excludes arms whose `false_rejection_rate` exceeds `max_false_rejection` and returns all non-dominated feasible arms minimizing `(mean_cost, mean_residual_defects)`.
 
 ### Example `major-minor-blind` Diagnostics

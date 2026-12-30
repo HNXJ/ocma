@@ -31,7 +31,7 @@
 - `owner_interventions` (`int | null`): Count of owner decisions required during the horizon.
 - `feedback` (`str | null`): Optional transferable observation or workflow nomination.
 - `source_record` (`str | null`): Locator of the adapted source trace or receipt.
-- `phase` (`str | null`): Optional PREE–GDSS transition phase (`plan`, `attack`, `defend`, `vote`, `execute`, `verify`, `simplify`, `seal`, `inspect`, `freeze`).
+- `phase` (`str | null`): Optional transition phase (`plan`, `attack`, `defend`, `vote`, `execute`, `verify`, `simplify`, `seal`, `inspect`, `freeze`). Note: `"vote"` is an optional adapter phase strictly for interoperability with external scored-decision runners, not mandatory OCMA voting infrastructure.
 - `prev_hash` (`str | null`): Optional parent hash (`"GENESIS"` for the first chained block, else 64-char lowercase SHA-256 hex of the preceding record's `block_hash`).
 - `block_hash` (`str | null`): Optional canonical SHA-256 digest of the record (excluding `block_hash`, including `prev_hash`).
 
