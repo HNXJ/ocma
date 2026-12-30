@@ -31,3 +31,14 @@
 - `owner_interventions` (`int | null`): Count of owner decisions required during the horizon.
 - `feedback` (`str | null`): Optional transferable observation or workflow nomination.
 - `source_record` (`str | null`): Locator of the adapted source trace or receipt.
+- `phase` (`str | null`): Optional PREE–GDSS transition phase (`plan`, `attack`, `defend`, `vote`, `execute`, `verify`, `simplify`, `seal`, `inspect`, `freeze`).
+- `prev_hash` (`str | null`): Optional parent hash (`"GENESIS"` for the first chained block, else 64-char lowercase SHA-256 hex of the preceding record's `block_hash`).
+- `block_hash` (`str | null`): Optional canonical SHA-256 digest of the record (excluding `block_hash`, including `prev_hash`).
+
+## 3. Hash-Chained PREE–GDSS Work Chain (Optional Audit Mode)
+
+For tamper-evident PREE–GDSS transition logs without introducing external dependencies or a parallel tracker, `tools/work_scroll.py` provides:
+- `append_chained_scroll(path, scroll)`: validates schema and privacy rules, refuses to chain onto legacy unchained tails, enforces idempotent `event_id` deduplication, links `prev_hash -> block_hash` under file lock with `fsync`, and returns the chained record.
+- `verify_scroll_chain(path)` (CLI: `python3 tools/work_scroll.py verify <path>`): checks JSONL validity, duplicate `event_id`, `GENESIS` root, `prev_hash` linkage, and exact SHA-256 recomputation (`ok: true`, exit `0`; tampered/reordered/missing links exit `1`).
+
+Legacy unchained JSONL files written via `append_scroll` remain fully supported and omit `phase`, `prev_hash`, and `block_hash` when `null`. Natural summaries remain strictly `observational_non_comparative`.

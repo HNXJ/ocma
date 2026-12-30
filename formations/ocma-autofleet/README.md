@@ -107,3 +107,16 @@ One standard block receipt ([formations/README.md](../README.md)) per round, wit
 ## Precedent, not controlled proof
 
 Reported from one software project on 2026-12-27, run by one orchestrator without these limits; the receipts are not in this repository. 6 of 7 lanes were sent back by their first outside check. Lanes were finished faster than they could be joined. One account limit stopped five running agents at once; one of them had unpushed work, which was recovered from its clone. There was no single-agent comparison, so this supports the guards above and says nothing about speed or quality against one agent.
+
+## Collaborative Council Extensions (prospective / unvalidated)
+
+Drawn from multi-round collaborative writing and code-audit experience; **unvalidated until empirically measured** under matched baselines (keeps `no voting infrastructure`, `no permanent roles`, and `an old ACCEPT does not carry over`):
+
+- **Mechanical-gate-first contract:** Update deterministic validators and planted-defect red-then-green tests *before* dispatching parallel disjoint writers so mechanical violations fail at zero review-token cost.
+- **Four orthogonal checks for high-stakes writing, proofs, and multi-module synthesis:**
+  1. Disjoint parallel writers bounded by `n`.
+  2. Baseline-vs-`HEAD` diff and regression audit targeting repair-injected regressions (as observed in `OCMA-P3` and `mathcode` review).
+  3. Cross-family fresh-context strategic critique where a second model family is available.
+  4. Rendered-artifact inspection (visual PDF/figure QA) rather than trusting process exit code `0` alone.
+- **Localized-defect freeze (anti-over-refinement):** Once core deterministic validators pass and `<= 2` full revision rounds have completed, halt broad rewrites and accept only evidenced P0/P1 localized fixes accompanied by non-regression checks.
+- **Falsifier:** Retire any check above that produces zero additional verified catches over a leaner single-pass baseline across 3 consecutive comparable blocks while raising total cost.

@@ -7,14 +7,18 @@ import json
 import pytest
 
 from tools.work_scroll import (
+    GENESIS_HASH,
     WorkScroll,
     adapt_jaxfne_trace_to_scroll,
+    append_chained_scroll,
     append_scroll,
     canonical_event_id,
+    compute_block_hash,
     export_public_scrolls,
     load_scrolls,
     summarize_natural_scrolls,
     validate_scroll,
+    verify_scroll_chain,
 )
 
 
@@ -266,3 +270,97 @@ def test_a_line_that_is_not_an_object_is_refused(tmp_path, line) -> None:
     (tmp_path / "s.jsonl").write_text(line + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="object"):
         load_scrolls(tmp_path / "s.jsonl")
+
+
+def test_chained_scroll_append_verify_and_idempotency(tmp_path) -> None:
+    path = tmp_path / "chain.jsonl"
+    s1 = WorkScroll(
+        event_id=canonical_event_id("ocma", "11111111", "Plan step"),
+        project="ocma",
+        objective="Plan step",
+        baseline_rev="00000000",
+        result_rev="11111111",
+        outcome="completed",
+        evidence_refs=("evidence/plan.md",),
+        visibility="public",
+        phase="plan",
+    )
+    s2 = WorkScroll(
+        event_id=canonical_event_id("ocma", "22222222", "Verify step"),
+        project="ocma",
+        objective="Verify step",
+        baseline_rev="11111111",
+        result_rev="22222222",
+        outcome="accepted",
+        evidence_refs=("evidence/verify.md",),
+        visibility="public",
+        phase="verify",
+    )
+    c1 = append_chained_scroll(path, s1)
+    assert c1 is not None
+    assert c1.prev_hash == GENESIS_HASH
+    assert c1.block_hash == compute_block_hash(s1, prev_hash=GENESIS_HASH)
+    assert append_chained_scroll(path, s1) is None
+
+    c2 = append_chained_scroll(path, s2)
+    assert c2 is not None
+    assert c2.prev_hash == c1.block_hash
+    report = verify_scroll_chain(path)
+    assert report == {"ok": True, "count": 2, "head_hash": c2.block_hash, "errors": []}
+
+
+def test_chained_scroll_detects_tamper_swap_and_privacy_leak(tmp_path) -> None:
+    path = tmp_path / "chain.jsonl"
+    s1 = WorkScroll.from_dict({**RAW, "event_id": "e1", "phase": "plan"})
+    s2 = WorkScroll.from_dict({**RAW, "event_id": "e2", "phase": "verify"})
+    append_chained_scroll(path, s1)
+    append_chained_scroll(path, s2)
+
+    lines = path.read_text(encoding="utf-8").splitlines()
+    tampered = json.loads(lines[0])
+    tampered["objective"] = "O_tampered"
+    bad_path = tmp_path / "tampered.jsonl"
+    bad_path.write_text(json.dumps(tampered, sort_keys=True) + "\n" + lines[1] + "\n", encoding="utf-8")
+    r_tamper = verify_scroll_chain(bad_path)
+    assert r_tamper["ok"] is False and any("block_hash mismatch" in e for e in r_tamper["errors"])
+
+    swapped_path = tmp_path / "swapped.jsonl"
+    swapped_path.write_text(lines[1] + "\n" + lines[0] + "\n", encoding="utf-8")
+    r_swap = verify_scroll_chain(swapped_path)
+    assert r_swap["ok"] is False and any("prev_hash mismatch" in e for e in r_swap["errors"])
+
+    injected = json.loads(lines[0])
+    injected["injected"] = "evil"
+    inj_path = tmp_path / "injected.jsonl"
+    inj_path.write_text(json.dumps(injected, sort_keys=True) + "\n" + lines[1] + "\n", encoding="utf-8")
+    r_inj = verify_scroll_chain(inj_path)
+    assert r_inj["ok"] is False and any("unexpected keys" in e for e in r_inj["errors"])
+
+    missing_hash = json.loads(lines[0])
+    del missing_hash["block_hash"]
+    mh_path = tmp_path / "missing_hash.jsonl"
+    mh_path.write_text(json.dumps(missing_hash, sort_keys=True) + "\n" + lines[1] + "\n", encoding="utf-8")
+    r_mh = verify_scroll_chain(mh_path)
+    assert r_mh["ok"] is False and any("missing block_hash" in e for e in r_mh["errors"])
+    assert any("prev_hash mismatch" in e for e in r_mh["errors"])
+
+    leaky = WorkScroll.from_dict({**RAW, "event_id": "e3", "evidence_refs": ["/home/alice/secret.txt"], "phase": "execute"})
+    with pytest.raises(ValueError, match="leaks private"):
+        append_chained_scroll(path, leaky)
+
+    legacy_path = tmp_path / "legacy.jsonl"
+    append_scroll(legacy_path, WorkScroll.from_dict({**RAW, "event_id": "leg1"}))
+    with pytest.raises(ValueError, match="unchained scroll file"):
+        append_chained_scroll(legacy_path, WorkScroll.from_dict({**RAW, "event_id": "leg2", "phase": "verify"}))
+
+
+def test_chained_scroll_rejects_invalid_phase_and_mismatched_hashes(tmp_path) -> None:
+    path = tmp_path / "chain.jsonl"
+    bad_phase = WorkScroll.from_dict({**RAW, "event_id": "badp", "phase": "invented"})
+    with pytest.raises(ValueError, match="phase"):
+        append_chained_scroll(path, bad_phase)
+    good = WorkScroll.from_dict({**RAW, "event_id": "ok1", "phase": "freeze"})
+    append_chained_scroll(path, good)
+    bad_prev = WorkScroll.from_dict({**RAW, "event_id": "ok2", "prev_hash": GENESIS_HASH})
+    with pytest.raises(ValueError, match="prev_hash"):
+        append_chained_scroll(path, bad_prev)

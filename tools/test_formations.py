@@ -300,3 +300,18 @@ def test_attack_and_defence_shared_by_every_category():
     for track in ("Track A", "Track B", "Track C"):
         assert track in rubric
     assert "Every point lost has a reason" in rubric
+
+
+def test_work_chain_council_freeze_and_governance_tokens():
+    scroll_doc = _read("formations/ocma-aux-work-scroll/README.md")
+    for tok in ("prev_hash", "block_hash", "GENESIS", "append_chained_scroll", "verify_scroll_chain"):
+        assert tok in scroll_doc, f"Missing work-chain token: {tok}"
+    autofleet = _read("formations/ocma-autofleet/README.md")
+    for tok in ("Mechanical-gate-first contract", "Localized-defect freeze", "Rendered-artifact inspection", "Falsifier:"):
+        assert tok in autofleet, f"Missing council extension token: {tok}"
+    research = _read("formations/ocma-research/README.md")
+    assert "4-step historical generalization rule" in research
+    assert "validator/test > skill > formation > rule" in research
+    formations_index = _read("formations/README.md")
+    for tok in ("Epistemic vs. decision separation", "-C(π)", "Robust noncompensatory constraints"):
+        assert tok in formations_index, f"Missing adaptive governance token: {tok}"

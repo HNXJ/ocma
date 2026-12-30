@@ -109,3 +109,8 @@ Record one concise receipt per block in `artifacts/state.md` or `evidence/` cont
 - Owner authorization remains mandatory for goal or scientific acceptance changes, publications, releases, tags, and default-branch pushes (`owner-reserved boundaries`).
 - Never weaken tests, assertions, or verification gates for speed or token savings.
 - Comparative superiority over single-formation workflows or single-agent baselines and runtime performance remain unvalidated until empirically measured under matched gates.
+
+### Adaptive Governance Constraints (Complexity, Epistemic Separation, and Legitimacy)
+- **Epistemic vs. decision separation:** Revising beliefs about reality (evidence, falsification, competing hypotheses) is distinct from selecting workflow or policy actions; neither loop should be monopolized by a single model family.
+- **Explicit complexity penalty (`-C(π)`):** Extra roles, rounds, and ceremony carry real token, latency, and error-injection costs (`OCMA-P3` Phase 1 measured `3.2×` cost with no demonstrated benefit over a lone writer); lean direct execution (`NO_FORMATION`) remains the default unless marginal value exceeds complexity cost.
+- **Robust noncompensatory constraints & owner legitimacy:** Hard safety, validity, and privacy floors cannot be traded away by high average scores; goals, acceptance, releases, and publication remain owner-reserved.
