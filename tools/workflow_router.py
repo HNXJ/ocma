@@ -51,6 +51,30 @@ def _validate_score(value: Any, label: str) -> tuple[float | None, str | None]:
     return num, None
 
 
+def _validate_nonneg_int(value: Any, label: str) -> tuple[int | None, str | None]:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None, f"{label} must be a non-negative integer, got {value!r}"
+    return value, None
+
+
+def _validate_unit_interval(value: Any, label: str) -> tuple[float | None, str | None]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None, f"{label} must be a finite number in [0, 1], got {value!r}"
+    num = float(value)
+    if not math.isfinite(num) or not (0.0 <= num <= 1.0):
+        return None, f"{label} must be a finite number in [0, 1], got {value!r}"
+    return num, None
+
+
+def _validate_nonneg_float(value: Any, label: str) -> tuple[float | None, str | None]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None, f"{label} must be a finite non-negative number, got {value!r}"
+    num = float(value)
+    if not math.isfinite(num) or num < 0.0:
+        return None, f"{label} must be a finite non-negative number, got {value!r}"
+    return num, None
+
+
 def _fmt_score(num: float) -> str:
     return str(int(num)) if num.is_integer() else f"{num:g}"
 
@@ -64,6 +88,7 @@ def _result(
     *,
     peer_triple: str | None = None,
     workflow_proposal: str | None = None,
+    escalate_to: str | None = None,
 ) -> dict[str, Any]:
     out: dict[str, Any] = {
         "allowed": allowed,
@@ -76,6 +101,8 @@ def _result(
         out["peer_triple"] = peer_triple
     if workflow_proposal is not None:
         out["workflow_proposal"] = workflow_proposal
+    if escalate_to is not None:
+        out["escalate_to"] = escalate_to
     return out
 
 
@@ -90,6 +117,11 @@ def validate_transition(
     peer_vetoes: Mapping[str, Any] | None = None,
     reviewer_triggered: bool = True,
     workflow_proposal: str | None = None,
+    reviewer_validity_veto: bool = False,
+    unresolved_material_defects: int = 0,
+    revision_count: int = 0,
+    max_revisions: int = 3,
+    require_effort: str | None = None,
 ) -> dict[str, Any]:
     """Validate a transition between OCMA dynamic workflows (fail-closed)."""
     if prev_workflow is not None and prev_workflow not in VALID_PREV:
@@ -106,6 +138,42 @@ def validate_transition(
             False,
             "UNKNOWN_WORKFLOW",
             f"Unknown next_workflow: {next_workflow!r}",
+            prev_workflow,
+            next_workflow,
+            workflow_proposal=workflow_proposal,
+        )
+
+    if not isinstance(reviewer_validity_veto, bool):
+        return _result(
+            False,
+            "INVALID_FLAG",
+            f"reviewer_validity_veto must be a bool, got {reviewer_validity_veto!r}",
+            prev_workflow,
+            next_workflow,
+            workflow_proposal=workflow_proposal,
+        )
+
+    for cnt_val, cnt_lbl in (
+        (unresolved_material_defects, "unresolved_material_defects"),
+        (revision_count, "revision_count"),
+        (max_revisions, "max_revisions"),
+    ):
+        _, cnt_err = _validate_nonneg_int(cnt_val, cnt_lbl)
+        if cnt_err is not None:
+            return _result(
+                False,
+                "INVALID_COUNT",
+                cnt_err,
+                prev_workflow,
+                next_workflow,
+                workflow_proposal=workflow_proposal,
+            )
+
+    if peer_vetoes is not None and not isinstance(peer_vetoes, Mapping):
+        return _result(
+            False,
+            "INVALID_VETO_MAP",
+            f"peer_vetoes must be a mapping or None, got {type(peer_vetoes).__name__}",
             prev_workflow,
             next_workflow,
             workflow_proposal=workflow_proposal,
@@ -143,6 +211,24 @@ def validate_transition(
                 False,
                 "PEER_REVIEW_REQUIRES_REVIEWER_90",
                 f"peer-review requires prev_workflow=='reviewer', reviewer_triggered==True, and reviewer_score >= {REVIEWER_TRIGGER_FLOOR:g}",
+                prev_workflow,
+                next_workflow,
+                workflow_proposal=workflow_proposal,
+            )
+        if reviewer_validity_veto:
+            return _result(
+                False,
+                "REVIEWER_VALIDITY_VETO",
+                "reviewer_validity_veto blocks transition to peer-review even when reviewer_score >= 90",
+                prev_workflow,
+                next_workflow,
+                workflow_proposal=workflow_proposal,
+            )
+        if unresolved_material_defects > 0:
+            return _result(
+                False,
+                "UNRESOLVED_MATERIAL_DEFECTS",
+                f"unresolved_material_defects={unresolved_material_defects} blocks transition to peer-review",
                 prev_workflow,
                 next_workflow,
                 workflow_proposal=workflow_proposal,
@@ -226,6 +312,30 @@ def validate_transition(
                 peer_triple=triple,
                 workflow_proposal=workflow_proposal,
             )
+        if isinstance(require_effort, str) and require_effort.strip():
+            required = require_effort.strip()
+            matched_effort = str(efforts[0]).strip()
+            if matched_effort != required:
+                return _result(
+                    False,
+                    "PEER_REVIEW_EFFORT_POLICY_MISMATCH",
+                    f"Matched peer effort {matched_effort!r} does not satisfy require_effort={required!r}",
+                    prev_workflow,
+                    next_workflow,
+                    peer_triple=triple,
+                    workflow_proposal=workflow_proposal,
+                )
+
+        if reviewer_validity_veto:
+            return _result(
+                False,
+                "REVIEWER_VALIDITY_VETO",
+                "reviewer_validity_veto blocks transition to human-review even when all three stances >= 90",
+                prev_workflow,
+                next_workflow,
+                peer_triple=triple,
+                workflow_proposal=workflow_proposal,
+            )
 
         if isinstance(peer_vetoes, Mapping) and any(bool(peer_vetoes.get(s)) for s in PEER_STANCES):
             vetoed = [s for s in PEER_STANCES if bool(peer_vetoes.get(s))]
@@ -233,6 +343,17 @@ def validate_transition(
                 False,
                 "HUMAN_REVIEW_VALIDITY_VETO",
                 f"Validity veto raised by stance(s): {vetoed}",
+                prev_workflow,
+                next_workflow,
+                peer_triple=triple,
+                workflow_proposal=workflow_proposal,
+            )
+
+        if unresolved_material_defects > 0:
+            return _result(
+                False,
+                "UNRESOLVED_MATERIAL_DEFECTS",
+                f"unresolved_material_defects={unresolved_material_defects} blocks transition to human-review",
                 prev_workflow,
                 next_workflow,
                 peer_triple=triple,
@@ -261,6 +382,16 @@ def validate_transition(
         )
 
     if next_workflow in CORE_WORKFLOWS:
+        if prev_workflow in ("reviewer", "peer-review") and revision_count >= max_revisions:
+            return _result(
+                False,
+                "MAX_REVISIONS_EXCEEDED",
+                f"revision_count={revision_count} reached max_revisions={max_revisions}; escalate dissent",
+                prev_workflow,
+                next_workflow,
+                workflow_proposal=workflow_proposal,
+                escalate_to="human-review-dissent",
+            )
         return _result(
             True,
             "OK",
@@ -309,11 +440,12 @@ def evaluate_calibration_panel(
         _, err = _validate_score(val, lbl)
         if err is not None:
             return {"passed": False, "code": "INVALID_SCORE", "reason": err}
-    if not (0.0 <= min_landmark_pass_rate <= 1.0) or isinstance(min_landmark_pass_rate, bool):
+    thr_val, thr_err = _validate_unit_interval(min_landmark_pass_rate, "min_landmark_pass_rate")
+    if thr_err is not None or thr_val is None:
         return {
             "passed": False,
             "code": "INVALID_THRESHOLD",
-            "reason": f"min_landmark_pass_rate must be in [0, 1], got {min_landmark_pass_rate!r}",
+            "reason": thr_err,
         }
 
     if not negative_control_runs:
@@ -337,7 +469,22 @@ def evaluate_calibration_panel(
                 return None, err
             model = str(run.get("model", "unknown"))
             stance = str(run.get("stance", "unknown"))
-            parsed.append({"model": model, "stance": stance, "score": score})
+            paper_id = str(run["paper_id"]) if run.get("paper_id") is not None else None
+            variant = str(run["variant"]) if run.get("variant") is not None else None
+            parsed.append(
+                {
+                    "model": model,
+                    "stance": stance,
+                    "score": score,
+                    "paper_id": paper_id,
+                    "variant": variant,
+                    "caught_defects": run.get("caught_defects"),
+                    "planted_defects": run.get("planted_defects"),
+                    "residual_defects": run.get("residual_defects"),
+                    "repair_regression": run.get("repair_regression"),
+                    "repair_regression_rate": run.get("repair_regression_rate"),
+                }
+            )
         return parsed, None
 
     lm, lm_err = _parse(landmark_runs, "landmark_runs")
@@ -378,18 +525,88 @@ def evaluate_calibration_panel(
             "negative_mean": statistics.fmean(s_neg) if s_neg else None,
         }
 
+    paper_ids = sorted({r["paper_id"] for r in (*lm, *neg) if r["paper_id"] is not None})
+    per_paper: dict[str, dict[str, Any]] = {}
+    for pid in paper_ids:
+        p_lm = [r for r in lm if r["paper_id"] == pid]
+        p_neg = [r for r in neg if r["paper_id"] == pid]
+        variants = sorted({r["variant"] for r in (*p_lm, *p_neg) if r["variant"] is not None})
+        per_paper[pid] = {
+            "landmark_count": len(p_lm),
+            "landmark_pass_rate": (sum(1 for r in p_lm if r["score"] >= landmark_floor) / len(p_lm)) if p_lm else None,
+            "negative_count": len(p_neg),
+            "negative_specificity_rate": (sum(1 for r in p_neg if r["score"] < negative_ceiling) / len(p_neg)) if p_neg else None,
+            "variants": variants,
+        }
+
+    all_runs = (*lm, *neg)
+    total_caught = 0.0
+    total_planted = 0.0
+    has_defect_counts = False
+    residual_vals: list[float] = []
+    regression_vals: list[float] = []
+    for r in all_runs:
+        cd = r["caught_defects"]
+        pd = r["planted_defects"]
+        if (
+            cd is not None
+            and pd is not None
+            and not isinstance(cd, bool)
+            and not isinstance(pd, bool)
+            and isinstance(cd, (int, float))
+            and isinstance(pd, (int, float))
+            and math.isfinite(float(cd))
+            and math.isfinite(float(pd))
+            and float(pd) > 0.0
+        ):
+            total_caught += float(cd)
+            total_planted += float(pd)
+            has_defect_counts = True
+        rd = r["residual_defects"]
+        if rd is not None and not isinstance(rd, bool) and isinstance(rd, (int, float)) and math.isfinite(float(rd)):
+            residual_vals.append(float(rd))
+        reg_flag = r["repair_regression"]
+        reg_rate = r["repair_regression_rate"]
+        if isinstance(reg_flag, bool):
+            regression_vals.append(1.0 if reg_flag else 0.0)
+        elif (
+            reg_rate is not None
+            and not isinstance(reg_rate, bool)
+            and isinstance(reg_rate, (int, float))
+            and math.isfinite(float(reg_rate))
+        ):
+            regression_vals.append(float(reg_rate))
+
+    detection = {
+        "false_pass_rate": (len(neg) - neg_rejected) / len(neg),
+        "false_rejection_rate": (len(lm) - lm_passed) / len(lm),
+        "defect_recall": (total_caught / total_planted) if has_defect_counts and total_planted > 0.0 else None,
+    }
+    repair = {
+        "residual_defects": statistics.fmean(residual_vals) if residual_vals else None,
+        "repair_regression_rate": statistics.fmean(regression_vals) if regression_vals else None,
+    }
+
     minor_mean = per_stance.get("peer-reviewer-minor", {}).get("landmark_mean")
     major_mean = per_stance.get("peer-reviewer-major", {}).get("landmark_mean")
     stance_sep = (minor_mean - major_mean) if (minor_mean is not None and major_mean is not None) else None
+
+    weak_models = [
+        m for m, stats in per_model.items() if stats["landmark_pass_rate"] is not None and stats["landmark_pass_rate"] < thr_val
+    ]
 
     if neg_rejected != len(neg) or neg_above_floor > 0:
         code = "NEGATIVE_CONTROL_FAILURE"
         passed = False
         reason = f"Negative controls failed specificity: {neg_rejected}/{len(neg)} < {negative_ceiling:g}, {neg_above_floor} >= {landmark_floor:g}"
-    elif lm_rate < min_landmark_pass_rate:
+    elif lm_rate < thr_val or weak_models:
         code = "LANDMARK_SENSITIVITY_FAILURE"
         passed = False
-        reason = f"Landmark sensitivity {lm_rate:.3f} below min_landmark_pass_rate {min_landmark_pass_rate:.3f}"
+        if weak_models:
+            details = ", ".join(f"{m}={per_model[m]['landmark_pass_rate']:.3f}" for m in weak_models)
+            reason = f"Per-model landmark sensitivity below min_landmark_pass_rate {thr_val:.3f}: {details}"
+        else:
+            reason = f"Landmark sensitivity {lm_rate:.3f} below min_landmark_pass_rate {thr_val:.3f}"
     else:
         code = "OK"
         passed = True
@@ -407,9 +624,76 @@ def evaluate_calibration_panel(
         "negative_specificity_rate": neg_rate,
         "negative_at_or_above_landmark_floor": neg_above_floor,
         "stance_separation_minor_minus_major": stance_sep,
+        "n_papers": len(per_paper),
+        "per_paper": per_paper,
+        "detection": detection,
+        "repair": repair,
         "per_model": per_model,
         "per_stance": per_stance,
     }
+
+
+def compute_pareto_frontier(
+    arms: Sequence[Mapping[str, Any]],
+    *,
+    max_false_rejection: float = 0.15,
+) -> dict[str, list[dict[str, Any]]]:
+    """Filter arms by false_rejection_rate and return non-dominated frontier minimizing (mean_cost, mean_residual_defects)."""
+    mfr, mfr_err = _validate_unit_interval(max_false_rejection, "max_false_rejection")
+    if mfr_err is not None or mfr is None:
+        raise ValueError(mfr_err or "Invalid max_false_rejection")
+
+    feasible: list[dict[str, Any]] = []
+    excluded: list[dict[str, Any]] = []
+
+    for idx, arm in enumerate(arms):
+        if not isinstance(arm, Mapping):
+            raise ValueError(f"arms[{idx}] must be a mapping")
+        arm_id = arm.get("arm_id")
+        if not isinstance(arm_id, str) or not arm_id.strip():
+            raise ValueError(f"arms[{idx}].arm_id must be a non-empty string")
+        mean_cost, err_cost = _validate_nonneg_float(arm.get("mean_cost"), f"arms[{idx}].mean_cost")
+        if err_cost is not None or mean_cost is None:
+            raise ValueError(err_cost)
+        mean_res, err_res = _validate_nonneg_float(arm.get("mean_residual_defects"), f"arms[{idx}].mean_residual_defects")
+        if err_res is not None or mean_res is None:
+            raise ValueError(err_res)
+        frr, err_frr = _validate_unit_interval(arm.get("false_rejection_rate"), f"arms[{idx}].false_rejection_rate")
+        if err_frr is not None or frr is None:
+            raise ValueError(err_frr)
+
+        entry = {
+            "arm_id": arm_id,
+            "mean_cost": mean_cost,
+            "mean_residual_defects": mean_res,
+            "false_rejection_rate": frr,
+        }
+        if frr > mfr:
+            excluded.append(entry)
+        else:
+            feasible.append(entry)
+
+    frontier: list[dict[str, Any]] = []
+    for candidate in feasible:
+        dominated = False
+        for other in feasible:
+            if other is candidate:
+                continue
+            if (
+                other["mean_cost"] <= candidate["mean_cost"]
+                and other["mean_residual_defects"] <= candidate["mean_residual_defects"]
+                and (
+                    other["mean_cost"] < candidate["mean_cost"]
+                    or other["mean_residual_defects"] < candidate["mean_residual_defects"]
+                )
+            ):
+                dominated = True
+                break
+        if not dominated:
+            frontier.append(candidate)
+
+    frontier.sort(key=lambda a: (a["mean_cost"], a["mean_residual_defects"], a["arm_id"]))
+    return {"feasible": feasible, "excluded": excluded, "pareto_frontier": frontier}
 
 
 def _build_parser() -> argparse.ArgumentParser:

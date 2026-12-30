@@ -299,3 +299,228 @@ def test_cli_check_transition_and_calibration(tmp_path):
     )
     assert proc_cal.returncode == 0
     assert json.loads(proc_cal.stdout)["passed"] is True
+
+
+def test_reviewer_validity_veto_and_unresolved_defects_fail_closed():
+    res_veto = wr.validate_transition(
+        "reviewer",
+        "peer-review",
+        reviewer_score=96.0,
+        reviewer_validity_veto=True,
+    )
+    assert res_veto["allowed"] is False
+    assert res_veto["code"] == "REVIEWER_VALIDITY_VETO"
+
+    res_defects = wr.validate_transition(
+        "reviewer",
+        "peer-review",
+        reviewer_score=96.0,
+        unresolved_material_defects=2,
+    )
+    assert res_defects["allowed"] is False
+    assert res_defects["code"] == "UNRESOLVED_MATERIAL_DEFECTS"
+
+    for bad_flag in (1, 0, "true", None):
+        res_bad_flag = wr.validate_transition(
+            "reviewer",
+            "peer-review",
+            reviewer_score=95.0,
+            reviewer_validity_veto=bad_flag,
+        )
+        assert res_bad_flag["allowed"] is False
+        assert res_bad_flag["code"] == "INVALID_FLAG"
+
+    for bad_count in (True, False, -1, 1.5, "1"):
+        res_bad_cnt = wr.validate_transition(
+            "reviewer",
+            "peer-review",
+            reviewer_score=95.0,
+            unresolved_material_defects=bad_count,
+        )
+        assert res_bad_cnt["allowed"] is False
+        assert res_bad_cnt["code"] == "INVALID_COUNT"
+
+
+def test_human_review_noncompensatory_defects_veto_map_and_require_effort():
+    base_kwargs = dict(
+        peer_scores={s: 95 for s in wr.PEER_STANCES},
+        peer_models=_matched_models("claude-sonnet"),
+        peer_efforts=_matched_efforts("medium"),
+    )
+
+    res_defects = wr.validate_transition(
+        "peer-review",
+        "human-review",
+        unresolved_material_defects=1,
+        **base_kwargs,
+    )
+    assert res_defects["allowed"] is False
+    assert res_defects["code"] == "UNRESOLVED_MATERIAL_DEFECTS"
+
+    res_rev_veto = wr.validate_transition(
+        "peer-review",
+        "human-review",
+        reviewer_validity_veto=True,
+        **base_kwargs,
+    )
+    assert res_rev_veto["allowed"] is False
+    assert res_rev_veto["code"] == "REVIEWER_VALIDITY_VETO"
+
+    res_bad_veto_map = wr.validate_transition(
+        "peer-review",
+        "human-review",
+        peer_vetoes=["invalid"],
+        **base_kwargs,
+    )
+    assert res_bad_veto_map["allowed"] is False
+    assert res_bad_veto_map["code"] == "INVALID_VETO_MAP"
+
+    res_effort_policy = wr.validate_transition(
+        "peer-review",
+        "human-review",
+        require_effort="high",
+        **base_kwargs,
+    )
+    assert res_effort_policy["allowed"] is False
+    assert res_effort_policy["code"] == "PEER_REVIEW_EFFORT_POLICY_MISMATCH"
+
+    ok_effort_policy = wr.validate_transition(
+        "peer-review",
+        "human-review",
+        require_effort="medium",
+        **base_kwargs,
+    )
+    assert ok_effort_policy["allowed"] is True
+    assert ok_effort_policy["code"] == "OK"
+
+
+def test_bounded_revision_loop_escalates_on_max_revisions():
+    for src in ("reviewer", "peer-review"):
+        for dst in ("analyzer", "simulator", "writer"):
+            ok = wr.validate_transition(src, dst, revision_count=2, max_revisions=3)
+            assert ok["allowed"] is True
+            assert ok["code"] == "OK"
+
+            esc = wr.validate_transition(src, dst, revision_count=3, max_revisions=3)
+            assert esc["allowed"] is False
+            assert esc["code"] == "MAX_REVISIONS_EXCEEDED"
+            assert esc["escalate_to"] == "human-review-dissent"
+
+    bad_rev = wr.validate_transition("reviewer", "writer", revision_count=True, max_revisions=3)
+    assert bad_rev["allowed"] is False
+    assert bad_rev["code"] == "INVALID_COUNT"
+
+    bad_max = wr.validate_transition("reviewer", "writer", revision_count=0, max_revisions=-1)
+    assert bad_max["allowed"] is False
+    assert bad_max["code"] == "INVALID_COUNT"
+
+
+def test_calibration_panel_p2_threshold_type_and_per_model_floor():
+    landmarks = [
+        {"model": "gemini-helium", "stance": "peer-reviewer-major", "score": 95},
+        {"model": "gemini-helium", "stance": "peer-reviewer-minor", "score": 95},
+        {"model": "gemini-helium", "stance": "blind-peer-reviewer", "score": 95},
+        {"model": "claude-sonnet", "stance": "peer-reviewer-major", "score": 95},
+        {"model": "claude-sonnet", "stance": "peer-reviewer-minor", "score": 50},
+        {"model": "claude-sonnet", "stance": "blind-peer-reviewer", "score": 50},
+    ]
+    negatives = [
+        {"model": "gemini-helium", "stance": "peer-reviewer-major", "score": 40},
+        {"model": "claude-sonnet", "stance": "peer-reviewer-major", "score": 40},
+    ]
+
+    # P2 #3: non-numeric threshold returns INVALID_THRESHOLD instead of raising TypeError
+    for bad_thr in ("0.8", None, True, math.nan, math.inf, -0.1, 1.1):
+        res_thr = wr.evaluate_calibration_panel(landmarks, negatives, min_landmark_pass_rate=bad_thr)
+        assert res_thr["passed"] is False
+        assert res_thr["code"] == "INVALID_THRESHOLD"
+
+    # P2 #4: pooled pass rate is 4/6 = 0.667 >= 0.6, but claude-sonnet is 1/3 = 0.333 < 0.6
+    res_weak = wr.evaluate_calibration_panel(landmarks, negatives, min_landmark_pass_rate=0.6)
+    assert res_weak["passed"] is False
+    assert res_weak["code"] == "LANDMARK_SENSITIVITY_FAILURE"
+    assert "claude-sonnet" in res_weak["reason"]
+
+
+def test_calibration_panel_paper_clusters_variants_and_detection_vs_repair():
+    landmarks = [
+        {
+            "model": "claude-sonnet",
+            "stance": "peer-reviewer-major",
+            "score": 94,
+            "paper_id": "P1",
+            "variant": "anonymized_original",
+            "residual_defects": 0,
+            "repair_regression": False,
+        },
+        {
+            "model": "claude-sonnet",
+            "stance": "peer-reviewer-minor",
+            "score": 92,
+            "paper_id": "P2",
+            "variant": "valid_modified",
+            "residual_defects": 1,
+            "repair_regression": True,
+        },
+    ]
+    negatives = [
+        {
+            "model": "claude-sonnet",
+            "stance": "peer-reviewer-major",
+            "score": 45,
+            "paper_id": "P1",
+            "variant": "planted_defect",
+            "caught_defects": 3,
+            "planted_defects": 4,
+        },
+        {
+            "model": "claude-sonnet",
+            "stance": "blind-peer-reviewer",
+            "score": 50,
+            "paper_id": "P2",
+            "variant": "planted_defect",
+            "caught_defects": 1,
+            "planted_defects": 4,
+        },
+    ]
+    res = wr.evaluate_calibration_panel(landmarks, negatives)
+    assert res["passed"] is True
+    assert res["n_papers"] == 2
+    assert set(res["per_paper"]) == {"P1", "P2"}
+    assert res["per_paper"]["P1"]["variants"] == ["anonymized_original", "planted_defect"]
+    assert res["per_paper"]["P2"]["variants"] == ["planted_defect", "valid_modified"]
+    assert res["detection"]["false_pass_rate"] == pytest.approx(0.0)
+    assert res["detection"]["false_rejection_rate"] == pytest.approx(0.0)
+    assert res["detection"]["defect_recall"] == pytest.approx(0.5)
+    assert res["repair"]["residual_defects"] == pytest.approx(0.5)
+    assert res["repair"]["repair_regression_rate"] == pytest.approx(0.5)
+
+
+def test_compute_pareto_frontier_filters_and_finds_nondominated():
+    arms = [
+        {"arm_id": "C0", "mean_cost": 1.0, "mean_residual_defects": 4.0, "false_rejection_rate": 0.05},
+        {"arm_id": "C0_matched", "mean_cost": 3.0, "mean_residual_defects": 3.0, "false_rejection_rate": 0.05},
+        {"arm_id": "C1", "mean_cost": 2.5, "mean_residual_defects": 2.0, "false_rejection_rate": 0.10},
+        {"arm_id": "C2", "mean_cost": 3.0, "mean_residual_defects": 2.5, "false_rejection_rate": 0.10},
+        {"arm_id": "C3", "mean_cost": 4.0, "mean_residual_defects": 1.0, "false_rejection_rate": 0.12},
+        {"arm_id": "too_strict", "mean_cost": 2.0, "mean_residual_defects": 0.5, "false_rejection_rate": 0.25},
+    ]
+    out = wr.compute_pareto_frontier(arms, max_false_rejection=0.15)
+    assert [a["arm_id"] for a in out["excluded"]] == ["too_strict"]
+    assert [a["arm_id"] for a in out["feasible"]] == ["C0", "C0_matched", "C1", "C2", "C3"]
+    assert [a["arm_id"] for a in out["pareto_frontier"]] == ["C0", "C1", "C3"]
+
+    with pytest.raises(ValueError):
+        wr.compute_pareto_frontier(
+            [{"arm_id": "bad", "mean_cost": True, "mean_residual_defects": 1.0, "false_rejection_rate": 0.1}]
+        )
+    with pytest.raises(ValueError):
+        wr.compute_pareto_frontier(
+            [{"arm_id": "bad", "mean_cost": -1.0, "mean_residual_defects": 1.0, "false_rejection_rate": 0.1}]
+        )
+    with pytest.raises(ValueError):
+        wr.compute_pareto_frontier(
+            [{"arm_id": "bad", "mean_cost": 1.0, "mean_residual_defects": math.inf, "false_rejection_rate": 0.1}]
+        )
+    with pytest.raises(ValueError):
+        wr.compute_pareto_frontier(arms, max_false_rejection=True)

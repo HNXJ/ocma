@@ -60,9 +60,10 @@ Enforced by [`tools/workflow_router.py`](../../tools/workflow_router.py):
 | Transition | Required Condition | Failure Code |
 |---|---|---|
 | `* -> reviewer` | `prev_workflow == "writer"` | `REVIEWER_REQUIRES_WRITER` |
-| `* -> peer-review` | `prev_workflow == "reviewer"` **and** `reviewer_score >= 90.0` (finite, non-bool, in `[0, 100]`) | `PEER_REVIEW_REQUIRES_REVIEWER_90` |
-| `* -> human-review` | `prev_workflow == "peer-review"`, all 3 stances present (`peer-reviewer-major`, `peer-reviewer-minor`, `blind-peer-reviewer`), matched model **and** matched thinking effort across all 3 stances, **and** all 3 scores `>= 90.0` with zero validity vetoes | `PEER_REVIEW_MODEL_OR_EFFORT_MISMATCH` / `HUMAN_REVIEW_REQUIRES_ALL_THREE_90` |
-| Flexible loop | `analyzer <-> simulator`, `analyzer`/`simulator` `-> writer`, self-loops, and `reviewer`/`peer-review` `->` `analyzer`/`simulator`/`writer` via `GDSS` | — |
+| `* -> peer-review` | `prev_workflow == "reviewer"`, `reviewer_score >= 90.0` (finite, non-bool, in `[0, 100]`), `reviewer_validity_veto == False`, **and** `unresolved_material_defects == 0` | `PEER_REVIEW_REQUIRES_REVIEWER_90` / `REVIEWER_VALIDITY_VETO` / `UNRESOLVED_MATERIAL_DEFECTS` |
+| `* -> human-review` | `prev_workflow == "peer-review"`, all 3 stances present (`peer-reviewer-major`, `peer-reviewer-minor`, `blind-peer-reviewer`), matched model **and** matched thinking effort across all 3 stances (matching `require_effort` when set), zero validity vetoes (`reviewer_validity_veto == False`, valid `peer_vetoes` mapping with no veto set), `unresolved_material_defects == 0`, **and** all 3 scores `>= 90.0` | `PEER_REVIEW_MODEL_OR_EFFORT_MISMATCH` / `PEER_REVIEW_EFFORT_POLICY_MISMATCH` / `INVALID_VETO_MAP` / `REVIEWER_VALIDITY_VETO` / `HUMAN_REVIEW_VALIDITY_VETO` / `UNRESOLVED_MATERIAL_DEFECTS` / `HUMAN_REVIEW_REQUIRES_ALL_THREE_90` |
+| Bounded revision loop | `reviewer`/`peer-review` `->` `analyzer`/`simulator`/`writer` allowed while `revision_count < max_revisions` (default `3`); at `revision_count >= max_revisions`, halts and escalates to `human-review-dissent` | `MAX_REVISIONS_EXCEEDED` |
+| Flexible loop | `analyzer <-> simulator`, `analyzer`/`simulator` `-> writer`, self-loops | — |
 
 The peer-review outcome is always recorded as the ordered triple **`major-minor-blind`** (for example `81-95-75`, `50-90-100`, `90-90-95`). All three stances must run on the **same model** and at the **same `high` thinking level** so stance separation measures prior/epistemic sensitivity rather than model-capacity confounders.
 
@@ -201,7 +202,11 @@ Pass criteria evaluated by `tools/workflow_router.py check-calibration`:
 - **Landmark sensitivity:** High pass rate of landmark papers at `score >= 90.0` (exact threshold configurable; default `landmark_floor = 90.0`).
 - **Negative-control specificity:** Every negative control must score strictly `< 75.0` (`negative_ceiling = 75.0`), and **`0` negative controls** may reach `>= 90.0`.
 - **Stance separation diagnostic:** Report mean score per stance (`peer-reviewer-major`, `peer-reviewer-minor`, `blind-peer-reviewer`) and `minor - major` spread to verify the priors remain distinct rather than collapsing to identical scores.
-- **Per-model breakdown:** Report sensitivity and specificity per model in the 6-model matrix; no model is promoted until both sensitivity and specificity pass.
+- **Per-model breakdown:** Report sensitivity and specificity per model in the 6-model matrix; **every** model present must independently meet `min_landmark_pass_rate` so pooled averaging cannot hide a weak model.
+- **3-variant recognition controls:** Tag runs with `paper_id` and `variant` (`anonymized_original`, `valid_modified`, `planted_defect`) so `evaluate_calibration_panel` emits paper-level cluster summaries (`n_papers`, `per_paper`) for paper-level inference rather than treating correlated runs as independent replicates.
+- **Separated detection vs. repair outcomes:** Report detection metrics (`false_pass_rate`, `false_rejection_rate`, `defect_recall` when `caught_defects`/`planted_defects` are supplied) separately from repair metrics (`residual_defects`, `repair_regression_rate` when supplied).
+- **Matched-budget comparators (`C0` / `C0_matched` / `C1` / `C2` / `C3`):** Evaluate the workflow alongside single-pass baseline (`C0`), budget-matched unstructured baseline (`C0_matched`), reviewer-gated (`C1`), matched three-stance peer review (`C2`), and full bounded-revision workflow (`C3`).
+- **Cost–validity Pareto frontier:** `compute_pareto_frontier(arms, max_false_rejection=0.15)` excludes arms whose `false_rejection_rate` exceeds `max_false_rejection` and returns all non-dominated feasible arms minimizing `(mean_cost, mean_residual_defects)`.
 
 ### Example `major-minor-blind` Diagnostics
 
