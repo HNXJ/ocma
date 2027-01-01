@@ -23,6 +23,7 @@ python3 -B -m pytest -p no:cacheprovider -q -rsx
 | Path | Description |
 |---|---|
 | [method/ontology_core.md](method/ontology_core.md) | Core ontology rules, decision tiers, Epistemic Mindset Space, and [standalone harness](method/public_harness.md) |
+| [method/stream_automata.md](method/stream_automata.md) | Persistent `ocma-stream-automata` loop and unified terminal states (`tools/automata.py`) |
 | [formations/](formations/README.md) | Multi-agent formations in three categories: `ocma-research-*` (structured research loop for peer-review-sensitive work), `ocma-tournament-*` (goal-directed expansion, review sweeps, debugging), and `ocma-aux-*` (`PREE`/`GDSS` primitives, experiment variants, and contracts) |
 | [method/review_rubric.md](method/review_rubric.md) | Scoring from 0 to 100 for studies, syntheses, and mathematics or code; one review runs with [method/review.js](method/review.js) in an agent runner |
 | [tools/](tools/) | Config validator, executable ontology graph, review-record checker, and expenditure guard |
