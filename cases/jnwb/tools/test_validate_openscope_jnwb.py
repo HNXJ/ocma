@@ -1,4 +1,5 @@
-"""tools/validate_openscope_jnwb.py holds for one session and one probe; other files are refused before they are read."""
+"""cases/jnwb/tools/validate_openscope_jnwb.py holds for one session and one probe; other files are refused before they are read."""
+import sys
 from pathlib import Path
 
 import pytest
@@ -6,7 +7,10 @@ import pytest
 for package in ("h5py", "scipy", "jnwb"):
     pytest.importorskip(package)
 
-from tools.validate_openscope_jnwb import validate_session  # noqa: E402
+_THIS_DIR = str(Path(__file__).resolve().parent)
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+from validate_openscope_jnwb import validate_session  # noqa: E402
 
 LFP = Path("sub-649323_ses-1232959154_probe-1_ecephys.nwb")
 OGEN = Path("sub-649323_ses-1232959154_ogen.nwb")
