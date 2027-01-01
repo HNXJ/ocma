@@ -1,6 +1,6 @@
 # state
 
-Stamp: ocma@dev@fd677d5 · 2026-12-28 (aligned after `formations/ocma-autofleet` `8f8f355` and `dmlx` updates `67ada98`/`3972288`/`fd677d5`; `main` `2d3ccfe`).
+Stamp: ocma@dev@34a2e2f · 2026-12-31 (aligned after Phases A–C: `tools/automata.py` promoted & unified with `tools/work_scroll.py`, self-improvement proposal lifecycle & budget/DAG hooks added, active non-sealed `formations/` docs compressed `-56.4%` bytes; `main` `2d3ccfe`).
 Frozen (`2026-11-23`): `J24.1` identifiers, scores, glossary, council outputs, signed criteria, historical results, `OCMA-P1`. Posture (`2026-12-22`): public `HNXJ/ocma` `v0.1.0` released; `OCMA-P3` `Phase 1` complete and archived (`paper/ocma_p3/phase1_final/`); `OCMA-2 v2` done (`2026-12-25`, closes `P-9`).
 
 CI: none; push gate = local suite + independent review.
