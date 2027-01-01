@@ -79,6 +79,22 @@ def _fmt_score(num: float) -> str:
     return str(int(num)) if num.is_integer() else f"{num:g}"
 
 
+_PROPOSAL_REQUIRED_KEYS = ("proposal_id", "trigger_type", "mechanism", "target_layer", "falsifier")
+
+
+def _validate_workflow_proposal(proposal: str | dict[str, Any] | None) -> str | dict[str, Any] | None:
+    """Validate optional workflow_proposal (legacy str or structured dict)."""
+    if proposal is None or isinstance(proposal, str):
+        return proposal
+    if not isinstance(proposal, dict):
+        raise ValueError(f"workflow_proposal must be str, dict, or None; got {type(proposal).__name__}")
+    for key in _PROPOSAL_REQUIRED_KEYS:
+        val = proposal.get(key)
+        if not isinstance(val, str) or not val.strip():
+            raise ValueError(f"workflow_proposal missing non-empty string field {key!r}")
+    return dict(proposal)
+
+
 def _result(
     allowed: bool,
     code: str,
@@ -87,7 +103,7 @@ def _result(
     next_workflow: str,
     *,
     peer_triple: str | None = None,
-    workflow_proposal: str | None = None,
+    workflow_proposal: str | dict[str, Any] | None = None,
     escalate_to: str | None = None,
 ) -> dict[str, Any]:
     out: dict[str, Any] = {
@@ -116,7 +132,7 @@ def validate_transition(
     peer_efforts: Mapping[str, str] | None = None,
     peer_vetoes: Mapping[str, Any] | None = None,
     reviewer_triggered: bool = True,
-    workflow_proposal: str | None = None,
+    workflow_proposal: str | dict[str, Any] | None = None,
     reviewer_validity_veto: bool = False,
     unresolved_material_defects: int = 0,
     revision_count: int = 0,
@@ -124,6 +140,7 @@ def validate_transition(
     require_effort: str | None = None,
 ) -> dict[str, Any]:
     """Validate a transition between OCMA dynamic workflows (fail-closed)."""
+    workflow_proposal = _validate_workflow_proposal(workflow_proposal)
     if prev_workflow is not None and prev_workflow not in VALID_PREV:
         return _result(
             False,
@@ -771,7 +788,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--max-revisions", type=int, default=3)
     p_tr.add_argument("--require-effort", default=None, help="Require matched peer effort to equal this policy string")
     p_tr.add_argument("--no-trigger", action="store_true", help="Mark reviewer as not triggering peer-review")
-    p_tr.add_argument("--proposal", default=None, help="Optional GDSS workflow improvement proposal")
+    prop_group = p_tr.add_mutually_exclusive_group()
+    prop_group.add_argument("--proposal", default=None, help="Optional GDSS workflow improvement proposal")
+    prop_group.add_argument("--proposal-json", default=None, help="Optional structured JSON GDSS workflow improvement proposal")
 
     p_cal = sub.add_parser("check-calibration", help="Evaluate paired landmark and negative-control calibration runs.")
     p_cal.add_argument("--landmarks", required=True, help="Path to JSON array of landmark runs")
@@ -790,22 +809,33 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     if args.cmd == "check-transition":
-        res = validate_transition(
-            args.prev_workflow,
-            args.next_workflow,
-            reviewer_score=args.reviewer_score,
-            peer_scores=json.loads(args.peer_scores) if args.peer_scores else None,
-            peer_models=json.loads(args.peer_models) if args.peer_models else None,
-            peer_efforts=json.loads(args.peer_efforts) if args.peer_efforts else None,
-            peer_vetoes=json.loads(args.peer_vetoes) if args.peer_vetoes else None,
-            reviewer_triggered=not args.no_trigger,
-            reviewer_validity_veto=args.reviewer_validity_veto,
-            unresolved_material_defects=args.unresolved_material_defects,
-            revision_count=args.revision_count,
-            max_revisions=args.max_revisions,
-            require_effort=args.require_effort,
-            workflow_proposal=args.proposal,
-        )
+        proposal_val: str | dict[str, Any] | None = args.proposal
+        if args.proposal_json is not None:
+            try:
+                proposal_val = json.loads(args.proposal_json)
+            except json.JSONDecodeError as exc:
+                print(json.dumps({"error": f"Invalid --proposal-json: {exc}"}, indent=2))
+                return 2
+        try:
+            res = validate_transition(
+                args.prev_workflow,
+                args.next_workflow,
+                reviewer_score=args.reviewer_score,
+                peer_scores=json.loads(args.peer_scores) if args.peer_scores else None,
+                peer_models=json.loads(args.peer_models) if args.peer_models else None,
+                peer_efforts=json.loads(args.peer_efforts) if args.peer_efforts else None,
+                peer_vetoes=json.loads(args.peer_vetoes) if args.peer_vetoes else None,
+                reviewer_triggered=not args.no_trigger,
+                reviewer_validity_veto=args.reviewer_validity_veto,
+                unresolved_material_defects=args.unresolved_material_defects,
+                revision_count=args.revision_count,
+                max_revisions=args.max_revisions,
+                require_effort=args.require_effort,
+                workflow_proposal=proposal_val,
+            )
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}, indent=2))
+            return 2
         print(json.dumps(res, indent=2))
         return 0 if res["allowed"] else 1
 

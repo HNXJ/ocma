@@ -571,3 +571,34 @@ def test_compute_pareto_frontier_filters_and_finds_nondominated():
         )
     with pytest.raises(ValueError):
         wr.compute_pareto_frontier(arms, max_false_rejection=True)
+
+
+def test_structured_workflow_proposal_valid_and_invalid():
+    valid = {
+        "proposal_id": "prop-1",
+        "trigger_type": "recurring_lesson",
+        "mechanism": "missing edge check",
+        "target_layer": "validator",
+        "falsifier": "test_missing_edge fails on baseline",
+    }
+    res = wr.validate_transition("writer", "reviewer", workflow_proposal=valid)
+    assert res["allowed"] is True
+    assert res["workflow_proposal"] == valid
+
+    # Must not alter transition gating on disallowed transitions
+    denied = wr.validate_transition("analyzer", "reviewer", workflow_proposal=valid)
+    assert denied["allowed"] is False
+    assert denied["code"] == "REVIEWER_REQUIRES_WRITER"
+    assert denied["workflow_proposal"] == valid
+
+    with pytest.raises(ValueError):
+        wr.validate_transition("writer", "reviewer", workflow_proposal={"proposal_id": "x"})
+    with pytest.raises(ValueError):
+        wr.validate_transition(
+            "writer",
+            "reviewer",
+            workflow_proposal={**valid, "falsifier": "   "},
+        )
+
+    assert wr.main(["check-transition", "--prev", "writer", "--next", "reviewer", "--proposal-json", json.dumps(valid)]) == 0
+    assert wr.main(["check-transition", "--prev", "writer", "--next", "reviewer", "--proposal-json", '{"proposal_id":"x"}']) == 2

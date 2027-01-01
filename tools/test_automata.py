@@ -1757,3 +1757,436 @@ def test_default_and_custom_owner_aliases_cli_and_env(tmp_path: Path, monkeypatc
         assert data3["counts"]["todo_owner_blocked"] == 1
     finally:
         au.configure_owner_aliases(("pi", "lead", "owner"))
+
+
+def _make_phase_b_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "repo"
+    art = repo / "artifacts"
+    art.mkdir(parents=True)
+    (art / "goal_stack.md").write_text("# goal stack\n| G-1 | Ship tool | Gate green |\n", encoding="utf-8")
+    (art / "todo_stack.md").write_text("# todo stack\n- task-1 Check output.\n", encoding="utf-8")
+    (art / "open_stack.md").write_text("# open stack\n", encoding="utf-8")
+    b5 = repo / "formations" / "ocma-adaptive-routing" / "B5_SEAL_MANIFEST.json"
+    b5.parent.mkdir(parents=True)
+    b5.write_text(json.dumps({"frozen_files": {"sealed/b5_file.py": "aa" * 32}}), encoding="utf-8")
+    v2 = repo / "cases" / "ocma2_routing_v2" / "V2_SEAL_MANIFEST.json"
+    v2.parent.mkdir(parents=True)
+    v2.write_text(json.dumps({"files": {"tools/expenditure_guard.py": "bb" * 32}}), encoding="utf-8")
+    return repo
+
+
+def _write_review_record(
+    path: Path,
+    *,
+    work: str = "p-gate",
+    reviewer: str = "reviewer_b",
+    closed: bool = True,
+) -> Path:
+    rec = {
+        "work": work,
+        "track": "mathcode",
+        "objective": "Verify gate",
+        "author": "writer_a",
+        "attacks": [
+            {
+                "id": "A1",
+                "by": reviewer,
+                "kind": "logic",
+                "rule": "R1",
+                "locator": "tools/x.py:1",
+                "claim": "Edge case uncovered",
+                "defence": {"by": "writer_a", "response": "concede", "evidence": "added test"},
+                "repair": {
+                    "evidence": "fixed",
+                    "recheck": {
+                        "by": reviewer,
+                        "outcome": "fixed" if closed else "not_fixed",
+                        "evidence": "re-ran",
+                    },
+                },
+            }
+        ],
+        "reviews": [
+            {
+                "by": reviewer,
+                "axes": [18, 18, 18, 18, 18],
+                "reasons": {
+                    str(i): (["A1"] if (i == 1 and not closed) else ["limit: ok"])
+                    for i in range(1, 6)
+                },
+            }
+        ],
+    }
+    path.write_text(json.dumps(rec), encoding="utf-8")
+    return path
+
+
+def test_propose_blocks_sealed_paths_and_accepts_unsealed(tmp_path: Path) -> None:
+    repo = _make_phase_b_repo(tmp_path)
+    ledger = tmp_path / "ledger.jsonl"
+
+    for bad_target in (
+        "sealed/b5_file.py",
+        "tools/expenditure_guard.py",
+        "cases/ocma2_routing_v2/V2_SEAL_MANIFEST.json",
+        "tools",
+        ".",
+        "../outside.py",
+    ):
+        rc, _, err = _cli(
+            "propose",
+            "--ledger", str(ledger),
+            "--repo", str(repo),
+            "--proposal-id", "prop-bad",
+            "--source-workflow", "ocma-aux-gdss",
+            "--trigger-type", "recurring_lesson",
+            "--evidence-ref", "lesson:1",
+            "--mechanism", "missing check",
+            "--target-layer", "validator",
+            "--authority-class", "agent_reversible_gate",
+            "--target-path", bad_target,
+            "--planted-defect-check", "test_bad_input",
+            "--metric", "catches",
+            "--review-after", "2027-02-01",
+        )
+        assert rc == 2, f"Expected exit 2 for {bad_target}, got {rc}: {err}"
+
+    rc, out, err = _cli(
+        "propose",
+        "--ledger", str(ledger),
+        "--repo", str(repo),
+        "--proposal-id", "prop-1",
+        "--source-workflow", "ocma-aux-gdss",
+        "--trigger-type", "recurring_lesson",
+        "--evidence-ref", "lesson:1",
+        "--mechanism", "missing check",
+        "--target-layer", "validator",
+        "--authority-class", "agent_reversible_gate",
+        "--target-path", "tools/new_guard.py",
+        "--planted-defect-check", "test_bad_input",
+        "--metric", "catches",
+        "--review-after", "2027-02-01",
+    )
+    assert rc == 0, err
+    rec = json.loads(out)
+    assert rec["event"] == "proposal"
+    assert rec["state"] == "PROPOSED"
+
+    rc_dup, _, _ = _cli(
+        "propose",
+        "--ledger", str(ledger),
+        "--repo", str(repo),
+        "--proposal-id", "prop-1",
+        "--source-workflow", "ocma-aux-gdss",
+        "--trigger-type", "recurring_lesson",
+        "--evidence-ref", "lesson:2",
+        "--mechanism", "dup",
+        "--target-layer", "validator",
+        "--authority-class", "agent_reversible_gate",
+        "--target-path", "tools/new_guard.py",
+        "--planted-defect-check", "test_bad_input",
+        "--metric", "catches",
+        "--review-after", "2027-02-01",
+    )
+    assert rc_dup == 2
+
+
+def test_verify_proposal_fail_closed_and_authority_split(tmp_path: Path) -> None:
+    repo = _make_phase_b_repo(tmp_path)
+    ledger = tmp_path / "ledger.jsonl"
+
+    for pid, layer, auth in (
+        ("p-gate", "validator", "agent_reversible_gate"),
+        ("p-spec", "formation", "workflow_spec"),
+    ):
+        rc, _, err = _cli(
+            "propose",
+            "--ledger", str(ledger),
+            "--repo", str(repo),
+            "--proposal-id", pid,
+            "--source-workflow", "stream",
+            "--trigger-type", "evaluator_defect",
+            "--evidence-ref", "ev:1",
+            "--mechanism", "guard gap",
+            "--target-layer", layer,
+            "--authority-class", auth,
+            "--target-path", "tools/g.py" if layer == "validator" else "formations/README.md",
+            "--planted-defect-check", "test_gap",
+            "--metric", "caught",
+            "--review-after", "2027-02-01",
+            "--proposer", "writer_a",
+        )
+        assert rc == 0, err
+
+    # Fail closed if any boolean missing
+    rc_miss, _, _ = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-gate",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "bbb",
+        "--planted-defect-red",
+        "--post-fix-green",
+    )
+    assert rc_miss == 2
+
+    # Fail closed on unclosed review record or self-review
+    open_rev = _write_review_record(tmp_path / "open_rev.json", work="p-gate", reviewer="reviewer_b", closed=False)
+    rc_open, _, err_open = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-gate",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "bbb",
+        "--planted-defect-red",
+        "--post-fix-green",
+        "--regression-suite-ok",
+        "--review-record", str(open_rev),
+        "--proposer", "writer_a",
+    )
+    assert rc_open == 2 and "not closed" in err_open, err_open
+
+    self_rev = _write_review_record(tmp_path / "self_rev.json", work="p-gate", reviewer="writer_a", closed=True)
+    rc_self, _, err_self = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-gate",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "bbb",
+        "--planted-defect-red",
+        "--post-fix-green",
+        "--regression-suite-ok",
+        "--review-record", str(self_rev),
+        "--proposer", "writer_a",
+    )
+    assert rc_self == 2 and "attacked by the author" in err_self, err_self
+
+    # Also test proposer override bypass: passing --proposer someone_else cannot hide recorded writer_a
+    rc_ovr, _, err_ovr = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-gate",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "bbb",
+        "--planted-defect-red",
+        "--post-fix-green",
+        "--regression-suite-ok",
+        "--review-record", str(self_rev),
+        "--proposer", "someone_else",
+    )
+    assert rc_ovr == 2 and "attacked by the author" in err_ovr, err_ovr
+
+    # Also test proposer != review.author caught by automata's own non-writer guard
+    mismatch_rev = _write_review_record(tmp_path / "mismatch_rev.json", work="p-gate", reviewer="reviewer_c", closed=True)
+    rc_mm, _, err_mm = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-gate",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "bbb",
+        "--planted-defect-red",
+        "--post-fix-green",
+        "--regression-suite-ok",
+        "--review-record", str(mismatch_rev),
+        "--proposer", "reviewer_c",
+    )
+    assert rc_mm == 2 and "Non-writer violation" in err_mm, err_mm
+
+    closed_rev = _write_review_record(tmp_path / "closed_rev.json", work="p-gate", reviewer="reviewer_b", closed=True)
+    rc_ok, out_ok, err_ok = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-gate",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "bbb",
+        "--planted-defect-red",
+        "--post-fix-green",
+        "--regression-suite-ok",
+        "--cost-delta", "0.5",
+        "--review-record", str(closed_rev),
+        "--proposer", "writer_a",
+    )
+    assert rc_ok == 0, err_ok
+    assert json.loads(out_ok)["state"] == "APPLIED"
+
+    spec_rev = _write_review_record(tmp_path / "spec_rev.json", work="p-spec", reviewer="reviewer_b", closed=True)
+    rc_own, out_own, err_own = _cli(
+        "verify-proposal",
+        "--ledger", str(ledger),
+        "--proposal-id", "p-spec",
+        "--baseline-sha", "aaa",
+        "--candidate-sha", "ccc",
+        "--planted-defect-red",
+        "--post-fix-green",
+        "--regression-suite-ok",
+        "--review-record", str(spec_rev),
+        "--proposer", "writer_a",
+    )
+    assert rc_own == 0, err_own
+    assert json.loads(out_own)["state"] == "AWAITING_OWNER"
+
+
+def test_retire_check_counts_blocks_and_catches(tmp_path: Path) -> None:
+    repo = _make_phase_b_repo(tmp_path)
+    ledger = tmp_path / "ledger.jsonl"
+    for pid in ("p-stale", "p-useful"):
+        rev_path = _write_review_record(tmp_path / f"{pid}_rev.json", work=pid, reviewer="reviewer_b", closed=True)
+        rc, _, err = _cli(
+            "propose",
+            "--ledger", str(ledger),
+            "--repo", str(repo),
+            "--proposal-id", pid,
+            "--source-workflow", "stream",
+            "--trigger-type", "stagnation",
+            "--evidence-ref", "blk:1",
+            "--mechanism", f"m-{pid}",
+            "--target-layer", "test",
+            "--authority-class", "agent_reversible_gate",
+            "--target-path", f"tools/{pid}.py",
+            "--planted-defect-check", f"test_{pid}",
+            "--metric", "catches",
+            "--window-blocks", "3",
+            "--min-catches", "1",
+            "--review-after", "2027-02-01",
+            "--proposer", "writer_a",
+        )
+        assert rc == 0, err
+        rc, _, err = _cli(
+            "verify-proposal",
+            "--ledger", str(ledger),
+            "--proposal-id", pid,
+            "--baseline-sha", "aaa",
+            "--candidate-sha", "bbb",
+            "--planted-defect-red",
+            "--post-fix-green",
+            "--regression-suite-ok",
+            "--review-record", str(rev_path),
+            "--proposer", "writer_a",
+        )
+        assert rc == 0, err
+
+    # Record 3 passing checkpoints and 1 catch for p-useful
+    for i in range(3):
+        rc, _, err = _cli(
+            "record", "--event", "checkpoint", "--ledger", str(ledger),
+            "--summary", f"block {i}", "--outcome", "pass", "--sha", f"sha{i}",
+        )
+        assert rc == 0, err
+    rc, _, err = _cli(
+        "record", "--event", "proposal_catch", "--ledger", str(ledger),
+        "--proposal-id", "p-useful", "--summary", "caught regression", "--outcome", "pass",
+    )
+    assert rc == 0, err
+
+    # A non-pass proposal_catch does NOT count as a catch
+    rc, _, err = _cli(
+        "record", "--event", "proposal_catch", "--ledger", str(ledger),
+        "--proposal-id", "p-stale", "--summary", "false alarm", "--outcome", "fail",
+    )
+    assert rc == 0, err
+
+    rc, out, err = _cli("retire-check", "--ledger", str(ledger))
+    assert rc == 0, err
+    rep = json.loads(out)
+    assert rep["retire_candidates"] == ["p-stale"]
+    by_id = {p["proposal_id"]: p for p in rep["proposals"]}
+    assert by_id["p-stale"]["status"] == "RETIRE_CANDIDATE"
+    assert by_id["p-useful"]["status"] == "ACTIVE"
+    assert by_id["p-useful"]["catches"] == 1
+
+
+def test_stream_cursor_persistence_and_claim_card_threshold(tmp_path: Path) -> None:
+    repo = _make_phase_b_repo(tmp_path)
+    ledger = tmp_path / "ledger.jsonl"
+
+    rc, _, err = _cli(
+        "record", "--event", "stream_cursor", "--ledger", str(ledger),
+        "--summary", "cursor update", "--outcome", "info",
+        "--stream-id", "stream-42",
+        "--checkpoint-sha", "deadbeef",
+        "--creative-cycles-done", "2",
+        "--handoff-cursor", "cursor-009",
+    )
+    assert rc == 0, err
+
+    for i in range(9):
+        rc, _, err = _cli(
+            "record", "--event", "falsifier", "--ledger", str(ledger),
+            "--summary", f"claim {i}", "--outcome", "pass",
+            "--claim-id", f"C-{i}", "--changed-lines", "12",
+        )
+        assert rc == 0, err
+
+    rc, out9, err = _cli("status", "--repo", str(repo), "--ledger", str(ledger))
+    assert rc == 0, err
+    d9 = json.loads(out9)
+    assert d9["resume"]["stream_id"] == "stream-42"
+    assert d9["resume"]["checkpoint_sha"] == "deadbeef"
+    assert d9["resume"]["creative_cycles_done"] == 2
+    assert d9["resume"]["handoff_cursor"] == "cursor-009"
+    assert d9["resume"]["distinct_claim_ids"] == 9
+    assert d9["resume"]["claim_card_audit_due"] is False
+
+    rc, _, err = _cli(
+        "record", "--event", "falsifier", "--ledger", str(ledger),
+        "--summary", "claim 9", "--outcome", "pass",
+        "--claim-id", "C-9", "--changed-lines", "5",
+    )
+    assert rc == 0, err
+    rc, out10, err = _cli("status", "--repo", str(repo), "--ledger", str(ledger))
+    assert rc == 0, err
+    d10 = json.loads(out10)
+    assert d10["resume"]["distinct_claim_ids"] == 10
+    assert d10["resume"]["claim_card_audit_due"] is True
+    assert d10["recommendation"]["mode"] == "GDSS"
+
+
+def test_status_budget_ledger_readonly_and_horizon_dag(tmp_path: Path) -> None:
+    repo = _make_phase_b_repo(tmp_path)
+    budget_ok = tmp_path / "budget_ok.jsonl"
+    budget_ok.write_text(
+        "\n".join([
+            json.dumps({"type": "init", "authorized_cap": 10.0, "unit": "requests", "monetary_overage_cap_usd": 0.0}),
+            json.dumps({"type": "reserve", "reservation_id": "r1", "reserved_units": 3.0}),
+            json.dumps({"type": "settle", "reservation_id": "r1", "billed_units": 3.0, "outcome": "ok"}),
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    budget_spent = tmp_path / "budget_spent.jsonl"
+    budget_spent.write_text(
+        "\n".join([
+            json.dumps({"type": "init", "authorized_cap": 2.0, "unit": "requests"}),
+            json.dumps({"type": "reserve", "reservation_id": "r1", "reserved_units": 2.0}),
+            json.dumps({"type": "settle", "reservation_id": "r1", "billed_units": 2.0, "outcome": "ok"}),
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    before_bytes = budget_spent.read_bytes()
+
+    dag = tmp_path / "dag.json"
+    dag.write_text(
+        json.dumps([
+            {"task_id": "t1", "title": "First", "dependencies": [], "authorized": True, "gate_passed": True, "status": "done"},
+            {"task_id": "t2", "title": "Second", "dependencies": ["t1"], "authorized": True, "status": "pending", "priority": 5, "estimated_cost": 1.0},
+        ]),
+        encoding="utf-8",
+    )
+
+    rc, out, err = _cli("status", "--repo", str(repo), "--budget-ledger", str(budget_ok), "--horizon-dag", str(dag))
+    assert rc == 0, err
+    data = json.loads(out)
+    assert data["budget_ledger"]["remaining_available"] == 7.0
+    assert data["horizon"]["state"] == "CONTINUE"
+    assert data["horizon"]["next_task_id"] == "t2"
+
+    rc2, out2, err2 = _cli("status", "--repo", str(repo), "--budget-ledger", str(budget_spent), "--horizon-dag", str(dag))
+    assert rc2 == 0, err2
+    data2 = json.loads(out2)
+    assert data2["recommendation"]["canonical_stop"] == "RESOURCES_EXHAUSTED"
+    assert data2["horizon"]["state"] == "RESOURCES_EXHAUSTED"
+    assert budget_spent.read_bytes() == before_bytes
+
+    bad_budget = tmp_path / "budget_bad.jsonl"
+    bad_budget.write_text("", encoding="utf-8")
+    rc3, _, _ = _cli("status", "--repo", str(repo), "--budget-ledger", str(bad_budget))
+    assert rc3 == 2

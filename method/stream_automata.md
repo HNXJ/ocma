@@ -16,8 +16,8 @@ Legacy aliases (`OWNER_BLOCKED`, `CONVERGED_PEAK`, `BUDGET_EXHAUSTED`) map deter
 
 ## Operating Loop
 
-1. **Sync (`status`):** `python3 tools/automata.py status --repo <repo> [--ledger <jsonl>] [--owner-aliases a,b]`.
-   - Replays the hash-chained JSONL ledger read-only for crash recovery, checks `sibling_temp_branches`, excludes proposed/unauthorized goals from elaboration, and returns an advisory mode:
+1. **Sync (`status`):** `python3 tools/automata.py status --repo <repo> [--ledger <jsonl>] [--budget-ledger <jsonl>] [--horizon-dag <json>] [--owner-aliases a,b]`.
+   - Replays the hash-chained JSONL ledger read-only for crash recovery (including persisted `stream_cursor` state and Claim Card audit threshold at `>= 10` distinct `--claim-id`s), optionally reads an `ExpenditureGuard` JSONL read-only (`--budget-ledger`) and evaluates a `HorizonTask` DAG via `tools/adaptive_horizon.py` (`--horizon-dag`), checks `sibling_temp_branches`, excludes proposed/unauthorized goals from elaboration, and returns an advisory mode:
      - `NO_FORMATION` (single reversible local item),
      - `PREE` (first-order goal advancement / creation),
      - `GDSS` (evidenced defect, failure streak, tampered chain, or recurring lesson promotion),
@@ -32,18 +32,18 @@ Legacy aliases (`OWNER_BLOCKED`, `CONVERGED_PEAK`, `BUDGET_EXHAUSTED`) map deter
 5. **Unlimited Stream Continuity:**
    - Check in on a bounded idle-resume cadence (e.g., every 10 minutes while authorized work exists).
    - Degrade cleanly to read-only health/drift checks (`$0.00` paid calls) once at a peak checkpoint.
-   - Persist stream state (`stream_id`, `checkpoint_sha`, `creative_cycles_done`, `handoff_cursor`) inside the hash-chained ledger rather than session memory.
+   - Persist stream state (`record --event stream_cursor` with `--stream-id`, `--checkpoint-sha`, `--creative-cycles-done`, `--handoff-cursor`) inside the hash-chained ledger rather than session memory.
    - Size parallel lanes with `ocma-autofleet` (`n = max(0, min(n_work, n_host, n_quota, n_review, n_owner))`).
 
-## Self-Improvement Triggers & Proposal Lifecycle (Prospective — Planned)
+## Self-Improvement Triggers & Proposal Lifecycle
 
-The planned next step (not yet implemented in `tools/automata.py`) adds `propose`, `verify-proposal`, and `retire-check` on top of the current `record --event lesson` and `lessons` commands:
+`tools/automata.py` provides `propose`, `verify-proposal`, and `retire-check` on top of `record --event lesson` and `lessons` (and `tools/workflow_router.py` accepts structured `--proposal-json` metadata without altering transition gating):
 
-- **Evidence-bound triggers:** `recurring_lesson` (`>= 2` prose-layer lessons without a `validator`/`test` gate), `stagnation` (`>= 2` non-advancing blocks), `repair_regression`, `evaluator_defect`, or `claim_card_threshold` (`>= 10` structured claim cards).
-- **Lifecycle:** `PROPOSED -> VERIFIED_CANDIDATE -> REVIEWED -> APPLIED | AWAITING_OWNER | RETIRED`.
-- **Fail-closed guards:** refuses any target touching sealed manifests (`B5_SEAL_MANIFEST.json`, `V2_SEAL_MANIFEST.json`); requires isolated red-first/green/regression verification and a closed non-writer `tools/review_record.py` receipt.
-- **Authority split:** reversible local `validator`/`test` gates apply after verification and review; `formation`, `rule`, and public API changes pause at `AWAITING_OWNER`.
-- **Auto-retirement:** `retire-check` flags `RETIRE_CANDIDATE` when verified catches stay below `min_catches` across `window_blocks` (default `3` comparable blocks).
+- **Evidence-bound triggers:** `recurring_lesson` (`>= 2` prose-layer lessons without a `validator`/`test` gate), `stagnation` (`>= 2` non-advancing blocks), `repair_regression`, `evaluator_defect`, or `claim_card_threshold` (`>= 10` distinct `--claim-id`s on `record --event falsifier`).
+- **Lifecycle:** `PROPOSED -> VERIFIED_CANDIDATE -> APPLIED | AWAITING_OWNER` (with `RETIRE_CANDIDATE` reported by `retire-check`).
+- **Fail-closed guards:** `propose` rejects any target escaping `--repo` or touching sealed manifests (`B5_SEAL_MANIFEST.json`, `V2_SEAL_MANIFEST.json`) or their listed files; `verify-proposal` requires `--planted-defect-red`, `--post-fix-green`, and `--regression-suite-ok`, and validates any `--review-record` through `tools/review_record.py` (`closed == True`, non-writer distinct from `--proposer`).
+- **Authority split:** `agent_reversible_gate` proposals targeting `validator`/`test` move to `APPLIED` once verified and independently reviewed (`VERIFIED_CANDIDATE` without a review record); `workflow_spec`, `owner_reserved_governance_or_api`, and `skill`/`formation`/`rule` targets stop at `AWAITING_OWNER`.
+- **Auto-retirement:** `retire-check --ledger <jsonl>` flags `RETIRE_CANDIDATE` when `proposal_catch` events (with `outcome == "pass"`) stay below the `propose` `--min-catches` threshold across `--window-blocks` (default `3` passing `checkpoint`/`transition` blocks strictly after initial `APPLIED`).
 
 ## Owner Alias Configuration
 

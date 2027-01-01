@@ -16,8 +16,10 @@ Core contract:
      or NO_POSITIVE_VALUE_ACTION.
 
 The command line supports `status`, `vote`, `record`, `verify-ledger`, `lessons`,
-and `export-scroll` (reusing sibling `tools/work_scroll.py` for hash chains and
-public privacy firewall checks).
+`export-scroll`, `propose`, `verify-proposal`, and `retire-check` (reusing sibling
+`tools/work_scroll.py` for hash chains and public privacy firewall checks,
+`tools/review_record.py` for non-writer review verification, and
+`tools/adaptive_horizon.py` for DAG horizon queries).
 """
 
 from __future__ import annotations
@@ -101,7 +103,38 @@ RECORD_EVENTS: tuple[str, ...] = (
     "transition",
     "lesson",
     "council_review",
+    "stream_cursor",
+    "proposal",
+    "proposal_verify",
+    "proposal_catch",
 )
+PROPOSAL_TRIGGERS: tuple[str, ...] = (
+    "recurring_lesson",
+    "stagnation",
+    "repair_regression",
+    "evaluator_defect",
+    "claim_card_threshold",
+)
+PROPOSAL_LAYERS: tuple[str, ...] = ("validator", "test", "skill", "formation", "rule")
+PROPOSAL_AUTHORITIES: tuple[str, ...] = (
+    "agent_reversible_gate",
+    "workflow_spec",
+    "owner_reserved_governance_or_api",
+)
+PROPOSAL_STATES: tuple[str, ...] = (
+    "PROPOSED",
+    "VERIFIED_CANDIDATE",
+    "APPLIED",
+    "AWAITING_OWNER",
+    "RETIRE_CANDIDATE",
+)
+SEAL_MANIFEST_RELS: tuple[str, ...] = (
+    "formations/ocma-adaptive-routing/B5_SEAL_MANIFEST.json",
+    "cases/ocma2_routing_v2/V2_SEAL_MANIFEST.json",
+)
+CLAIM_CARD_AUDIT_THRESHOLD = 10
+_EXP_VALID_TYPES = frozenset({"init", "reserve", "settle", "reconcile", "denied"})
+_EXP_EPS = 1e-9
 RECORD_OUTCOMES: tuple[str, ...] = ("pass", "fail", "null", "blocked", "info")
 GENESIS_HASH = _ws.GENESIS_HASH
 _HEX64_RE = _ws._HEX64_RE
@@ -1311,6 +1344,319 @@ def _check_public_firewall(record: dict[str, Any]) -> None:
                 )
 
 
+def _load_sealed_paths(repo_root: Path) -> set[str]:
+    """Collect sealed relative POSIX paths from B5/V2 seal manifests under repo_root."""
+    sealed: set[str] = set()
+    for rel in SEAL_MANIFEST_RELS:
+        manifest_path = repo_root / rel
+        if not manifest_path.is_file():
+            continue
+        sealed.add(rel)
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise AutomataError(f"Unreadable seal manifest {rel}: {exc}") from exc
+        if not isinstance(data, dict):
+            raise AutomataError(f"Seal manifest {rel} must be a JSON object")
+        for key in ("frozen_files", "files"):
+            mapping = data.get(key)
+            if isinstance(mapping, dict):
+                for entry in mapping:
+                    if isinstance(entry, str) and entry.strip():
+                        sealed.add(Path(entry.strip()).as_posix().removeprefix("./"))
+    return sealed
+
+
+def _normalize_target_path(repo_root: Path, raw_path: str) -> str:
+    """Validate target_path stays inside repo_root and return its relative POSIX path."""
+    cleaned = raw_path.strip().replace("\\", "/")
+    if not cleaned:
+        raise AutomataError("target_path must be non-empty")
+    p = Path(cleaned)
+    if p.is_absolute():
+        raise AutomataError(f"target_path must be relative to repo root: {raw_path!r}")
+    root_resolved = repo_root.resolve()
+    resolved = (root_resolved / p).resolve()
+    try:
+        rel = resolved.relative_to(root_resolved)
+    except ValueError as exc:
+        raise AutomataError(f"target_path escapes repo root: {raw_path!r}") from exc
+    return rel.as_posix()
+
+
+def _load_ledger_records(ledger_path: Path) -> list[dict[str, Any]]:
+    """Load JSONL dict records from an existing ledger, failing closed on corruption or broken chain."""
+    if not ledger_path.is_file():
+        return []
+    chain = verify_ledger_chain(ledger_path)
+    if not chain["ok"]:
+        raise AutomataError(f"Ledger failed hash-chain verification: {chain.get('errors')}")
+    out: list[dict[str, Any]] = []
+    for idx, raw_line in enumerate(ledger_path.read_text(encoding="utf-8").split("\n"), start=1):
+        if not raw_line.strip():
+            continue
+        try:
+            obj = json.loads(raw_line)
+        except json.JSONDecodeError as exc:
+            raise AutomataError(f"Corrupt JSON at ledger line {idx}: {exc}") from exc
+        if not isinstance(obj, dict):
+            raise AutomataError(f"Non-object JSON at ledger line {idx}")
+        out.append(obj)
+    return out
+
+
+def _read_budget_ledger(ledger_path: Path) -> dict[str, Any]:
+    """Read-only parser for ExpenditureGuard JSONL ledgers (fail-closed)."""
+    if not ledger_path.is_file():
+        raise AutomataError(f"Budget ledger not found: {ledger_path}")
+    text = ledger_path.read_text(encoding="utf-8")
+    if not text.strip():
+        raise AutomataError(f"Budget ledger is empty: {ledger_path}")
+    lines = text.splitlines()
+    authorized_cap: float | None = None
+    credit_cap: float | None = None
+    overage_cap: float | None = None
+    unit: str | None = None
+    in_flight: dict[str, dict[str, float]] = {}
+    settled: set[str] = set()
+    committed_billed = 0.0
+    credits_billed = 0.0
+    overage_billed = 0.0
+
+    def _num(val: Any, name: str, *, allow_zero: bool) -> float:
+        if isinstance(val, bool) or not isinstance(val, (int, float)):
+            raise AutomataError(f"Budget ledger invalid {name}: {val!r}")
+        fval = float(val)
+        if not math.isfinite(fval) or (fval < 0.0 if allow_zero else fval <= 0.0):
+            raise AutomataError(f"Budget ledger out-of-range {name}: {val!r}")
+        return fval
+
+    for idx, line in enumerate(lines, start=1):
+        if not line.strip():
+            raise AutomataError(f"Budget ledger blank line at {idx}")
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise AutomataError(f"Budget ledger corrupt JSON at line {idx}: {exc}") from exc
+        if not isinstance(ev, dict):
+            raise AutomataError(f"Budget ledger non-object at line {idx}")
+        ev_type = ev.get("type")
+        if ev_type not in _EXP_VALID_TYPES:
+            raise AutomataError(f"Budget ledger unknown event {ev_type!r} at line {idx}")
+        if ev_type == "init":
+            if idx != 1 or authorized_cap is not None:
+                raise AutomataError(f"Budget ledger misplaced init at line {idx}")
+            authorized_cap = _num(ev.get("authorized_cap"), "authorized_cap", allow_zero=False)
+            if ev.get("credit_cap") is not None:
+                credit_cap = _num(ev.get("credit_cap"), "credit_cap", allow_zero=False)
+            if ev.get("monetary_overage_cap_usd") is not None:
+                overage_cap = _num(ev.get("monetary_overage_cap_usd"), "monetary_overage_cap_usd", allow_zero=True)
+            unit = ev.get("unit")
+            if not isinstance(unit, str) or not unit.strip():
+                raise AutomataError(f"Budget ledger invalid unit at line {idx}")
+        elif ev_type == "reserve":
+            rid = ev.get("reservation_id")
+            if not isinstance(rid, str) or not rid or rid in in_flight or rid in settled:
+                raise AutomataError(f"Budget ledger invalid reservation_id {rid!r} at line {idx}")
+            in_flight[rid] = {
+                "units": _num(ev.get("reserved_units"), "reserved_units", allow_zero=False),
+                "credits": _num(ev.get("reserved_credits", 0.0), "reserved_credits", allow_zero=True),
+                "overage": _num(ev.get("reserved_overage_usd", 0.0), "reserved_overage_usd", allow_zero=True),
+            }
+        elif ev_type in ("settle", "reconcile"):
+            rid = ev.get("reservation_id")
+            if not isinstance(rid, str) or rid not in in_flight:
+                raise AutomataError(f"Budget ledger settle for unknown reservation_id {rid!r} at line {idx}")
+            in_flight.pop(rid)
+            settled.add(rid)
+            committed_billed += _num(ev.get("billed_units"), "billed_units", allow_zero=True)
+            credits_billed += _num(ev.get("billed_credits", 0.0), "billed_credits", allow_zero=True)
+            overage_billed += _num(ev.get("billed_overage_usd", 0.0), "billed_overage_usd", allow_zero=True)
+
+    if authorized_cap is None:
+        raise AutomataError("Budget ledger missing init header")
+    in_flight_units = sum(v["units"] for v in in_flight.values())
+    in_flight_credits = sum(v["credits"] for v in in_flight.values())
+    in_flight_overage = sum(v["overage"] for v in in_flight.values())
+    remaining = authorized_cap - committed_billed - in_flight_units
+    credit_exhausted = credit_cap is not None and (credits_billed + in_flight_credits) >= (credit_cap - _EXP_EPS)
+    overage_exhausted = overage_cap is not None and (overage_billed + in_flight_overage) > (overage_cap + _EXP_EPS)
+    cap_exceeded = (
+        (committed_billed + in_flight_units) > (authorized_cap + _EXP_EPS)
+        or (credit_cap is not None and (credits_billed + in_flight_credits) > (credit_cap + _EXP_EPS))
+        or (overage_cap is not None and (overage_billed + in_flight_overage) > (overage_cap + _EXP_EPS))
+    )
+    return {
+        "authorized_cap": authorized_cap,
+        "credit_cap": credit_cap,
+        "monetary_overage_cap_usd": overage_cap,
+        "unit": unit,
+        "committed_billed": committed_billed,
+        "in_flight_reserved": in_flight_units,
+        "remaining_available": remaining,
+        "credit_exhausted": credit_exhausted,
+        "overage_exhausted": overage_exhausted,
+        "cap_exceeded": cap_exceeded,
+    }
+
+
+def _load_horizon_dag(dag_path: Path, budget_remaining: float | None) -> dict[str, Any]:
+    """Query sibling adaptive_horizon.py on a JSON list of HorizonTask dicts."""
+    import adaptive_horizon as _ah  # noqa: PLC0415
+
+    raw = json.loads(dag_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        raise AutomataError(f"Horizon DAG must be a JSON list: {dag_path}")
+    tasks = []
+    for idx, item in enumerate(raw):
+        if not isinstance(item, dict):
+            raise AutomataError(f"Horizon DAG item {idx} must be a JSON object")
+        for req in ("task_id", "title"):
+            if not isinstance(item.get(req), str) or not item[req].strip():
+                raise AutomataError(f"Horizon DAG item {idx} missing non-empty string {req!r}")
+        deps = item.get("dependencies", [])
+        if not isinstance(deps, list) or not all(isinstance(d, str) for d in deps):
+            raise AutomataError(f"Horizon DAG item {idx} dependencies must be a list of strings")
+        for bkey in ("authorized", "owner_blocked", "requires_gate", "gate_passed"):
+            if bkey in item and not isinstance(item[bkey], bool):
+                raise AutomataError(f"Horizon DAG item {idx} {bkey!r} must be a boolean")
+        prio = item.get("priority", 0)
+        if isinstance(prio, bool) or not isinstance(prio, int):
+            raise AutomataError(f"Horizon DAG item {idx} priority must be an integer")
+        cost = item.get("estimated_cost", 0.0)
+        if isinstance(cost, bool) or not isinstance(cost, (int, float)):
+            raise AutomataError(f"Horizon DAG item {idx} estimated_cost must be numeric")
+        tasks.append(
+            _ah.HorizonTask(
+                task_id=item["task_id"],
+                title=item["title"],
+                dependencies=tuple(deps),
+                authorized=item.get("authorized", True),
+                owner_blocked=item.get("owner_blocked", False),
+                requires_gate=item.get("requires_gate", True),
+                gate_passed=item.get("gate_passed", False),
+                status=str(item.get("status", "pending")),
+                priority=prio,
+                estimated_cost=float(cost),
+            )
+        )
+    state, nxt = _ah.next_ready_task(tasks, budget_remaining=budget_remaining)
+    reachable = _ah.reachable_horizon(tasks, budget_remaining=budget_remaining)
+    return {
+        "state": state,
+        "next_task_id": nxt.task_id if nxt is not None else None,
+        "reachable_task_ids": [t.task_id for t in reachable],
+    }
+
+
+def _verify_review_record_file(
+    review_path: Path,
+    *,
+    review_root: Path | None = None,
+    proposers: Iterable[str] = (),
+    expected_work: str = "",
+) -> dict[str, Any]:
+    """Validate a review_record.json via sibling tools/review_record.py (closed + non-writer)."""
+    import review_record as _rr  # noqa: PLC0415
+
+    rec = json.loads(review_path.read_text(encoding="utf-8"))
+    if not isinstance(rec, dict):
+        raise AutomataError("Review record must be a JSON object")
+    probs = _rr.problems(rec, review_root)
+    if probs:
+        raise AutomataError(f"Review record invalid: {'; '.join(probs)}")
+    rep = _rr.summary(rec)
+    if not rep.get("closed"):
+        raise AutomataError("Review record is not closed (open or unrepaired attacks remain)")
+    if expected_work.strip() and str(rec.get("work") or "").strip() != expected_work.strip():
+        raise AutomataError(
+            f"Review record work {rec.get('work')!r} does not match proposal_id {expected_work!r}"
+        )
+    prop_norms = {p.strip().casefold() for p in proposers if isinstance(p, str) and p.strip()}
+    if not prop_norms:
+        raise AutomataError("Non-writer verification requires a non-empty proposer identifier")
+    for group_name in ("reviews", "blind"):
+        for rev in rec.get(group_name) or ():
+            who = str(rev.get("by") or "").strip().casefold()
+            if who in prop_norms:
+                raise AutomataError(f"Non-writer violation: proposer {rev.get('by')!r} authored a {group_name} entry")
+    for atk in rec.get("attacks") or ():
+        if str(atk.get("by") or "").strip().casefold() in prop_norms:
+            raise AutomataError(f"Non-writer violation: proposer {atk.get('by')!r} authored attack {atk.get('id')!r}")
+        ruling = atk.get("ruling") or {}
+        if ruling and str(ruling.get("by") or "").strip().casefold() in prop_norms:
+            raise AutomataError(f"Non-writer violation: proposer {ruling.get('by')!r} ruled on attack {atk.get('id')!r}")
+        recheck = ((atk.get("repair") or {}).get("recheck") or {})
+        if recheck and str(recheck.get("by") or "").strip().casefold() in prop_norms:
+            raise AutomataError(f"Non-writer violation: proposer {recheck.get('by')!r} re-checked attack {atk.get('id')!r}")
+    return rep
+
+
+def evaluate_retire_check(ledger_path: Path) -> dict[str, Any]:
+    """Check APPLIED proposals for low catch rate over window_blocks passing blocks."""
+    records = _load_ledger_records(ledger_path)
+    proposals: dict[str, dict[str, Any]] = {}
+    for idx, obj in enumerate(records):
+        ev = obj.get("event")
+        pid = str(obj.get("proposal_id") or "").strip()
+        if ev == "proposal" and pid:
+            proposals[pid] = {
+                "proposal_id": pid,
+                "state": "PROPOSED",
+                "target_layer": obj.get("target_layer"),
+                "authority_class": obj.get("authority_class"),
+                "window_blocks": int(obj.get("window_blocks", 3)),
+                "min_catches": int(obj.get("min_catches", 1)),
+                "applied_index": None,
+                "blocks_elapsed": 0,
+                "catches": 0,
+            }
+        elif ev == "proposal_verify" and pid in proposals:
+            st = str(obj.get("state") or "").strip()
+            if not st:
+                continue
+            proposals[pid]["state"] = st
+            if st == "APPLIED" and proposals[pid]["applied_index"] is None:
+                proposals[pid]["applied_index"] = idx
+                proposals[pid]["blocks_elapsed"] = 0
+                proposals[pid]["catches"] = 0
+        elif ev in ("checkpoint", "transition") and str(obj.get("outcome") or "").lower() == "pass":
+            for entry in proposals.values():
+                if entry["state"] == "APPLIED" and entry["applied_index"] is not None and idx > entry["applied_index"]:
+                    entry["blocks_elapsed"] += 1
+        elif ev == "proposal_catch" and pid in proposals and str(obj.get("outcome") or "").lower() == "pass":
+            entry = proposals[pid]
+            if entry["state"] == "APPLIED" and entry["applied_index"] is not None and idx > entry["applied_index"]:
+                entry["catches"] += 1
+
+    out: list[dict[str, Any]] = []
+    retire_candidates: list[str] = []
+    for pid in sorted(proposals):
+        entry = proposals[pid]
+        if entry["state"] != "APPLIED":
+            continue
+        is_retire = (
+            entry["blocks_elapsed"] >= entry["window_blocks"]
+            and entry["catches"] < entry["min_catches"]
+        )
+        status = "RETIRE_CANDIDATE" if is_retire else "ACTIVE"
+        if is_retire:
+            retire_candidates.append(pid)
+        out.append({
+            "proposal_id": pid,
+            "target_layer": entry["target_layer"],
+            "blocks_elapsed": entry["blocks_elapsed"],
+            "window_blocks": entry["window_blocks"],
+            "catches": entry["catches"],
+            "min_catches": entry["min_catches"],
+            "status": status,
+        })
+    return {
+        "proposals": out,
+        "retire_candidates": retire_candidates,
+    }
+
+
 def summarize_ledger_state(ledger_path: Path) -> dict[str, Any]:
     """Read-only replay of an existing JSONL ledger for crash recovery and mode selection."""
     chain = verify_ledger_chain(ledger_path)
@@ -1322,6 +1668,12 @@ def summarize_ledger_state(ledger_path: Path) -> dict[str, Any]:
     creative_cycles_done = 0
     consecutive_failures = 0
     consecutive_non_advancing = 0
+    stream_id: str | None = None
+    stream_checkpoint_sha: str | None = None
+    stream_creative_cycles_done = 0
+    handoff_cursor: str | None = None
+    claim_ids: set[str] = set()
+    proposal_states: dict[str, str] = {}
 
     if ledger_path.is_file():
         for raw_line in ledger_path.read_text(encoding="utf-8", errors="replace").split("\n"):
@@ -1350,11 +1702,32 @@ def summarize_ledger_state(ledger_path: Path) -> dict[str, Any]:
                     consecutive_non_advancing += 1
             elif ev == "transition" and "creative" in str(obj.get("summary") or "").lower():
                 creative_cycles_done += 1
+            elif ev == "stream_cursor":
+                if isinstance(obj.get("stream_id"), str) and obj["stream_id"].strip():
+                    stream_id = obj["stream_id"].strip()
+                if isinstance(obj.get("checkpoint_sha"), str) and obj["checkpoint_sha"].strip():
+                    stream_checkpoint_sha = obj["checkpoint_sha"].strip()
+                    last_checkpoint_sha = stream_checkpoint_sha
+                if isinstance(obj.get("creative_cycles_done"), int) and not isinstance(obj.get("creative_cycles_done"), bool):
+                    stream_creative_cycles_done = max(stream_creative_cycles_done, obj["creative_cycles_done"])
+                if isinstance(obj.get("handoff_cursor"), str) and obj["handoff_cursor"].strip():
+                    handoff_cursor = obj["handoff_cursor"].strip()
+            elif ev == "falsifier":
+                cid = str(obj.get("claim_id") or "").strip()
+                if cid:
+                    claim_ids.add(cid)
+            elif ev in ("proposal", "proposal_verify"):
+                pid = str(obj.get("proposal_id") or "").strip()
+                st = str(obj.get("state") or "").strip()
+                if pid and st:
+                    proposal_states[pid] = st
             if out == "fail":
                 consecutive_failures += 1
             elif out == "pass":
                 consecutive_failures = 0
 
+    retire_report = evaluate_retire_check(ledger_path) if ledger_path.is_file() else {"retire_candidates": []}
+    distinct_claims = len(claim_ids)
     in_flight = last_event in ("vote_decision", "experiment", "transition")
     return {
         "chain_ok": chain["ok"],
@@ -1363,11 +1736,20 @@ def summarize_ledger_state(ledger_path: Path) -> dict[str, Any]:
         "last_outcome": last_outcome,
         "last_sha": last_sha,
         "last_checkpoint_sha": last_checkpoint_sha,
-        "creative_cycles_done": creative_cycles_done,
+        "stream_id": stream_id,
+        "checkpoint_sha": stream_checkpoint_sha or last_checkpoint_sha,
+        "handoff_cursor": handoff_cursor,
+        "creative_cycles_done": max(creative_cycles_done, stream_creative_cycles_done),
         "consecutive_failures": consecutive_failures,
         "consecutive_non_advancing": consecutive_non_advancing,
         "in_flight": in_flight,
         "promotion_candidates": len(lesson_summary.get("promotion_candidates") or []),
+        "distinct_claim_ids": distinct_claims,
+        "claim_card_audit_due": distinct_claims >= CLAIM_CARD_AUDIT_THRESHOLD,
+        "proposals_total": len(proposal_states),
+        "proposals_applied": sum(1 for v in proposal_states.values() if v == "APPLIED"),
+        "proposals_awaiting_owner": sum(1 for v in proposal_states.values() if v == "AWAITING_OWNER"),
+        "proposals_retire_candidates": len(retire_report.get("retire_candidates") or []),
     }
 
 
@@ -1413,6 +1795,10 @@ def _recommend_action(
             gdss_triggers.append(f"{resume['consecutive_non_advancing']} consecutive non-advancing checkpoints")
         if resume.get("promotion_candidates", 0) > 0:
             gdss_triggers.append(f"{resume['promotion_candidates']} recurring lesson promotion candidate(s)")
+        if resume.get("claim_card_audit_due", False):
+            gdss_triggers.append(f"claim card audit due ({resume['distinct_claim_ids']} distinct claims)")
+        if resume.get("proposals_retire_candidates", 0) > 0:
+            gdss_triggers.append(f"{resume['proposals_retire_candidates']} applied proposal(s) flagged for retirement check")
     if n_open_act > 0:
         gdss_triggers.append(f"{n_open_act} actionable open problem(s)")
 
@@ -1700,6 +2086,8 @@ def cmd_status(
     *,
     ledger_path: Path | None = None,
     budget_remaining: float | None = None,
+    budget_ledger_path: Path | None = None,
+    horizon_dag_path: Path | None = None,
     max_lanes: int = 3,
 ) -> int:
     warnings: list[str] = []
@@ -1709,6 +2097,15 @@ def cmd_status(
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
     ctx = parse_repo_context(repo, warnings)
+    budget_ledger: dict[str, Any] | None = None
+    effective_budget = budget_remaining
+    if budget_ledger_path is not None:
+        budget_ledger = _read_budget_ledger(budget_ledger_path)
+        rem = 0.0 if (budget_ledger["cap_exceeded"] or budget_ledger["credit_exhausted"] or budget_ledger["overage_exhausted"]) else float(budget_ledger["remaining_available"])
+        effective_budget = rem if effective_budget is None else min(effective_budget, rem)
+    horizon: dict[str, Any] | None = None
+    if horizon_dag_path is not None:
+        horizon = _load_horizon_dag(horizon_dag_path, effective_budget)
     resume: dict[str, Any] | None = None
     if ledger_path is not None:
         resume = summarize_ledger_state(ledger_path)
@@ -1722,12 +2119,12 @@ def cmd_status(
         grand_goal=ctx["grand_goal"],
         posture=ctx["posture"],
         localized_freeze=bool(ctx.get("localized_freeze", False)),
-        budget_remaining=budget_remaining,
+        budget_remaining=effective_budget,
         **parsed,
     )
     nxt, reason = next_transition(st)
-    rec = _recommend_action(st, ctx, resume, budget_remaining=budget_remaining, max_lanes=max_lanes)
-    print(json.dumps({
+    rec = _recommend_action(st, ctx, resume, budget_remaining=effective_budget, max_lanes=max_lanes)
+    payload: dict[str, Any] = {
         "repo": str(repo),
         "current_state": st.state,
         "next_state": nxt,
@@ -1739,7 +2136,12 @@ def cmd_status(
         "items": parsed,
         "warnings": warnings,
         "role_ring": list(ROLE_RING),
-    }, indent=2))
+    }
+    if budget_ledger is not None:
+        payload["budget_ledger"] = budget_ledger
+    if horizon is not None:
+        payload["horizon"] = horizon
+    print(json.dumps(payload, indent=2))
     return 0
 
 
@@ -1803,6 +2205,13 @@ def cmd_record(
     phase: str = "",
     cost: float | None = None,
     goal_id: str = "",
+    stream_id: str = "",
+    checkpoint_sha: str = "",
+    creative_cycles_done: int | None = None,
+    handoff_cursor: str = "",
+    claim_id: str = "",
+    changed_lines: int | None = None,
+    proposal_id: str = "",
 ) -> int:
     record: dict[str, Any] = {
         "event": event,
@@ -1863,6 +2272,29 @@ def cmd_record(
         record["cost"] = cost
     if goal_id.strip():
         record["goal_id"] = goal_id.strip()
+    if stream_id.strip():
+        record["stream_id"] = stream_id.strip()
+    if checkpoint_sha.strip():
+        record["checkpoint_sha"] = checkpoint_sha.strip()
+    if creative_cycles_done is not None:
+        if isinstance(creative_cycles_done, bool) or creative_cycles_done < 0:
+            print("ERROR: --creative-cycles-done must be a non-negative integer", file=sys.stderr)
+            return 2
+        record["creative_cycles_done"] = creative_cycles_done
+    if handoff_cursor.strip():
+        record["handoff_cursor"] = handoff_cursor.strip()
+    if claim_id.strip():
+        record["claim_id"] = claim_id.strip()
+    if changed_lines is not None:
+        if isinstance(changed_lines, bool) or changed_lines < 0:
+            print("ERROR: --changed-lines must be a non-negative integer", file=sys.stderr)
+            return 2
+        record["changed_lines"] = changed_lines
+    if proposal_id.strip():
+        record["proposal_id"] = proposal_id.strip()
+    if event == "proposal_catch" and not proposal_id.strip():
+        print("ERROR: proposal_catch record requires --proposal-id", file=sys.stderr)
+        return 2
     if not record["summary"]:
         print("ERROR: record requires non-empty --summary", file=sys.stderr)
         return 2
@@ -1870,6 +2302,151 @@ def cmd_record(
         print("ERROR: passing checkpoint record requires --sha", file=sys.stderr)
         return 2
     written = append_ledger(ledger_path, record)
+    print(json.dumps(written, indent=2))
+    return 0
+
+
+def cmd_propose(
+    *,
+    ledger_path: Path,
+    repo: Path,
+    proposal_id: str,
+    source_workflow: str,
+    trigger_type: str,
+    evidence_refs: list[str],
+    mechanism: str,
+    target_layer: str,
+    authority_class: str,
+    target_paths: list[str],
+    planted_defect_check: str,
+    metric: str,
+    window_blocks: int,
+    min_catches: int,
+    review_after: str,
+    proposer: str = "",
+) -> int:
+    pid = proposal_id.strip()
+    if not pid:
+        raise AutomataError("--proposal-id must be non-empty")
+    for flag, val in (
+        ("--source-workflow", source_workflow),
+        ("--mechanism", mechanism),
+        ("--planted-defect-check", planted_defect_check),
+        ("--metric", metric),
+        ("--review-after", review_after),
+    ):
+        if not val.strip():
+            raise AutomataError(f"{flag} must be non-empty")
+    if isinstance(window_blocks, bool) or window_blocks < 1 or isinstance(min_catches, bool) or min_catches < 1:
+        raise AutomataError("--window-blocks and --min-catches must be integers >= 1")
+    existing = _load_ledger_records(ledger_path)
+    if any(r.get("event") == "proposal" and r.get("proposal_id") == pid for r in existing):
+        raise AutomataError(f"Duplicate proposal_id in ledger: {pid!r}")
+    clean_refs = [r.strip() for r in evidence_refs if r.strip()]
+    if not clean_refs:
+        raise AutomataError("At least one non-empty --evidence-ref is required")
+    sealed = _load_sealed_paths(repo)
+    clean_targets: list[str] = []
+    for raw_t in target_paths:
+        rel = _normalize_target_path(repo, raw_t)
+        if rel == "." or any(s == rel or s.startswith(rel + "/") for s in sealed):
+            raise AutomataError(f"Proposal target is sealed or contains sealed files: {rel}")
+        clean_targets.append(rel)
+    if not clean_targets:
+        raise AutomataError("At least one --target-path is required")
+    rec: dict[str, Any] = {
+        "event": "proposal",
+        "outcome": "info",
+        "summary": f"proposal {pid}: {mechanism.strip()}",
+        "proposal_id": pid,
+        "state": "PROPOSED",
+        "source_workflow": source_workflow.strip(),
+        "trigger_type": trigger_type,
+        "evidence_refs": clean_refs,
+        "mechanism": mechanism.strip(),
+        "target_layer": target_layer,
+        "authority_class": authority_class,
+        "target_paths": clean_targets,
+        "planted_defect_check": planted_defect_check.strip(),
+        "metric": metric.strip(),
+        "window_blocks": window_blocks,
+        "min_catches": min_catches,
+        "review_after": review_after.strip(),
+    }
+    if proposer.strip():
+        rec["proposer"] = proposer.strip()
+    written = append_ledger(ledger_path, rec)
+    print(json.dumps(written, indent=2))
+    return 0
+
+
+def cmd_verify_proposal(
+    *,
+    ledger_path: Path,
+    proposal_id: str,
+    baseline_sha: str,
+    candidate_sha: str,
+    planted_defect_red: bool,
+    post_fix_green: bool,
+    regression_suite_ok: bool,
+    cost_delta: float = 0.0,
+    review_record_path: Path | None = None,
+    review_root: Path | None = None,
+    proposer: str = "",
+) -> int:
+    pid = proposal_id.strip()
+    if not pid:
+        raise AutomataError("--proposal-id must be non-empty")
+    for flag, val in (("--baseline-sha", baseline_sha), ("--candidate-sha", candidate_sha)):
+        if not val.strip():
+            raise AutomataError(f"{flag} must be non-empty")
+    if isinstance(cost_delta, bool) or not math.isfinite(cost_delta):
+        raise AutomataError("--cost-delta must be finite")
+    records = _load_ledger_records(ledger_path)
+    prop = next((r for r in records if r.get("event") == "proposal" and r.get("proposal_id") == pid), None)
+    if prop is None:
+        raise AutomataError(f"Unknown proposal_id: {pid!r}")
+    if not (planted_defect_red and post_fix_green and regression_suite_ok):
+        raise AutomataError(
+            "Verification failed closed: --planted-defect-red, --post-fix-green, and --regression-suite-ok are all required"
+        )
+    proposers = [str(prop.get("proposer") or "").strip(), proposer.strip()]
+    review_verified = False
+    review_summary: dict[str, Any] | None = None
+    if review_record_path is not None:
+        review_summary = _verify_review_record_file(
+            review_record_path,
+            review_root=review_root,
+            proposers=proposers,
+            expected_work=pid,
+        )
+        review_verified = True
+    is_agent_gate = (
+        prop.get("authority_class") == "agent_reversible_gate"
+        and prop.get("target_layer") in ("validator", "test")
+    )
+    if is_agent_gate:
+        new_state = "APPLIED" if review_verified else "VERIFIED_CANDIDATE"
+    else:
+        new_state = "AWAITING_OWNER"
+    rec: dict[str, Any] = {
+        "event": "proposal_verify",
+        "outcome": "pass",
+        "summary": f"verify {pid}: {new_state}",
+        "proposal_id": pid,
+        "state": new_state,
+        "baseline_sha": baseline_sha.strip(),
+        "candidate_sha": candidate_sha.strip(),
+        "planted_defect_red": planted_defect_red,
+        "post_fix_green": post_fix_green,
+        "regression_suite_ok": regression_suite_ok,
+        "cost_delta": cost_delta,
+        "review_verified": review_verified,
+    }
+    if review_summary is not None:
+        rec["review_work"] = review_summary.get("work")
+        rec["review_families"] = review_summary.get("families")
+    written = append_ledger(ledger_path, rec)
     print(json.dumps(written, indent=2))
     return 0
 
@@ -1892,6 +2469,10 @@ def _main(argv: list[str] | None) -> int:
                           help="Optional existing ledger JSONL for read-only crash-recovery & mode recommendation")
     p_status.add_argument("--budget", type=float, default=None,
                           help="Optional remaining budget scalar (<= 0 reports RESOURCES_EXHAUSTED)")
+    p_status.add_argument("--budget-ledger", type=Path, default=None,
+                          help="Optional ExpenditureGuard JSONL ledger read strictly read-only")
+    p_status.add_argument("--horizon-dag", type=Path, default=None,
+                          help="Optional JSON list of HorizonTask nodes evaluated via adaptive_horizon.py")
     p_status.add_argument("--max-lanes", type=int, default=3,
                           help="Concurrent lane cap reported in recommendation (default: 3)")
     p_status.add_argument("--owner-aliases", type=str, default=None,
@@ -1938,6 +2519,13 @@ def _main(argv: list[str] | None) -> int:
     p_rec.add_argument("--phase", default="", choices=("", *_VALID_SCROLL_PHASES))
     p_rec.add_argument("--cost", type=float, default=None)
     p_rec.add_argument("--goal-id", default="")
+    p_rec.add_argument("--stream-id", default="")
+    p_rec.add_argument("--checkpoint-sha", default="")
+    p_rec.add_argument("--creative-cycles-done", type=int, default=None)
+    p_rec.add_argument("--handoff-cursor", default="")
+    p_rec.add_argument("--claim-id", default="")
+    p_rec.add_argument("--changed-lines", type=int, default=None)
+    p_rec.add_argument("--proposal-id", default="")
 
     p_vled = sub.add_parser("verify-ledger", help="Verify SHA-256 hash chain integrity of a JSONL ledger")
     p_vled.add_argument("--ledger", type=Path, required=True)
@@ -1952,6 +2540,40 @@ def _main(argv: list[str] | None) -> int:
     p_exp.add_argument("--evidence-ref", default="")
     p_exp.add_argument("--out", type=Path, default=None)
 
+    p_prop = sub.add_parser("propose", help="Record an evidence-bound self-improvement proposal (fail-closed on sealed paths)")
+    p_prop.add_argument("--ledger", type=Path, required=True)
+    p_prop.add_argument("--repo", type=Path, default=Path("."))
+    p_prop.add_argument("--proposal-id", required=True)
+    p_prop.add_argument("--source-workflow", required=True)
+    p_prop.add_argument("--trigger-type", required=True, choices=PROPOSAL_TRIGGERS)
+    p_prop.add_argument("--evidence-ref", action="append", required=True)
+    p_prop.add_argument("--mechanism", required=True)
+    p_prop.add_argument("--target-layer", required=True, choices=PROPOSAL_LAYERS)
+    p_prop.add_argument("--authority-class", required=True, choices=PROPOSAL_AUTHORITIES)
+    p_prop.add_argument("--target-path", action="append", required=True)
+    p_prop.add_argument("--planted-defect-check", required=True)
+    p_prop.add_argument("--metric", required=True)
+    p_prop.add_argument("--window-blocks", type=int, default=3)
+    p_prop.add_argument("--min-catches", type=int, default=1)
+    p_prop.add_argument("--review-after", required=True)
+    p_prop.add_argument("--proposer", default="")
+
+    p_vp = sub.add_parser("verify-proposal", help="Verify a proposal via red/green/regression + optional review_record")
+    p_vp.add_argument("--ledger", type=Path, required=True)
+    p_vp.add_argument("--proposal-id", required=True)
+    p_vp.add_argument("--baseline-sha", required=True)
+    p_vp.add_argument("--candidate-sha", required=True)
+    p_vp.add_argument("--planted-defect-red", action="store_true")
+    p_vp.add_argument("--post-fix-green", action="store_true")
+    p_vp.add_argument("--regression-suite-ok", action="store_true")
+    p_vp.add_argument("--cost-delta", type=float, default=0.0)
+    p_vp.add_argument("--review-record", type=Path, default=None)
+    p_vp.add_argument("--review-root", type=Path, default=None)
+    p_vp.add_argument("--proposer", default="")
+
+    p_ret = sub.add_parser("retire-check", help="Flag APPLIED proposals whose catch count stays below min_catches")
+    p_ret.add_argument("--ledger", type=Path, required=True)
+
     args = parser.parse_args(argv)
     if args.cmd == "status":
         if args.owner_aliases is not None:
@@ -1962,6 +2584,8 @@ def _main(argv: list[str] | None) -> int:
             args.repo,
             ledger_path=args.ledger,
             budget_remaining=args.budget,
+            budget_ledger_path=args.budget_ledger,
+            horizon_dag_path=args.horizon_dag,
             max_lanes=args.max_lanes,
         )
     if args.cmd == "vote":
@@ -1998,6 +2622,13 @@ def _main(argv: list[str] | None) -> int:
             phase=args.phase,
             cost=args.cost,
             goal_id=args.goal_id,
+            stream_id=args.stream_id,
+            checkpoint_sha=args.checkpoint_sha,
+            creative_cycles_done=args.creative_cycles_done,
+            handoff_cursor=args.handoff_cursor,
+            claim_id=args.claim_id,
+            changed_lines=args.changed_lines,
+            proposal_id=args.proposal_id,
         )
     if args.cmd == "verify-ledger":
         if not args.ledger.is_file():
@@ -2025,6 +2656,45 @@ def _main(argv: list[str] | None) -> int:
             args.out.write_text(text, encoding="utf-8")
         else:
             sys.stdout.write(text)
+        return 0
+    if args.cmd == "propose":
+        return cmd_propose(
+            ledger_path=args.ledger,
+            repo=args.repo,
+            proposal_id=args.proposal_id,
+            source_workflow=args.source_workflow,
+            trigger_type=args.trigger_type,
+            evidence_refs=args.evidence_ref,
+            mechanism=args.mechanism,
+            target_layer=args.target_layer,
+            authority_class=args.authority_class,
+            target_paths=args.target_path,
+            planted_defect_check=args.planted_defect_check,
+            metric=args.metric,
+            window_blocks=args.window_blocks,
+            min_catches=args.min_catches,
+            review_after=args.review_after,
+            proposer=args.proposer,
+        )
+    if args.cmd == "verify-proposal":
+        return cmd_verify_proposal(
+            ledger_path=args.ledger,
+            proposal_id=args.proposal_id,
+            baseline_sha=args.baseline_sha,
+            candidate_sha=args.candidate_sha,
+            planted_defect_red=args.planted_defect_red,
+            post_fix_green=args.post_fix_green,
+            regression_suite_ok=args.regression_suite_ok,
+            cost_delta=args.cost_delta,
+            review_record_path=args.review_record,
+            review_root=args.review_root,
+            proposer=args.proposer,
+        )
+    if args.cmd == "retire-check":
+        if not args.ledger.is_file():
+            print(f"ERROR: ledger not found: {args.ledger}", file=sys.stderr)
+            return 2
+        print(json.dumps(evaluate_retire_check(args.ledger), indent=2))
         return 0
     return 2
 
